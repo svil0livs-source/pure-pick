@@ -1,0 +1,56 @@
+import { AFFILIATE_DISCLOSURE, PRICE_AS_OF } from "@/data/products";
+
+const notes = [
+  {
+    k: "가격 기준일",
+    v: `${PRICE_AS_OF} 확인 가격입니다. 판매처 사정과 쿠폰에 따라 수시로 바뀌니, 구매 전에 링크에서 한 번 더 확인하세요.`,
+  },
+  {
+    k: "단가 계산",
+    v: "가격 ÷ 총 용량 × 100ml(또는 10g)으로 환산한 뒤 원 단위로 반올림했습니다. 배송비와 카드 할인은 넣지 않았습니다.",
+  },
+  {
+    k: "성분 표기",
+    v: "각 브랜드의 공식 전성분 표기를 따랐습니다. 같은 제품이라도 리뉴얼로 구성이 바뀔 수 있습니다.",
+  },
+  {
+    k: "제외한 것",
+    v: "직접 섭취 금지 식품첨가물 전용 비타민C 원료, 향·색소가 따로 들어간 혼합 제품은 비교에서 뺐습니다.",
+  },
+];
+
+export default function Basis() {
+  return (
+    <section id="basis" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
+      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <p className="eyebrow">가격 기준</p>
+          <h2 className="mt-5 font-serif text-[2rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2.4rem]">
+            무엇을 재고,
+            <br />
+            무엇을 뺐나
+          </h2>
+          <p className="mt-5 max-w-sm text-[13.5px] leading-[1.85] text-ink-soft">
+            순수픽은 최저가를 나열하는 곳이 아니라, 같은 조건에서 다시 재는 곳입니다. 그래서 어떤 숫자를
+            어떻게 계산했는지 먼저 밝힙니다.
+          </p>
+          <p className="mt-6 max-w-sm text-[11px] leading-relaxed text-ink-faint">
+            {AFFILIATE_DISCLOSURE}
+          </p>
+        </div>
+
+        <dl className="border-t border-line">
+          {notes.map((note) => (
+            <div
+              key={note.k}
+              className="grid gap-2 border-b border-line py-5 sm:grid-cols-[140px_1fr] sm:gap-6"
+            >
+              <dt className="font-serif text-[15px] text-forest">{note.k}</dt>
+              <dd className="text-[13px] leading-[1.8] text-ink-soft">{note.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}

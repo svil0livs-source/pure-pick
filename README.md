@@ -1,0 +1,120 @@
+# 순수픽 PurePick
+
+> 표기 말고 전성분, 총액 말고 단위당 최저가.
+
+광고성 후기에 지친 소비자를 위한 **성분·단위당 최저가 비교** 웹앱입니다.
+지금은 파일럿으로 두 품목을 다룹니다.
+
+1. **무정제수 알로에 수딩젤** — 100ml당 단가
+2. **100% 순수 비타민C 분말** — 10g당 단가
+
+- Next.js 16 (App Router) · TypeScript · Tailwind CSS v4
+- Vercel 배포에 바로 올릴 수 있는 정적 페이지 (서버 기능 없음)
+- 가격 기준: **2026년 12월**
+
+## 로컬에서 실행
+
+```bash
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # 배포용 빌드
+npm run lint    # 코드 검사
+```
+
+## 상품 데이터 고치기 — `src/data/products.ts`
+
+상품·가격·쿠팡 링크는 이 파일 한 곳에서만 관리합니다. 컴포넌트는 건드릴 필요가 없습니다.
+
+### 쿠팡 파트너스 링크만 바꾸기
+
+파일 위쪽의 기본 링크를 바꾸면 링크를 따로 지정하지 않은 상품에 모두 적용됩니다.
+
+```ts
+export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
+```
+
+상품마다 다른 링크를 쓰려면 그 상품의 `buyUrl`만 바꿉니다.
+
+```ts
+{
+  id: "aromatica-aloe",
+  // …
+  buyUrl: "https://coupa.ng/새-링크",
+}
+```
+
+모든 구매 링크는 `target="_blank" rel="noopener noreferrer"`로 열립니다.
+
+### 새 상품 추가하기
+
+`products` 배열에 같은 모양의 객체를 하나 더 넣으면 목록·순위·단가가 자동으로 계산됩니다.
+**순위는 직접 적지 않습니다.** 지금 선택된 필터 안에서 단가가 낮은 순서로 자동 정렬됩니다.
+
+```ts
+{
+  id: "new-product",              // 겹치지 않는 식별자
+  category: "aloe",               // "aloe" | "vitamin-c"
+  name: "제품 이름",
+  maker: "브랜드",
+  claims: ["정제수 0%"],          // 카드에 붙는 짧은 표기
+  ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
+  offers: [                       // 첫 번째 구성이 대표 가격입니다
+    { label: "리필 500ml × 2개", price: 18500, size: 1000, primary: true },
+    { label: "본품 500ml", price: 10700, size: 500 },
+  ],
+  note: "한 줄 설명",
+  tags: ["water-free", "clean"],  // 필터에 쓰이는 태그
+  buyUrl: AFFILIATE_URL,
+}
+```
+
+- `size`는 ml(액체·젤) 또는 g(분말)입니다. 카테고리의 단위와 같아야 합니다.
+- 단가는 `가격 ÷ 총 용량 × 100ml(또는 10g)`으로 계산해 원 단위로 반올림합니다.
+- 경고가 필요한 상품은 `tone: "caution"`을 넣으면 목록 맨 아래에 별도 카드로 표시되고 순위에서 빠집니다.
+- 필터는 각 카테고리의 `filters`에 있고, 상품의 `tags`와 맞춰 보여 줍니다.
+  - 알로에: `water-free`(정제수 0%) · `clean`(무향료·무에탄올) · `all`
+  - 비타민C: `powder`(분말) · `all`(스틱 포함)
+
+### 가격 기준일 바꾸기
+
+```ts
+export const PRICE_AS_OF = "2026년 12월";
+```
+
+## 구조
+
+```
+src/
+  app/
+    layout.tsx        # SEO 메타데이터(제목·설명·Open Graph), 글꼴
+    page.tsx          # 섹션 조립, 구조화 데이터(JSON-LD)
+    globals.css       # 디자인 토큰(아이보리·에메랄드), 공통 스타일
+    icon.svg          # 파비콘
+  components/
+    SiteHeader.tsx    # 상단 메뉴
+    Hero.tsx          # 첫 화면 + 이번 호의 픽 카드
+    Method.tsx        # 비교 원칙 3단계
+    ProductExplorer.tsx  # 품목 탭 · 필터 · 순위 목록 (클라이언트)
+    UnitPriceCalculator.tsx  # 단가 계산기 (클라이언트)
+    Basis.tsx         # 가격 기준과 한계
+    SiteFooter.tsx
+  data/
+    products.ts       # 상품·카테고리 데이터와 단가 계산 함수
+public/
+  og.png              # 공유 썸네일(1200×630)
+```
+
+## 배포 (Vercel)
+
+1. GitHub 저장소(`pure-pick`)를 Vercel에서 **Import**
+2. Framework는 Next.js로 자동 인식됩니다. 환경 변수는 없습니다.
+3. 빌드 명령 `npm run build`, 출력은 기본값 그대로 두면 됩니다.
+
+배포 후 `src/app/layout.tsx`의 `siteUrl`을 실제 주소로 바꾸면 canonical·Open Graph 주소가 함께
+맞춰집니다.
+
+## 고지
+
+이 페이지의 구매 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+가격은 2026년 12월 확인 기준이며 판매처 사정에 따라 바뀝니다. 성분 표기는 각 브랜드의 공식 표기를
+따랐습니다.

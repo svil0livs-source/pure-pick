@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   순수픽 디자인 토큰
+   아이보리 종이 + 먹색 글자 + 에메랄드 포인트.
+   숫자는 표(table)처럼, 제목은 명조 계열로 (에디토리얼·매거진 느낌).
+   ───────────────────────────────────────────────────────────── */
+@theme inline {
+  --font-sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-serif: "Gowun Batang", "Nanum Myeongjo", "AppleMyungjo", serif;
+
+  --color-paper: #fbf9f4;
+  --color-paper-deep: #f4f0e7;
+  --color-paper-card: #fffdf9;
+
+  --color-ink: #17211c;
+  --color-ink-soft: #4b564f;
+  --color-ink-faint: #8b948d;
+
+  --color-line: #e4ded1;
+  --color-line-strong: #cfc7b6;
+
+  --color-forest: #0f5c43;
+  --color-forest-deep: #093f2e;
+  --color-mint: #e9f2eb;
+  --color-mint-deep: #d2e6d9;
+
+  --color-clay: #a95a24;
+  --color-amber-soft: #fbf1df;
+  --color-amber-line: #ecd9b8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-forest);
+    color: #fffdf9;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 88px;
+  }
+}
+
+@layer components {
+  /* 섹션 제목 위의 가는 선 + 작은 번호 */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+  }
+
+  .eyebrow::before {
+    content: "";
+    display: block;
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  /* 숫자를 고정폭으로 — 단가가 세로로 정렬되어 보이게 */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .card {
+    background: var(--color-paper-card);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 1px 0 rgba(23, 33, 28, 0.03), 0 18px 40px -32px rgba(23, 33, 28, 0.45);
+  }
+
+  /* 종이 결 — 아주 옅은 점묘를 겹쳐 인쇄물 느낌을 낸다 */
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image: radial-gradient(rgba(23, 33, 28, 0.14) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
+  }
+
+  /* 쿠팡으로 나가는 버튼 */
+  .buy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.55rem 1.05rem;
+    transition: background-color 160ms ease, transform 160ms ease;
+    white-space: nowrap;
+  }
+
+  .buy:hover {
+    background: var(--color-forest);
+  }
+
+  .buy:active {
+    transform: translateY(1px);
+  }
+}
+
+/* 표 형태 비교 목록의 행 구분선 */
+.row-rule {
+  border-top: 1px solid var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
