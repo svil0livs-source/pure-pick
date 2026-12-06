@@ -52,6 +52,11 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
+  verification: {
+    other: {
+      "naver-site-verification": "b2018d6642ac0a6916e7ec021a1e0147fb664287",
+    },
+  },
 };
 
 export const viewport: Viewport = {
