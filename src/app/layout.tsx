@@ -6,7 +6,7 @@ import "@fontsource/gowun-batang/400.css";
 import "@fontsource/gowun-batang/700.css";
 import "./globals.css";
 
-const siteUrl = "https://pure-pick.vercel.app";
+const siteUrl = "https://pure-pick-seven.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

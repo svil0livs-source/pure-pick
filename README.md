@@ -11,6 +11,7 @@
 - Next.js 16 (App Router) · TypeScript · Tailwind CSS v4
 - Vercel 배포에 바로 올릴 수 있는 정적 페이지 (서버 기능 없음)
 - 가격 기준: **2026년 12월**
+- 배포 주소: **https://pure-pick-seven.vercel.app**
 
 ## 로컬에서 실행
 
@@ -106,12 +107,14 @@ public/
 
 ## 배포 (Vercel)
 
+현재 배포 주소는 https://pure-pick-seven.vercel.app 이고, `main` 브랜치에 푸시하면 Vercel이 자동으로 다시 배포합니다.
+
 1. GitHub 저장소(`pure-pick`)를 Vercel에서 **Import**
 2. Framework는 Next.js로 자동 인식됩니다. 환경 변수는 없습니다.
 3. 빌드 명령 `npm run build`, 출력은 기본값 그대로 두면 됩니다.
 
-배포 후 `src/app/layout.tsx`의 `siteUrl`을 실제 주소로 바꾸면 canonical·Open Graph 주소가 함께
-맞춰집니다.
+주소가 바뀌면 `src/app/layout.tsx`의 `siteUrl`도 새 주소로 고쳐 주세요. canonical·Open Graph 주소가
+그 값에서 함께 만들어집니다.
 
 ## 고지
 
