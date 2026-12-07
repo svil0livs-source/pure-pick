@@ -85,7 +85,7 @@ export default function CategoryHub() {
                           >
                             <span className="min-w-0">
                               <span className="block text-[13px] font-medium">{item.name}</span>
-                              <span className="mt-0.5 block truncate text-[10.5px] text-ink-faint">
+                              <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-faint">
                                 {item.detail}
                               </span>
                             </span>
@@ -104,7 +104,9 @@ export default function CategoryHub() {
                       >
                         <span className="min-w-0">
                           <span className="block text-[13px]">{item.name}</span>
-                          <span className="mt-0.5 block truncate text-[10.5px]">{item.detail}</span>
+                          <span className="mt-0.5 block text-[10.5px] leading-snug">
+                            {item.detail}
+                          </span>
                         </span>
                         <span className="shrink-0 rounded-full border border-line px-2 py-[2px] text-[9.5px] tracking-wide">
                           준비 중

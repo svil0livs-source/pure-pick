@@ -64,11 +64,11 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mt-7 max-w-xl font-serif text-[1.2rem] leading-[1.6] text-ink sm:text-[1.45rem]">
+          <p className="mt-7 max-w-xl break-keep font-serif text-[1.2rem] leading-[1.6] text-ink sm:text-[1.45rem]">
             {SLOGAN_SUB}
           </p>
 
-          <p className="mt-5 max-w-xl text-[15px] leading-[1.85] text-ink-soft">
+          <p className="mt-5 max-w-xl break-keep text-[15px] leading-[1.85] text-ink-soft">
             {SLOGAN_BODY} ‘알로에 99%’, ‘순도 100%’, ‘비타민C 1kg’ 같은 표기는 성분표 앞에서 다시
             읽고, 병에 든 양과 유효성분까지 같은 저울에 올립니다.
           </p>

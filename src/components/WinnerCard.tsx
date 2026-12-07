@@ -23,6 +23,7 @@ function jumpToCompare() {
 }
 
 function scopeLabel(category: Category, filter: string): string {
+  if (filter === "all") return "전체 비교";
   const found = category.filters.find((item) => item.id === filter);
   return found ? found.label : "전체 비교";
 }

@@ -49,7 +49,7 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
     return `${category.content.label}이 높은 순, 같으면 판매 단가가 낮은 순입니다. 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
-    const base = `${category.content.short} 기준 단가(${category.content.short} ${category.basis}${measureUnit(category.unit)}당)가 낮은 순입니다.`;
+    const base = `유효성분 기준 단가(${category.content.short} ${category.basis}${measureUnit(category.unit)}당)가 낮은 순입니다.`;
     return category.id === "aloe"
       ? `${base} 표기 숫자가 아니라 실제 배합 함량으로 나눴습니다. 전성분 1번이 정제수인 제품은 카드에 배합 비율을 함께 적었습니다.`
       : `${base} 함량이 모두 100%라 판매 단가와 같은 값입니다.`;
