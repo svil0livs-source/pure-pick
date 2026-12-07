@@ -72,7 +72,7 @@ function rowMetric(
       return {
         value: formatWon(entry.activeUnit),
         suffix: "원",
-        label: `유효성분 단가 · ${activeShort(category)} ${category.activeBasis.label}`,
+        label: `${activeShort(category)} ${category.activeBasis.label} 단가`,
       };
     }
     return { value: "—", suffix: "", label: product.active.priceNote ?? "단가 산출 불가" };
@@ -164,7 +164,7 @@ function ProductRow({
   return (
     <article
       className={[
-        "overflow-hidden rounded-xl border transition-colors",
+        "group overflow-hidden rounded-xl border transition-colors",
         isCaution
           ? "border-amber-line bg-amber-soft/40"
           : top
@@ -174,7 +174,7 @@ function ProductRow({
     >
       <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
         {/* 순위 */}
-        <div className="flex items-center gap-2 sm:w-12 sm:shrink-0 sm:flex-col sm:items-start sm:gap-1">
+        <div className="flex items-center gap-2 sm:w-[76px] sm:shrink-0 sm:flex-col sm:items-start sm:gap-1">
           {rank === null ? (
             <span className="text-[10px] tracking-widest text-clay">참고</span>
           ) : (
@@ -189,34 +189,32 @@ function ProductRow({
           )}
         </div>
 
-        {/* 제품명 · 배지 · 핵심 숫자 */}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {/* 제품명 · 배지 · 핵심 숫자 — 누르면 상세가 펼쳐진다 */}
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          className="min-w-0 flex-1 text-left"
+        >
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-[10.5px] tracking-wide text-ink-faint">{product.maker}</span>
             {badge && (
               <span className="whitespace-nowrap rounded-full border border-amber-line bg-amber-soft px-2 py-[1px] text-[10px] font-medium text-clay">
                 ⚠️ {badge}
               </span>
             )}
-          </div>
+          </span>
 
-          <button
-            type="button"
-            onClick={() => setOpen((prev) => !prev)}
-            aria-expanded={open}
-            className="mt-0.5 block w-full text-left"
-          >
-            <span className="block font-serif text-[15px] leading-snug text-ink transition-colors hover:text-forest sm:text-[16px]">
-              {product.name}
-            </span>
-          </button>
+          <span className="mt-0.5 block font-serif text-[15px] leading-snug text-ink transition-colors group-hover:text-forest sm:text-[16px]">
+            {product.name}
+          </span>
 
-          <p className="tnum mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px] text-ink-faint">
+          <span className="tnum mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[10.5px] text-ink-faint sm:text-[11px]">
             <span>
               판매가 <span className="font-medium text-ink-soft">{formatWon(offer.price)}원</span>
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{offer.label}</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">{offer.label}</span>
             {scored.activeUnit > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -239,8 +237,8 @@ function ProductRow({
                 · {product.active.caveatShort ?? product.active.claimNote}
               </span>
             )}
-          </p>
-        </div>
+          </span>
+        </button>
 
         {/* 기준 값 + 구매 + 상세 */}
         <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end sm:gap-3">
@@ -368,10 +366,10 @@ export default function ProductExplorer() {
   const count = ranked.length + cautions.length;
 
   return (
-    <section id="compare" className="mx-auto max-w-6xl px-5 pt-5 pb-14 sm:px-8 sm:pt-7 lg:pb-20">
+    <section id="compare" className="mx-auto max-w-6xl px-5 pt-4 pb-14 sm:px-8 sm:pt-7 lg:pb-20">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="eyebrow">상품 비교</p>
-        <p className="text-[10.5px] text-ink-faint">
+        <p className="hidden text-[10.5px] text-ink-faint sm:block">
           품목을 고르면 1위 카드와 순위표가 함께 바뀝니다
         </p>
       </div>
@@ -380,7 +378,7 @@ export default function ProductExplorer() {
       <div
         role="tablist"
         aria-label="품목 선택"
-        className="mt-3 grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5 sm:grid-cols-4 lg:grid-cols-8"
+        className="mt-3 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-paper-card p-1.5 [scrollbar-width:none] sm:grid sm:grid-cols-4 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden"
       >
         {categories.map((item) => {
           const selected = item.id === active;
@@ -392,7 +390,7 @@ export default function ProductExplorer() {
               aria-selected={selected}
               onClick={() => select(item.id)}
               className={[
-                "flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors",
+                "flex shrink-0 items-center gap-2 rounded-xl px-3 py-1.5 text-left transition-colors sm:px-2.5 sm:py-2",
                 selected
                   ? "bg-ink text-paper"
                   : "text-ink-soft hover:bg-mint/50 hover:text-forest",
@@ -406,16 +404,16 @@ export default function ProductExplorer() {
               >
                 {item.index}
               </span>
-              <span className="min-w-0 truncate font-serif text-[13px]">{item.shortTitle}</span>
+              <span className="mt-0.5 block whitespace-nowrap font-serif text-[13px]">{item.shortTitle}</span>
             </button>
           );
         })}
       </div>
 
       {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}
-      <div className="mt-5">
+      <div className="mt-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className="flex items-baseline gap-2 font-serif text-[21px] leading-snug text-ink sm:text-[25px]">
+          <h2 className="flex items-baseline gap-2 font-serif text-[18px] leading-snug text-ink sm:text-[25px]">
             <span className="tnum text-[11px] tracking-[0.18em] text-forest">{category.index}</span>
             {category.title}
           </h2>
@@ -428,12 +426,12 @@ export default function ProductExplorer() {
       </div>
 
       {/* 지금 품목·필터 기준 1위 요약 3종 — 목록과 같은 계산을 쓴다 */}
-      <div className="mt-4">
+      <div className="mt-3">
         <WinnerSummary category={category} />
       </div>
 
       {/* 순위 기준 + 필터 */}
-      <div className="mt-4 rounded-xl border border-line bg-paper-card px-3 py-2.5 sm:px-4">
+      <div className="mt-3 rounded-xl border border-line bg-paper-card px-3 py-2 sm:px-4 sm:py-2.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
           <span className="mr-1 text-[10.5px] font-medium tracking-[0.18em] text-forest">순위 기준</span>
           {rankModes.map((item) => {
@@ -484,7 +482,7 @@ export default function ProductExplorer() {
       </div>
 
       {/* 컴팩트 순위표 */}
-      <div className="mt-3 flex flex-col gap-1.5">
+      <div className="mt-2 flex flex-col gap-1.5">
         {ranked.map((entry, index) => (
           <ProductRow
             key={entry.product.id}

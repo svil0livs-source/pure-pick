@@ -38,7 +38,7 @@ function sameWinnerNote(winners: Winners): string | null {
 function Value({ category, mode, entry }: { category: Category; mode: RankModeId; entry: ScoredProduct }) {
   const { value, unit } = winnerValue(category, mode, entry);
   return (
-    <span className="tnum whitespace-nowrap font-serif text-[21px] leading-none">
+    <span className="tnum whitespace-nowrap font-serif text-[17px] leading-none sm:text-[21px]">
       {value}
       <span className="ml-1 font-sans text-[10.5px] font-normal opacity-70">{unit}</span>
     </span>
@@ -183,15 +183,15 @@ export function WinnerSummary({ category }: { category: Category }) {
   if (!winners) return null;
 
   return (
-    <div className="rounded-2xl border border-line bg-paper-card px-5 py-5 sm:px-6">
+    <div className="rounded-2xl border border-line bg-paper-card px-4 py-3.5 sm:px-6 sm:py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-[11px] font-medium tracking-[0.22em] text-forest">이 품목의 1위</p>
-        <p className="text-[11px] text-ink-faint">
+        <p className="hidden text-[11px] text-ink-faint sm:block">
           {scopeLabel(category, filter)} · 주의 상품 제외 · 누르면 그 기준으로 정렬
         </p>
       </div>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
+      <div className="mt-2.5 grid grid-cols-1 gap-1 sm:mt-4 sm:grid-cols-3 sm:gap-2">
         {rankModes.map((item) => {
           const entry = winners[item.id];
           const selected = mode === item.id;
@@ -202,22 +202,22 @@ export function WinnerSummary({ category }: { category: Category }) {
               aria-pressed={selected}
               onClick={() => setMode(item.id)}
               className={[
-                "rounded-xl border px-4 py-3 text-left transition-colors",
+                "flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl border px-3 py-1.5 text-left transition-colors sm:block sm:px-4 sm:py-3",
                 selected
                   ? "border-forest bg-mint/60"
                   : "border-line bg-paper hover:border-forest/50",
               ].join(" ")}
             >
-              <span className="text-[10px] tracking-[0.16em] text-ink-faint">
+              <span className="w-[70px] shrink-0 text-[9px] leading-tight tracking-[0.12em] text-ink-faint sm:block sm:w-auto sm:text-[10px] sm:tracking-[0.16em]">
                 {WINNER_LABEL[item.id]}
               </span>
-              <span className="mt-1 block truncate font-serif text-[15px] text-ink">
-                {entry.product.name}
-              </span>
-              <span className="mt-1.5 flex items-baseline gap-1">
+              <span className="ml-auto shrink-0 sm:ml-0 sm:mt-1.5 sm:block">
                 <Value category={category} mode={item.id} entry={entry} />
               </span>
-              <span className="mt-0.5 block text-[10.5px] text-ink-faint">{entry.product.maker}</span>
+              <span className="order-last w-full min-w-0 truncate font-serif text-[13px] text-ink sm:order-none sm:mt-1 sm:block sm:text-[15px]">
+                {entry.product.name}
+              </span>
+              <span className="hidden text-[10px] text-ink-faint sm:block">{entry.product.maker}</span>
             </button>
           );
         })}

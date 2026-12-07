@@ -38,16 +38,16 @@ export default function Hero() {
         className="pointer-events-none absolute -top-48 right-[-12%] h-[420px] w-[420px] rounded-full bg-mint/60 blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-6xl px-5 pt-6 pb-6 sm:px-8 sm:pt-8">
+      <div className="relative mx-auto max-w-6xl px-5 pt-4 pb-5 sm:px-8 sm:pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="text-[10px] tracking-[0.3em] text-ink-faint">성분·함량·가격 비교 플랫폼</p>
-          <p className="tnum text-[10.5px] text-ink-faint">
+          <p className="tnum hidden text-[10.5px] text-ink-faint sm:block">
             상품 {numbers.compared}종 · 품목 {numbers.items}개 · 품목 내 단가 차이 최대{" "}
             {numbers.ratio.toFixed(1)}배
           </p>
         </div>
 
-        <h1 className="mt-2.5 font-serif text-[2rem] leading-[1.14] tracking-[-0.02em] text-ink sm:text-[2.6rem]">
+        <h1 className="mt-2 font-serif text-[1.65rem] leading-[1.14] tracking-[-0.02em] text-ink sm:mt-2.5 sm:text-[2.6rem]">
           무조건 싼 제품은{" "}
           <span className="relative inline-block text-forest">
             NO!
@@ -68,12 +68,12 @@ export default function Hero() {
           </span>
         </h1>
 
-        <p className="mt-2.5 max-w-xl break-keep text-[13px] leading-[1.7] text-ink-soft sm:text-[14.5px]">
+        <p className="mt-2 max-w-xl break-keep text-[12.5px] leading-[1.65] text-ink-soft sm:mt-2.5 sm:text-[14.5px]">
           {SLOGAN_SUB}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] font-medium text-forest">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3">
+          <span className="hidden items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] font-medium text-forest sm:inline-flex">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
             {SLOGAN_AXES.join(" · ")}
           </span>
