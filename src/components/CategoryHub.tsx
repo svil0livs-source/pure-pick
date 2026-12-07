@@ -89,7 +89,7 @@ export default function CategoryHub() {
                                 {item.detail}
                               </span>
                             </span>
-                            <span className="shrink-0 text-[11px]">
+                            <span className="shrink-0 whitespace-nowrap text-[11px]">
                               {selected ? "보는 중" : "바로 비교"}
                               <span aria-hidden="true"> →</span>
                             </span>
@@ -108,7 +108,7 @@ export default function CategoryHub() {
                             {item.detail}
                           </span>
                         </span>
-                        <span className="shrink-0 rounded-full border border-line px-2 py-[2px] text-[9.5px] tracking-wide">
+                        <span className="shrink-0 whitespace-nowrap rounded-full border border-line px-2 py-[2px] text-[9.5px] tracking-wide">
                           준비 중
                         </span>
                       </li>

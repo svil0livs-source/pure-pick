@@ -43,7 +43,7 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "100% 아스코르빈산 분말 · 10g당 비교",
         status: "ready",
       },
-      { name: "콜라겐", detail: "저분자 콜라겐 펩타이드 · 준비 중", status: "soon" },
+      { name: "콜라겐", detail: "저분자 콜라겐 펩타이드", status: "soon" },
     ],
   },
   {
@@ -59,7 +59,7 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "무정제수 수딩젤 · 100ml당 비교",
         status: "ready",
       },
-      { name: "선크림", detail: "무기자차·유기자차 자외선 차단 성분 · 준비 중", status: "soon" },
+      { name: "선크림", detail: "무기자차·유기자차 자외선 차단 성분", status: "soon" },
     ],
   },
   {
@@ -69,8 +69,8 @@ export const catalogGroups: CatalogGroup[] = [
     kicker: "Household",
     description: "묶음·리필 구성이 단가를 바꿉니다. 실제로 사는 구성으로 계산합니다.",
     items: [
-      { name: "세제", detail: "세탁세제·주방세제 · 준비 중", status: "soon" },
-      { name: "샴푸", detail: "계면활성제 성분 · 준비 중", status: "soon" },
+      { name: "세제", detail: "세탁세제·주방세제", status: "soon" },
+      { name: "샴푸", detail: "계면활성제 성분", status: "soon" },
     ],
   },
   {
@@ -80,8 +80,8 @@ export const catalogGroups: CatalogGroup[] = [
     kicker: "Food",
     description: "원재료 함량과 100g당 가격을 함께 올립니다.",
     items: [
-      { name: "오트밀", detail: "귀리 함량 · 100g당 비교 · 준비 중", status: "soon" },
-      { name: "감미료", detail: "알룰로오스·스테비아 · 준비 중", status: "soon" },
+      { name: "오트밀", detail: "귀리 함량 · 100g당 비교", status: "soon" },
+      { name: "감미료", detail: "알룰로오스·스테비아", status: "soon" },
     ],
   },
 ];
