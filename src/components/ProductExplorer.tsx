@@ -50,7 +50,10 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
     return `${category.content.label}이 높은 순, 같으면 단가가 낮은 순입니다. 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
-    return `${category.content.short} ${category.basis}${measureUnit(category.unit)}당 가격이 낮은 순입니다. 표기 함량 기준이라, 전성분 1번이 정제수인 제품은 카드에 함께 적었습니다.`;
+    const base = `${category.content.short} ${category.basis}${measureUnit(category.unit)}당 가격이 낮은 순입니다.`;
+    return category.id === "aloe"
+      ? `${base} 표기 함량 기준이라, 전성분 1번이 정제수인 제품은 카드에 함께 적었습니다.`
+      : `${base}함량이 100%라 단위당 가격과 같은 값입니다.`;
   }
   return filterNote(category, filter);
 }
