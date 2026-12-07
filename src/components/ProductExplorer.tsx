@@ -4,17 +4,19 @@ import {
   AFFILIATE_DISCLOSURE,
   activePriceFormula,
   activePriceLabel,
+  activeShort,
   categories,
   evaluate,
+  formatAmount,
   formatWon,
-  measureUnit,
+  offerUnit,
+  offerUnitLabel,
   primaryOffer,
   products,
   rankModes,
   rankProducts,
   sellingPriceFormula,
   sellingPriceLabel,
-  unitPrice,
   type Category,
   type Product,
   type RankModeId,
@@ -23,38 +25,22 @@ import {
 import { useSelection } from "./CategorySelection";
 import { WinnerSummary } from "./WinnerCard";
 
-const IF_CHEAPER =
-  "정제수 기반 제품까지 모두 올렸습니다. 판매 단가는 묶음 구성이 낮추지만, 전성분을 먼저 보면 ‘정제수 0%’ 목록의 1위가 답입니다.";
-
 const TOP_LABEL: Record<RankModeId, string> = {
   price: "최저가 1위",
   content: "고함량 1위",
   value: "진짜가성비 1위",
 };
 
-function filterNote(category: Category, filter: string) {
-  if (category.id === "vitamin-c") {
-    return filter === "powder"
-      ? "분말 타입만 남기고 판매 단가(10g당)가 낮은 순서로 정렬했습니다."
-      : "스틱 개별포장까지 포함해 판매 단가(10g당)가 낮은 순서로 정렬했습니다.";
-  }
-  if (filter === "water-free") return "정제수 0% 제품만 판매 단가(100ml당)가 낮은 순서로 정렬했습니다.";
-  if (filter === "clean") return "무향료·무에탄올을 모두 만족하는 제품만 남겼습니다.";
-  return IF_CHEAPER;
-}
-
-/** 순위 기준이 바뀌면 아래 설명도 바뀐다 */
+/** 정렬 설명 — 품목마다 필터·기준의 의미가 달라 카테고리 데이터에서 가져온다 */
 function bottomNote(category: Category, filter: string, mode: RankModeId) {
   if (mode === "content") {
-    return `${category.content.label}이 높은 순, 같으면 판매 단가가 낮은 순입니다. 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
+    return `${category.content.label}이(가) 높은 순, 같으면 판매 단가가 낮은 순입니다. 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
-    const base = `유효성분 기준 단가(${category.content.short} ${category.basis}${measureUnit(category.unit)}당)가 낮은 순입니다.`;
-    return category.id === "aloe"
-      ? `${base} 표기 숫자가 아니라 실제 배합 함량으로 나눴습니다. 전성분 1번이 정제수인 제품은 카드에 배합 비율을 함께 적었습니다.`
-      : `${base} 함량이 모두 100%라 판매 단가와 같은 값입니다.`;
+    const base = `${activePriceLabel(category)}가 낮은 순입니다.`;
+    return category.valueNote ? `${base} ${category.valueNote}` : base;
   }
-  return filterNote(category, filter);
+  return category.filterNotes[filter] ?? category.filterNotes.all;
 }
 
 function RankBadge({ rank, topLabel }: { rank: number | null; topLabel: string }) {
@@ -85,7 +71,7 @@ function MetricTable({
   product: Product;
   entry: ScoredProduct;
 }) {
-  const sameValue = entry.unit === entry.activeUnit;
+  const sameValue = entry.unit === entry.activeUnit && entry.activeUnit > 0;
 
   return (
     <dl className="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
@@ -101,15 +87,30 @@ function MetricTable({
       </div>
       <div className="bg-paper-card px-4 py-3">
         <dt className="text-[10.5px] leading-tight text-forest">{activePriceLabel(category)}</dt>
-        <dd className="tnum mt-1.5 font-serif text-[19px] leading-none text-forest">
-          {formatWon(entry.activeUnit)}
-          <span className="ml-0.5 font-sans text-[11px] text-forest/70">원</span>
-        </dd>
-        <p className="mt-1.5 text-[9.5px] leading-tight text-ink-faint">
-          {sameValue
-            ? `${category.content.short} ${product.active.percent}% — 판매 단가와 같습니다`
-            : activePriceFormula(category, product)}
-        </p>
+        {entry.activeUnit > 0 ? (
+          <>
+            <dd className="tnum mt-1.5 font-serif text-[19px] leading-none text-forest">
+              {formatWon(entry.activeUnit)}
+              <span className="ml-0.5 font-sans text-[11px] text-forest/70">원</span>
+            </dd>
+            <p className="mt-1.5 text-[9.5px] leading-tight text-ink-faint">
+              {sameValue
+                ? `${category.content.short} ${formatAmount(product.active.contentValue)}${product.active.contentUnit} — 판매 단가와 같습니다`
+                : activePriceFormula(category, product)}
+            </p>
+          </>
+        ) : (
+          <>
+            <dd className="mt-1.5 font-serif text-[14px] leading-snug text-clay">
+              {product.active.priceNote ?? "산출 불가"}
+            </dd>
+            <p className="mt-1.5 text-[9.5px] leading-tight text-ink-faint">
+              {product.active.activeTotal > 0
+                ? "이 배합으로 나눈 단가는 의미가 없어 숫자를 표시하지 않았습니다"
+                : "순수 유효성분량을 확인할 수 없어 나누지 않았습니다"}
+            </p>
+          </>
+        )}
       </div>
     </dl>
   );
@@ -129,24 +130,32 @@ function ProductRow({
   const isCaution = product.tone === "caution";
   const top = rank === 1;
   const scored = evaluate(product, category);
+  const hasActiveValue = scored.activeUnit > 0;
 
   const bigNumber =
     mode === "content"
-      ? String(product.active.percent)
-      : formatWon(mode === "value" ? scored.activeUnit : scored.unit);
-  const bigSuffix = mode === "content" ? "%" : "원";
+      ? product.active.contentValue > 0
+        ? formatAmount(product.active.contentValue)
+        : "—"
+      : mode === "value"
+        ? hasActiveValue
+          ? formatWon(scored.activeUnit)
+          : "—"
+        : formatWon(scored.unit);
+  const bigSuffix =
+    mode === "content"
+      ? product.active.contentValue > 0
+        ? product.active.contentUnit
+        : ""
+      : mode === "value" && !hasActiveValue
+        ? ""
+        : "원";
   const bigLabel =
     mode === "content"
       ? category.content.label
       : mode === "value"
-        ? `유효성분 기준 단가 · ${category.content.short} ${category.basis}${measureUnit(category.unit)}당`
-        : `판매 단가 · ${category.unitLabel}`;
-  const subLine =
-    mode === "content"
-      ? product.active.claimedPercent
-        ? `표기 ${product.active.claimedPercent}% · 배합 ${product.active.percent}%`
-        : `표기 함량 ${product.active.percent}%`
-      : null;
+        ? `유효성분 기준 단가 · ${activeShort(category)} ${category.activeBasis.label}`
+        : sellingPriceLabel(category);
 
   return (
     <article
@@ -214,7 +223,7 @@ function ProductRow({
               <span className="text-[9.5px] tracking-wide text-ink-faint">구성</span>
               <span className="text-right text-[9.5px] tracking-wide text-ink-faint">판매가</span>
               <span className="tnum col-span-2 text-right text-[9.5px] tracking-wide text-ink-faint sm:col-span-1">
-                {sellingPriceLabel(category)}
+                {offerUnitLabel(category)}
               </span>
             </div>
             <ul>
@@ -228,7 +237,9 @@ function ProductRow({
                     {formatWon(offer.price)}원
                   </span>
                   <span className="tnum col-span-2 text-right text-[11px] text-ink-faint sm:col-span-1">
-                    {formatWon(unitPrice(offer.price, offer.size, category.basis))}원
+                    {offerUnit(offer, product, category) > 0
+                      ? `${formatWon(offerUnit(offer, product, category))}원`
+                      : "—"}
                   </span>
                 </li>
               ))}
@@ -251,9 +262,6 @@ function ProductRow({
               <span className="ml-1 font-sans text-[12px] text-forest/70">{bigSuffix}</span>
             </div>
             <p className="mt-2 text-[10px] leading-tight tracking-wide text-ink-faint">{bigLabel}</p>
-            {subLine && (
-              <p className="tnum mt-1 text-[10px] leading-tight text-ink-faint">{subLine}</p>
-            )}
             {product.active.claimNote && (
               <p className="mt-1 text-[9.5px] leading-tight text-clay">{product.active.claimNote}</p>
             )}
@@ -355,7 +363,7 @@ export default function ProductExplorer() {
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
         <div>
           <p className="text-[11px] tracking-[0.22em] text-forest">
-            {category.kicker.toUpperCase()} · {category.unitLabel} 기준
+            {category.kicker.toUpperCase()} · {category.selling.label} 기준
           </p>
           <h3 className="mt-3 font-serif text-[24px] leading-snug text-ink sm:text-[28px]">
             {category.title}
@@ -445,13 +453,13 @@ export default function ProductExplorer() {
           <p>
             <span className="text-ink-soft">{sellingPriceLabel(category)}</span>
             <br />
-            판매가 ÷ 총 용량 × {category.basis}
-            {measureUnit(category.unit)} — 병에 든 양 전체 기준
+            {sellingPriceFormula(category)} — 병에 든 양 전체 기준
           </p>
           <p>
             <span className="text-ink-soft">{activePriceLabel(category)}</span>
             <br />
-            판매 단가 ÷ {category.content.short} 배합 함량 — 그 성분만 같은 양으로 샀을 때
+            판매가 ÷ 순수 유효성분 총량 × {category.activeBasis.basis}
+            {category.activeBasis.measure} — 그 성분만 같은 양으로 샀을 때
           </p>
         </div>
 
@@ -532,7 +540,7 @@ export default function ProductExplorer() {
             onClick={() => setFilter(active, "all")}
             className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-card px-5 py-2.5 text-[12.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
           >
-            {active === "aloe" ? "정제수 포함 제품까지" : "스틱 포장까지"} {hidden}종 더 비교하기
+            {category.expandLabel} {hidden}종 더 비교하기
             <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3" fill="none">
               <path
                 d="M3 8h10M9 4l4 4-4 4"

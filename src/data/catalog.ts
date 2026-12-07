@@ -35,12 +35,24 @@ export const catalogGroups: CatalogGroup[] = [
     index: "01",
     title: "건강·영양",
     kicker: "Health",
-    description: "같은 성분이라도 함량과 원료 단위가 다릅니다. 유효성분 10g당으로 환산합니다.",
+    description: "같은 성분이라도 표기 숫자와 실제 함량이 다릅니다. 유효성분 기준으로 환산해 비교합니다.",
     items: [
       {
         name: "비타민C",
         categoryId: "vitamin-c",
         detail: "100% 아스코르빈산 분말 · 10g당 비교",
+        status: "ready",
+      },
+      {
+        name: "NMN",
+        categoryId: "nmn",
+        detail: "캡슐·정 vs 가루 · 1일 NMN mg · 100mg당 비교",
+        status: "ready",
+      },
+      {
+        name: "크레아틴",
+        categoryId: "creatine",
+        detail: "모노하이드레이트·크레아퓨어 · 순수 크레아틴 10g당 비교",
         status: "ready",
       },
       { name: "콜라겐", detail: "저분자 콜라겐 펩타이드", status: "soon" },

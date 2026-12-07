@@ -4,6 +4,7 @@ import CategoryHub from "@/components/CategoryHub";
 import { CategorySelectionProvider } from "@/components/CategorySelection";
 import Hero from "@/components/Hero";
 import Method from "@/components/Method";
+import PartnerBanner from "@/components/PartnerBanner";
 import ProductExplorer from "@/components/ProductExplorer";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -53,6 +54,8 @@ export default function Home() {
       </p>
 
       <SiteHeader />
+
+      <PartnerBanner />
 
       <CategorySelectionProvider>
         <main>

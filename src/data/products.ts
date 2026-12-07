@@ -5,6 +5,12 @@
  * - 상품의 구매 링크를 바꾸려면 각 상품의 `buyUrl`만 수정하세요.
  * - 품목을 추가하려면 `products` 배열에 같은 모양의 객체를 하나 더 넣으면 됩니다.
  * - `offers`는 같은 상품의 다른 구성(본품·리필·묶음)입니다. 첫 번째 구성이 대표 가격이 됩니다.
+ *
+ * 단가 기준은 품목마다 다릅니다.
+ * - 판매 단가(`selling`): 병에 든 양 전체를 기준량으로 나눈 값. NMN처럼 병마다 총 함량이
+ *   크게 달라 단가로 줄 세우기 어려운 품목은 `divisor: "pack"`으로 한 통 가격을 그대로 씁니다.
+ * - 유효성분 단가(`activeBasis`): 순수 유효성분만 같은 양으로 샀을 때의 값.
+ *   알로에·비타민C는 배합 %, 크레아틴은 모노하이드레이트 무게의 87.9%, NMN은 총 NMN mg으로 계산합니다.
  */
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
@@ -16,14 +22,14 @@ export const AFFILIATE_DISCLOSURE =
 
 export type UnitKind = "volume" | "weight";
 
-export type CategoryId = "aloe" | "vitamin-c";
+export type CategoryId = "aloe" | "vitamin-c" | "nmn" | "creatine";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
   label: string;
   /** 판매가(원) */
   price: number;
-  /** 총 용량 — ml 또는 g */
+  /** 총 용량 — ml, g 또는 총 유효성분량(NMN은 총 NMN g) */
   size: number;
   /** 이 구성이 대표 가격인지 */
   primary?: boolean;
@@ -31,12 +37,19 @@ export interface Offer {
 
 export interface ActiveContent {
   /**
-   * 순위·유효성분 단가 계산에 쓰는 함량(%) — 실제 배합 비율 기준.
-   * 표기 숫자와 배합 비율이 다르면 `claimedPercent`에 표기 숫자를 따로 적는다.
+   * 고함량 순위에 쓰는 값.
+   * 알로에·비타민C·크레아틴은 배합 함량(%), NMN은 1일 NMN(mg).
    */
-  percent: number;
-  /** 제품이 내세우는 표기 숫자(%). 실제 배합 비율과 다를 때만 적는다 */
-  claimedPercent?: number;
+  contentValue: number;
+  /** 고함량 값의 단위 */
+  contentUnit: "%" | "mg";
+  /**
+   * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
+   * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
+   */
+  activeTotal: number;
+  /** 유효성분 단가를 숫자로 표시하지 않을 때 그 자리에 적는 문구 (예: "원료 환산형 (실배합 0.5%)") */
+  priceNote?: string;
   /** 표기 방식 한 줄 요약 (예: "배합 0.5% · 원료 환산 표기 100%") */
   claimNote?: string;
   /** 함량 표기의 근거 */
@@ -63,16 +76,16 @@ export interface Product {
     ethanolFree?: boolean;
   };
   offers: Offer[];
-  /** 유효성분 표기 — 품목마다 기준 성분이 다르다 (알로에 젤 / 비타민C 분말) */
+  /** 유효성분 표기 — 품목마다 기준 성분이 다르다 (알로에 젤 / 비타민C / NMN / 크레아틴) */
   active: ActiveContent;
   /** 한 줄 설명 */
   note: string;
-  /** 경고가 필요한 상품의 별도 안내 */
+  /** 카드에 함께 보이는 추가 안내 (주의 상품 근거 등) */
   caution?: string;
   /** 필터용 태그 */
   tags: string[];
   buyUrl: string;
-  /** 카드 강조 스타일 */
+  /** 참고 카드로만 보여 주는 상품 */
   tone?: "caution";
 }
 
@@ -84,9 +97,25 @@ export interface Category {
   /** 탭·요약 카드에 쓰는 짧은 품목명 (예: 알로에) */
   shortTitle: string;
   unit: UnitKind;
-  /** 단가를 계산하는 기준량 (100ml / 10g) */
-  basis: number;
-  unitLabel: string;
+  /** 판매 단가 기준 */
+  selling: {
+    /** 기준량 (100ml / 10g / 한 통이면 1) */
+    basis: number;
+    /** 표시 단위 (ml / g / 통) */
+    measure: string;
+    /** 총 용량으로 나눌지, 한 통 가격을 그대로 쓸지 */
+    divisor: "size" | "pack";
+    /** 표시 문구 (예: "10g당") */
+    label: string;
+  };
+  /** 유효성분 단가 기준 */
+  activeBasis: {
+    basis: number;
+    measure: string;
+    label: string;
+    /** 단가 기준 성분 이름 — 고함량 기준과 다를 때만 적는다 (크레아틴: 순수 크레아틴) */
+    short?: string;
+  };
   /** 품목별 유효성분 기준 — 고함량·진짜가성비 순위에 쓴다 */
   content: {
     label: string;
@@ -98,6 +127,12 @@ export interface Category {
   banner: { title: string; body: string; tone: "warn" | "info" };
   filters: { id: string; label: string }[];
   defaultFilter: string;
+  /** 필터별 정렬 설명 */
+  filterNotes: Record<string, string>;
+  /** 진짜가성비 정렬 설명에 덧붙이는 문장 */
+  valueNote?: string;
+  /** 필터를 풀 때 버튼 문구 (예: "정제수 포함 제품까지") */
+  expandLabel: string;
 }
 
 export const categories: Category[] = [
@@ -108,8 +143,8 @@ export const categories: Category[] = [
     title: "무정제수 알로에 수딩젤",
     shortTitle: "알로에",
     unit: "volume",
-    basis: 100,
-    unitLabel: "100ml당",
+    selling: { basis: 100, measure: "ml", divisor: "size", label: "100ml당" },
+    activeBasis: { basis: 100, measure: "ml", label: "100ml당" },
     content: {
       label: "알로에 배합 함량",
       short: "알로에",
@@ -128,6 +163,14 @@ export const categories: Category[] = [
       { id: "all", label: "전체 비교" },
     ],
     defaultFilter: "water-free",
+    filterNotes: {
+      "water-free": "정제수 0% 제품만 판매 단가(100ml당)가 낮은 순서로 정렬했습니다.",
+      clean: "무향료·무에탄올을 모두 만족하는 제품만 남겼습니다.",
+      all: "정제수 기반 제품까지 모두 올렸습니다. 판매 단가는 묶음 구성이 낮추지만, 전성분을 먼저 보면 ‘정제수 0%’ 목록의 1위가 답입니다.",
+    },
+    valueNote:
+      "표기 숫자가 아니라 실제 배합 함량으로 나눴습니다. 전성분 1번이 정제수인 제품은 카드에 배합 비율을 함께 적었습니다.",
+    expandLabel: "정제수 포함 제품까지",
   },
   {
     id: "vitamin-c",
@@ -136,8 +179,8 @@ export const categories: Category[] = [
     title: "100% 순수 비타민C 분말",
     shortTitle: "비타민C",
     unit: "weight",
-    basis: 10,
-    unitLabel: "10g당",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당" },
     content: {
       label: "아스코르빈산 함량",
       short: "아스코르빈산",
@@ -155,10 +198,105 @@ export const categories: Category[] = [
       { id: "all", label: "스틱 포함" },
     ],
     defaultFilter: "all",
+    filterNotes: {
+      powder: "분말 타입만 남기고 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
+      all: "스틱 개별포장까지 포함해 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
+    },
+    valueNote: "함량이 모두 100%라 판매 단가와 같은 값입니다.",
+    expandLabel: "스틱 포장까지",
+  },
+  {
+    id: "nmn",
+    index: "03",
+    kicker: "캡슐 · 가루",
+    title: "NMN 캡슐·정 vs 가루",
+    shortTitle: "NMN",
+    unit: "weight",
+    // 병마다 총 NMN이 7.5g~100g까지 달라 단가로 줄 세우기보다 한 통 가격을 먼저 보여 준다
+    selling: { basis: 1, measure: "통", divisor: "pack", label: "한 통" },
+    activeBasis: { basis: 100, measure: "mg", label: "100mg당" },
+    content: {
+      label: "1일 NMN 함량",
+      short: "NMN",
+      note: "앞면 큰 숫자는 NMN이 아닌 경우가 많습니다. 2캡슐 합계이거나, NMN+부원료 합계이거나, 정제 총중량입니다. 그래서 1일 NMN mg과 총 NMN g으로 다시 계산했습니다.",
+    },
+    intro:
+      "NMN은 국내 건강기능식품 기능성 원료로 승인되지 않아 대부분 일반식품으로 팝니다. 같은 원료라도 가루가 캡슐보다 2배 안팎 싸고, 앞면 숫자와 실제 NMN은 다를 수 있습니다.",
+    banner: {
+      title: "앞면 숫자가 아니라 1일 NMN mg입니다",
+      body: "‘500mg’이 2캡슐 합계이거나, ‘1,000mg’이 정제 총중량인 경우가 많습니다. 라벨의 앞면 숫자가 아니라 1일 NMN mg과 총 NMN g을 확인하세요. 국내에서는 대부분 일반식품으로 판매됩니다.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "capsule", label: "알약·캡슐" },
+      { id: "powder", label: "가루·파우더" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "캡슐·정과 가루를 함께 올리고 한 통 판매가가 낮은 순서로 정렬했습니다. 100mg당 단가와 1일 NMN은 카드에 따로 적었습니다.",
+      capsule: "캡슐·정만 남기고 한 통 판매가가 낮은 순서로 정렬했습니다.",
+      powder: "가루·파우더만 남기고 한 통 판매가가 낮은 순서로 정렬했습니다.",
+    },
+    valueNote:
+      "총 NMN mg으로 나눈 100mg당 단가입니다. 같은 원료라면 가루가 캡슐보다 2배 안팎 쌉니다.",
+    expandLabel: "캡슐·가루 전체",
+  },
+  {
+    id: "creatine",
+    index: "04",
+    kicker: "알약 · 가루",
+    title: "크레아틴 모노하이드레이트",
+    shortTitle: "크레아틴",
+    unit: "weight",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 크레아틴" },
+    content: {
+      label: "모노하이드레이트 배합 함량",
+      short: "모노하이드레이트",
+      note: "모든 제품의 모노하이드레이트는 무게의 87.9%가 크레아틴이고 나머지는 결정수입니다. 100% 모노 제품끼리는 함량으로 갈리지 않아, 원료 인증(크레아퓨어)은 필터와 배지로 따로 표시했습니다.",
+    },
+    intro:
+      "라벨의 ‘크레아틴 100%’는 크레아틴 분자가 100%라는 뜻이 아니라 모노하이드레이트가 유일한 원료라는 뜻입니다. 순수 크레아틴(모노 무게의 87.9%)으로 다시 계산해 알약과 가루를 같은 저울에 올렸습니다.",
+    banner: {
+      title: "‘크레아틴 100%’와 ‘99.9% 고순도’는 다른 말입니다",
+      body: "라벨의 ‘크레아틴 100%’는 모노하이드레이트가 유일 원료라는 뜻이고, 크레아틴 분자는 그 무게의 87.9%입니다. ‘99.9% 고순도’도 원료 불순물 기준이지 독일 크레아퓨어 인증과는 다릅니다. 정제·캡슐은 총 중량과 주원료량이 다를 수 있습니다.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "pill", label: "알약·캡슐" },
+      { id: "powder", label: "가루·파우더" },
+      { id: "creapure", label: "크레아퓨어" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "알약과 가루를 같은 10g 저울에 올리고 판매 단가가 낮은 순서로 정렬했습니다.",
+      pill: "알약·캡슐만 남기고 10g당 판매 단가가 낮은 순서로 정렬했습니다.",
+      powder: "가루·파우더만 남기고 10g당 판매 단가가 낮은 순서로 정렬했습니다.",
+      creapure: "독일 AlzChem 크레아퓨어 원료 제품만 남겼습니다. 크레아퓨어 중에서는 헬시오리진스 600g이 가장 쌉니다.",
+    },
+    valueNote:
+      "부형제를 뺀 순수 크레아틴(모노 무게 × 87.9%) 기준입니다. 삼대오백 정제처럼 표기가 ‘100% 순수’여도 정제 중 모노가 62.5%인 제품은 순위가 내려갑니다. 하루 3g이면 잠백이 60원, 뉴트리코스트 알약 274원입니다.",
+    expandLabel: "알약·가루 전체",
   },
 ];
 
+/* 크레아틴 모노하이드레이트: 분자량 149.15 중 크레아틴 131.13 → 87.9% (Kreider et al., Nutrients 2022) */
+const CREATINE_RATIO = 0.879;
+/* 크레아퓨어 원료 공식 표기 기준(87.8%) */
+const CREAPURE_RATIO = 0.878;
+
+function creatinePure(monoGrams: number): number {
+  return Math.round(monoGrams * CREATINE_RATIO * 100) / 100;
+}
+
+function creapurePure(monoGrams: number): number {
+  return Math.round(monoGrams * CREAPURE_RATIO * 100) / 100;
+}
+
 export const products: Product[] = [
+  /* ── 알로에 ─────────────────────────────────────────────── */
   {
     id: "aromatica-aloe",
     category: "aloe",
@@ -166,14 +304,14 @@ export const products: Product[] = [
     maker: "아로마티카",
     claims: ["정제수 0%", "무향료", "무에탄올"],
     ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
-    active: { percent: 96, source: "브랜드 공식 전성분 — 알로에베라잎즙 96%" },
+    active: { contentValue: 96, contentUnit: "%", activeTotal: 960, source: "브랜드 공식 전성분 — 알로에베라잎즙 96%" },
     offers: [
       { label: "리필 500ml × 2개", price: 18500, size: 1000, primary: true },
       { label: "본품 500ml", price: 10700, size: 500 },
     ],
     note: "정제수 없이 만든 젤 타입. 리필 2개 구성이 단가를 가장 낮게 만듭니다.",
     tags: ["water-free", "clean"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://link.coupang.com/a/jhnSldX3IG",
   },
   {
     id: "sidmool-aloe-96",
@@ -182,7 +320,7 @@ export const products: Product[] = [
     maker: "시드물",
     claims: ["정제수 0%"],
     ingredients: { waterFree: true },
-    active: { percent: 96, source: "제품명 표기 — 알로에 베라 96" },
+    active: { contentValue: 96, contentUnit: "%", activeTotal: 115.2, source: "제품명 표기 — 알로에 베라 96" },
     offers: [{ label: "120ml", price: 9600, size: 120, primary: true }],
     note: "소용량이라 단가는 높지만, 구성이 단순한 편이라 민감한 피부에 먼저 검토할 만합니다.",
     tags: ["water-free"],
@@ -195,11 +333,11 @@ export const products: Product[] = [
     maker: "브링그린",
     claims: ["99% 표기", "정제수 포함"],
     ingredients: { waterFree: false, waterFirst: true },
-    active: { percent: 99, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
+    active: { contentValue: 99, contentUnit: "%", activeTotal: 297, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
     offers: [{ label: "300ml", price: 5400, size: 300, primary: true }],
     note: "가장 흔한 구성. 99%는 알로에 함량 표기이고, 베이스는 정제수입니다.",
     tags: ["with-water"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://link.coupang.com/a/jhn0Iy99zM",
   },
   {
     id: "bringgreen-97",
@@ -208,11 +346,11 @@ export const products: Product[] = [
     maker: "브링그린",
     claims: ["97% 표기", "정제수 포함"],
     ingredients: { waterFree: false, waterFirst: true },
-    active: { percent: 97, source: "상품명 표기 — 알로에 97%", caveatShort: "전성분 1번 정제수" },
+    active: { contentValue: 97, contentUnit: "%", activeTotal: 582, source: "상품명 표기 — 알로에 97%", caveatShort: "전성분 1번 정제수" },
     offers: [{ label: "300ml × 2개", price: 8790, size: 600, primary: true }],
     note: "묶음 구성 덕에 전체 단가가 가장 낮습니다. 다만 정제수 기반이라 성분 기준을 두면 순위가 달라집니다.",
     tags: ["with-water"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://link.coupang.com/a/jhn2cqW7Cm",
   },
   {
     id: "holika-holika-99",
@@ -221,11 +359,11 @@ export const products: Product[] = [
     maker: "홀리카홀리카",
     claims: ["99% 표기", "정제수 포함"],
     ingredients: { waterFree: false, waterFirst: true },
-    active: { percent: 99, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
+    active: { contentValue: 99, contentUnit: "%", activeTotal: 742.5, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
     offers: [{ label: "250ml × 3개", price: 25600, size: 750, primary: true }],
     note: "3개 묶음이지만 낱개 단가가 높아, 같은 99% 제품 중에서는 가장 비쌉니다.",
     tags: ["with-water"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://link.coupang.com/a/jhnYemya3U",
   },
   {
     id: "lowcost-purity-100",
@@ -235,8 +373,11 @@ export const products: Product[] = [
     claims: ["순도 100% 표기", "정제수 1번 성분"],
     ingredients: { waterFree: false, waterFirst: true },
     active: {
-      percent: 0.5,
-      claimedPercent: 100,
+      contentValue: 0.5,
+      contentUnit: "%",
+      // 300ml × 0.5% = 1.5ml — 이 값으로 단가를 나누면 10만원대 숫자가 나와 의미가 없으므로 표시하지 않는다
+      activeTotal: 1.5,
+      priceNote: "원료 환산형 (실배합 0.5%)",
       claimNote: "원료 환산 표기 100% · 배합 0.5%",
       source: "상품명 ‘순도 100%’ — 200배 농축 분말 0.5% + 정제수 99.5% 배합",
       caveatShort: "배합 0.5% · 환산 표기 100%",
@@ -246,11 +387,13 @@ export const products: Product[] = [
     offers: [{ label: "300ml", price: 1640, size: 300, primary: true }],
     note: "100ml당 547원대로 가장 싸 보이지만, ‘순도 100%’는 200배 농축 분말 0.5%를 원료 기준으로 환산한 표기입니다.",
     caution:
-      "전성분 1번이 정제수입니다. 표기 100%는 원료 환산 값이고 실제 배합은 분말 0.5% + 정제수 99.5%라, 유효성분 기준 단가는 표기 숫자만큼 낮지 않습니다.",
+      "전성분 1번이 정제수입니다. 표기 100%는 원료 환산 값이고 실제 배합은 분말 0.5% + 정제수 99.5%입니다. 이 배합으로 ‘알로에 100ml당’ 가격을 억지로 나누면 10만원대 숫자가 나오지만 실제로 사는 알로에의 양을 뜻하지 않아, 유효성분 단가는 숫자 대신 ‘원료 환산형(실배합 0.5%)’으로 표시했습니다.",
     tags: ["with-water"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://link.coupang.com/a/jhn3r1kL24",
     tone: "caution",
   },
+
+  /* ── 비타민C ────────────────────────────────────────────── */
   {
     id: "koriwon-vitc",
     category: "vitamin-c",
@@ -258,7 +401,7 @@ export const products: Product[] = [
     maker: "코리원",
     claims: ["100% 아스코르빈산", "분말"],
     ingredients: { waterFree: true },
-    active: { percent: 100, source: "100% 아스코르빈산" },
+    active: { contentValue: 100, contentUnit: "%", activeTotal: 1000, source: "100% 아스코르빈산" },
     offers: [{ label: "1kg", price: 13400, size: 1000, primary: true }],
     note: "10g당 134원. 1kg 대용량이라 오래 쓰지만, 습기를 피해 밀폐 보관이 필요합니다.",
     tags: ["powder"],
@@ -271,7 +414,7 @@ export const products: Product[] = [
     maker: "나우푸드",
     claims: ["100% 아스코르빈산", "분말"],
     ingredients: { waterFree: true },
-    active: { percent: 100, source: "100% 아스코르빈산" },
+    active: { contentValue: 100, contentUnit: "%", activeTotal: 1361, source: "100% 아스코르빈산" },
     offers: [{ label: "1,361g", price: 53100, size: 1361, primary: true }],
     note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 390원으로 코리원의 세 배 수준입니다.",
     tags: ["powder"],
@@ -284,7 +427,7 @@ export const products: Product[] = [
     maker: "순수식품",
     claims: ["100% 아스코르빈산", "스틱 개별포장"],
     ingredients: { waterFree: true },
-    active: { percent: 100, source: "100% 아스코르빈산" },
+    active: { contentValue: 100, contentUnit: "%", activeTotal: 300, source: "100% 아스코르빈산" },
     offers: [{ label: "300g (스틱)", price: 15880, size: 300, primary: true }],
     note: "개별 포장이라 들고 다니기 편합니다. 그 편의가 10g당 529원에 포함된 셈입니다.",
     tags: ["stick"],
@@ -297,11 +440,401 @@ export const products: Product[] = [
     maker: "DSM",
     claims: ["100% 아스코르빈산", "영국산 원료"],
     ingredients: { waterFree: true },
-    active: { percent: 100, source: "100% 아스코르빈산" },
+    active: { contentValue: 100, contentUnit: "%", activeTotal: 500, source: "100% 아스코르빈산" },
     offers: [{ label: "500g", price: 30600, size: 500, primary: true }],
     note: "영국산 원료를 내세운 제품. 원료 이력을 중시하면 선택지가 되지만 단가는 가장 높습니다.",
     tags: ["powder"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://link.coupang.com/a/jhn9IO2d8C",
+  },
+
+  /* ── NMN 알약(캡슐·정) ─────────────────────────────────── */
+  {
+    id: "nutricost-nmn-capsule",
+    category: "nmn",
+    name: "NMN 500mg 60캡슐",
+    maker: "뉴트리코스트",
+    claims: ["캡슐", "총 NMN 15g", "30일분"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 500,
+      contentUnit: "mg",
+      activeTotal: 15000,
+      source: "라벨 — β-NMN 500mg/2캡슐 · GMP·3자 검사(순도 % 미표기)",
+      caveatShort: "500mg은 2캡슐 합계",
+    },
+    offers: [{ label: "250mg × 60캡슐 (총 NMN 15g)", price: 26700, size: 15, primary: true }],
+    note: "1일 2캡슐에 NMN 500mg. 60캡슐은 60일분이 아니라 30일분이고, 앞면 500mg도 2캡슐 합계입니다. 순도는 표기하지 않았습니다.",
+    tags: ["capsule"],
+    buyUrl: "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577",
+  },
+  {
+    id: "cgn-nmn-capsule",
+    category: "nmn",
+    name: "NMN 175mg 60베지캡슐",
+    maker: "캘리포니아골드뉴트리션",
+    claims: ["베지캡슐", "순도 98% 표기", "60일분"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 175,
+      contentUnit: "mg",
+      activeTotal: 10500,
+      source: "라벨 — β-NMN 175mg/캡슐 · GRAS 98% (효소 생산)",
+    },
+    offers: [{ label: "175mg × 60캡슐 (총 NMN 10.5g)", price: 21403, size: 10.5, primary: true }],
+    note: "캡슐 하나가 1일분(175mg)이라 한 통이 60일분입니다. 순도를 98%로 밝힌 몇 안 되는 제품이지만, 인체시험에서 쓰인 250mg/일보다는 낮은 용량입니다.",
+    tags: ["capsule"],
+    buyUrl: "https://kr.iherb.com/pr/california-gold-nutrition-nmn-175-mg-60-veggie-capsules/104104",
+  },
+  {
+    id: "prohealth-nmn-1000",
+    category: "nmn",
+    name: "NMN Pro 1000, 60캡슐",
+    maker: "프로헬스",
+    claims: ["캡슐", "Uthever 99%+", "총 NMN 30g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "mg",
+      activeTotal: 30000,
+      source: "라벨 — Uthever β-NMN 1,000mg/2캡슐 · 3자 검사·중금속 검사",
+    },
+    offers: [{ label: "500mg × 60캡슐 (총 NMN 30g)", price: 88263, size: 30, primary: true }],
+    note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(100mg당 114원)보다 2.6배 비쌉니다.",
+    tags: ["capsule"],
+    buyUrl: "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-1000-60-capsules-500-mg-per-capsule/114167",
+  },
+  {
+    id: "rokit-nmn-ptero",
+    category: "nmn",
+    name: "NMN 프테로스틸벤 60캡슐",
+    maker: "로킷아메리카",
+    claims: ["캡슐", "NMN 99.9% 원료", "프테로스틸벤 배합"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 250,
+      contentUnit: "mg",
+      activeTotal: 7500,
+      claimNote: "500mg = NMN 250 + 프테로 250",
+      source: "라벨 — NMN 250mg + 프테로스틸벤 250mg/2캡슐 · NMN 원료 99.9%(KOPTRI)",
+      caveatShort: "앞면 500mg은 합계",
+    },
+    offers: [{ label: "250mg × 60캡슐 (총 NMN 7.5g)", price: 53640, size: 7.5, primary: true }],
+    note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 100mg당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다.",
+    tags: ["capsule"],
+    buyUrl: "https://www.coupang.com/vp/products/7830558357",
+  },
+  {
+    id: "denps-nmn-250",
+    category: "nmn",
+    name: "엔엠엔 NMN 250, 700mg × 60정",
+    maker: "덴프스",
+    claims: ["정제", "총 NMN 7.5g", "브로콜리농축분말"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 250,
+      contentUnit: "mg",
+      activeTotal: 7500,
+      source: "라벨 — 1일 2정(1,400mg)에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기",
+      caveatShort: "700mg은 정제 총중량",
+    },
+    offers: [{ label: "700mg × 60정 (총 NMN 7.5g)", price: 33970, size: 7.5, primary: true }],
+    note: "정제 700mg은 총중량이고 NMN은 2정에 250mg입니다. 첫 원재료가 브로콜리농축분말 35.72%이고 식품유형은 과채가공품입니다.",
+    tags: ["capsule"],
+    buyUrl: "https://www.costco.co.kr/HealthSupplement/Other-Health-Supplement/Other-Health-Supplements/Denps-NMN-250-700mg-x-60-ea/p/680575",
+  },
+
+  /* ── NMN 가루(파우더) ──────────────────────────────────── */
+  {
+    id: "neurogan-nmn-powder",
+    category: "nmn",
+    name: "NMN 파우더 60g",
+    maker: "뉴로간헬스",
+    claims: ["가루", "99.9% 순도", "60일분"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "mg",
+      activeTotal: 60000,
+      source: "라벨 — 99.9% 순수 NMN 분말, 2스쿱(1g)에 1,000mg · 미국 cGMP",
+    },
+    offers: [{ label: "60g (1g × 60회)", price: 44576, size: 60, primary: true }],
+    note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 한 통이 1g/일 기준 60일분이고, 조사한 제품 중 100mg당 단가가 가장 낮습니다.",
+    tags: ["powder"],
+    buyUrl: "https://kr.iherb.com/pr/neurogan-health-nmn-powder-2-1-oz-60-g/160750",
+  },
+  {
+    id: "cgn-nmn-powder",
+    category: "nmn",
+    name: "NMN 파우더 90g",
+    maker: "캘리포니아골드뉴트리션",
+    claims: ["가루", "순도 98% 표기", "300회분"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 300,
+      contentUnit: "mg",
+      activeTotal: 90000,
+      source: "라벨 — 1스쿱 0.3g에 NMN 300mg · GRAS 98% (효소 생산)",
+    },
+    offers: [{ label: "90g (0.3g × 300회)", price: 96199, size: 90, primary: true }],
+    note: "1스쿱이 0.3g(300mg)이라 90g이 300회분입니다. 1g씩 먹는 것으로 오해하면 90일분으로 잘못 계산합니다.",
+    tags: ["powder"],
+    buyUrl: "https://kr.iherb.com/pr/california-gold-nutrition-nmn-powder-3-18-oz-90-g/137255",
+  },
+  {
+    id: "prohealth-nmn-powder",
+    category: "nmn",
+    name: "NMN Pro Pure 파우더 100g",
+    maker: "프로헬스",
+    claims: ["가루", "Uthever 99%+", "100일분"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "mg",
+      activeTotal: 100000,
+      source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사·중금속 검사",
+    },
+    offers: [{ label: "100g (1g × 100회)", price: 114297, size: 100, primary: true }],
+    note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(100mg당 294원)보다 2.6배 쌉니다.",
+    tags: ["powder"],
+    buyUrl: "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-pure-nmn-powder-100-g/114173",
+  },
+  {
+    id: "justglow-nmn-powder",
+    category: "nmn",
+    name: "UTHEVER NMN 파우더 100g",
+    maker: "저스트글로우",
+    claims: ["가루", "Uthever 99%+", "100일분"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "mg",
+      activeTotal: 100000,
+      source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종",
+    },
+    offers: [{ label: "100g (1g × 100회)", price: 123900, size: 100, primary: true }],
+    note: "같은 Uthever 원료·같은 100g인데 프로헬스 분말보다 100mg당 10원 비쌉니다. 공식몰의 68,000원은 50g 기준으로 보입니다.",
+    tags: ["powder"],
+    buyUrl: "https://www.coupang.com/vp/products/8225397634",
+  },
+
+  /* ── NMN 주의 상품 ─────────────────────────────────────── */
+  {
+    id: "ckd-nmn-1000",
+    category: "nmn",
+    name: "NMN 엔엠엔 1,000mg × 30정",
+    maker: "종근당건강",
+    claims: ["정제 총중량 1,000mg", "실제 NMN 100mg/정", "총 NMN 3g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 3000,
+      claimNote: "표기 1,000mg = 정제 총중량",
+      source: "제품 고시 — 효모발효분말(NMN 50%) 1정당 NMN 100mg",
+      caveatShort: "실제 NMN은 표기의 10%",
+    },
+    offers: [{ label: "1,000mg × 30정 (총 NMN 3g)", price: 20760, size: 3, primary: true }],
+    note: "제품명 1,000mg은 정제 총중량이고 실제 NMN은 1정 100mg입니다. 원료가 NMN 50% 효모발효분말이라 한 통에 NMN이 3g뿐입니다.",
+    caution:
+      "앞면 ‘1,000mg’의 10%만 NMN입니다. 나머지는 발효 부산물·말토덱스트린과 정제 부형제이고, 30정 한 통에 NMN은 3g입니다. 한 통 가격은 싸 보여도 100mg당 692원으로 알약 중 비싼 편입니다.",
+    tags: ["capsule"],
+    buyUrl: "https://ckdhc.com/product/productView.do?category=CKD_CATE00000044&prodCode=CHC0000232",
+    tone: "caution",
+  },
+  {
+    id: "celluvita-nmn-stick",
+    category: "nmn",
+    name: "NMN 스틱 파우더 2g × 14포",
+    maker: "셀루비타",
+    claims: ["스틱 가루", "NMN mg 미표기", "14포"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "mg",
+      activeTotal: 0,
+      priceNote: "NMN mg 미표기 — 단가 비교 불가",
+      source: "판매 페이지 — 2g은 스틱 총중량, NMN mg는 고시정보에 없음",
+      caveatShort: "NMN 함량 공개 안 됨",
+    },
+    offers: [{ label: "2g × 14포 (배송 포함)", price: 39500, size: 28, primary: true }],
+    note: "2g은 스틱 총중량이고 NMN이 몇 mg인지는 공개하지 않았습니다. ‘고함량’ 문구만으로는 함량을 확인할 수 없어 단가 비교에서 뺐습니다.",
+    caution:
+      "NMN mg가 표기되지 않아 100mg당 단가를 낼 수 없습니다. 14포에 39,500원(배송 포함)이라 1포가 2,800원 안팎인데, 그 값에 NMN이 얼마나 들었는지는 알 수 없습니다.",
+    tags: ["powder"],
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4751802821",
+    tone: "caution",
+  },
+
+  /* ── 크레아틴 알약(캡슐·정) ────────────────────────────── */
+  {
+    id: "nutricost-creatine-capsule",
+    category: "creatine",
+    name: "크레아틴 모노하이드레이트 500캡슐",
+    maker: "뉴트리코스트",
+    claims: ["캡슐", "375g", "모노 100%"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creatinePure(375),
+      source: "라벨 — 크레아틴 모노하이드레이트 750mg × 500캡슐 · GMP·3자 검사",
+    },
+    offers: [{ label: "750mg × 500캡슐 (375g)", price: 34280, size: 375, primary: true }],
+    note: "500캡슐은 125일분(3g/일)입니다. 375g에 34,280원으로 알약 중 단가가 압도적으로 낮고, 하루 3g이 274원으로 크레아퓨어 가루와 비슷합니다.",
+    tags: ["pill"],
+    buyUrl: "https://price.enuri.com/catalog/43758784",
+  },
+  {
+    id: "samdae500-creatine-tablet",
+    category: "creatine",
+    name: "크레아틴 모노하이드레이트 정제 120정",
+    maker: "삼대오백",
+    claims: ["정제 1,200mg", "모노 62.5%", "144g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 62.5,
+      contentUnit: "%",
+      activeTotal: creatinePure(90),
+      claimNote: "표기 ‘100% 순수’ · 정제 중 모노 62.5%",
+      source: "식약처 공시 — 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg",
+      caveatShort: "정제 무게의 62.5%만 주원료",
+    },
+    offers: [{ label: "1,200mg × 120정 (144g)", price: 17900, size: 144, primary: true }],
+    note: "4정 4,800mg 중 모노하이드레이트가 3,000mg(62.5%)이고 나머지는 부형제입니다. 판매 단가로는 2위지만 순수 크레아틴으로 계산하면 10g당 2,263원으로 내려갑니다.",
+    caution:
+      "공식 문구는 ‘첨가물 없는 100% 순수 크레아틴’이지만, 식약처 공시 원재료는 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg(62.5%)입니다. 나머지 37.5%는 결정셀룰로스·카복시메틸셀룰로스칼슘·스테아린산·이산화규소·HPMC입니다. 144g 120정도 크레아틴 144g이 아니라 모노 90g, 순수 크레아틴 79.1g입니다.",
+    tags: ["pill"],
+    buyUrl: "https://www.coupang.com/vp/products/9034477374",
+  },
+  {
+    id: "optimum-creatine-200",
+    category: "creatine",
+    name: "크레아틴 2500mg 캡슐 200정",
+    maker: "옵티멈뉴트리션",
+    claims: ["캡슐", "250g", "모노 100%"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creatinePure(250),
+      source: "라벨 — 크레아틴 모노하이드레이트 1.25g × 200캡슐 · 미분화 원료",
+    },
+    offers: [{ label: "1.25g × 200캡슐 (250g)", price: 43580, size: 250, primary: true }],
+    note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(32,690원·125g)보다 200정이 10g당 33% 쌉니다.",
+    tags: ["pill"],
+    buyUrl: "https://www.coupang.com/np/best100/bestseller/306717",
+  },
+  {
+    id: "musclekingkong-creatine",
+    category: "creatine",
+    name: "크레아틴 500mg × 180캡슐",
+    maker: "머슬킹콩",
+    claims: ["식물성 캡슐", "90g", "모노 100%"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creatinePure(90),
+      source: "라벨 — 크레아틴 모노하이드레이트 500mg × 180캡슐",
+    },
+    offers: [{ label: "500mg × 180캡슐 (90g)", price: 21800, size: 90, primary: true }],
+    note: "500mg 캡슐이라 3g을 채우려면 6캡슐, 180캡슐이 한 달치입니다. 알약 4종 중 10g당 단가가 가장 높습니다.",
+    tags: ["pill"],
+    buyUrl: "https://kingkong-factory.com/product/detail.html?cate_no=12&display_group=1&product_no=323",
+  },
+
+  /* ── 크레아틴 가루(파우더) ─────────────────────────────── */
+  {
+    id: "jambaekee-creatine-1200",
+    category: "creatine",
+    name: "저스트 크레아틴 모노하이드레이트 1.2kg",
+    maker: "잠백이",
+    claims: ["가루", "1,200g", "모노 100%"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creatinePure(1200),
+      source: "라벨 — 크레아틴 모노하이드레이트 100% · 원산지 미표기",
+    },
+    offers: [{ label: "1.2kg (3g × 400회)", price: 26900, size: 1200, primary: true }],
+    note: "3g씩 400일분, 5g씩 240일분입니다. 하루 3g이 60~67원으로 조사한 9종 가운데 가장 쌉니다. ‘99.9% 고순도’는 원료 불순물 기준이고 크레아퓨어는 아닙니다.",
+    tags: ["powder"],
+    buyUrl: "https://www.coupang.com/vp/products/9223309694",
+  },
+  {
+    id: "forcefactor-creatine-1000",
+    category: "creatine",
+    name: "크레아틴 모노하이드레이트 1kg",
+    maker: "포스팩터",
+    claims: ["가루", "1,000g", "모노 100%"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creatinePure(1000),
+      source: "라벨 — 크레아틴 모노하이드레이트 100% · 무맛 1kg",
+    },
+    offers: [{ label: "1kg (5g × 200회)", price: 35147, size: 1000, primary: true }],
+    note: "10g당 351원으로 가루 2위. 쿠팡 로켓직구 가격이 3주 사이 오르내려 구매 전에 확인이 필요합니다.",
+    tags: ["powder"],
+    buyUrl: "https://www.couspi.com/products/8785085914?itemId=95364358646",
+  },
+  {
+    id: "nowfoods-creatine-1000",
+    category: "creatine",
+    name: "크레아틴 모노하이드레이트 퓨어 파우더 1kg",
+    maker: "나우푸드",
+    claims: ["가루", "1,000g", "모노 100%"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creatinePure(1000),
+      source: "라벨 — 1½작은술(약 5g)에 모노하이드레이트 5g, 기타 원료 없음",
+    },
+    offers: [{ label: "1kg (5g × 200회)", price: 38730, size: 1000, primary: true }],
+    note: "수입 대용량의 기준선입니다. 스쿱이 들어 있지 않고, 하루 3g이 116원입니다.",
+    tags: ["powder"],
+    buyUrl: "https://kr.iherb.com/pr/now-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg/140145",
+  },
+  {
+    id: "healthorigins-creatine-creapure-600",
+    category: "creatine",
+    name: "수프림 크레아틴 600g",
+    maker: "헬시오리진스",
+    claims: ["가루", "크레아퓨어 100%", "600g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creapurePure(600),
+      claimNote: "크레아퓨어(독일 AlzChem)",
+      source: "라벨 — 크레아퓨어 크레아틴 모노하이드레이트 100% · 5g × 120회",
+    },
+    offers: [{ label: "600g (5g × 120회)", price: 36340, size: 600, primary: true }],
+    note: "크레아퓨어 100% 제품 중 가장 쌉니다. 가격이 한 달 새 30,960~41,800원을 오갔으니 결제 전에 확인하세요. 하루 3g이 182~208원입니다.",
+    tags: ["powder", "creapure"],
+    buyUrl: "https://www.coupang.com/vp/products/8186148778",
+  },
+  {
+    id: "jambaekee-creatine-creapure-300",
+    category: "creatine",
+    name: "크레아퓨어 크레아틴 300g",
+    maker: "잠백이",
+    claims: ["가루", "크레아퓨어 100%", "300g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: creapurePure(300),
+      claimNote: "크레아퓨어(독일산)",
+      source: "라벨 — 크레아퓨어 크레아틴 모노하이드레이트 100% · 3g × 100회",
+    },
+    offers: [{ label: "300g (3g × 100회)", price: 26800, size: 300, primary: true }],
+    note: "같은 크레아퓨어인 헬시오리진스 600g(10g당 690원)보다 29~47% 비쌉니다. 소용량·국내 브랜드 프리미엄이고, 하루 3g이 268원입니다.",
+    tags: ["powder", "creapure"],
+    buyUrl: "https://jambaekee.com/product/잠백이-크레아퓨어-크레아틴-300g/173",
   },
 ];
 
@@ -310,6 +843,14 @@ export function formatWon(value: number): string {
   return Math.round(value)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+/** 소수 한 자리까지, 천 단위 쉼표 */
+export function formatAmount(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  const [whole, decimal] = rounded.toString().split(".");
+  const withComma = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decimal ? `${withComma}.${decimal}` : withComma;
 }
 
 /** 단위당 가격 — 100ml 또는 10g 기준으로 환산한 뒤 원 단위로 반올림 */
@@ -322,6 +863,37 @@ export function primaryOffer(product: Product): Offer {
   return product.offers.find((offer) => offer.primary) ?? product.offers[0];
 }
 
+/** 판매 단가 — 병에 든 양 기준. 한 통 기준 품목은 판매가 그대로 */
+export function sellingUnit(product: Product, category: Category): number {
+  const offer = primaryOffer(product);
+  if (category.selling.divisor === "pack") return offer.price;
+  return unitPrice(offer.price, offer.size, category.selling.basis);
+}
+
+/**
+ * 유효성분 기준량(100ml·10g·100mg) 가격.
+ * 예: 알로에 96% 1,850원/100ml → 알로에만 100ml 사는 값은 1,927원.
+ * 순수 성분량을 알 수 없는 제품은 0을 돌려주고 화면에서는 `priceNote`를 보여 준다.
+ */
+export function activeUnitPrice(product: Product, category: Category): number {
+  const offer = primaryOffer(product);
+  const total = product.active.activeTotal;
+  // 원료 환산형처럼 나눗셈 자체가 의미 없는 제품(priceNote)은 숫자를 만들지 않는다
+  if (!total || !offer.price || product.active.priceNote) return 0;
+  return Math.round((offer.price / total) * category.activeBasis.basis);
+}
+
+/** 구성 하나의 단가 — 한 통 기준 품목은 그 구성의 유효성분 단가 */
+export function offerUnit(offer: Offer, product: Product, category: Category): number {
+  if (category.selling.divisor === "size") {
+    return unitPrice(offer.price, offer.size, category.selling.basis);
+  }
+  const primary = primaryOffer(product);
+  const total = product.active.activeTotal * (offer.size / primary.size);
+  if (!total || product.active.priceNote) return 0;
+  return Math.round((offer.price / total) * category.activeBasis.basis);
+}
+
 export type RankModeId = "price" | "content" | "value";
 
 export interface RankMode {
@@ -332,40 +904,25 @@ export interface RankMode {
 
 /** 순위 기준 3가지 — 같은 제품도 기준에 따라 순서가 달라진다 */
 export const rankModes: RankMode[] = [
-  { id: "price", label: "최저가", summary: "단위당 가격이 낮은 순" },
-  { id: "content", label: "고함량", summary: "유효성분 배합 함량이 높은 순" },
+  { id: "price", label: "최저가", summary: "판매 단가가 낮은 순" },
+  { id: "content", label: "고함량", summary: "유효성분 함량이 높은 순" },
   { id: "value", label: "진짜가성비", summary: "유효성분 대비 가격이 합리적인 순" },
 ];
 
-/** ml / g 표기 */
-export function measureUnit(unit: UnitKind): string {
-  return unit === "volume" ? "ml" : "g";
-}
-
-/**
- * 유효성분 기준량(100ml·10g) 가격.
- * 예: 알로에 96% 1,850원/100ml → 알로에만 100ml 사는 값은 1,927원.
- * 함량이 100%인 비타민C는 단위당 가격과 같아진다.
- */
-export function activeUnitPrice(
-  price: number,
-  size: number,
-  basis: number,
-  percent: number,
-): number {
-  if (!size || !percent) return 0;
-  return Math.round(unitPrice(price, size, basis) / (percent / 100));
+/** ml / g / 통 표기 */
+export function measureUnit(category: Category): string {
+  return category.selling.measure;
 }
 
 /** 순위 기준별 비교값 — 작을수록 위 */
-export function rankScore(product: Product, mode: RankModeId, basis: number): number {
-  const offer = primaryOffer(product);
-  const unit = unitPrice(offer.price, offer.size, basis);
-  if (mode === "content") return -product.active.percent;
+export function rankScore(product: Product, mode: RankModeId, category: Category): number {
+  if (mode === "content") return -product.active.contentValue;
   if (mode === "value") {
-    return activeUnitPrice(offer.price, offer.size, basis, product.active.percent);
+    const value = activeUnitPrice(product, category);
+    // 순수 성분량을 알 수 없는 제품은 순위에서 맨 뒤로 보낸다 (Infinity끼리 빼서 NaN이 되지 않게 유한값)
+    return value > 0 ? value : 1e9;
   }
-  return unit;
+  return sellingUnit(product, category);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -374,20 +931,43 @@ export function rankScore(product: Product, mode: RankModeId, basis: number): nu
 
 /** 단가 지표 이름 — 카드·테이블·요약이 같은 이름을 쓴다 */
 export function sellingPriceLabel(category: Category): string {
-  return `판매 단가 (${category.unitLabel})`;
+  return category.selling.divisor === "pack"
+    ? `판매가 (한 통)`
+    : `판매 단가 (${category.selling.label})`;
 }
 
 export function activePriceLabel(category: Category): string {
-  return `유효성분 기준 단가 (${category.content.short} ${category.basis}${measureUnit(category.unit)}당)`;
+  return `유효성분 기준 단가 (${activeShort(category)} ${category.activeBasis.label})`;
 }
 
-/** 유효성분 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
+/** 단가 기준 성분 이름 — 없으면 고함량 기준 이름을 쓴다 */
+export function activeShort(category: Category): string {
+  return category.activeBasis.short ?? category.content.short;
+}
+
+/** 표 안에서 쓰는 짧은 단가 이름 */
+export function offerUnitLabel(category: Category): string {
+  return category.selling.divisor === "pack"
+    ? `${activeShort(category)} ${category.activeBasis.label}`
+    : category.selling.label;
+}
+
+/** 판매 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
 export function sellingPriceFormula(category: Category): string {
-  return `판매가 ÷ 총 용량 × ${category.basis}${measureUnit(category.unit)}`;
+  if (category.selling.divisor === "pack") return "한 통 가격 그대로 (용량 차이가 커 통 단위로 비교)";
+  return `판매가 ÷ 총 용량 × ${category.selling.basis}${category.selling.measure}`;
 }
 
 export function activePriceFormula(category: Category, product: Product): string {
-  return `판매 단가 ÷ ${category.content.short} 배합 ${product.active.percent}%`;
+  const active = product.active;
+  if (active.priceNote) return active.priceNote;
+  if (active.contentUnit === "mg") {
+    return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal / 1000)}g`;
+  }
+  if (category.id === "creatine") {
+    return `판매가 ÷ 순수 크레아틴 ${formatAmount(active.activeTotal)}g (모노 무게 × 87.9%)`;
+  }
+  return `판매 단가 ÷ ${category.content.short} 배합 ${formatAmount(active.contentValue)}%`;
 }
 
 /** 필터 통과 여부 — 필터 id는 상품 태그와 같다 */
@@ -398,26 +978,24 @@ export function matchesFilter(product: Product, filter: string): boolean {
 
 export interface ScoredProduct {
   product: Product;
-  /** 판매 단가 — 100ml / 10g당 */
+  /** 판매 단가 — 100ml / 10g / 한 통 */
   unit: number;
-  /** 유효성분 기준 단가 — 유효성분 100ml / 10g당 */
+  /** 유효성분 기준 단가 — 유효성분 100ml / 10g / 100mg당 */
   activeUnit: number;
 }
 
 export function evaluate(product: Product, category: Category): ScoredProduct {
-  const offer = primaryOffer(product);
   return {
     product,
-    unit: unitPrice(offer.price, offer.size, category.basis),
-    activeUnit: activeUnitPrice(offer.price, offer.size, category.basis, product.active.percent),
+    unit: sellingUnit(product, category),
+    activeUnit: activeUnitPrice(product, category),
   };
 }
 
 /** 순위 정렬 — 기준값이 같으면 판매 단가가 낮은 쪽이 앞 */
 export function sortScored(entries: ScoredProduct[], mode: RankModeId, category: Category): ScoredProduct[] {
   return [...entries].sort((a, b) => {
-    const diff =
-      rankScore(a.product, mode, category.basis) - rankScore(b.product, mode, category.basis);
+    const diff = rankScore(a.product, mode, category) - rankScore(b.product, mode, category);
     return diff !== 0 ? diff : a.unit - b.unit;
   });
 }
@@ -461,15 +1039,22 @@ export function winnerValue(
   entry: ScoredProduct,
 ): { value: string; unit: string } {
   if (mode === "content") {
-    return { value: String(entry.product.active.percent), unit: "%" };
-  }
-  if (mode === "value") {
     return {
-      value: formatWon(entry.activeUnit),
-      unit: `원 / ${category.content.short} ${category.basis}${measureUnit(category.unit)}`,
+      value: formatAmount(entry.product.active.contentValue),
+      unit: entry.product.active.contentUnit,
     };
   }
-  return { value: formatWon(entry.unit), unit: `원 / ${category.basis}${measureUnit(category.unit)}` };
+  if (mode === "value") {
+    if (entry.activeUnit <= 0) return { value: "—", unit: entry.product.active.priceNote ?? "" };
+    return {
+      value: formatWon(entry.activeUnit),
+      unit: `원 / ${activeShort(category)} ${category.activeBasis.label}`,
+    };
+  }
+  return {
+    value: formatWon(entry.unit),
+    unit: `원 / ${category.selling.divisor === "pack" ? "한 통" : category.selling.label}`,
+  };
 }
 
 /** 요약 카드 제목 — 기준마다 부르는 이름을 통일한다 */

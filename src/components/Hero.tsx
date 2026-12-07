@@ -1,4 +1,4 @@
-import { availableCategories, categories, primaryOffer, products, unitPrice } from "@/data/products";
+import { availableCategories, categories, products, sellingUnit } from "@/data/products";
 import { RANK_CRITERIA, SLOGAN_AXES, SLOGAN_BODY, SLOGAN_SUB } from "@/data/site";
 import { HeroWinnerCard } from "./WinnerCard";
 
@@ -8,10 +8,7 @@ function stats() {
   const ratios = categories.map((category) => {
     const prices = products
       .filter((product) => product.category === category.id && product.tone !== "caution")
-      .map((product) => {
-        const offer = primaryOffer(product);
-        return unitPrice(offer.price, offer.size, category.basis);
-      });
+      .map((product) => sellingUnit(product, category));
     return prices.length > 1 ? Math.max(...prices) / Math.min(...prices) : 0;
   });
   return {
