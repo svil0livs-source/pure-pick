@@ -23,7 +23,15 @@ export const AFFILIATE_DISCLOSURE =
 
 export type UnitKind = "volume" | "weight";
 
-export type CategoryId = "aloe" | "vitamin-c" | "nmn" | "creatine" | "collagen";
+export type CategoryId =
+  | "aloe"
+  | "vitamin-c"
+  | "nmn-pill"
+  | "nmn-powder"
+  | "creatine-pill"
+  | "creatine-powder"
+  | "collagen-powder"
+  | "collagen-pill";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -154,6 +162,19 @@ export function buyCaption(product: Product): string {
   return store ? `${store} 판매가 기준` : "판매처 가격은 바뀔 수 있습니다";
 }
 
+/**
+ * 영양제 품목의 기대 효능·복용 팁·주의사항.
+ * 과장·질병 치료 표현 없이, 라벨과 연구에서 확인되는 범위만 적는다.
+ */
+export interface BenefitGuide {
+  /** 기대 효능 */
+  efficacy: string[];
+  /** 복용 팁 — 언제, 얼마나 */
+  tips: string[];
+  /** 주의사항 */
+  cautions: string[];
+}
+
 export interface Category {
   id: CategoryId;
   index: string;
@@ -200,8 +221,94 @@ export interface Category {
   contentSortNote?: string;
   /** 필터를 풀 때 버튼 문구 (예: "정제수 포함 제품까지") */
   expandLabel: string;
+  /** 영양제 품목의 기대 효능·복용 팁·주의사항 — 품목 헤더 아래 접이식 안내 */
+  benefits?: BenefitGuide;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   영양제 품목의 기대 효능·복용 팁·주의사항.
+   품목 헤더 아래 접이식 안내로만 쓰고, 순위 계산에는 쓰지 않는다.
+   ───────────────────────────────────────────────────────────── */
+
+const BENEFITS_VITAMIN_C: BenefitGuide = {
+  efficacy: [
+    "비타민C는 대표적인 항산화 영양소로, 체내 산화 스트레스를 줄이는 데 쓰입니다.",
+    "콜라겐 합성에 관여해 피부·혈관·뼈 같은 결합조직을 유지합니다.",
+    "식물성 식품의 철분(비헴철) 흡수를 돕습니다.",
+  ],
+  tips: [
+    "성인 1일 권장량은 100mg, 상한섭취량은 2,000mg입니다. 분말 1g이 아스코르빈산 1,000mg이니 0.1g이면 하루 권장량입니다.",
+    "한 번에 많이 먹기보다 식후에 나눠 먹으면 위 부담이 적습니다.",
+    "1kg 대용량은 개봉 후 습기를 피해 밀폐 용기에 옮겨 담고, 색·냄새가 변하면 버리세요.",
+  ],
+  cautions: [
+    "1g 이상 고함량을 공복에 먹으면 속쓰림·설사가 생길 수 있습니다.",
+    "신장결석 병력이 있거나 신장 기능이 낮으면 고용량을 피하고 의사와 상의하세요.",
+    "‘식용’ 표기가 있는 100% 아스코르빈산만 드세요. 식품첨가물 전용 원료는 섭취용이 아닙니다.",
+  ],
+};
+
+const BENEFITS_NMN: BenefitGuide = {
+  efficacy: [
+    "NMN은 세포 에너지 대사에 관여하는 NAD+의 전구체입니다.",
+    "동물·소규모 인체 연구에서 NAD+ 수치 변화가 보고됐지만, 사람에서의 장기 효과는 아직 확립되지 않았습니다.",
+  ],
+  tips: [
+    "연구에서 쓰인 양은 하루 250~1,000mg입니다. 제품의 1일 NMN mg을 확인해 정하세요.",
+    "캡슐은 1일 몇 캡슐이 몇 mg인지, 가루는 스쿱 1회가 몇 g·몇 mg인지 먼저 확인하세요.",
+    "아침 공복이나 식전에 먹는 방식이 흔히 안내됩니다. 속이 불편하면 식후로 바꾸세요.",
+  ],
+  cautions: [
+    "국내 식약처는 NMN을 건강기능식품 기능성 원료로 인정하지 않습니다. 대부분 일반식품으로 팔리고, 기능성 표시는 인정받은 것이 아닙니다.",
+    "직구 제품은 통관·교환·환불이 어려울 수 있습니다. 순도 %와 실제 NMN mg을 따로 확인하세요.",
+    "임신·수유 중이거나 약을 복용 중이면 섭취 전에 의사와 상의하세요.",
+  ],
+};
+
+const BENEFITS_CREATINE: BenefitGuide = {
+  efficacy: [
+    "크레아틴은 근육에 인산크레아틴으로 저장돼, 짧고 강한 힘을 내는 데 쓰입니다.",
+    "저항성 운동의 수행력과 반복 능력을 높이고, 운동 후 회복을 돕는 것으로 보고됩니다.",
+    "근육량과 운동 수행력을 다룬 연구가 가장 많은 보충 원료 중 하나입니다.",
+  ],
+  tips: [
+    "1일 3~5g을 꾸준히 먹는 유지법이 일반적입니다(체중 1kg당 0.03g 수준).",
+    "먹는 시각보다 꾸준함이 중요합니다. 운동 30~60분 전이나 운동 직후가 흔히 권해집니다.",
+    "가루는 3g을 계량해 물·주스에 타고, 정제·캡슐은 1일 3g을 채우는 정 수를 확인하세요.",
+    "로딩(하루 20g씩 5~7일)은 급히 채울 때만 쓰고, 그 기간에는 물을 더 마셔야 합니다.",
+  ],
+  cautions: [
+    "수분을 충분히 마시세요. 탈수 상태의 고용량 섭취는 근육 경련·부담으로 이어질 수 있습니다.",
+    "신장질환이 있거나 크레아티닌 수치가 높으면 섭취 전에 의사와 상의하세요.",
+    "‘크레아틴 100%’는 모노하이드레이트가 유일 원료라는 뜻이고, 실제 크레아틴은 무게의 87.9%입니다.",
+    "정제·캡슐은 부형제가 섞여 순수 크레아틴 양이 줄어듭니다.",
+  ],
+};
+
+const BENEFITS_COLLAGEN: BenefitGuide = {
+  efficacy: [
+    "콜라겐은 피부·관절·혈관을 이루는 단백질로, 잘게 쪼갠 저분자 펩타이드 형태로 먹습니다.",
+    "섭취 후 피부 보습·탄력과 관절 연골 지표가 좋아졌다는 연구가 있지만 개인차가 큽니다.",
+    "비타민C와 함께 먹으면 체내 콜라겐 합성에 도움이 됩니다.",
+  ],
+  tips: [
+    "연구에서 쓰인 양은 하루 2.5~10g입니다. 스틱 1포는 콜라겐 1g 안팎이 많아 1일 2~3포가 필요할 수 있습니다.",
+    "공복이나 잠들기 전에 먹는 방식이 흔히 안내됩니다. 위가 불편하면 식후로 바꾸세요.",
+    "가루는 물·주스·요거트에 타고, 정제는 1일 콜라겐 mg을 보고 정 수를 정하세요.",
+  ],
+  cautions: [
+    "피쉬 콜라겐은 생선 알레르기가 있으면 피하세요. 소·돼지 유래 제품도 원료를 확인하세요.",
+    "스틱 제품은 콜라겐 외에 당·향·색소가 들어 있어 당류 섭취가 늘 수 있습니다.",
+    "‘3g 스틱’은 포 총중량이고 콜라겐 양이 아닙니다. ‘29,700mg’처럼 병 전체 합계로 적은 표기도 있습니다.",
+    "건강기능식품과 일반식품(기타가공품) 표시를 구분해 확인하세요.",
+  ],
+};
+
+/**
+ * 품목 01~08.
+ * 알약·가루가 한 품목에 섞이면 1위 요약과 순위표가 뒤섞이므로,
+ * NMN·크레아틴·콜라겐은 처음부터 별도 품목으로 나눠 각자의 1위를 계산한다.
+ */
 export const categories: Category[] = [
   {
     id: "aloe",
@@ -273,15 +380,16 @@ export const categories: Category[] = [
     },
     valueNote: "함량이 모두 100%라 판매 단가와 같은 값입니다.",
     expandLabel: "스틱 포장까지",
+    benefits: BENEFITS_VITAMIN_C,
   },
   {
-    id: "nmn",
+    id: "nmn-pill",
     index: "03",
-    kicker: "캡슐 · 가루",
-    title: "NMN 캡슐·정 vs 가루",
-    shortTitle: "NMN",
+    kicker: "알약 · 캡슐",
+    title: "NMN 캡슐·정",
+    shortTitle: "NMN 알약",
     unit: "weight",
-    // 병마다 총 NMN이 7.5g~100g까지 달라 단가로 줄 세우기보다 한 통 가격을 먼저 보여 준다
+    // 병마다 총 NMN이 7.5g~30g까지 달라 단가로 줄 세우기보다 한 통 가격을 먼저 보여 준다
     selling: { basis: 1, measure: "통", divisor: "pack", label: "한 통" },
     activeBasis: { basis: 100, measure: "mg", label: "100mg당" },
     content: {
@@ -290,100 +398,190 @@ export const categories: Category[] = [
       note: "앞면 큰 숫자는 NMN이 아닌 경우가 많습니다. 2캡슐 합계이거나, NMN+부원료 합계이거나, 정제 총중량입니다. 그래서 1일 NMN mg과 총 NMN g으로 다시 계산했습니다.",
     },
     intro:
-      "NMN은 국내 건강기능식품 기능성 원료로 승인되지 않아 대부분 일반식품으로 팝니다. 같은 원료라도 가루가 캡슐보다 2배 안팎 싸고, 앞면 숫자와 실제 NMN은 다를 수 있습니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 따져 비교·추천합니다.",
+      "캡슐·정만 따로 모았습니다. 앞면 숫자와 실제 NMN이 달라도 1일 NMN mg과 100mg당 단가로 다시 계산하면 순서가 바뀝니다. 같은 원료라면 가루가 캡슐보다 2배 안팎 싸기 때문에, 알약은 알약끼리 비교해야 의미가 있습니다.",
     banner: {
       title: "앞면 숫자가 아니라 1일 NMN mg입니다",
-      body: "‘500mg’이 2캡슐 합계이거나, ‘1,000mg’이 정제 총중량인 경우가 많습니다. 라벨의 앞면 숫자가 아니라 1일 NMN mg과 총 NMN g을 확인하세요. 국내에서는 대부분 일반식품으로 판매됩니다.",
+      body: "‘500mg’이 2캡슐 합계이거나, ‘1,000mg’이 정제 총중량인 경우가 많습니다. 한 통 가격이 싸 보여도 100mg당 단가로 보면 순서가 달라집니다. 국내에서는 대부분 일반식품으로 판매됩니다.",
       tone: "warn",
     },
-    filters: [
-      { id: "all", label: "전체 비교" },
-      { id: "capsule", label: "알약·캡슐" },
-      { id: "powder", label: "가루·파우더" },
-    ],
+    filters: [{ id: "all", label: "전체 비교" }],
     defaultFilter: "all",
     filterNotes: {
-      all: "캡슐·정과 가루를 함께 올리고 한 통 판매가가 낮은 순서로 정렬했습니다. 100mg당 단가와 1일 NMN은 카드에 따로 적었습니다.",
-      capsule: "캡슐·정만 남기고 한 통 판매가가 낮은 순서로 정렬했습니다.",
-      powder: "가루·파우더만 남기고 한 통 판매가가 낮은 순서로 정렬했습니다.",
+      all: "캡슐·정만 모아 한 통 판매가가 낮은 순서로 정렬했습니다. 100mg당 단가와 1일 NMN은 각 행에 따로 적었습니다.",
     },
-    valueNote:
-      "총 NMN mg으로 나눈 100mg당 단가입니다. 같은 원료라면 가루가 캡슐보다 2배 안팎 쌉니다.",
-    expandLabel: "캡슐·가루 전체",
+    valueNote: "총 NMN mg으로 나눈 100mg당 단가입니다. 같은 원료의 가루와는 100mg당 값으로 비교하세요.",
+    contentSortNote:
+      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 한 통 가격을 봅니다.",
+    expandLabel: "전체",
+    benefits: BENEFITS_NMN,
   },
   {
-    id: "creatine",
+    id: "nmn-powder",
     index: "04",
-    kicker: "알약 · 가루",
-    title: "크레아틴 모노하이드레이트",
-    shortTitle: "크레아틴",
+    kicker: "가루 · 파우더",
+    title: "NMN 가루·파우더",
+    shortTitle: "NMN 가루",
+    unit: "weight",
+    selling: { basis: 1, measure: "통", divisor: "pack", label: "한 통" },
+    activeBasis: { basis: 100, measure: "mg", label: "100mg당" },
+    content: {
+      label: "1일 NMN 함량",
+      short: "NMN",
+      note: "가루는 스쿱 1회가 0.3g인지 1g인지에 따라 한 통의 회분이 3배 넘게 달라집니다. 1스쿱의 NMN mg과 총 NMN g을 기준으로 다시 계산했습니다.",
+    },
+    intro:
+      "가루만 따로 모았습니다. 같은 원료라도 캡슐에 담는 비용이 없어 100mg당 단가가 2배 안팎 낮습니다. 다만 스쿱 1회가 몇 g인지 제품마다 달라, 100mg당 단가와 1일 NMN mg을 함께 봐야 합니다.",
+    banner: {
+      title: "스쿱 1회가 1g인지 0.3g인지 확인하세요",
+      body: "같은 90g이라도 1스쿱 0.3g이면 300회분, 1g이면 90회분입니다. 1g씩 먹는 것으로 오해하면 회분을 3배로 잘못 계산합니다. 국내에서는 대부분 일반식품으로 판매됩니다.",
+      tone: "warn",
+    },
+    filters: [{ id: "all", label: "전체 비교" }],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "가루·파우더만 모아 한 통 판매가가 낮은 순서로 정렬했습니다. 100mg당 단가와 1일 NMN은 각 행에 따로 적었습니다.",
+    },
+    valueNote: "총 NMN mg으로 나눈 100mg당 단가입니다. 같은 원료의 캡슐보다 2배 안팎 쌉니다.",
+    contentSortNote:
+      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 한 통 가격을 봅니다.",
+    expandLabel: "전체",
+    benefits: BENEFITS_NMN,
+  },
+  {
+    id: "creatine-pill",
+    index: "05",
+    kicker: "알약 · 캡슐",
+    title: "크레아틴 알약·캡슐",
+    shortTitle: "크레아틴 알약",
     unit: "weight",
     selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 크레아틴" },
     content: {
       label: "모노하이드레이트 배합 함량",
       short: "모노하이드레이트",
-      note: "모든 제품의 모노하이드레이트는 무게의 87.9%가 크레아틴이고 나머지는 결정수입니다. 100% 모노 제품끼리는 함량으로 갈리지 않아, 원료 인증(크레아퓨어)은 필터와 배지로 따로 표시했습니다.",
+      note: "모든 제품의 모노하이드레이트는 무게의 87.9%가 크레아틴이고 나머지는 결정수입니다. 100% 모노 제품끼리는 함량으로 갈리지 않아, 부형제가 섞인 정제의 실제 모노 비율을 함께 적었습니다.",
     },
     intro:
-      "라벨의 ‘크레아틴 100%’는 크레아틴 분자가 100%라는 뜻이 아니라 모노하이드레이트가 유일한 원료라는 뜻입니다. 순수 크레아틴(모노 무게의 87.9%)으로 다시 계산해 알약과 가루를 같은 저울에 올렸습니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 따져 비교·추천합니다.",
+      "알약·캡슐만 따로 모았습니다. 라벨의 ‘크레아틴 100%’는 크레아틴 분자가 100%라는 뜻이 아니라 모노하이드레이트가 유일한 원료라는 뜻입니다. 부형제를 뺀 순수 크레아틴(모노 무게의 87.9%)으로 다시 계산하면 정제 순서가 달라집니다.",
     banner: {
-      title: "‘크레아틴 100%’와 ‘99.9% 고순도’는 다른 말입니다",
-      body: "라벨의 ‘크레아틴 100%’는 모노하이드레이트가 유일 원료라는 뜻이고, 크레아틴 분자는 그 무게의 87.9%입니다. ‘99.9% 고순도’도 원료 불순물 기준이지 독일 크레아퓨어 인증과는 다릅니다. 정제·캡슐은 총 중량과 주원료량이 다를 수 있습니다.",
+      title: "정제 1,200mg이 크레아틴 1,200mg은 아닙니다",
+      body: "정제·캡슐은 총 중량과 주원료량이 다릅니다. ‘100% 순수’ 표기여도 정제 중 모노하이드레이트 비율을 확인해야 하고, 부형제가 많을수록 순수 크레아틴은 줄어듭니다.",
+      tone: "warn",
+    },
+    filters: [{ id: "all", label: "전체 비교" }],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "알약·캡슐만 모아 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
+    },
+    valueNote:
+      "부형제를 뺀 순수 크레아틴(모노 무게 × 87.9%) 기준입니다. 삼대오백 정제처럼 표기가 ‘100% 순수’여도 정제 중 모노가 62.5%인 제품은 순위가 내려갑니다. 가루와 비교하려면 10g당 값으로 보세요.",
+    contentSortNote:
+      "모노하이드레이트 배합 함량이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+    expandLabel: "전체",
+    benefits: BENEFITS_CREATINE,
+  },
+  {
+    id: "creatine-powder",
+    index: "06",
+    kicker: "가루 · 파우더",
+    title: "크레아틴 가루·파우더",
+    shortTitle: "크레아틴 가루",
+    unit: "weight",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 크레아틴" },
+    content: {
+      label: "모노하이드레이트 배합 함량",
+      short: "모노하이드레이트",
+      note: "가루는 모노하이드레이트 100%가 대부분이라 함량으로 갈리지 않습니다. 원료 인증(크레아퓨어)과 10g당 단가로 가릅니다.",
+    },
+    intro:
+      "가루만 따로 모았습니다. 모노하이드레이트 100% 제품끼리는 함량이 같아, 원료 인증(크레아퓨어)과 10g당 가격으로 갈립니다. ‘99.9% 고순도’는 원료 불순물 기준이고 크레아퓨어 인증과는 다릅니다.",
+    banner: {
+      title: "‘99.9% 고순도’와 크레아퓨어는 다른 말입니다",
+      body: "99.9%는 원료 불순물 기준이고, 독일 AlzChem 크레아퓨어는 원료 인증입니다. 가루는 10g당 단가와 스쿱 크기를 함께 보세요.",
       tone: "warn",
     },
     filters: [
+      { id: "creapure", label: "크레아퓨어만" },
       { id: "all", label: "전체 비교" },
-      { id: "pill", label: "알약·캡슐" },
-      { id: "powder", label: "가루·파우더" },
-      { id: "creapure", label: "크레아퓨어" },
     ],
     defaultFilter: "all",
     filterNotes: {
-      all: "알약과 가루를 같은 10g 저울에 올리고 판매 단가가 낮은 순서로 정렬했습니다.",
-      pill: "알약·캡슐만 남기고 10g당 판매 단가가 낮은 순서로 정렬했습니다.",
-      powder: "가루·파우더만 남기고 10g당 판매 단가가 낮은 순서로 정렬했습니다.",
+      all: "가루·파우더만 모아 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
       creapure: "독일 AlzChem 크레아퓨어 원료 제품만 남겼습니다. 크레아퓨어 중에서는 헬시오리진스 600g이 가장 쌉니다.",
     },
     valueNote:
-      "부형제를 뺀 순수 크레아틴(모노 무게 × 87.9%) 기준입니다. 삼대오백 정제처럼 표기가 ‘100% 순수’여도 정제 중 모노가 62.5%인 제품은 순위가 내려갑니다. 하루 3g이면 잠백이 60원, 뉴트리코스트 알약 274원입니다.",
-    expandLabel: "알약·가루 전체",
+      "순수 크레아틴(모노 무게 × 87.9%) 기준 10g당 단가입니다. 하루 3g이면 잠백이 가루 60원 안팎, 알약은 274원부터입니다.",
+    contentSortNote:
+      "모노하이드레이트 배합 함량이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+    expandLabel: "전체",
+    benefits: BENEFITS_CREATINE,
   },
   {
-    id: "collagen",
-    index: "05",
-    kicker: "가루 · 알약",
-    title: "저분자 콜라겐 가루·알약",
-    shortTitle: "콜라겐",
+    id: "collagen-powder",
+    index: "07",
+    kicker: "가루 · 스틱",
+    title: "저분자 콜라겐 가루·스틱",
+    shortTitle: "콜라겐 가루",
     unit: "weight",
     selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 콜라겐" },
     content: {
       label: "1일 콜라겐",
       short: "콜라겐",
-      note: "포장 앞면의 ‘3g’, ‘29,700mg’이 콜라겐 양이 아닌 경우가 많습니다. 한 포 총중량, 한 병 전체 합계, 캡슐 여러 개 합계를 구분해 1일 콜라겐 mg과 총 콜라겐 g으로 다시 계산했습니다.",
+      note: "포장 앞면의 ‘3g’, ‘29,700mg’이 콜라겐 양이 아닌 경우가 많습니다. 한 포 총중량, 한 병 전체 합계를 구분해 1일 콜라겐 mg과 총 콜라겐 g으로 다시 계산했습니다.",
     },
     intro:
-      "3g 스틱의 3g은 콜라겐이 아니라 포 전체 무게이고, ‘29,700mg’은 한 병 전체 합계인 경우가 있습니다. 부형제·향·색소를 걷어낸 실제 콜라겐 양으로 가루와 알약을 같은 저울에 올렸습니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 꼼꼼히 따져 비교·추천합니다.",
+      "가루·스틱만 따로 모았습니다. 3g 스틱의 3g은 콜라겐이 아니라 포 전체 무게이고, ‘29,700mg’은 한 병 전체 합계인 경우도 있습니다. 부형제·향·색소를 걷어낸 실제 콜라겐 양으로 다시 계산했습니다.",
     banner: {
       title: "3g 스틱이라고 다 3g의 콜라겐이 아닙니다",
-      body: "한 포 총중량과 콜라겐 표시량을 나눠 보세요. ‘29,700mg’이 한 병 전체인 경우도 있습니다.",
+      body: "한 포 총중량과 콜라겐 표시량을 나눠 보세요. ‘29,700mg’이 한 병 전체인 경우도 있습니다. 스틱은 1포 콜라겐이 1g 안팎이 많아, 하루 2~3포가 필요할 수 있습니다.",
       tone: "warn",
     },
-    filters: [
-      { id: "all", label: "전체" },
-      { id: "powder", label: "가루·스틱" },
-      { id: "pill", label: "알약·캡슐" },
-    ],
+    filters: [{ id: "all", label: "전체 비교" }],
     defaultFilter: "all",
     filterNotes: {
-      all: "가루·스틱과 알약·캡슐을 함께 올리고 판매 단가(10g당)가 낮은 순서로 정렬했습니다. 1일 콜라겐과 순수 콜라겐 10g당 단가는 카드에 따로 적었습니다.",
-      powder: "가루·스틱만 남기고 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
-      pill: "알약·캡슐만 남기고 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
+      all: "가루·스틱만 모아 판매 단가(10g당)가 낮은 순서로 정렬했습니다. 1일 콜라겐과 순수 콜라겐 10g당 단가는 각 행에 따로 적었습니다.",
     },
     valueNote:
-      "부형제를 뺀 순수 콜라겐 양으로 나눈 10g당 단가입니다. 고함량 순위는 배합 %가 아니라 1일 콜라겐 mg으로 매겼습니다. 배합 %로 줄을 세우면 부형제가 없는 100% 파우더가 무조건 1위가 되어 가루·알약 비교가 무의미해지기 때문입니다.",
-    expandLabel: "가루·알약 전체",
+      "부형제를 뺀 순수 콜라겐 양으로 나눈 10g당 단가입니다. 고함량 순위는 배합 %가 아니라 1일 콜라겐 mg으로 매겼습니다. 배합 %로 줄을 세우면 부형제가 없는 100% 파우더가 무조건 1위가 되기 때문입니다.",
+    contentSortNote:
+      "1일 콜라겐 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+    expandLabel: "전체",
+    benefits: BENEFITS_COLLAGEN,
+  },
+  {
+    id: "collagen-pill",
+    index: "08",
+    kicker: "알약 · 캡슐",
+    title: "저분자 콜라겐 알약·캡슐",
+    shortTitle: "콜라겐 알약",
+    unit: "weight",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 콜라겐" },
+    content: {
+      label: "1일 콜라겐",
+      short: "콜라겐",
+      note: "‘2,000mg’이 캡슐 4정 합계이거나, 전면 숫자가 지표성분인 경우가 있습니다. 1일 콜라겐 mg과 총 콜라겐 g으로 다시 계산했습니다.",
+    },
+    intro:
+      "알약·캡슐만 따로 모았습니다. 2,000mg이 캡슐 4정 합계이거나, 제품명 숫자가 지표성분인 경우가 있습니다. 부형제를 뺀 실제 콜라겐 양과 1일 콜라겐 mg으로 다시 계산했습니다.",
+    banner: {
+      title: "제품명 숫자가 콜라겐 총량이 아닐 수 있습니다",
+      body: "2,000mg이 캡슐 4정 합계이거나, 74.25mg이 지표성분(Gly-Pro)인 경우가 있습니다. 1정의 콜라겐 양과 1일 몇 정인지를 확인하세요.",
+      tone: "warn",
+    },
+    filters: [{ id: "all", label: "전체 비교" }],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "알약·캡슐만 모아 판매 단가(10g당)가 낮은 순서로 정렬했습니다. 1일 콜라겐과 순수 콜라겐 10g당 단가는 각 행에 따로 적었습니다.",
+    },
+    valueNote:
+      "부형제를 뺀 순수 콜라겐 양으로 나눈 10g당 단가입니다. 고함량 순위는 1일 콜라겐 mg으로 매겼습니다. 가루와 비교하려면 1일 콜라겐 mg과 10g당 값을 함께 보세요.",
+    contentSortNote:
+      "1일 콜라겐 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+    expandLabel: "전체",
+    benefits: BENEFITS_COLLAGEN,
   },
 ];
 
@@ -505,6 +703,7 @@ export const products: Product[] = [
     note: "100ml당 557원대로 가장 싸 보이지만, ‘순도 100%’는 200배 농축 분말 0.5%를 원료 기준으로 환산한 표기입니다.",
     caution:
       "전성분 1번이 정제수입니다. 표기 100%는 원료 환산 값이고 실제 배합은 분말 0.5% + 정제수 99.5%입니다. 이 배합으로 ‘알로에 100ml당’ 가격을 억지로 나누면 10만원대 숫자가 나오지만 실제로 사는 알로에의 양을 뜻하지 않아, 유효성분 단가는 숫자 대신 ‘원료 환산형(실배합 0.5%)’으로 표시했습니다.",
+    cautionLabel: "성분 확인",
     tags: ["with-water"],
     buyUrl: "https://link.coupang.com/a/jhn3r1kL24",
     tone: "caution",
@@ -569,7 +768,7 @@ export const products: Product[] = [
   /* ── NMN 알약(캡슐·정) ─────────────────────────────────── */
   {
     id: "nutricost-nmn-capsule",
-    category: "nmn",
+    category: "nmn-pill",
     name: "NMN 500mg 60캡슐",
     maker: "뉴트리코스트",
     claims: ["캡슐", "총 NMN 15g", "30일분"],
@@ -588,7 +787,7 @@ export const products: Product[] = [
   },
   {
     id: "cgn-nmn-capsule",
-    category: "nmn",
+    category: "nmn-pill",
     name: "NMN 175mg 60베지캡슐",
     maker: "캘리포니아골드뉴트리션",
     claims: ["베지캡슐", "순도 98% 표기", "60일분"],
@@ -606,7 +805,7 @@ export const products: Product[] = [
   },
   {
     id: "prohealth-nmn-1000",
-    category: "nmn",
+    category: "nmn-pill",
     name: "NMN Pro 1000, 60캡슐",
     maker: "프로헬스",
     claims: ["캡슐", "Uthever 99%+", "총 NMN 30g"],
@@ -624,7 +823,7 @@ export const products: Product[] = [
   },
   {
     id: "rokit-nmn-ptero",
-    category: "nmn",
+    category: "nmn-pill",
     name: "NMN 프테로스틸벤 60캡슐",
     maker: "로킷아메리카",
     claims: ["캡슐", "NMN 99.9% 원료", "프테로스틸벤 배합"],
@@ -644,7 +843,7 @@ export const products: Product[] = [
   },
   {
     id: "denps-nmn-250",
-    category: "nmn",
+    category: "nmn-pill",
     name: "엔엠엔 NMN 250, 700mg × 60정",
     maker: "덴프스",
     claims: ["정제", "총 NMN 7.5g", "브로콜리농축분말"],
@@ -665,7 +864,7 @@ export const products: Product[] = [
   /* ── NMN 가루(파우더) ──────────────────────────────────── */
   {
     id: "neurogan-nmn-powder",
-    category: "nmn",
+    category: "nmn-powder",
     name: "NMN 파우더 60g",
     maker: "뉴로간헬스",
     claims: ["가루", "99.9% 순도", "60일분"],
@@ -683,7 +882,7 @@ export const products: Product[] = [
   },
   {
     id: "cgn-nmn-powder",
-    category: "nmn",
+    category: "nmn-powder",
     name: "NMN 파우더 90g",
     maker: "캘리포니아골드뉴트리션",
     claims: ["가루", "순도 98% 표기", "300회분"],
@@ -701,7 +900,7 @@ export const products: Product[] = [
   },
   {
     id: "prohealth-nmn-powder",
-    category: "nmn",
+    category: "nmn-powder",
     name: "NMN Pro Pure 파우더 100g",
     maker: "프로헬스",
     claims: ["가루", "Uthever 99%+", "100일분"],
@@ -719,7 +918,7 @@ export const products: Product[] = [
   },
   {
     id: "justglow-nmn-powder",
-    category: "nmn",
+    category: "nmn-powder",
     name: "UTHEVER NMN 파우더 100g",
     maker: "저스트글로우",
     claims: ["가루", "Uthever 99%+", "100일분"],
@@ -739,7 +938,7 @@ export const products: Product[] = [
   /* ── NMN 주의 상품 ─────────────────────────────────────── */
   {
     id: "ckd-nmn-1000",
-    category: "nmn",
+    category: "nmn-pill",
     name: "NMN 엔엠엔 1,000mg × 30정",
     maker: "종근당건강",
     claims: ["정제 총중량 1,000mg", "실제 NMN 100mg/정", "총 NMN 3g"],
@@ -756,13 +955,14 @@ export const products: Product[] = [
     note: "제품명 1,000mg은 정제 총중량이고 실제 NMN은 1정 100mg입니다. 원료가 NMN 50% 효모발효분말이라 한 통에 NMN이 3g뿐입니다.",
     caution:
       "앞면 ‘1,000mg’의 10%만 NMN입니다. 나머지는 발효 부산물·말토덱스트린과 정제 부형제이고, 30정 한 통에 NMN은 3g입니다. 한 통 가격은 싸 보여도 100mg당 692원으로 알약 중 비싼 편입니다.",
+    cautionLabel: "성분 확인",
     tags: ["capsule"],
     buyUrl: "https://ckdhc.com/product/productView.do?category=CKD_CATE00000044&prodCode=CHC0000232",
     tone: "caution",
   },
   {
     id: "celluvita-nmn-stick",
-    category: "nmn",
+    category: "nmn-powder",
     name: "NMN 스틱 파우더 2g × 14포",
     maker: "셀루비타",
     claims: ["스틱 가루", "NMN mg 미표기", "14포"],
@@ -779,6 +979,7 @@ export const products: Product[] = [
     note: "2g은 스틱 총중량이고 NMN이 몇 mg인지는 공개하지 않았습니다. ‘고함량’ 문구만으로는 함량을 확인할 수 없어 단가 비교에서 뺐습니다.",
     caution:
       "NMN mg가 표기되지 않아 100mg당 단가를 낼 수 없습니다. 14포에 39,500원(배송 포함)이라 1포가 2,800원 안팎인데, 그 값에 NMN이 얼마나 들었는지는 알 수 없습니다.",
+    cautionLabel: "함량 미표기",
     tags: ["powder"],
     buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4751802821",
     tone: "caution",
@@ -787,7 +988,7 @@ export const products: Product[] = [
   /* ── 크레아틴 알약(캡슐·정) ────────────────────────────── */
   {
     id: "nutricost-creatine-capsule",
-    category: "creatine",
+    category: "creatine-pill",
     name: "크레아틴 모노하이드레이트 500캡슐",
     maker: "뉴트리코스트",
     claims: ["캡슐", "375g", "모노 100%"],
@@ -805,7 +1006,7 @@ export const products: Product[] = [
   },
   {
     id: "samdae500-creatine-tablet",
-    category: "creatine",
+    category: "creatine-pill",
     name: "크레아틴 모노하이드레이트 정제 120정",
     maker: "삼대오백",
     claims: ["정제 1,200mg", "모노 62.5%", "144g"],
@@ -822,12 +1023,13 @@ export const products: Product[] = [
     note: "4정 4,800mg 중 모노하이드레이트가 3,000mg(62.5%)이고 나머지는 부형제입니다. 판매 단가로는 2위지만 순수 크레아틴으로 계산하면 10g당 2,263원으로 내려갑니다.",
     caution:
       "공식 문구는 ‘첨가물 없는 100% 순수 크레아틴’이지만, 식약처 공시 원재료는 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg(62.5%)입니다. 나머지 37.5%는 결정셀룰로스·카복시메틸셀룰로스칼슘·스테아린산·이산화규소·HPMC입니다. 144g 120정도 크레아틴 144g이 아니라 모노 90g, 순수 크레아틴 79.1g입니다.",
+    cautionLabel: "성분 확인",
     tags: ["pill"],
     buyUrl: "https://www.coupang.com/vp/products/9034477374",
   },
   {
     id: "optimum-creatine-200",
-    category: "creatine",
+    category: "creatine-pill",
     name: "크레아틴 2500mg 캡슐 200정",
     maker: "옵티멈뉴트리션",
     claims: ["캡슐", "250g", "모노 100%"],
@@ -845,7 +1047,7 @@ export const products: Product[] = [
   },
   {
     id: "musclekingkong-creatine",
-    category: "creatine",
+    category: "creatine-pill",
     name: "크레아틴 500mg × 180캡슐",
     maker: "머슬킹콩",
     claims: ["식물성 캡슐", "90g", "모노 100%"],
@@ -865,7 +1067,7 @@ export const products: Product[] = [
   /* ── 크레아틴 가루(파우더) ─────────────────────────────── */
   {
     id: "jambaekee-creatine-1200",
-    category: "creatine",
+    category: "creatine-powder",
     name: "저스트 크레아틴 모노하이드레이트 1.2kg",
     maker: "잠백이",
     claims: ["가루", "1,200g", "모노 100%"],
@@ -883,7 +1085,7 @@ export const products: Product[] = [
   },
   {
     id: "forcefactor-creatine-1000",
-    category: "creatine",
+    category: "creatine-powder",
     name: "크레아틴 모노하이드레이트 1kg",
     maker: "포스팩터",
     claims: ["가루", "1,000g", "모노 100%"],
@@ -901,7 +1103,7 @@ export const products: Product[] = [
   },
   {
     id: "nowfoods-creatine-1000",
-    category: "creatine",
+    category: "creatine-powder",
     name: "크레아틴 모노하이드레이트 퓨어 파우더 1kg",
     maker: "나우푸드",
     claims: ["가루", "1,000g", "모노 100%"],
@@ -919,7 +1121,7 @@ export const products: Product[] = [
   },
   {
     id: "healthorigins-creatine-creapure-600",
-    category: "creatine",
+    category: "creatine-powder",
     name: "수프림 크레아틴 600g",
     maker: "헬시오리진스",
     claims: ["가루", "크레아퓨어 100%", "600g"],
@@ -938,7 +1140,7 @@ export const products: Product[] = [
   },
   {
     id: "jambaekee-creatine-creapure-300",
-    category: "creatine",
+    category: "creatine-powder",
     name: "크레아퓨어 크레아틴 300g",
     maker: "잠백이",
     claims: ["가루", "크레아퓨어 100%", "300g"],
@@ -959,7 +1161,7 @@ export const products: Product[] = [
   /* ── 콜라겐 가루·스틱 ───────────────────────────────────── */
   {
     id: "evercollagen-time-biotin",
-    category: "collagen",
+    category: "collagen-powder",
     name: "타임 비오틴 3g × 30포",
     maker: "에버콜라겐(뉴트리)",
     claims: ["3g 스틱", "1포 콜라겐 1,000mg", "건강기능식품"],
@@ -978,7 +1180,7 @@ export const products: Product[] = [
   },
   {
     id: "bblab-collagen-s",
-    category: "collagen",
+    category: "collagen-powder",
     name: "저분자 콜라겐 S 2g × 30포",
     maker: "비비랩(뉴트리원)",
     claims: ["2g 스틱", "1포 콜라겐 1,200mg", "기타가공품"],
@@ -997,7 +1199,7 @@ export const products: Product[] = [
   },
   {
     id: "ckd-allatme-collagen-3270",
-    category: "collagen",
+    category: "collagen-powder",
     name: "올앳미 콜라겐3270 3g × 60포 × 2박스",
     maker: "종근당건강",
     claims: ["3g 스틱", "2포 합계 3,270mg", "건강기능식품"],
@@ -1016,7 +1218,7 @@ export const products: Product[] = [
   },
   {
     id: "gnm-collagen-300da",
-    category: "collagen",
+    category: "collagen-powder",
     name: "저분자 콜라겐 300달톤 2g × 30포 × 2박스",
     maker: "GNM 자연의품격",
     claims: ["2g 스틱", "1포 콜라겐 800mg", "300Da 표기"],
@@ -1035,7 +1237,7 @@ export const products: Product[] = [
   },
   {
     id: "cgn-collagenup-464",
-    category: "collagen",
+    category: "collagen-powder",
     name: "CollagenUP 가수분해 마린 콜라겐 464g",
     maker: "California Gold Nutrition",
     claims: ["무맛 파우더", "1스쿱 5,000mg", "사실상 100% 콜라겐"],
@@ -1055,7 +1257,7 @@ export const products: Product[] = [
   /* ── 콜라겐 알약·캡슐 ──────────────────────────────────── */
   {
     id: "lifill-derma-signature-rn",
-    category: "collagen",
+    category: "collagen-pill",
     name: "더마콜라겐 시그니처RN 645mg × 84정 × 2박스",
     maker: "라이필(농심)",
     claims: ["정제 645mg", "3정 콜라겐 1,650mg", "173Da"],
@@ -1074,7 +1276,7 @@ export const products: Product[] = [
   },
   {
     id: "paleo-collagen-biotin-elastin",
-    category: "collagen",
+    category: "collagen-pill",
     name: "저분자 콜라겐 비오틴 엘라스틴 500mg × 60정 × 6박스",
     maker: "팔레오",
     claims: ["정제 500mg", "2정 콜라겐 990mg", "한 병 29.7g"],
@@ -1093,7 +1295,7 @@ export const products: Product[] = [
   },
   {
     id: "nutridday-signature-collagen",
-    category: "collagen",
+    category: "collagen-pill",
     name: "시그니처 콜라겐 비오틴 800mg × 60정",
     maker: "뉴트리디데이",
     claims: ["씹는 정 800mg", "1정 콜라겐 400mg", "60일분"],
@@ -1112,7 +1314,7 @@ export const products: Product[] = [
   },
   {
     id: "doctors-best-collagen-1-3",
-    category: "collagen",
+    category: "collagen-pill",
     name: "Collagen Types 1&3 비타민C 240캡슐",
     maker: "Doctor's Best",
     claims: ["캡슐 240정", "4캡슐 2,000mg", "Peptan 원료"],
@@ -1290,7 +1492,7 @@ export function activePriceFormula(category: Category, product: Product): string
   if (active.contentUnit === "mg") {
     return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal / 1000)}g`;
   }
-  if (category.id === "creatine") {
+  if (category.id.startsWith("creatine")) {
     return `판매가 ÷ 순수 크레아틴 ${formatAmount(active.activeTotal)}g (모노 무게 × 87.9%)`;
   }
   return `판매 단가 ÷ ${category.content.short} 배합 ${formatAmount(active.contentValue)}%`;

@@ -60,9 +60,9 @@ export default function Home() {
       <CategorySelectionProvider>
         <main>
           <Hero />
+          <ProductExplorer />
           <CategoryHub />
           <Method />
-          <ProductExplorer />
           <UnitPriceCalculator />
 
           <section className="bg-forest-deep">

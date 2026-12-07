@@ -5,6 +5,9 @@
  * 연결해 바로 이동하고, 준비 중 품목은 `status: "soon"`으로 표시만 합니다.
  * 품목을 추가하려면 `src/data/products.ts`에 카테고리·상품을 넣고
  * 여기 항목의 `categoryId`를 채우면 됩니다.
+ *
+ * 알약·가루는 한 품목에 섞지 않고 별도 품목(03~08)으로 열어,
+ * 알약끼리·가루끼리 각자의 1위를 계산합니다.
  */
 
 import type { CategoryId } from "./products";
@@ -45,21 +48,39 @@ export const catalogGroups: CatalogGroup[] = [
         status: "ready",
       },
       {
-        name: "NMN",
-        categoryId: "nmn",
-        detail: "캡슐·정 vs 가루 · 1일 NMN mg · 100mg당 비교",
+        name: "NMN (알약·캡슐)",
+        categoryId: "nmn-pill",
+        detail: "캡슐·정만 · 1일 NMN mg · 100mg당 비교",
         status: "ready",
       },
       {
-        name: "크레아틴",
-        categoryId: "creatine",
-        detail: "모노하이드레이트·크레아퓨어 · 순수 크레아틴 10g당 비교",
+        name: "NMN (가루)",
+        categoryId: "nmn-powder",
+        detail: "파우더만 · 1일 NMN mg · 100mg당 비교",
         status: "ready",
       },
       {
-        name: "콜라겐",
-        categoryId: "collagen",
-        detail: "가루·스틱 vs 알약·캡슐 · 1일 콜라겐 mg · 순수 콜라겐 10g당 비교",
+        name: "크레아틴 (알약·정제)",
+        categoryId: "creatine-pill",
+        detail: "캡슐·정만 · 순수 크레아틴 10g당 비교",
+        status: "ready",
+      },
+      {
+        name: "크레아틴 (가루)",
+        categoryId: "creatine-powder",
+        detail: "모노하이드레이트 파우더 · 크레아퓨어 구분",
+        status: "ready",
+      },
+      {
+        name: "콜라겐 (가루·스틱)",
+        categoryId: "collagen-powder",
+        detail: "스틱·파우더만 · 1일 콜라겐 mg · 10g당 비교",
+        status: "ready",
+      },
+      {
+        name: "콜라겐 (알약·캡슐)",
+        categoryId: "collagen-pill",
+        detail: "정제·캡슐만 · 1일 콜라겐 mg · 10g당 비교",
         status: "ready",
       },
     ],
