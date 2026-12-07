@@ -180,7 +180,7 @@ export interface Category {
   index: string;
   kicker: string;
   title: string;
-  /** 탭·요약 카드에 쓰는 짧은 품목명 (예: 알로에) */
+  /** 탭·요약 카드에 쓰는 짧은 품목명 (예: 알로에젤) */
   shortTitle: string;
   unit: UnitKind;
   /** 판매 단가 기준 */
@@ -315,7 +315,7 @@ export const categories: Category[] = [
     index: "01",
     kicker: "젤 · 수딩",
     title: "무정제수 알로에 수딩젤",
-    shortTitle: "알로에",
+    shortTitle: "알로에젤",
     unit: "volume",
     selling: { basis: 100, measure: "ml", divisor: "size", label: "100ml당" },
     activeBasis: { basis: 100, measure: "ml", label: "100ml당" },

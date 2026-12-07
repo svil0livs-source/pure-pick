@@ -93,7 +93,7 @@ export const catalogGroups: CatalogGroup[] = [
     description: "표기 퍼센트보다 전성분 1번과 배합 비율을 먼저 봅니다.",
     items: [
       {
-        name: "알로에",
+        name: "알로에젤",
         categoryId: "aloe",
         detail: "무정제수 수딩젤 · 100ml당 비교",
         status: "ready",
