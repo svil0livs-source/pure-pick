@@ -87,7 +87,7 @@ export interface Category {
   /** 단가를 계산하는 기준량 (100ml / 10g) */
   basis: number;
   unitLabel: string;
-  /** 품목별 유효성분 기준 — 고함량·진짜 가성비 순위에 쓴다 */
+  /** 품목별 유효성분 기준 — 고함량·진짜가성비 순위에 쓴다 */
   content: {
     label: string;
     short: string;
@@ -141,7 +141,7 @@ export const categories: Category[] = [
     content: {
       label: "아스코르빈산 함량",
       short: "아스코르빈산",
-      note: "비교한 제품이 모두 100% 아스코르빈산이라 함량으로는 갈리지 않습니다. 그래서 고함량 순위는 같은 함량 안에서 단가로, 진짜 가성비 순위는 원료 10g당 가격으로 가릅니다.",
+      note: "비교한 제품이 모두 100% 아스코르빈산이라 함량으로는 갈리지 않습니다. 그래서 고함량 순위는 같은 함량 안에서 단가로, 진짜가성비 순위는 원료 10g당 가격으로 가릅니다.",
     },
     intro:
       "원료는 같아도 포장과 브랜드에 따라 단가가 네 배 넘게 벌어집니다. 첨가물 없는 식용 100% 아스코르빈산만 같은 저울에 올렸습니다.",
@@ -334,7 +334,7 @@ export interface RankMode {
 export const rankModes: RankMode[] = [
   { id: "price", label: "최저가", summary: "단위당 가격이 낮은 순" },
   { id: "content", label: "고함량", summary: "유효성분 배합 함량이 높은 순" },
-  { id: "value", label: "진짜 가성비", summary: "유효성분 대비 가격이 합리적인 순" },
+  { id: "value", label: "진짜가성비", summary: "유효성분 대비 가격이 합리적인 순" },
 ];
 
 /** ml / g 표기 */

@@ -74,7 +74,7 @@ export default function Home() {
               </p>
               <p className="mx-auto mt-7 max-w-md text-[12.5px] leading-[1.9] text-mint/70">
                 표기와 총액이 헷갈리게 만들 때, 성분표와 단가로 되돌립니다. 최저가·고함량·진짜
-                가성비, 세 가지 기준으로 다루는 상품군을 계속 넓혀 갑니다.
+                진짜가성비, 세 가지 기준으로 다루는 상품군을 계속 넓혀 갑니다.
               </p>
             </div>
           </section>

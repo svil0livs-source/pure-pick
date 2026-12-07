@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   keywords: [
     SITE_NAME,
     "성분 함량 비교",
-    "진짜 가성비",
+    "진짜가성비",
     "고함량 비교",
     "순위 비교",
     "알로에 수딩젤 추천",

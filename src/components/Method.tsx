@@ -29,7 +29,7 @@ export default function Method() {
           </div>
           <p className="max-w-xl text-[14px] leading-[1.85] text-ink-soft lg:justify-self-end">
             리뷰 점수와 광고 문구는 비교에서 뺐습니다. 남은 기준은 성분표와 단가, 두 가지입니다.
-            아래 목록은 고른 순위 기준(최저가·고함량·진짜 가성비)과 필터에 따라 다시 줄을 세웁니다.
+            아래 목록은 고른 순위 기준(최저가·고함량·진짜가성비)과 필터에 따라 다시 줄을 세웁니다.
           </p>
         </div>
 
