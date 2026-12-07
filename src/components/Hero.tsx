@@ -1,5 +1,12 @@
 import { availableCategories, categories, products, sellingUnit } from "@/data/products";
-import { RANK_CRITERIA, SLOGAN_AXES, SLOGAN_BODY, SLOGAN_ORIGIN, SLOGAN_SUB } from "@/data/site";
+import {
+  RANK_CRITERIA,
+  SLOGAN_AXES,
+  SLOGAN_STORY,
+  SLOGAN_STORY_CLOSING,
+  SLOGAN_STORY_TITLE,
+  SLOGAN_SUB,
+} from "@/data/site";
 import { HeroWinnerCard } from "./WinnerCard";
 
 /** 품목 안에서 가장 비싼 단가와 가장 싼 단가의 차이 */
@@ -65,15 +72,28 @@ export default function Hero() {
             {SLOGAN_SUB}
           </p>
 
-          <p className="mt-5 max-w-xl break-keep text-[15px] leading-[1.85] text-ink-soft">
-            {SLOGAN_BODY} ‘알로에 99%’, ‘순도 100%’, ‘비타민C 1kg’ 같은 표기는 성분표 앞에서 다시
-            읽고, 병에 든 양과 유효성분까지 같은 저울에 올립니다.
-          </p>
+          {/* 사이트를 만든 이유 — 봄 님이 직접 쓴 스토리 하나로 읽히게 묶는다 */}
+          <div className="mt-6 max-w-xl rounded-2xl border border-line-strong bg-paper-card/85 px-5 py-5 sm:px-6 sm:py-6">
+            <p className="text-[10px] tracking-[0.24em] text-forest">만든 이유</p>
 
-          <p className="mt-5 max-w-xl break-keep border-l-2 border-forest/45 pl-4 text-[13.5px] leading-[1.8] text-ink-soft">
-            <span className="mb-1 block text-[10px] tracking-[0.2em] text-forest">만든 이유</span>
-            {SLOGAN_ORIGIN}
-          </p>
+            <p className="mt-3 break-keep font-serif text-[1.2rem] leading-[1.45] tracking-[-0.01em] text-ink sm:text-[1.35rem]">
+              {SLOGAN_STORY_TITLE}
+            </p>
+
+            <div className="mt-4 space-y-3.5 break-keep text-[13.5px] leading-[1.85] text-ink-soft sm:text-[14px]">
+              {SLOGAN_STORY.map((paragraph) => (
+                <p key={paragraph} className="whitespace-pre-line">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            <p className="mt-5 break-keep border-t border-line pt-4 font-serif text-[14.5px] leading-[1.6] text-ink sm:text-[15.5px]">
+              {SLOGAN_STORY_CLOSING[0]}
+              <br />
+              <span className="text-forest">{SLOGAN_STORY_CLOSING[1]}</span>
+            </p>
+          </div>
 
           {/* 3가지 기준 요약 */}
           <div className="mt-7">
