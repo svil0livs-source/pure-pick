@@ -56,7 +56,12 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "모노하이드레이트·크레아퓨어 · 순수 크레아틴 10g당 비교",
         status: "ready",
       },
-      { name: "콜라겐", detail: "저분자 콜라겐 펩타이드", status: "soon" },
+      {
+        name: "콜라겐",
+        categoryId: "collagen",
+        detail: "가루·스틱 vs 알약·캡슐 · 1일 콜라겐 mg · 순수 콜라겐 10g당 비교",
+        status: "ready",
+      },
     ],
   },
   {

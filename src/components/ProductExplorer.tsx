@@ -74,7 +74,10 @@ function MetricTable({
   product: Product;
   entry: ScoredProduct;
 }) {
-  const sameValue = entry.unit === entry.activeUnit && entry.activeUnit > 0;
+  // 함량(%)만 다른 제품(비타민C 100%)에서만 ‘판매 단가와 같다’고 적는다.
+  // 콜라겐처럼 판매 중량을 콜라겐 양으로 대신한 제품은 나눗셈식을 그대로 보여 준다.
+  const sameValue =
+    entry.unit === entry.activeUnit && entry.activeUnit > 0 && product.active.contentUnit === "%";
 
   return (
     <dl className="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">

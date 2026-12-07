@@ -30,4 +30,4 @@ export const RANK_CRITERIA = [
  */
 export const SITE_TITLE = `${SITE_NAME} — 무조건 싼 제품은 NO! 성분·함량 비교`;
 export const SITE_DESCRIPTION =
-  "알로에·비타민C·NMN·크레아틴을 성분과 함량, 단가로 비교합니다. 무조건 싼 제품은 NO! 진짜 가성비를 찾는 곳.";
+  "알로에·비타민C·NMN·크레아틴·콜라겐을 성분과 함량, 단가로 비교합니다. 무조건 싼 제품은 NO! 진짜 가성비를 찾는 곳.";
