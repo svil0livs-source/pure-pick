@@ -37,7 +37,10 @@ const TOP_LABEL: Record<RankModeId, string> = {
 /** 정렬 설명 — 품목마다 필터·기준의 의미가 달라 카테고리 데이터에서 가져온다 */
 function bottomNote(category: Category, filter: string, mode: RankModeId) {
   if (mode === "content") {
-    return `${category.content.label}이(가) 높은 순, 같으면 판매 단가가 낮은 순입니다. 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
+    const base =
+      category.contentSortNote ??
+      `${category.content.label}이(가) 높은 순입니다. 같으면 무첨가(무향료·무에탄올)가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.`;
+    return `${base} 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
     const base = `${activePriceLabel(category)}가 낮은 순입니다.`;
@@ -219,9 +222,12 @@ function ProductRow({
           )}
 
           {product.caution && (
-            <p className="mt-3 border-l-2 border-clay/60 bg-paper-card/80 px-3.5 py-2.5 text-[12px] leading-relaxed text-clay">
-              {product.caution}
-            </p>
+            <div className="mt-3 rounded-xl border border-amber-line bg-amber-soft/70 px-3.5 py-3">
+              <p className="text-[10px] font-medium tracking-[0.14em] text-clay">
+                {product.cautionLabel ?? "주의"}
+              </p>
+              <p className="mt-1 text-[12px] leading-[1.75] text-ink-soft">{product.caution}</p>
+            </div>
           )}
 
           <div className="mt-4 border-t border-line pt-2">

@@ -83,6 +83,8 @@ export interface Product {
   note: string;
   /** 카드에 함께 보이는 추가 안내 (주의 상품 근거 등) */
   caution?: string;
+  /** 주의 안내 상자의 제목 — 비우면 ‘주의’ */
+  cautionLabel?: string;
   /** 필터용 태그 */
   tags: string[];
   buyUrl: string;
@@ -194,6 +196,8 @@ export interface Category {
   filterNotes: Record<string, string>;
   /** 진짜가성비 정렬 설명에 덧붙이는 문장 */
   valueNote?: string;
+  /** 고함량 정렬 설명 — 비우면 ‘함량 높은 순, 같으면 무첨가’ 기본 문장을 쓴다 */
+  contentSortNote?: string;
   /** 필터를 풀 때 버튼 문구 (예: "정제수 포함 제품까지") */
   expandLabel: string;
 }
@@ -233,6 +237,8 @@ export const categories: Category[] = [
     },
     valueNote:
       "표기 숫자가 아니라 실제 배합 함량으로 나눴습니다. 전성분 1번이 정제수인 제품은 카드에 배합 비율을 함께 적었습니다.",
+    contentSortNote:
+      "전성분에 정제수가 없는(정제수 0%) 제품을 먼저 올리고, 그 안에서 알로에 배합 함량이 높은 순, 같으면 무향료·무에탄올이 많은 순입니다. 이름만 99%이고 전성분 1번이 정제수인 제품은 96%라도 정제수 0% 제품 아래에 둡니다. 가격은 맨 마지막에만 봅니다.",
     expandLabel: "정제수 포함 제품까지",
   },
   {
@@ -454,13 +460,25 @@ export const products: Product[] = [
   {
     id: "holika-holika-99",
     category: "aloe",
-    name: "알로에 99% 수딩젤 250ml × 3",
+    name: "알로에 99% 수딩젤 250ml × 3 (잎 모양 용기 · 프레쉬)",
     maker: "홀리카홀리카",
-    claims: ["99% 표기", "정제수 포함"],
-    ingredients: { waterFree: false, waterFirst: true },
-    active: { contentValue: 99, contentUnit: "%", activeTotal: 742.5, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
+    claims: ["99% 표기", "알로에잎즙이 첫 성분", "향료·페녹시에탄올 포함"],
+    // 전성분 1번은 알로에베라잎즙(Aloe Barbadensis Leaf Juice)이고 정제수는 14번째 소량입니다.
+    // 정제수가 들어 있고 향료·페녹시에탄올이 있어 정제수 0%·무향료 제품 아래에 둡니다.
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 99,
+      contentUnit: "%",
+      activeTotal: 742.5,
+      source:
+        "상품명 표기 — 알로에베라잎즙 99% · 전성분 1번 알로에베라잎즙(Aloe Barbadensis Leaf Juice), 정제수는 14번째 소량",
+      caveatShort: "정제수는 14번째 · 향료 포함",
+    },
     offers: [{ label: "250ml × 3개", price: 18040, size: 750, primary: true }],
-    note: "3개 묶음이지만 낱개 단가가 높아, 같은 99% 제품 중에서는 가장 비쌉니다.",
+    note: "홀리카홀리카의 ‘알로에 99% 수딩젤(잎 모양 용기 · 프레쉬)’입니다. 전성분 1번이 알로에베라잎즙이라 정제수가 앞에 오는 브링그린 99%와는 다릅니다. 같은 브랜드에 ‘96% 하이드로 포뮬라’가 따로 있어 이름만 보고 고르면 헷갈리니 용기 모양과 성분표를 확인하세요. 3개 묶음이지만 낱개 단가가 높아 같은 99% 제품 중에서는 가장 비쌉니다.",
+    caution:
+      "홀리카홀리카는 ‘알로에 99% 수딩젤(잎 모양 용기 · 프레쉬)’ 외에 ‘96% 하이드로 포뮬라’ 등 유사 제품이 따로 있어 구매 전 용기와 성분표를 꼭 확인하세요. 이 제품은 전성분 1번이 알로에베라잎즙이고 정제수는 14번째 소량이지만, 향료와 페녹시에탄올이 들어 있어 ‘무향료’ 제품은 아닙니다.",
+    cautionLabel: "혼동 주의",
     tags: ["with-water"],
     buyUrl: "https://link.coupang.com/a/jhnYemya3U",
   },
@@ -1189,15 +1207,48 @@ export function measureUnit(category: Category): string {
   return category.selling.measure;
 }
 
-/** 순위 기준별 비교값 — 작을수록 위 */
+/** 순위 기준별 비교값 — 작을수록 위 (가격을 보는 최저가·진짜가성비용) */
 export function rankScore(product: Product, mode: RankModeId, category: Category): number {
-  if (mode === "content") return -product.active.contentValue;
   if (mode === "value") {
     const value = activeUnitPrice(product, category);
     // 순수 성분량을 알 수 없는 제품은 순위에서 맨 뒤로 보낸다 (Infinity끼리 빼서 NaN이 되지 않게 유한값)
     return value > 0 ? value : 1e9;
   }
   return sellingUnit(product, category);
+}
+
+/** 무첨가 성분 개수 — 무향료 + 무에탄올 (고함량에서 함량이 같을 때만 쓴다) */
+export function freeFromCount(product: Product): number {
+  const { fragranceFree, ethanolFree } = product.ingredients;
+  return (fragranceFree ? 1 : 0) + (ethanolFree ? 1 : 0);
+}
+
+/**
+ * 고함량 정렬 키 — 작을수록 위. 가격은 보지 않고 성분·함량만 본다.
+ * - 알로에: 정제수가 없는 제품 → 알로에 배합 함량 → 무첨가 개수
+ *   이름만 99%이고 전성분 1번이 정제수인 제품은, 96%라도 정제수 0% 제품 아래로 내려간다.
+ * - 그 밖: 유효성분 함량 → 무첨가 개수
+ */
+export function contentRankKeys(product: Product, category: Category): number[] {
+  const additives = freeFromCount(product);
+  if (category.id === "aloe") {
+    return [
+      product.ingredients.waterFree === true ? 0 : 1,
+      -product.active.contentValue,
+      -additives,
+    ];
+  }
+  return [-product.active.contentValue, -additives];
+}
+
+/** 여러 축의 키를 앞에서부터 비교 (같은 축이면 다음 축으로) */
+function compareKeys(a: number[], b: number[]): number {
+  const length = Math.max(a.length, b.length);
+  for (let i = 0; i < length; i += 1) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1267,9 +1318,22 @@ export function evaluate(product: Product, category: Category): ScoredProduct {
   };
 }
 
-/** 순위 정렬 — 기준값이 같으면 판매 단가가 낮은 쪽이 앞 */
+/**
+ * 순위 정렬.
+ * - 최저가·진짜가성비: 기준값이 같으면 판매 단가가 낮은 쪽이 앞.
+ * - 고함량: 성분·함량 순서(정제수·함량·무첨가)로 먼저 가르고, 그것까지 같을 때만 가격을 본다.
+ */
 export function sortScored(entries: ScoredProduct[], mode: RankModeId, category: Category): ScoredProduct[] {
   return [...entries].sort((a, b) => {
+    if (mode === "content") {
+      const byContent = compareKeys(
+        contentRankKeys(a.product, category),
+        contentRankKeys(b.product, category),
+      );
+      if (byContent !== 0) return byContent;
+      // 정제수·함량·무첨가가 모두 같을 때만 마지막으로 판매 단가를 본다
+      return a.unit - b.unit;
+    }
     const diff = rankScore(a.product, mode, category) - rankScore(b.product, mode, category);
     return diff !== 0 ? diff : a.unit - b.unit;
   });
