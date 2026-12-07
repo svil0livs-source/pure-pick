@@ -1,4 +1,4 @@
-import { AFFILIATE_DISCLOSURE, PRICE_AS_OF } from "@/data/products";
+import { PRICE_AS_OF } from "@/data/products";
 import { SITE_NAME } from "@/data/site";
 
 const notes = [
@@ -44,7 +44,8 @@ export default function Basis() {
             숫자를 어떻게 계산했는지 먼저 밝힙니다.
           </p>
           <p className="mt-6 max-w-sm text-[11px] leading-relaxed text-ink-faint">
-            {AFFILIATE_DISCLOSURE}
+            순위·단가는 위 기준으로 다시 계산했고, 구매 링크는 판매처로 바로 이어집니다. 수수료 여부는 첫 화면과
+            맨 아래에서 한 번 더 안내합니다.
           </p>
         </div>
 

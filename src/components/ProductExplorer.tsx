@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  AFFILIATE_DISCLOSURE,
   WINNER_LABEL,
   activePriceFormula,
   activePriceLabel,
@@ -14,10 +13,12 @@ import {
   formatAmount,
   formatWon,
   isPartnerLink,
+  matchesFilter,
   offerUnit,
   offerUnitLabel,
   primaryOffer,
   products,
+  PRICE_AS_OF,
   rankModes,
   rankProducts,
   sellingPriceFormula,
@@ -160,6 +161,10 @@ function ProductRow({
   const metric = rowMetric(category, product, scored, mode);
   const badge = cautionBadge(product);
   const offer = primaryOffer(product);
+  // 참고(저가) 행은 성분을 접고 가격만 보는 분이 바로 누를 수 있게 버튼 색을 바꾼다
+  const buyClass = isCaution
+    ? "buy !px-2.5 !py-1.5 !text-[11px] bg-clay hover:bg-[#8d4a1a]"
+    : "buy !px-2.5 !py-1.5 !text-[11px]";
 
   return (
     <article
@@ -213,8 +218,11 @@ function ProductRow({
             <span>
               판매가 <span className="font-medium text-ink-soft">{formatWon(offer.price)}원</span>
             </span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline">{offer.label}</span>
+            <span aria-hidden="true">·</span>
+            <span className="rounded-full bg-paper-deep px-1.5 py-[1px] text-[10px] text-ink-soft">
+              {offer.label}
+              {product.offers.length > 1 ? " 기준" : ""}
+            </span>
             {scored.activeUnit > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -241,43 +249,50 @@ function ProductRow({
         </button>
 
         {/* 기준 값 + 구매 + 상세 */}
-        <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end sm:gap-3">
-          <div className="text-right sm:w-[112px]">
-            <p className="tnum whitespace-nowrap font-serif text-[17px] leading-none text-forest">
-              {metric.value}
-              <span className="ml-0.5 font-sans text-[10px] text-forest/70">{metric.suffix}</span>
+        <div className="flex flex-col gap-1 sm:shrink-0">
+          {isCaution && (
+            <p className="text-[9.5px] leading-tight text-clay sm:text-right">
+              성분 상관없이 <span className="font-medium">무조건 최저가</span>만 원한다면 ↓
             </p>
-            <p className="mt-1 text-[9px] leading-tight text-ink-faint">{metric.label}</p>
+          )}
+          <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
+            <div className="text-right sm:w-[112px]">
+              <p className="tnum whitespace-nowrap font-serif text-[17px] leading-none text-forest">
+                {metric.value}
+                <span className="ml-0.5 font-sans text-[10px] text-forest/70">{metric.suffix}</span>
+              </p>
+              <p className="mt-1 text-[9px] leading-tight text-ink-faint">{metric.label}</p>
+            </div>
+
+            <a
+              href={product.buyUrl}
+              target="_blank"
+              rel={isPartnerLink(product) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
+              className={buyClass}
+              aria-label={`${product.name} ${buyButtonLabel(product)}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              {buyButtonLabel(product)}
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-2.5 w-2.5" fill="none">
+                <path
+                  d="M5 11 11 5M6 5h5v5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
+
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setOpen((prev) => !prev)}
+              className="whitespace-nowrap rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[11px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+            >
+              {open ? "접기 ▴" : "상세 ▾"}
+            </button>
           </div>
-
-          <a
-            href={product.buyUrl}
-            target="_blank"
-            rel={isPartnerLink(product) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
-            className="buy !px-2.5 !py-1.5 !text-[11px]"
-            aria-label={`${product.name} ${buyButtonLabel(product)}`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            {buyButtonLabel(product)}
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="h-2.5 w-2.5" fill="none">
-              <path
-                d="M5 11 11 5M6 5h5v5"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </a>
-
-          <button
-            type="button"
-            aria-expanded={open}
-            onClick={() => setOpen((prev) => !prev)}
-            className="whitespace-nowrap rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[11px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
-          >
-            {open ? "접기 ▴" : "상세 ▾"}
-          </button>
         </div>
       </div>
 
@@ -364,6 +379,13 @@ export default function ProductExplorer() {
 
   const { ranked, cautions, hidden } = rankProducts(category, filter, mode);
   const count = ranked.length + cautions.length;
+  // 지금 필터에서 가려진 저가 참고 상품 — 펼치기 버튼 아래에 함께 열린다고 알려 준다
+  const hiddenCaution = products.filter(
+    (product) =>
+      product.category === category.id &&
+      product.tone === "caution" &&
+      !matchesFilter(product, filter),
+  ).length;
 
   return (
     <section id="compare" className="mx-auto max-w-6xl px-5 pt-4 pb-14 sm:px-8 sm:pt-7 lg:pb-20">
@@ -493,6 +515,19 @@ export default function ProductExplorer() {
           />
         ))}
 
+        {cautions.length > 0 && (
+          <div className="mt-1 rounded-xl border border-amber-line bg-amber-soft/60 px-3 py-2.5 sm:px-4">
+            <p className="text-[9.5px] font-medium tracking-[0.14em] text-clay">
+              참고 · 무조건 최저가 선택 시
+            </p>
+            <p className="mt-1 text-[11.5px] leading-[1.7] text-ink-soft">
+              성분은 접어 두고 <span className="font-medium text-ink">가격만 보고 고르셔도 됩니다.</span> 아래{" "}
+              {cautions.length}종은 순위에서 뺀 참고 상품이고, 각 행의 주황색 구매 버튼으로 판매처에 바로 갈 수
+              있습니다. 성분이 걸리시면 위 순위표에서 고르세요.
+            </p>
+          </div>
+        )}
+
         {cautions.map((entry) => (
           <ProductRow
             key={entry.product.id}
@@ -509,7 +544,7 @@ export default function ProductExplorer() {
       </p>
 
       {filter !== "all" && hidden > 0 && (
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex flex-col items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFilter(active, "all")}
@@ -526,15 +561,18 @@ export default function ProductExplorer() {
               />
             </svg>
           </button>
+          {hiddenCaution > 0 && (
+            <p className="max-w-md text-center text-[10.5px] leading-relaxed text-ink-faint">
+              지금 필터에서 빠진 <span className="text-clay">저가 참고 {hiddenCaution}종</span>도 함께 열립니다 — 성분
+              상관없이 무조건 최저가만 원하시면 여기서 펼쳐 보세요.
+            </p>
+          )}
         </div>
       )}
 
-      <p className="mt-3 flex items-start gap-1.5 text-[10.5px] leading-relaxed text-ink-faint">
-        <svg viewBox="0 0 16 16" aria-hidden="true" className="mt-[2px] h-3 w-3 shrink-0" fill="none">
-          <circle cx="8" cy="8" r="6.4" stroke="currentColor" strokeWidth="1.1" />
-          <path d="M8 7v4M8 5.2v.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-        {AFFILIATE_DISCLOSURE}
+      <p className="mt-3 text-[10.5px] leading-relaxed text-ink-faint">
+        구매 버튼을 누르면 판매처 페이지로 이동합니다. 가격은 {PRICE_AS_OF} 확인 값이라 결제 전에 한 번 더
+        확인하세요.
       </p>
 
       {/* 이 품목을 읽는 법 — 스크롤을 막지 않도록 순위표 뒤에 둔다 */}
@@ -573,8 +611,8 @@ export default function ProductExplorer() {
 
       <p className="mt-5 text-[11px] leading-relaxed text-ink-faint">
         지금은 {categories.length}개 품목, 상품 {products.filter((product) => product.tone !== "caution").length}종을
-        비교하고 있습니다. 참고 상품은 순위에서 빼고 행 끝에 따로 보여 줍니다. 같은 기준으로 상품군을 계속
-        넓혀 갑니다.
+        비교하고 있습니다. 성분이 다른 참고 상품은 순위에서 빼고, 무조건 최저가로 사려는 분을 위해 목록 끝에
+        구매 버튼과 함께 따로 모았습니다. 같은 기준으로 상품군을 계속 넓혀 갑니다.
       </p>
     </section>
   );

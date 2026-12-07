@@ -23,8 +23,9 @@ interface Selection {
 
 const SelectionContext = createContext<Selection | null>(null);
 
+/* 품목별 기본 필터 — 알로에처럼 품목이 정한 기본값(`defaultFilter`)이 있으면 그 값으로 연다 */
 const initialFilters: Filters = categories.reduce<Filters>((acc, category) => {
-  acc[category.id] = "all";
+  acc[category.id] = category.defaultFilter;
   return acc;
 }, {});
 

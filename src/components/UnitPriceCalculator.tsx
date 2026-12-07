@@ -83,6 +83,18 @@ export default function UnitPriceCalculator() {
     setB(a);
   }
 
+  function clearAll() {
+    setA({ price: "", size: "" });
+    setB({ price: "", size: "" });
+  }
+
+  /** 미리 넣어 둔 예시 그대로인지 — 그렇면 ‘예시 값’ 배지를 보여 준다 */
+  const isSample =
+    a.price === presets[mode].a.price &&
+    a.size === presets[mode].a.size &&
+    b.price === presets[mode].b.price &&
+    b.size === presets[mode].b.size;
+
   return (
     <section id="calculator" className="border-y border-line bg-paper-card/70">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
@@ -101,34 +113,50 @@ export default function UnitPriceCalculator() {
 
         <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-paper">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
-            <div className="inline-flex rounded-full border border-line bg-paper-card p-1">
-              {(
-                [
-                  { id: "volume", label: "ml (액체·젤)" },
-                  { id: "weight", label: "g (분말)" },
-                ] as { id: Mode; label: string }[]
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={mode === item.id}
-                  onClick={() => switchMode(item.id)}
-                  className={[
-                    "rounded-full px-3.5 py-1.5 text-[12px] transition-colors",
-                    mode === item.id ? "bg-ink text-paper" : "text-ink-soft hover:text-forest",
-                  ].join(" ")}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-line bg-paper-card p-1">
+                {(
+                  [
+                    { id: "volume", label: "ml (액체·젤)" },
+                    { id: "weight", label: "g (분말)" },
+                  ] as { id: Mode; label: string }[]
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={mode === item.id}
+                    onClick={() => switchMode(item.id)}
+                    className={[
+                      "rounded-full px-3.5 py-1.5 text-[12px] transition-colors",
+                      mode === item.id ? "bg-ink text-paper" : "text-ink-soft hover:text-forest",
+                    ].join(" ")}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              {isSample && (
+                <span className="rounded-full border border-amber-line bg-amber-soft px-2.5 py-1 text-[10.5px] text-clay">
+                  예시 값으로 계산 중
+                </span>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={swap}
-              className="text-[12px] text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-forest"
-            >
-              A ↔ B 바꾸기
-            </button>
+            <div className="flex items-center gap-3 text-[12px]">
+              <button
+                type="button"
+                onClick={swap}
+                className="text-ink-soft underline decoration-line-strong underline-offset-4 transition-colors hover:text-forest"
+              >
+                A ↔ B 바꾸기
+              </button>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="rounded-full border border-line-strong px-2.5 py-1 text-ink-soft transition-colors hover:border-forest hover:text-forest"
+              >
+                입력 초기화
+              </button>
+            </div>
           </div>
 
           <div className="grid gap-px bg-line sm:grid-cols-2">
@@ -214,13 +242,18 @@ export default function UnitPriceCalculator() {
                     </>
                   )}
                 </p>
-                <div className="rounded-xl border border-line bg-paper px-4 py-2.5 text-left sm:text-right">
+                <div className="rounded-xl border border-line bg-paper px-4 py-3">
                   <p className="text-[10.5px] tracking-wide text-ink-faint">{bulkLabel} 같은 양이면</p>
-                  <p className="tnum mt-1 text-[13px] text-ink">
-                    A {formatWon(unitA * 10)}원
-                    <span className="mx-1.5 text-line-strong">|</span>
-                    B {formatWon(unitB * 10)}원
-                  </p>
+                  <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                    <span className="tnum flex items-baseline justify-center gap-1 rounded-lg bg-paper-deep/80 px-2 py-1.5 text-[12px] text-ink">
+                      <span className="font-sans text-[10px] text-ink-faint">A</span>
+                      {formatWon(unitA * 10)}원
+                    </span>
+                    <span className="tnum flex items-baseline justify-center gap-1 rounded-lg bg-paper-deep/80 px-2 py-1.5 text-[12px] text-ink">
+                      <span className="font-sans text-[10px] text-ink-faint">B</span>
+                      {formatWon(unitB * 10)}원
+                    </span>
+                  </div>
                 </div>
               </div>
             ) : (
