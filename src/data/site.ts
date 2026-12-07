@@ -10,6 +10,9 @@ export const SITE_URL = "https://pure-pick-seven.vercel.app";
 export const SLOGAN_MAIN = "무조건 싼 제품은 NO!";
 export const SLOGAN_SUB = "성분과 함량까지 따져보고 진짜 가치 있는 제품을 찾아드립니다.";
 export const SLOGAN_BODY = "성분·함량·용량·단위당 가격을 한 저울에 올려 비교합니다.";
+/** 사이트를 만든 이유 — 히어로에 한 줄로 둔다 */
+export const SLOGAN_ORIGIN =
+  "알로에 수딩젤의 ‘99%’ 표기 속 정제수 함량을 보고 충격을 받았습니다. 그래서 내가 필요해서 만든 사이트!";
 /** 순위 기준 3축 — 배지·키워드로 쓴다 */
 export const SLOGAN_AXES = ["최저가", "고함량", "진짜가성비"];
 

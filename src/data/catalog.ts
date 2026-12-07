@@ -35,7 +35,8 @@ export const catalogGroups: CatalogGroup[] = [
     index: "01",
     title: "건강·영양",
     kicker: "Health",
-    description: "같은 성분이라도 표기 숫자와 실제 함량이 다릅니다. 유효성분 기준으로 환산해 비교합니다.",
+    description:
+      "같은 성분이라도 표기 숫자와 실제 함량이 다릅니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 꼼꼼히 따져 비교·추천합니다.",
     items: [
       {
         name: "비타민C",

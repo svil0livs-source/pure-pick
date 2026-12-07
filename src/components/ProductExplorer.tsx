@@ -5,10 +5,13 @@ import {
   activePriceFormula,
   activePriceLabel,
   activeShort,
+  buyButtonLabel,
+  buyCaption,
   categories,
   evaluate,
   formatAmount,
   formatWon,
+  isPartnerLink,
   offerUnit,
   offerUnitLabel,
   primaryOffer,
@@ -271,11 +274,11 @@ function ProductRow({
             <a
               href={product.buyUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={isPartnerLink(product) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
               className="buy"
-              aria-label={`${product.name} 쿠팡에서 보기`}
+              aria-label={`${product.name} ${buyButtonLabel(product)}`}
             >
-              쿠팡에서 보기
+              {buyButtonLabel(product)}
               <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3" fill="none">
                 <path
                   d="M5 11 11 5M6 5h5v5"
@@ -286,7 +289,7 @@ function ProductRow({
                 />
               </svg>
             </a>
-            <p className="mt-2 text-[9.5px] leading-tight text-ink-faint">쿠팡 파트너스 활동</p>
+            <p className="mt-2 text-[9.5px] leading-tight text-ink-faint">{buyCaption(product)}</p>
           </div>
         </div>
       </div>

@@ -2,7 +2,8 @@
  * 상품 데이터 — 사이트 이름·슬로건은 src/data/site.ts
  *
  * 가격·용량·함량·단가는 이 파일 한 곳에서 관리합니다.
- * - 상품의 구매 링크를 바꾸려면 각 상품의 `buyUrl`만 수정하세요.
+ * - 상품의 구매 링크를 바꾸려면 각 상품의 `buyUrl`만 수정하세요. 구매 버튼 문구는 `buyUrl`
+ *   도메인을 보고 자동으로 정해지고, 다른 문구를 쓰려면 `buyLabel`에 직접 적으면 됩니다.
  * - 품목을 추가하려면 `products` 배열에 같은 모양의 객체를 하나 더 넣으면 됩니다.
  * - `offers`는 같은 상품의 다른 구성(본품·리필·묶음)입니다. 첫 번째 구성이 대표 가격이 됩니다.
  *
@@ -85,8 +86,67 @@ export interface Product {
   /** 필터용 태그 */
   tags: string[];
   buyUrl: string;
+  /** 구매 버튼 문구를 직접 정할 때만 적는다 (비우면 buyUrl 도메인에서 자동으로 만든다) */
+  buyLabel?: string;
   /** 참고 카드로만 보여 주는 상품 */
   tone?: "caution";
+}
+
+/**
+ * buyUrl 도메인 → 판매처 이름.
+ * 쿠팡이 아닌 상품까지 구매 버튼이 “쿠팡에서 보기”로 나오지 않도록,
+ * 버튼 문구는 이 표에서 자동으로 만든다. 문구를 바꾸고 싶으면 상품의 `buyLabel`에 직접 적는다.
+ */
+const STORES: { host: string; name: string }[] = [
+  { host: "link.coupang.com", name: "쿠팡" },
+  { host: "coupang.com", name: "쿠팡" },
+  { host: "iherb.com", name: "아이허브" },
+  { host: "costco.co.kr", name: "코스트코" },
+  { host: "gmarket.co.kr", name: "G마켓" },
+  { host: "auction.co.kr", name: "옥션" },
+  { host: "11st.co.kr", name: "11번가" },
+  { host: "naver.com", name: "네이버" },
+  { host: "kurly.com", name: "마켓컬리" },
+  { host: "sidmool.com", name: "시드물 공식몰" },
+  { host: "coreonemall.com", name: "코리원 공식몰" },
+  { host: "ckdhc.com", name: "종근당건강 공식몰" },
+  { host: "kingkong-factory.com", name: "머슬킹콩 공식몰" },
+  { host: "jambaekee.com", name: "잠백이 공식몰" },
+  { host: "enuri.com", name: "에누리" },
+];
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+/** 판매처 이름 — 모르는 도메인이면 빈 문자열 */
+export function buyStore(product: Product): string {
+  const host = hostOf(product.buyUrl);
+  if (!host) return "";
+  return STORES.find((store) => host === store.host || host.endsWith(`.${store.host}`))?.name ?? "";
+}
+
+/** 쿠팡 파트너스 수수료가 걸린 링크인지 (link.coupang.com 단축·AFFSDP 링크) */
+export function isPartnerLink(product: Product): boolean {
+  return hostOf(product.buyUrl) === "link.coupang.com";
+}
+
+/** 구매 버튼 문구 — 판매처에 따라 “쿠팡에서 보기”, “아이허브에서 보기” 등으로 바뀐다 */
+export function buyButtonLabel(product: Product): string {
+  if (product.buyLabel) return product.buyLabel;
+  const store = buyStore(product);
+  return store ? `${store}에서 보기` : "판매처에서 보기";
+}
+
+/** 버튼 아래 작은 안내 — 파트너스 링크일 때만 수수료 고지를 붙인다 */
+export function buyCaption(product: Product): string {
+  if (isPartnerLink(product)) return "쿠팡 파트너스 활동";
+  const store = buyStore(product);
+  return store ? `${store} 판매가 기준` : "판매처 가격은 바뀔 수 있습니다";
 }
 
 export interface Category {
@@ -151,7 +211,7 @@ export const categories: Category[] = [
       note: "제품이 표기한 알로에 함량입니다. ‘순도 100%’처럼 원료를 환산해 표기한 제품은 실제 배합 비율을 카드에 함께 적었습니다.",
     },
     intro:
-      "같은 '알로에 99%'라도 베이스가 알로에 즙인지 정제수인지에 따라 값과 쓸모가 갈립니다. 표기 퍼센트가 아니라 전성분 1번을 먼저 봤습니다.",
+      "알로에 99%에 속고 계셨나요? 전성분을 보면 물이 제일 많이 들어가 있다는 사실! 진짜 알로에가 많이 든 것 중 비교해야 유의미합니다.",
     banner: {
       title: "‘순도 100%’는 원료 환산 표기입니다",
       body: "200배 농축 분말을 원료 기준으로 환산하면 100%지만, 실제 배합은 분말 0.5% + 정제수 99.5%인 경우가 많습니다. 같은 100%라도 병에 든 알로에의 양은 크게 다릅니다.",
@@ -187,7 +247,7 @@ export const categories: Category[] = [
       note: "비교한 제품이 모두 100% 아스코르빈산이라 함량으로는 갈리지 않습니다. 그래서 고함량 순위는 같은 함량 안에서 단가로, 진짜가성비 순위는 원료 10g당 가격으로 가릅니다.",
     },
     intro:
-      "원료는 같아도 포장과 브랜드에 따라 단가가 네 배 넘게 벌어집니다. 첨가물 없는 식용 100% 아스코르빈산만 같은 저울에 올렸습니다.",
+      "원료는 같아도 포장과 브랜드에 따라 단가가 네 배 넘게 벌어집니다. 첨가물 없는 식용 100% 아스코르빈산만 같은 저울에 올렸습니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 따져 비교·추천합니다.",
     banner: {
       title: "비교 기준",
       body: "첨가물 없는 식용 100% 아스코르빈산만 비교했습니다. 직접 섭취 금지 식품첨가물 전용 원료는 제외했습니다.",
@@ -221,7 +281,7 @@ export const categories: Category[] = [
       note: "앞면 큰 숫자는 NMN이 아닌 경우가 많습니다. 2캡슐 합계이거나, NMN+부원료 합계이거나, 정제 총중량입니다. 그래서 1일 NMN mg과 총 NMN g으로 다시 계산했습니다.",
     },
     intro:
-      "NMN은 국내 건강기능식품 기능성 원료로 승인되지 않아 대부분 일반식품으로 팝니다. 같은 원료라도 가루가 캡슐보다 2배 안팎 싸고, 앞면 숫자와 실제 NMN은 다를 수 있습니다.",
+      "NMN은 국내 건강기능식품 기능성 원료로 승인되지 않아 대부분 일반식품으로 팝니다. 같은 원료라도 가루가 캡슐보다 2배 안팎 싸고, 앞면 숫자와 실제 NMN은 다를 수 있습니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 따져 비교·추천합니다.",
     banner: {
       title: "앞면 숫자가 아니라 1일 NMN mg입니다",
       body: "‘500mg’이 2캡슐 합계이거나, ‘1,000mg’이 정제 총중량인 경우가 많습니다. 라벨의 앞면 숫자가 아니라 1일 NMN mg과 총 NMN g을 확인하세요. 국내에서는 대부분 일반식품으로 판매됩니다.",
@@ -257,7 +317,7 @@ export const categories: Category[] = [
       note: "모든 제품의 모노하이드레이트는 무게의 87.9%가 크레아틴이고 나머지는 결정수입니다. 100% 모노 제품끼리는 함량으로 갈리지 않아, 원료 인증(크레아퓨어)은 필터와 배지로 따로 표시했습니다.",
     },
     intro:
-      "라벨의 ‘크레아틴 100%’는 크레아틴 분자가 100%라는 뜻이 아니라 모노하이드레이트가 유일한 원료라는 뜻입니다. 순수 크레아틴(모노 무게의 87.9%)으로 다시 계산해 알약과 가루를 같은 저울에 올렸습니다.",
+      "라벨의 ‘크레아틴 100%’는 크레아틴 분자가 100%라는 뜻이 아니라 모노하이드레이트가 유일한 원료라는 뜻입니다. 순수 크레아틴(모노 무게의 87.9%)으로 다시 계산해 알약과 가루를 같은 저울에 올렸습니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 따져 비교·추천합니다.",
     banner: {
       title: "‘크레아틴 100%’와 ‘99.9% 고순도’는 다른 말입니다",
       body: "라벨의 ‘크레아틴 100%’는 모노하이드레이트가 유일 원료라는 뜻이고, 크레아틴 분자는 그 무게의 87.9%입니다. ‘99.9% 고순도’도 원료 불순물 기준이지 독일 크레아퓨어 인증과는 다릅니다. 정제·캡슐은 총 중량과 주원료량이 다를 수 있습니다.",
@@ -306,7 +366,7 @@ export const products: Product[] = [
     ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
     active: { contentValue: 96, contentUnit: "%", activeTotal: 960, source: "브랜드 공식 전성분 — 알로에베라잎즙 96%" },
     offers: [
-      { label: "리필 500ml × 2개", price: 18500, size: 1000, primary: true },
+      { label: "리필 500ml × 2개", price: 19800, size: 1000, primary: true },
       { label: "본품 500ml", price: 10700, size: 500 },
     ],
     note: "정제수 없이 만든 젤 타입. 리필 2개 구성이 단가를 가장 낮게 만듭니다.",
@@ -322,9 +382,9 @@ export const products: Product[] = [
     ingredients: { waterFree: true },
     active: { contentValue: 96, contentUnit: "%", activeTotal: 115.2, source: "제품명 표기 — 알로에 베라 96" },
     offers: [{ label: "120ml", price: 9600, size: 120, primary: true }],
-    note: "소용량이라 단가는 높지만, 구성이 단순한 편이라 민감한 피부에 먼저 검토할 만합니다.",
+    note: "소용량이라 단가는 높지만, 구성이 단순한 편이라 민감한 피부에 먼저 검토할 만합니다. 쿠팡 파트너스에는 없고 시드물 공식몰에서 9,600원에 팝니다(2만 원 이상 무료배송, 1개만 사면 배송비가 붙습니다).",
     tags: ["water-free"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://www.sidmool.com/shop/shopdetail.html?branduid=76941",
   },
   {
     id: "bringgreen-99",
@@ -334,7 +394,7 @@ export const products: Product[] = [
     claims: ["99% 표기", "정제수 포함"],
     ingredients: { waterFree: false, waterFirst: true },
     active: { contentValue: 99, contentUnit: "%", activeTotal: 297, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
-    offers: [{ label: "300ml", price: 5400, size: 300, primary: true }],
+    offers: [{ label: "300ml", price: 6400, size: 300, primary: true }],
     note: "가장 흔한 구성. 99%는 알로에 함량 표기이고, 베이스는 정제수입니다.",
     tags: ["with-water"],
     buyUrl: "https://link.coupang.com/a/jhn0Iy99zM",
@@ -347,7 +407,7 @@ export const products: Product[] = [
     claims: ["97% 표기", "정제수 포함"],
     ingredients: { waterFree: false, waterFirst: true },
     active: { contentValue: 97, contentUnit: "%", activeTotal: 582, source: "상품명 표기 — 알로에 97%", caveatShort: "전성분 1번 정제수" },
-    offers: [{ label: "300ml × 2개", price: 8790, size: 600, primary: true }],
+    offers: [{ label: "300ml × 2개", price: 8850, size: 600, primary: true }],
     note: "묶음 구성 덕에 전체 단가가 가장 낮습니다. 다만 정제수 기반이라 성분 기준을 두면 순위가 달라집니다.",
     tags: ["with-water"],
     buyUrl: "https://link.coupang.com/a/jhn2cqW7Cm",
@@ -360,7 +420,7 @@ export const products: Product[] = [
     claims: ["99% 표기", "정제수 포함"],
     ingredients: { waterFree: false, waterFirst: true },
     active: { contentValue: 99, contentUnit: "%", activeTotal: 742.5, source: "상품명 표기 — 알로에 99%", caveatShort: "전성분 1번 정제수" },
-    offers: [{ label: "250ml × 3개", price: 25600, size: 750, primary: true }],
+    offers: [{ label: "250ml × 3개", price: 18040, size: 750, primary: true }],
     note: "3개 묶음이지만 낱개 단가가 높아, 같은 99% 제품 중에서는 가장 비쌉니다.",
     tags: ["with-water"],
     buyUrl: "https://link.coupang.com/a/jhnYemya3U",
@@ -384,8 +444,8 @@ export const products: Product[] = [
       blendNote:
         "전성분 1번 정제수 · 배합 비율: 200배 농축 분말 0.5% (원료 환산 표기 100%). 표기 100%는 원료를 환산한 값이고, 실제 배합에서 분말이 차지하는 비율은 0.5%입니다.",
     },
-    offers: [{ label: "300ml", price: 1640, size: 300, primary: true }],
-    note: "100ml당 547원대로 가장 싸 보이지만, ‘순도 100%’는 200배 농축 분말 0.5%를 원료 기준으로 환산한 표기입니다.",
+    offers: [{ label: "300ml", price: 1670, size: 300, primary: true }],
+    note: "100ml당 557원대로 가장 싸 보이지만, ‘순도 100%’는 200배 농축 분말 0.5%를 원료 기준으로 환산한 표기입니다.",
     caution:
       "전성분 1번이 정제수입니다. 표기 100%는 원료 환산 값이고 실제 배합은 분말 0.5% + 정제수 99.5%입니다. 이 배합으로 ‘알로에 100ml당’ 가격을 억지로 나누면 10만원대 숫자가 나오지만 실제로 사는 알로에의 양을 뜻하지 않아, 유효성분 단가는 숫자 대신 ‘원료 환산형(실배합 0.5%)’으로 표시했습니다.",
     tags: ["with-water"],
@@ -402,10 +462,11 @@ export const products: Product[] = [
     claims: ["100% 아스코르빈산", "분말"],
     ingredients: { waterFree: true },
     active: { contentValue: 100, contentUnit: "%", activeTotal: 1000, source: "100% 아스코르빈산" },
-    offers: [{ label: "1kg", price: 13400, size: 1000, primary: true }],
-    note: "10g당 134원. 1kg 대용량이라 오래 쓰지만, 습기를 피해 밀폐 보관이 필요합니다.",
+    offers: [{ label: "1kg", price: 10800, size: 1000, primary: true }],
+    note: "10g당 108원. 1kg 대용량이라 오래 쓰지만, 습기를 피해 밀폐 보관이 필요합니다. 쿠팡 파트너스에는 없고 코리원 공식몰이 10,800원(배송비 3,000원)으로 가장 쌉니다 — 11번가·G마켓은 12,000원입니다.",
     tags: ["powder"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl:
+      "https://coreonemall.com/product/%EB%B9%84%ED%83%80%EB%AF%BCc-1kg%EC%95%84%EC%8A%A4%EC%BD%94%EB%A5%B4%EB%B9%88%EC%82%B0-%EC%A2%85%ED%95%A9-%EB%B9%84%ED%83%80%EB%AF%BC%EC%94%A8-%EC%8B%9D%ED%92%88-%EB%B6%84%EB%A7%90/1432/",
   },
   {
     id: "nowfoods-vitc",
@@ -415,10 +476,10 @@ export const products: Product[] = [
     claims: ["100% 아스코르빈산", "분말"],
     ingredients: { waterFree: true },
     active: { contentValue: 100, contentUnit: "%", activeTotal: 1361, source: "100% 아스코르빈산" },
-    offers: [{ label: "1,361g", price: 53100, size: 1361, primary: true }],
-    note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 390원으로 코리원의 세 배 수준입니다.",
+    offers: [{ label: "1,361g", price: 56184, size: 1361, primary: true }],
+    note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 413원으로 코리원의 네 배 수준입니다. 아이허브에서 4만 원이 넘어 배송비 없이 받습니다.",
     tags: ["powder"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl: "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390",
   },
   {
     id: "puresfood-vitc-stick",
@@ -428,10 +489,11 @@ export const products: Product[] = [
     claims: ["100% 아스코르빈산", "스틱 개별포장"],
     ingredients: { waterFree: true },
     active: { contentValue: 100, contentUnit: "%", activeTotal: 300, source: "100% 아스코르빈산" },
-    offers: [{ label: "300g (스틱)", price: 15880, size: 300, primary: true }],
-    note: "개별 포장이라 들고 다니기 편합니다. 그 편의가 10g당 529원에 포함된 셈입니다.",
+    offers: [{ label: "300g (스틱 100포)", price: 14770, size: 300, primary: true }],
+    note: "개별 포장이라 들고 다니기 편합니다. 그 편의가 10g당 492원에 포함된 셈입니다. 쿠팡에서 14,770원(로켓배송)이라 11번가 27,120원·마켓컬리 19,900원(배송 포함)보다 쌉니다.",
     tags: ["stick"],
-    buyUrl: AFFILIATE_URL,
+    buyUrl:
+      "https://link.coupang.com/re/AFFSDP?lptag=AF6163657&pageKey=2297957714&itemId=3958683153&vendorItemId=92089477630",
   },
   {
     id: "dsm-vitc",
@@ -441,7 +503,7 @@ export const products: Product[] = [
     claims: ["100% 아스코르빈산", "영국산 원료"],
     ingredients: { waterFree: true },
     active: { contentValue: 100, contentUnit: "%", activeTotal: 500, source: "100% 아스코르빈산" },
-    offers: [{ label: "500g", price: 30600, size: 500, primary: true }],
+    offers: [{ label: "500g", price: 42000, size: 500, primary: true }],
     note: "영국산 원료를 내세운 제품. 원료 이력을 중시하면 선택지가 되지만 단가는 가장 높습니다.",
     tags: ["powder"],
     buyUrl: "https://link.coupang.com/a/jhn9IO2d8C",
