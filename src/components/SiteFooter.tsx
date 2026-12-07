@@ -19,8 +19,7 @@ export default function SiteFooter() {
             </p>
             <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">{SLOGAN_BODY}</p>
             <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">
-              광고성 후기가 아닌 성분표와 단가로 정리하는 성분·함량·가격 비교 플랫폼. 최저가·고함량·진짜
-              진짜가성비, 세 가지 기준으로 상품군을 계속 넓혀 갑니다.
+              광고성 후기가 아닌 성분표와 단가로 정리하는 성분·함량·가격 비교 플랫폼. 최저가·고함량·진짜가성비, 세 가지 기준으로 상품군을 계속 넓혀 갑니다.
             </p>
           </div>
 
