@@ -3,18 +3,29 @@
 import { useMemo, useState } from "react";
 import {
   AFFILIATE_DISCLOSURE,
+  activeUnitPrice,
   categories,
   formatWon,
+  measureUnit,
   primaryOffer,
   products,
+  rankModes,
+  rankScore,
   unitPrice,
   type Category,
   type CategoryId,
   type Product,
+  type RankModeId,
 } from "@/data/products";
 
 const IF_CHEAPER =
   "정제수 기반 제품까지 모두 올렸습니다. 단가는 묶음 구성이 낮추지만, 전성분을 먼저 보면 ‘정제수 0%’ 목록의 1위가 답입니다.";
+
+const TOP_LABEL: Record<RankModeId, string> = {
+  price: "최저가 1위",
+  content: "고함량 1위",
+  value: "가성비 1위",
+};
 
 function matches(product: Product, filter: string) {
   if (filter === "all") return true;
@@ -33,7 +44,18 @@ function filterNote(category: Category, filter: string) {
   return IF_CHEAPER;
 }
 
-function RankBadge({ rank }: { rank: number | null }) {
+/** 순위 기준이 바뀌면 아래 설명도 바뀐다 */
+function bottomNote(category: Category, filter: string, mode: RankModeId) {
+  if (mode === "content") {
+    return `${category.content.label}이 높은 순, 같으면 단가가 낮은 순입니다. 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
+  }
+  if (mode === "value") {
+    return `${category.content.short} ${category.basis}${measureUnit(category.unit)}당 가격이 낮은 순입니다. 표기 함량 기준이라, 전성분 1번이 정제수인 제품은 카드에 함께 적었습니다.`;
+  }
+  return filterNote(category, filter);
+}
+
+function RankBadge({ rank, topLabel }: { rank: number | null; topLabel: string }) {
   if (rank === null) {
     return <span className="text-[11px] tracking-widest text-clay">참고</span>;
   }
@@ -44,7 +66,7 @@ function RankBadge({ rank }: { rank: number | null }) {
       </span>
       {rank === 1 && (
         <span className="mt-2 block whitespace-nowrap rounded-full bg-forest/10 px-2 py-[3px] text-[9px] font-medium tracking-[0.12em] text-forest">
-          최저 단가
+          {topLabel}
         </span>
       )}
     </>
@@ -54,18 +76,35 @@ function RankBadge({ rank }: { rank: number | null }) {
 function ProductRow({
   product,
   rank,
-  basis,
-  unitLabel,
+  category,
+  mode,
 }: {
   product: Product;
   rank: number | null;
-  basis: number;
-  unitLabel: string;
+  category: Category;
+  mode: RankModeId;
 }) {
   const isCaution = product.tone === "caution";
   const top = rank === 1;
   const lead = primaryOffer(product);
-  const leadUnit = unitPrice(lead.price, lead.size, basis);
+  const unit = unitPrice(lead.price, lead.size, category.basis);
+  const activePrice = activeUnitPrice(lead.price, lead.size, category.basis, product.active.percent);
+
+  const bigNumber =
+    mode === "content" ? String(product.active.percent) : formatWon(mode === "value" ? activePrice : unit);
+  const bigSuffix = mode === "content" ? "%" : "원";
+  const bigLabel =
+    mode === "content"
+      ? category.content.label
+      : mode === "value"
+        ? `${category.content.short} ${category.basis}${measureUnit(category.unit)}당`
+        : category.unitLabel;
+  const subLine =
+    mode === "content"
+      ? `${formatWon(unit)}원 / ${category.unitLabel}`
+      : mode === "value"
+        ? `${formatWon(unit)}원 / ${category.unitLabel} · 함량 ${product.active.percent}%`
+        : `표기 함량 ${product.active.percent}%`;
 
   return (
     <article
@@ -81,12 +120,12 @@ function ProductRow({
       <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
         {/* 순위 */}
         <div className="hidden w-12 shrink-0 pt-1 sm:block">
-          <RankBadge rank={rank} />
+          <RankBadge rank={rank} topLabel={TOP_LABEL[mode]} />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="mb-2.5 flex items-center gap-2.5 sm:hidden">
-            <RankBadge rank={rank} />
+            <RankBadge rank={rank} topLabel={TOP_LABEL[mode]} />
           </div>
 
           <p className="text-[11px] tracking-wide text-ink-faint">{product.maker}</p>
@@ -132,14 +171,14 @@ function ProductRow({
                   {formatWon(offer.price)}원
                 </span>
                 <span className="tnum col-span-2 text-right text-[11px] text-ink-faint sm:col-span-1">
-                  {formatWon(unitPrice(offer.price, offer.size, basis))}원 / {unitLabel}
+                  {formatWon(unitPrice(offer.price, offer.size, category.basis))}원 / {category.unitLabel}
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* 대표 단가 + 구매 */}
+        {/* 순위 기준 값 + 구매 */}
         <div className="flex shrink-0 items-end justify-between gap-4 border-t border-line pt-4 sm:w-[176px] sm:flex-col sm:items-end sm:justify-between sm:border-t-0 sm:border-l sm:border-line sm:pl-6 sm:pt-0">
           <div className="sm:text-right">
             <div
@@ -148,10 +187,14 @@ function ProductRow({
                 isCaution ? "text-clay" : "text-forest",
               ].join(" ")}
             >
-              {formatWon(leadUnit)}
-              <span className="ml-1 font-sans text-[12px] text-forest/70">원</span>
+              {bigNumber}
+              <span className="ml-1 font-sans text-[12px] text-forest/70">{bigSuffix}</span>
             </div>
-            <p className="mt-2 text-[11px] tracking-wide text-ink-faint">{unitLabel}</p>
+            <p className="mt-2 text-[11px] tracking-wide text-ink-faint">{bigLabel}</p>
+            <p className="tnum mt-1 text-[10px] leading-tight text-ink-faint">{subLine}</p>
+            {product.active.caveatShort && (
+              <p className="mt-1 text-[9.5px] leading-tight text-clay">{product.active.caveatShort}</p>
+            )}
           </div>
 
           <div className="text-right sm:mt-4">
@@ -183,8 +226,9 @@ function ProductRow({
 
 export default function ProductExplorer() {
   const [active, setActive] = useState<CategoryId>("aloe");
+  const [mode, setMode] = useState<RankModeId>("value");
   const [filterBy, setFilterBy] = useState<Record<string, string>>({
-    aloe: "water-free",
+    aloe: "all",
     "vitamin-c": "all",
   });
 
@@ -201,7 +245,10 @@ export default function ProductExplorer() {
     });
     const sortable = priced
       .filter((entry) => entry.product.tone !== "caution")
-      .sort((a, b) => a.unit - b.unit);
+      .sort((a, b) => {
+        const diff = rankScore(a.product, mode, category.basis) - rankScore(b.product, mode, category.basis);
+        return diff !== 0 ? diff : a.unit - b.unit;
+      });
     return {
       ranked: sortable,
       cautions: priced.filter((entry) => entry.product.tone === "caution"),
@@ -209,7 +256,7 @@ export default function ProductExplorer() {
         (product) => product.category === active && !matches(product, filter),
       ).length,
     };
-  }, [active, filter, category.basis]);
+  }, [active, filter, mode, category.basis]);
 
   const count = ranked.length + cautions.length;
 
@@ -219,12 +266,12 @@ export default function ProductExplorer() {
         <div>
           <p className="eyebrow">이번 호의 비교</p>
           <h2 className="mt-5 font-serif text-[2rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2.6rem]">
-            두 품목, 같은 저울
+            두 품목, 세 가지 기준
           </h2>
         </div>
         <p className="max-w-lg text-[14px] leading-[1.85] text-ink-soft lg:justify-self-end">
-          지금 보고 있는 필터 안에서 단가가 낮은 순서로 줄을 세웠습니다. 필터를 바꾸면 순위도 함께
-          바뀝니다.
+          순위 기준을 먼저 고르세요. 같은 제품이라도 최저가·고함량·진짜 가성비에서 순서가 달라집니다.
+          필터를 바꾸면 비교 대상도 함께 바뀝니다.
         </p>
       </div>
 
@@ -309,8 +356,61 @@ export default function ProductExplorer() {
         </div>
       </div>
 
+      {/* 순위 기준 */}
+      <div className="mt-10 border-t border-line pt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="text-[11px] font-medium tracking-[0.22em] text-forest">순위 기준</p>
+          <p className="text-[11px] text-ink-faint">{category.content.label} 데이터로 계산</p>
+        </div>
+
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {rankModes.map((item) => {
+            const selected = item.id === mode;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setMode(item.id)}
+                className={[
+                  "rounded-xl border px-4 py-3 text-left transition-colors",
+                  selected
+                    ? "border-forest bg-forest text-paper"
+                    : "border-line-strong bg-paper-card text-ink-soft hover:border-forest hover:text-forest",
+                ].join(" ")}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-serif text-[15px]">{item.label}</span>
+                  {selected && (
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5" fill="none">
+                      <path
+                        d="m3.5 8.5 3 3 6-7"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </span>
+                <span
+                  className={[
+                    "mt-0.5 block text-[11px]",
+                    selected ? "text-mint/80" : "text-ink-faint",
+                  ].join(" ")}
+                >
+                  {item.summary}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mt-3 text-[11.5px] leading-relaxed text-ink-faint">{category.content.note}</p>
+      </div>
+
       {/* 필터 + 고지 */}
-      <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-[11px] tracking-wider text-ink-faint">필터</span>
           {category.filters.map((item) => {
@@ -351,8 +451,8 @@ export default function ProductExplorer() {
             key={entry.product.id}
             product={entry.product}
             rank={index + 1}
-            basis={category.basis}
-            unitLabel={category.unitLabel}
+            category={category}
+            mode={mode}
           />
         ))}
 
@@ -361,13 +461,15 @@ export default function ProductExplorer() {
             key={entry.product.id}
             product={entry.product}
             rank={null}
-            basis={category.basis}
-            unitLabel={category.unitLabel}
+            category={category}
+            mode={mode}
           />
         ))}
       </div>
 
-      <p className="mt-5 text-[11.5px] leading-relaxed text-ink-faint">{filterNote(category, filter)}</p>
+      <p className="mt-5 text-[11.5px] leading-relaxed text-ink-faint">
+        {bottomNote(category, filter, mode)}
+      </p>
 
       {filter !== "all" && hidden > 0 && (
         <div className="mt-8 flex justify-center">

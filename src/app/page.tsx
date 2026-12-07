@@ -7,15 +7,17 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import UnitPriceCalculator from "@/components/UnitPriceCalculator";
 import { AFFILIATE_DISCLOSURE, products, primaryOffer } from "@/data/products";
+import { SITE_NAME, SITE_TITLE } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "순수픽 — 표기 말고 전성분, 총액 말고 단위당 최저가",
+  // 공백 포함 40자 이내 (39자)
+  title: { absolute: SITE_TITLE },
 };
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "순수픽 — 성분·단위당 최저가 비교",
+  name: `${SITE_NAME} — 성분·함량·단가 비교`,
   itemListElement: products.map((product, index) => {
     const offer = primaryOffer(product);
     return {
@@ -58,14 +60,15 @@ export default function Home() {
 
         <section className="bg-forest-deep">
           <div className="mx-auto max-w-4xl px-5 py-16 text-center sm:px-8 lg:py-20">
-            <p className="text-[10px] tracking-[0.32em] text-mint/60">순수픽의 기준</p>
+            <p className="text-[10px] tracking-[0.32em] text-mint/60">{SITE_NAME}의 세 가지 순위</p>
             <p className="mt-7 font-serif text-[1.6rem] leading-[1.6] text-paper sm:text-[2.1rem]">
               싼 것을 고르는 게 아니라,
               <br />
               같은 것을 <span className="text-mint">더 싸게</span> 사는 일.
             </p>
             <p className="mx-auto mt-7 max-w-md text-[12.5px] leading-[1.9] text-mint/70">
-              표기와 총액이 헷갈리게 만들 때, 성분표와 단가로 되돌립니다. 매달 두 품목씩, 같은 방식으로.
+              표기와 총액이 헷갈리게 만들 때, 성분표와 단가로 되돌립니다. 최저가·고함량·진짜 가성비,
+              세 가지 기준으로 매달 두 품목씩 다시 잽니다.
             </p>
           </div>
         </section>

@@ -1,4 +1,5 @@
-import { products, primaryOffer, unitPrice, formatWon } from "@/data/products";
+import { products, primaryOffer, rankModes, unitPrice, formatWon } from "@/data/products";
+import { SLOGAN_AXES, SLOGAN_BODY, SLOGAN_SUB } from "@/data/site";
 
 function categoryStats() {
   const ratios: number[] = [];
@@ -37,15 +38,18 @@ export default function Hero() {
       />
       <div className="relative mx-auto grid max-w-6xl gap-14 px-5 pt-12 pb-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16 lg:pt-20 lg:pb-24">
         <div>
-          <p className="eyebrow">생활용품 가격 리서치 · 2026 겨울호</p>
+          <p className="text-[10.5px] tracking-[0.32em] text-ink-faint">생활용품 가격 리서치 · 2026 겨울호</p>
 
-          <h1 className="mt-7 font-serif text-[2.55rem] leading-[1.16] tracking-[-0.02em] text-ink sm:text-[3.4rem] lg:text-[3.6rem]">
-            표기 말고 <span className="text-forest">전성분</span>,
+          <p className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line-strong bg-paper-card px-3.5 py-1.5 text-[11.5px] font-medium text-forest">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
+            {SLOGAN_AXES.join(" · ")}
+          </p>
+
+          <h1 className="mt-6 font-serif text-[2.4rem] leading-[1.14] tracking-[-0.02em] text-ink sm:text-[3.3rem] lg:text-[3.6rem]">
+            무조건 싼 제품은
             <br />
-            총액 말고
-            <br />
-            <span className="relative inline-block">
-              단위당 최저가
+            <span className="relative inline-block text-forest">
+              NO!
               <svg
                 aria-hidden="true"
                 viewBox="0 0 220 12"
@@ -63,10 +67,31 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="mt-8 max-w-xl text-[15px] leading-[1.85] text-ink-soft">
-            ‘알로에 99%’, ‘순도 100%’ 같은 숫자는 성분표 앞에서 다시 읽어야 합니다. 같은 양을 같은
-            저울에 올려 100ml·10g당 단가로 환산하고, 광고 문구 대신 전성분 1번을 먼저 봤습니다.
+          <p className="mt-7 max-w-xl font-serif text-[1.2rem] leading-[1.6] text-ink sm:text-[1.45rem]">
+            {SLOGAN_SUB}
           </p>
+
+          <p className="mt-5 max-w-xl text-[15px] leading-[1.85] text-ink-soft">
+            {SLOGAN_BODY} ‘알로에 99%’, ‘순도 100%’ 같은 숫자는 성분표 앞에서 다시 읽고, 같은 양을
+            100ml·10g당 단가로 환산해 광고 문구 대신 전성분 1번부터 봤습니다.
+          </p>
+
+          <div className="mt-7">
+            <p className="text-[10px] tracking-[0.24em] text-ink-faint">순위 기준 3가지</p>
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {rankModes.map((mode) => (
+                <li key={mode.id}>
+                  <a
+                    href="#compare"
+                    className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3.5 py-1.5 text-[12.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+                  >
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
+                    {mode.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <a

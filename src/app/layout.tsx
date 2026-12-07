@@ -5,49 +5,49 @@ import "@fontsource/noto-sans-kr/700.css";
 import "@fontsource/gowun-batang/400.css";
 import "@fontsource/gowun-batang/700.css";
 import "./globals.css";
-
-const siteUrl = "https://pure-pick-seven.vercel.app";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/data/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "순수픽 PurePick — 표기 말고 전성분, 총액 말고 단위당 최저가",
-    template: "%s · 순수픽",
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "순수픽 — 전성분·단위당 최저가 비교. 물 들지 않은 알로에 젤과 비타민C 분말을 100ml·10g당 가격으로 다시 봅니다.",
+  description: SITE_DESCRIPTION,
   keywords: [
+    SITE_NAME,
+    "성분 함량 비교",
+    "진짜 가성비",
+    "고함량 비교",
+    "순위 비교",
     "알로에 수딩젤 추천",
     "무정제수 알로에",
     "알로에 100ml당 가격",
     "비타민C 분말 가격 비교",
     "단위당 최저가",
     "전성분 비교",
-    "순수픽",
   ],
-  authors: [{ name: "순수픽 편집실" }],
+  authors: [{ name: `${SITE_NAME} 편집실` }],
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    url: siteUrl,
-    siteName: "순수픽 PurePick",
-    title: "순수픽 — 표기 말고 전성분, 총액 말고 단위당 최저가",
-    description:
-      "‘순도 100%’는 물 99.5%일 수 있습니다. 전성분과 단위당 가격으로 다시 비교한 알로에 수딩젤·비타민C 분말 리서치.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "순수픽 — 표기 말고 전성분, 총액 말고 단위당 최저가",
+        alt: `${SITE_NAME} — 무조건 최저가는 NO! 성분·함량·용량·단위당 가격 비교`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "순수픽 — 표기 말고 전성분, 총액 말고 단위당 최저가",
-    description:
-      "‘순도 100%’는 물 99.5%일 수 있습니다. 전성분과 단위당 가격으로 다시 비교한 리서치.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ["/og.png"],
   },
   robots: { index: true, follow: true },

@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
-
-const siteUrl = "https://pure-pick-seven.vercel.app";
+import { SITE_URL } from "@/data/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: `${siteUrl}/`,
+      url: `${SITE_URL}/`,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,

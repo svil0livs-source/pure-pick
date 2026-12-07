@@ -1,4 +1,5 @@
 import { AFFILIATE_DISCLOSURE, PRICE_AS_OF } from "@/data/products";
+import { SITE_NAME } from "@/data/site";
 
 const notes = [
   {
@@ -31,7 +32,7 @@ export default function Basis() {
             무엇을 뺐나
           </h2>
           <p className="mt-5 max-w-sm text-[13.5px] leading-[1.85] text-ink-soft">
-            순수픽은 최저가를 나열하는 곳이 아니라, 같은 조건에서 다시 재는 곳입니다. 그래서 어떤 숫자를
+            {SITE_NAME}은 최저가를 나열하는 곳이 아니라, 같은 조건에서 다시 재는 곳입니다. 그래서 어떤 숫자를
             어떻게 계산했는지 먼저 밝힙니다.
           </p>
           <p className="mt-6 max-w-sm text-[11px] leading-relaxed text-ink-faint">

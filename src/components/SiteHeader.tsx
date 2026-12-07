@@ -1,3 +1,5 @@
+import { SITE_NAME } from "@/data/site";
+
 export function DropMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className} fill="none">
@@ -16,31 +18,30 @@ export function DropMark({ className = "" }: { className?: string }) {
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="#top" className="flex items-center gap-2.5">
-          <DropMark className="h-6 w-6 text-forest" />
-          <span className="font-serif text-[19px] font-bold tracking-tight text-ink">순수픽</span>
-          <span className="hidden text-[10px] font-medium tracking-[0.28em] text-ink-faint sm:block">
-            PURE&nbsp;PICK
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+        <a href="#top" className="flex min-w-0 items-center gap-2.5">
+          <DropMark className="h-6 w-6 shrink-0 text-forest" />
+          <span className="truncate font-serif text-[15px] font-bold tracking-tight text-ink sm:text-[18px] lg:text-[19px]">
+            {SITE_NAME}
           </span>
         </a>
 
-        <nav className="hidden items-center gap-7 text-[13px] text-ink-soft md:flex" aria-label="주요 섹션">
-          <a href="#compare" className="transition-colors hover:text-forest">
+        <nav className="hidden items-center gap-6 text-[13px] text-ink-soft md:flex" aria-label="주요 섹션">
+          <a href="#compare" className="whitespace-nowrap transition-colors hover:text-forest">
             비교 목록
           </a>
-          <a href="#calculator" className="transition-colors hover:text-forest">
+          <a href="#calculator" className="whitespace-nowrap transition-colors hover:text-forest">
             단가 계산기
           </a>
-          <a href="#method" className="transition-colors hover:text-forest">
+          <a href="#method" className="whitespace-nowrap transition-colors hover:text-forest">
             비교 원칙
           </a>
-          <a href="#basis" className="transition-colors hover:text-forest">
+          <a href="#basis" className="whitespace-nowrap transition-colors hover:text-forest">
             가격 기준
           </a>
         </nav>
 
-        <span className="tnum rounded-full border border-line bg-paper-card px-3 py-1 text-[11px] text-ink-soft">
+        <span className="tnum shrink-0 rounded-full border border-line bg-paper-card px-3 py-1 text-[11px] text-ink-soft">
           {`2026.12 기준`}
         </span>
       </div>

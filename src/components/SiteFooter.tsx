@@ -1,4 +1,5 @@
 import { AFFILIATE_DISCLOSURE } from "@/data/products";
+import { SITE_NAME, SLOGAN_BODY, SLOGAN_MAIN, SLOGAN_SUB } from "@/data/site";
 import { DropMark } from "./SiteHeader";
 
 export default function SiteFooter() {
@@ -8,18 +9,18 @@ export default function SiteFooter() {
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <DropMark className="h-6 w-6 text-forest" />
-              <span className="font-serif text-lg font-bold text-ink">순수픽</span>
-              <span className="text-[10px] tracking-[0.28em] text-ink-faint">PURE PICK</span>
+              <DropMark className="h-6 w-6 shrink-0 text-forest" />
+              <span className="font-serif text-[15px] font-bold text-ink sm:text-lg">{SITE_NAME}</span>
             </div>
             <p className="mt-4 font-serif text-[15px] leading-relaxed text-ink-soft">
-              표기 말고 전성분,
+              {SLOGAN_MAIN}
               <br />
-              총액 말고 단위당 최저가.
+              {SLOGAN_SUB}
             </p>
-            <p className="mt-4 text-[12px] leading-relaxed text-ink-faint">
-              광고성 후기가 아닌 성분표와 단가로 정리하는 생활용품 가격 리서치. 매달 두 품목씩 다시
-              잽니다.
+            <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">{SLOGAN_BODY}</p>
+            <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">
+              광고성 후기가 아닌 성분표와 단가로 정리하는 생활용품 가격 리서치. 최저가·고함량·진짜
+              가성비, 세 가지 기준으로 매달 두 품목씩 다시 잽니다.
             </p>
           </div>
 
@@ -42,10 +43,10 @@ export default function SiteFooter() {
         <div className="mt-10 border-t border-line pt-6">
           <p className="text-[11px] leading-relaxed text-ink-faint">{AFFILIATE_DISCLOSURE}</p>
           <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-            가격은 2026년 12월 확인 기준이며 판매처 사정에 따라 수시로 바뀝니다. 성분 표기는 각 브랜드
-            공식 표기를 따랐고, 개인의 피부·건강 상태에 따라 선택은 달라질 수 있습니다.
+            가격은 2026년 12월 확인 기준이며 판매처 사정에 따라 수시로 바뀝니다. 성분·함량 표기는 각
+            브랜드 공식 표기를 따랐고, 개인의 피부·건강 상태에 따라 선택은 달라질 수 있습니다.
           </p>
-          <p className="mt-4 text-[11px] text-ink-faint">© 2026 순수픽 편집실</p>
+          <p className="mt-4 text-[11px] text-ink-faint">© 2026 {SITE_NAME} 편집실</p>
         </div>
       </div>
     </footer>
