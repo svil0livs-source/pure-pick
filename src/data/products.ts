@@ -29,6 +29,24 @@ export interface Offer {
   primary?: boolean;
 }
 
+export interface ActiveContent {
+  /**
+   * 순위·유효성분 단가 계산에 쓰는 함량(%) — 실제 배합 비율 기준.
+   * 표기 숫자와 배합 비율이 다르면 `claimedPercent`에 표기 숫자를 따로 적는다.
+   */
+  percent: number;
+  /** 제품이 내세우는 표기 숫자(%). 실제 배합 비율과 다를 때만 적는다 */
+  claimedPercent?: number;
+  /** 표기 방식 한 줄 요약 (예: "배합 0.5% · 원료 환산 표기 100%") */
+  claimNote?: string;
+  /** 함량 표기의 근거 */
+  source: string;
+  /** 표기와 실제 배합이 다를 때 카드에 붙는 짧은 안내 */
+  caveatShort?: string;
+  /** 배합 비율과 원료 환산 표기를 구분해 설명하는 문장 */
+  blendNote?: string;
+}
+
 export interface Product {
   id: string;
   category: CategoryId;
@@ -46,14 +64,7 @@ export interface Product {
   };
   offers: Offer[];
   /** 유효성분 표기 — 품목마다 기준 성분이 다르다 (알로에 젤 / 비타민C 분말) */
-  active: {
-    /** 표기 함량(%) — 실제 배합 기준으로 환산한 값 */
-    percent: number;
-    /** 함량 표기의 근거 */
-    source: string;
-    /** 표기와 실제 배합이 다를 때 카드에 붙는 짧은 안내 */
-    caveatShort?: string;
-  };
+  active: ActiveContent;
   /** 한 줄 설명 */
   note: string;
   /** 경고가 필요한 상품의 별도 안내 */
@@ -70,6 +81,8 @@ export interface Category {
   index: string;
   kicker: string;
   title: string;
+  /** 탭·요약 카드에 쓰는 짧은 품목명 (예: 알로에) */
+  shortTitle: string;
   unit: UnitKind;
   /** 단가를 계산하는 기준량 (100ml / 10g) */
   basis: number;
@@ -93,19 +106,20 @@ export const categories: Category[] = [
     index: "01",
     kicker: "젤 · 수딩",
     title: "무정제수 알로에 수딩젤",
+    shortTitle: "알로에",
     unit: "volume",
     basis: 100,
     unitLabel: "100ml당",
     content: {
-      label: "알로에 함량",
+      label: "알로에 배합 함량",
       short: "알로에",
-      note: "제품이 표기한 알로에 함량입니다. 전성분 1번이 정제수인 제품은 표기와 실제 배합이 다를 수 있어 카드에 함께 적었습니다.",
+      note: "제품이 표기한 알로에 함량입니다. ‘순도 100%’처럼 원료를 환산해 표기한 제품은 실제 배합 비율을 카드에 함께 적었습니다.",
     },
     intro:
       "같은 '알로에 99%'라도 베이스가 알로에 즙인지 정제수인지에 따라 값과 쓸모가 갈립니다. 표기 퍼센트가 아니라 전성분 1번을 먼저 봤습니다.",
     banner: {
-      title: "‘순도 100%’ 표기의 함정",
-      body: "200배 농축 분말 0.5% + 정제수 99.5%인 제품이 많아요. 숫자는 100%인데, 병의 99.5%는 물입니다.",
+      title: "‘순도 100%’는 원료 환산 표기입니다",
+      body: "200배 농축 분말을 원료 기준으로 환산하면 100%지만, 실제 배합은 분말 0.5% + 정제수 99.5%인 경우가 많습니다. 같은 100%라도 병에 든 알로에의 양은 크게 다릅니다.",
       tone: "warn",
     },
     filters: [
@@ -120,6 +134,7 @@ export const categories: Category[] = [
     index: "02",
     kicker: "분말 · 스틱",
     title: "100% 순수 비타민C 분말",
+    shortTitle: "비타민C",
     unit: "weight",
     basis: 10,
     unitLabel: "10g당",
@@ -221,13 +236,17 @@ export const products: Product[] = [
     ingredients: { waterFree: false, waterFirst: true },
     active: {
       percent: 0.5,
-      source: "200배 농축 분말 0.5% + 정제수 99.5% 환산 표기",
-      caveatShort: "실질 알로에 0.5%",
+      claimedPercent: 100,
+      claimNote: "원료 환산 표기 100% · 배합 0.5%",
+      source: "상품명 ‘순도 100%’ — 200배 농축 분말 0.5% + 정제수 99.5% 배합",
+      caveatShort: "배합 0.5% · 환산 표기 100%",
+      blendNote:
+        "전성분 1번 정제수 · 배합 비율: 200배 농축 분말 0.5% (원료 환산 표기 100%). 표기 100%는 원료를 환산한 값이고, 실제 배합에서 분말이 차지하는 비율은 0.5%입니다.",
     },
     offers: [{ label: "300ml", price: 1640, size: 300, primary: true }],
-    note: "100ml당 547원대로 가장 싸 보이지만, 100%는 200배 농축 분말 0.5%를 정제수 99.5%에 푼 환산 표기입니다.",
+    note: "100ml당 547원대로 가장 싸 보이지만, ‘순도 100%’는 200배 농축 분말 0.5%를 원료 기준으로 환산한 표기입니다.",
     caution:
-      "전성분 1번이 정제수입니다. ‘순도 100%’는 원료를 물에 푼 비율을 환산한 표기로, 병에 든 것의 대부분은 물입니다.",
+      "전성분 1번이 정제수입니다. 표기 100%는 원료 환산 값이고 실제 배합은 분말 0.5% + 정제수 99.5%라, 유효성분 기준 단가는 표기 숫자만큼 낮지 않습니다.",
     tags: ["with-water"],
     buyUrl: AFFILIATE_URL,
     tone: "caution",
@@ -314,7 +333,7 @@ export interface RankMode {
 /** 순위 기준 3가지 — 같은 제품도 기준에 따라 순서가 달라진다 */
 export const rankModes: RankMode[] = [
   { id: "price", label: "최저가", summary: "단위당 가격이 낮은 순" },
-  { id: "content", label: "고함량", summary: "유효성분 함량이 높은 순" },
+  { id: "content", label: "고함량", summary: "유효성분 배합 함량이 높은 순" },
   { id: "value", label: "진짜 가성비", summary: "유효성분 대비 가격이 합리적인 순" },
 ];
 
@@ -347,4 +366,122 @@ export function rankScore(product: Product, mode: RankModeId, basis: number): nu
     return activeUnitPrice(offer.price, offer.size, basis, product.active.percent);
   }
   return unit;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   목록·요약 카드가 같이 쓰는 계산 — 숫자가 화면마다 달라지지 않도록 한 곳에 둔다.
+   ───────────────────────────────────────────────────────────── */
+
+/** 단가 지표 이름 — 카드·테이블·요약이 같은 이름을 쓴다 */
+export function sellingPriceLabel(category: Category): string {
+  return `판매 단가 (${category.unitLabel})`;
+}
+
+export function activePriceLabel(category: Category): string {
+  return `유효성분 기준 단가 (${category.content.short} ${category.basis}${measureUnit(category.unit)}당)`;
+}
+
+/** 유효성분 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
+export function sellingPriceFormula(category: Category): string {
+  return `판매가 ÷ 총 용량 × ${category.basis}${measureUnit(category.unit)}`;
+}
+
+export function activePriceFormula(category: Category, product: Product): string {
+  return `판매 단가 ÷ ${category.content.short} 배합 ${product.active.percent}%`;
+}
+
+/** 필터 통과 여부 — 필터 id는 상품 태그와 같다 */
+export function matchesFilter(product: Product, filter: string): boolean {
+  if (filter === "all") return true;
+  return product.tags.includes(filter);
+}
+
+export interface ScoredProduct {
+  product: Product;
+  /** 판매 단가 — 100ml / 10g당 */
+  unit: number;
+  /** 유효성분 기준 단가 — 유효성분 100ml / 10g당 */
+  activeUnit: number;
+}
+
+export function evaluate(product: Product, category: Category): ScoredProduct {
+  const offer = primaryOffer(product);
+  return {
+    product,
+    unit: unitPrice(offer.price, offer.size, category.basis),
+    activeUnit: activeUnitPrice(offer.price, offer.size, category.basis, product.active.percent),
+  };
+}
+
+/** 순위 정렬 — 기준값이 같으면 판매 단가가 낮은 쪽이 앞 */
+export function sortScored(entries: ScoredProduct[], mode: RankModeId, category: Category): ScoredProduct[] {
+  return [...entries].sort((a, b) => {
+    const diff =
+      rankScore(a.product, mode, category.basis) - rankScore(b.product, mode, category.basis);
+    return diff !== 0 ? diff : a.unit - b.unit;
+  });
+}
+
+/**
+ * 품목·필터별 목록. 순위 대상(일반 상품)과 참고 상품(주의 상품)을 나눠 돌려준다.
+ * 목록과 상단 요약 카드가 이 함수 하나를 같이 써서 1위 상품·숫자가 어긋나지 않는다.
+ */
+export function rankProducts(category: Category, filter: string, mode: RankModeId) {
+  const visible = products.filter(
+    (product) => product.category === category.id && matchesFilter(product, filter),
+  );
+  const scored = visible.map((product) => evaluate(product, category));
+  return {
+    ranked: sortScored(
+      scored.filter((entry) => entry.product.tone !== "caution"),
+      mode,
+      category,
+    ),
+    cautions: scored.filter((entry) => entry.product.tone === "caution"),
+    hidden: products.filter(
+      (product) => product.category === category.id && !matchesFilter(product, filter),
+    ).length,
+  };
+}
+
+/** 세 기준 각각의 1위 — 품목을 바꾸면 데이터에서 자동으로 다시 계산된다 */
+export type Winners = Record<RankModeId, ScoredProduct>;
+
+export function categoryWinners(category: Category, filter: string): Winners | null {
+  const { ranked } = rankProducts(category, filter, "price");
+  if (ranked.length === 0) return null;
+  const pick = (mode: RankModeId) => sortScored(ranked, mode, category)[0];
+  return { price: pick("price"), content: pick("content"), value: pick("value") };
+}
+
+/** 요약 카드용 값 — 기준마다 숫자와 단위가 다르다 */
+export function winnerValue(
+  category: Category,
+  mode: RankModeId,
+  entry: ScoredProduct,
+): { value: string; unit: string } {
+  if (mode === "content") {
+    return { value: String(entry.product.active.percent), unit: "%" };
+  }
+  if (mode === "value") {
+    return {
+      value: formatWon(entry.activeUnit),
+      unit: `원 / ${category.content.short} ${category.basis}${measureUnit(category.unit)}`,
+    };
+  }
+  return { value: formatWon(entry.unit), unit: `원 / ${category.basis}${measureUnit(category.unit)}` };
+}
+
+/** 요약 카드 제목 — 기준마다 부르는 이름을 통일한다 */
+export const WINNER_LABEL: Record<RankModeId, string> = {
+  price: "최저가 1위",
+  content: "고함량 1위",
+  value: "진짜가성비 1위",
+};
+
+/** 품목이 있는 카테고리만 (확장 시 허브에서 바로 이동할 수 있는 품목) */
+export function availableCategories(): Category[] {
+  return categories.filter((category) =>
+    products.some((product) => product.category === category.id),
+  );
 }

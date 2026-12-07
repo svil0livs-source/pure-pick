@@ -19,17 +19,20 @@ export default function SiteFooter() {
             </p>
             <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">{SLOGAN_BODY}</p>
             <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">
-              광고성 후기가 아닌 성분표와 단가로 정리하는 생활용품 가격 리서치. 최저가·고함량·진짜
-              가성비, 세 가지 기준으로 매달 두 품목씩 다시 잽니다.
+              광고성 후기가 아닌 성분표와 단가로 정리하는 성분·함량·가격 비교 플랫폼. 최저가·고함량·진짜
+              가성비, 세 가지 기준으로 상품군을 계속 넓혀 갑니다.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-x-10 gap-y-3 text-[13px] text-ink-soft">
-            <a href="#compare" className="hover:text-forest">
-              비교 목록
+            <a href="#catalog" className="hover:text-forest">
+              비교 품목
             </a>
             <a href="#method" className="hover:text-forest">
               비교 원칙
+            </a>
+            <a href="#compare" className="hover:text-forest">
+              비교 목록
             </a>
             <a href="#calculator" className="hover:text-forest">
               단가 계산기

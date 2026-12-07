@@ -26,7 +26,10 @@ export default function SiteHeader() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-6 text-[13px] text-ink-soft md:flex" aria-label="주요 섹션">
+        <nav className="hidden items-center gap-5 text-[13px] text-ink-soft md:flex" aria-label="주요 섹션">
+          <a href="#catalog" className="whitespace-nowrap transition-colors hover:text-forest">
+            비교 품목
+          </a>
           <a href="#compare" className="whitespace-nowrap transition-colors hover:text-forest">
             비교 목록
           </a>

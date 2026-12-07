@@ -8,18 +8,23 @@ export const SITE_URL = "https://pure-pick-seven.vercel.app";
 
 /* 확정 슬로건 */
 export const SLOGAN_MAIN = "무조건 싼 제품은 NO!";
-export const SLOGAN_SUB =
-  "성분과 함량까지 꼼꼼하게 비교하고 진짜 가치 있는 제품을 찾아드립니다.";
-export const SLOGAN_BODY =
-  "성분·함량·용량·단위당 가격을 한 저울에 올려 비교합니다.";
+export const SLOGAN_SUB = "성분과 함량까지 따져보고 진짜 가치 있는 제품을 찾아드립니다.";
+export const SLOGAN_BODY = "성분·함량·용량·단위당 가격을 한 저울에 올려 비교합니다.";
 /** 순위 기준 3축 — 배지·키워드로 쓴다 */
 export const SLOGAN_AXES = ["최저가", "고함량", "진짜가성비"];
 
+/** 3가지 기준의 짧은 설명 — 첫 화면 요약에 쓴다 */
+export const RANK_CRITERIA = [
+  { label: "최저가", detail: "단위당 가격" },
+  { label: "고함량", detail: "유효성분 비교" },
+  { label: "진짜가성비", detail: "함량 대비 가격" },
+];
+
 /**
  * 검색 노출용 문구 — 네이버 서치어드바이저 권장 기준
- * title: 공백 포함 40자 이내 (현재 36자)
- * description: 공백 포함 80자 이내 (현재 64자)
+ * title: 공백 포함 40자 이내
+ * description: 공백 포함 80자 이내
  */
 export const SITE_TITLE = `${SITE_NAME} — 무조건 싼 제품은 NO! 성분·함량 비교`;
 export const SITE_DESCRIPTION =
-  "무조건 싼 제품은 NO! 성분과 함량까지 꼼꼼하게 비교하고 진짜 가치 있는 제품을 찾아드리는 진짜가성비 비교사이트.";
+  "무조건 싼 제품은 NO! 성분과 함량까지 따져보고 진짜 가치 있는 제품을 찾아드리는 진짜가성비 비교사이트.";
