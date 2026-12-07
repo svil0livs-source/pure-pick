@@ -555,8 +555,9 @@ export default function ProductExplorer() {
       )}
 
       <p className="mt-8 text-[11px] leading-relaxed text-ink-faint">
-        지금은 {categories.length}개 품목, 상품 {products.length}종을 비교하고 있습니다. 같은 기준으로
-        상품군을 계속 넓혀 갑니다.
+        지금은 {categories.length}개 품목, 상품{" "}
+        {products.filter((product) => product.tone !== "caution").length}종을 비교하고 있습니다. 참고
+        상품은 순위에서 빼고 카드로만 보여 줍니다. 같은 기준으로 상품군을 계속 넓혀 갑니다.
       </p>
     </section>
   );
