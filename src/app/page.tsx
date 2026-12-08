@@ -9,36 +9,60 @@ import ProductExplorer from "@/components/ProductExplorer";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import UnitPriceCalculator from "@/components/UnitPriceCalculator";
-import { AFFILIATE_DISCLOSURE, products, primaryOffer } from "@/data/products";
-import { SITE_NAME, SITE_TITLE } from "@/data/site";
+import { AFFILIATE_DISCLOSURE, categories } from "@/data/products";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/data/site";
 
 export const metadata: Metadata = {
   // 공백 포함 40자 이내 (39자)
   title: { absolute: SITE_TITLE },
 };
 
+/**
+ * 구조화된 데이터 — 사이트·비교 품목 목록까지만 표기합니다.
+ *
+ * 예전에는 상품마다 `Product` + `Offer`(price)를 넣었는데, 이 사이트는 직접 파는
+ * 쇼핑몰이 아니라 여러 판매처의 상품을 비교·큐레이션하는 페이지라서 구글
+ * 판매자 목록(Merchant listings) 검사에서 image·description·availability·
+ * shippingDetails·hasMerchantReturnPolicy 누락 문제가 계속 떴습니다.
+ * 배송·반품 정책은 판매처마다 다르고 우리가 만드는 값이 아니라서 채워 넣을 수 없고,
+ * 상품 사진도 각 판매처 것이므로 대표 이미지 한 장으로 대신할 수 없습니다.
+ * 그래서 가격 Offer 스키마를 걷어내고, 실제 화면에 있는 정보(사이트 소개와
+ * 비교 품목 8개)만 `WebSite` + `ItemList`로 남겨 판매자 목록 오류가 생기지 않게 했습니다.
+ */
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "ItemList",
-  name: `${SITE_NAME} — 성분·함량·가격 비교`,
-  itemListElement: products.map((product, index) => {
-    const offer = primaryOffer(product);
-    return {
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.name,
-        brand: { "@type": "Brand", name: product.maker },
-        offers: {
-          "@type": "Offer",
-          price: offer.price,
-          priceCurrency: "KRW",
-          url: product.buyUrl,
-        },
-      },
-    };
-  }),
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      alternateName: ["순수픽", "PurePick"],
+      description: SITE_DESCRIPTION,
+      inLanguage: "ko-KR",
+      publisher: { "@id": `${SITE_URL}/#publisher` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#publisher`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${SITE_URL}/#compare-list`,
+      name: `${SITE_NAME} 비교 품목`,
+      description:
+        "성분·함량·용량·단위당 가격을 같은 기준으로 비교하는 품목 목록입니다.",
+      numberOfItems: categories.length,
+      itemListElement: categories.map((category, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: category.title,
+        description: `${category.content.label} · ${category.selling.label} 기준 비교`,
+      })),
+    },
+  ],
 };
 
 export default function Home() {
