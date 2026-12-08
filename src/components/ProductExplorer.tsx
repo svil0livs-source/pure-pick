@@ -400,7 +400,7 @@ export default function ProductExplorer() {
       <div
         role="tablist"
         aria-label="품목 선택"
-        className="mt-3 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-paper-card p-1.5 [scrollbar-width:none] sm:grid sm:grid-cols-4 lg:grid-cols-8 [&::-webkit-scrollbar]:hidden"
+        className="mt-3 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-paper-card p-1.5 [scrollbar-width:none] sm:grid sm:grid-cols-3 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden"
       >
         {categories.map((item) => {
           const selected = item.id === active;

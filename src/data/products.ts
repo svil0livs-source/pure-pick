@@ -31,7 +31,8 @@ export type CategoryId =
   | "creatine-pill"
   | "creatine-powder"
   | "collagen-powder"
-  | "collagen-pill";
+  | "collagen-pill"
+  | "blemish-cover";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -47,11 +48,12 @@ export interface Offer {
 export interface ActiveContent {
   /**
    * 고함량 순위에 쓰는 값.
-   * 알로에·비타민C·크레아틴은 배합 함량(%), NMN은 1일 NMN(mg).
+   * 알로에·비타민C·크레아틴은 배합 함량(%), NMN은 1일 NMN(mg),
+   * 성분 함량 차이가 없는 단일 제품(블레미쉬 커버)은 구성 총 용량(g).
    */
   contentValue: number;
   /** 고함량 값의 단위 */
-  contentUnit: "%" | "mg";
+  contentUnit: "%" | "mg" | "g";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -116,6 +118,10 @@ const STORES: { host: string; name: string }[] = [
   { host: "auction.co.kr", name: "옥션" },
   { host: "11st.co.kr", name: "11번가" },
   { host: "naver.com", name: "네이버" },
+  { host: "musinsa.com", name: "무신사" },
+  { host: "ssfshop.com", name: "SSF샵" },
+  { host: "lotteon.com", name: "롯데ON" },
+  { host: "lotteimall.com", name: "롯데홈쇼핑" },
   { host: "kurly.com", name: "마켓컬리" },
   { host: "sidmool.com", name: "시드물 공식몰" },
   { host: "coreonemall.com", name: "코리원 공식몰" },
@@ -202,6 +208,8 @@ export interface Category {
     /** 단가 기준 성분 이름 — 고함량 기준과 다를 때만 적는다 (크레아틴: 순수 크레아틴) */
     short?: string;
   };
+  /** 단가 열 이름을 직접 정할 때만 적는다 (성분이 아닌 품목: "제품 10g당 단가") */
+  activeLabel?: string;
   /** 품목별 유효성분 기준 — 고함량·진짜가성비 순위에 쓴다 */
   content: {
     label: string;
@@ -582,6 +590,45 @@ export const categories: Category[] = [
       "1일 콜라겐 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
     expandLabel: "전체",
     benefits: BENEFITS_COLLAGEN,
+  },
+  {
+    id: "blemish-cover",
+    index: "09",
+    kicker: "컨실러 · 12g",
+    title: "한스킨 블레미쉬 커버 컨실러 12g",
+    shortTitle: "블레미쉬 커버",
+    unit: "weight",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당", short: "구성 용량" },
+    activeLabel: "총 용량 기준 단가 (10g당)",
+    content: {
+      label: "구성 총 용량",
+      short: "총 용량",
+      note: "제품이 하나뿐이라 성분·함량 차이가 없습니다. 그래서 고함량 순위는 한 번에 사는 구성의 총 용량(g)이 큰 순으로 매겼습니다.",
+    },
+    intro:
+      "같은 12g 튜브인데 어디서 몇 개를 사느냐에 따라 10g당 값이 두 배 가까이 벌어집니다. 1+1·2개·3개 구성과 배송비를 모두 더한 총 결제금액으로 다시 계산했습니다. 색상(브라이트·라이트·내추럴)은 값이 같아 구분하지 않았습니다.",
+    banner: {
+      title: "‘1+1’이 항상 싼 건 아닙니다",
+      body: "한스킨 공식 1+1(2개 17,800원)이 10g당 7,417원으로 가장 낮습니다. 낱개는 10,900~13,500원이라 10g당 9,000원을 넘고, 다른 몰의 1+1은 22,000~26,000원이라 공식 1+1보다 비쌉니다. 쿠팡은 계정 쿠폰을 쓰면 3개 구성이 6,700원까지 내려가니 결제 전 쿠폰함을 확인하세요.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "bundle", label: "묶음(2개 이상)만" },
+      { id: "onepack", label: "낱개만" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "판매처·구성을 모두 올리고, 배송비를 더한 총 결제금액을 10g당으로 환산해 낮은 순서로 정렬했습니다.",
+      bundle: "2개 이상 묶음 구성만 남겼습니다. 배송비가 붙는 낱개보다 10g당 값이 대체로 낮습니다.",
+      onepack: "12g 낱개 구성만 남겼습니다. 배송비가 붙어 10g당 값이 올라갑니다.",
+    },
+    valueNote:
+      "배송비를 더한 총 결제금액을 총 용량으로 나눈 10g당 값입니다. 이 품목은 성분 함량 차이가 없어 최저가 순위와 같은 기준을 씁니다.",
+    contentSortNote:
+      "한 번에 사는 구성의 총 용량이 큰 순입니다. 성분·함량은 모두 같아 가격은 맨 마지막에만 봅니다.",
+    expandLabel: "전체 구성",
   },
 ];
 
@@ -1331,6 +1378,165 @@ export const products: Product[] = [
     tags: ["pill"],
     buyUrl: "https://kr.iherb.com/pr/doctor-s-best-collagen-types-1-3-vitamin-c-240-capsules/38474",
   },
+
+  /* ── 한스킨 블레미쉬 커버 컨실러 12g ─────────────────── */
+  {
+    id: "celltrion-11st-1plus1",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 2개 + 스펀지 20매",
+    maker: "셀트리온뷰티몰 (11번가)",
+    claims: ["1+1", "무료배송", "스펀지 20매 증정"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 24,
+      contentUnit: "g",
+      activeTotal: 24,
+      source: "11번가 상품 페이지 — 1개 12g · 2개 구성 17,800원 · 무료배송(1만원 이상)",
+    },
+    offers: [{ label: "12g × 2개 (배송비 포함)", price: 17800, size: 24, primary: true }],
+    note: "한스킨 브랜드를 만드는 셀트리온스킨큐어가 11번가에서 직접 파는 1+1 구성입니다. 1만원 이상이면 배송비가 없어 2개 17,800원이 그대로 총 결제금액이고, 집 스펀지 20매가 함께 옵니다. 네이버 셀트리온스킨큐어 공식스토어도 같은 17,800원입니다.",
+    tags: ["bundle"],
+    buyUrl: "https://www.11st.co.kr/products/6171959226",
+  },
+  {
+    id: "coupang-2pack",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 2개 (로켓배송)",
+    maker: "쿠팡 · 한스킨 브랜드샵",
+    claims: ["1+1", "로켓배송"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 24,
+      contentUnit: "g",
+      activeTotal: 24,
+      source: "쿠팡 상품 페이지 — 1개 12g · 정가 24,000원 · 웰컴백 쿠폰 적용가 17,800원",
+    },
+    offers: [
+      { label: "12g × 2개 (쿠폰 적용가)", price: 17800, size: 24, primary: true },
+      { label: "12g × 3개 (계정 쿠폰 적용 시)", price: 6700, size: 36 },
+    ],
+    note: "로켓배송 2개 구성입니다. 17,800원은 계정에 받은 웰컴백 쿠폰을 적용한 값이고 정가는 24,000원입니다. 19,800원 미만 주문은 와우 여부에 따라 배송비가 붙을 수 있으니 결제 직전 결제금액을 확인하세요.",
+    caution:
+      "쿠팡 가격은 계정 쿠폰에 따라 크게 달라집니다. 2026-12-08 확인 시 이 계정에는 3개(36g) 구성이 일반할인가 6,700원(10g당 1,861원), 와우쿠폰할인가 2,690원까지 보였습니다. 5일 남은 1회성 쿠폰이라 다음 방문에 사라질 수 있고, 쿠폰을 쓰지 않으면 10g당 10,000원대로 올라갑니다. 결제 전 쿠폰함을 확인하세요.",
+    cautionLabel: "쿠폰 조건",
+    tags: ["bundle"],
+    buyUrl:
+      "https://link.coupang.com/re/AFFSDP?lptag=AF6163657&pageKey=8400416827&itemId=15597828772&vendorItemId=86285154328",
+  },
+  {
+    id: "musinsa-single",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 1개",
+    maker: "무신사 · 한스킨 브랜드스토어",
+    claims: ["무료배송", "낱개"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 12,
+      contentUnit: "g",
+      activeTotal: 12,
+      source: "무신사 상품 페이지 — 1개 12g · 16,000원에서 33% 할인 10,800원 · 전 상품 무료배송",
+    },
+    offers: [{ label: "12g × 1개 (배송비 포함)", price: 10800, size: 12, primary: true }],
+    note: "정가 16,000원에서 33% 내린 10,800원이고 무신사는 전 상품 무료배송이라 배송비가 붙지 않습니다. 2개 기획(19,800원)도 있어 10g당 8,250원까지 내려갑니다.",
+    tags: ["onepack"],
+    buyUrl: "https://www.musinsa.com/products/6177377",
+  },
+  {
+    id: "ssf-single",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 1개",
+    maker: "SSF샵 (신세계)",
+    claims: ["무료배송", "낱개"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 12,
+      contentUnit: "g",
+      activeTotal: 12,
+      source: "SSF샵 상품 페이지 — 원가 16,000원 · 32% 할인 10,900원 · 무료배송",
+    },
+    offers: [{ label: "12g × 1개 (배송비 포함)", price: 10900, size: 12, primary: true }],
+    note: "입점사 배송 상품으로 10,900원 무료배송입니다. 낱개 중에서는 가장 싸지만 공식 1+1(10g당 7,417원)보다는 22% 비쉽니다.",
+    tags: ["onepack"],
+    buyUrl: "https://www.ssfshop.com/HANSKIN/GQBY26070943000/good",
+  },
+  {
+    id: "lotteon-1plus1",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 1+1",
+    maker: "롯데ON (에바다)",
+    claims: ["1+1", "무료배송"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 24,
+      contentUnit: "g",
+      activeTotal: 24,
+      source: "롯데ON 상품 페이지 — 1개 12g · 1+1 22,500원 · 무료배송",
+    },
+    offers: [{ label: "12g × 2개 (배송비 포함)", price: 22500, size: 24, primary: true }],
+    note: "롯데ON 개인 판매자(에바다)의 1+1 구성입니다. 무료배송이지만 셀트리온 공식 1+1(17,800원)보다 4,700원 비쉽니다.",
+    tags: ["bundle"],
+    buyUrl: "https://www.lotteon.com/m/product/LO2714210210",
+  },
+  {
+    id: "gmarket-2pack",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 2개",
+    maker: "G마켓 (딜라이트)",
+    claims: ["1+1", "무료배송"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 24,
+      contentUnit: "g",
+      activeTotal: 24,
+      source: "G마켓 상품 페이지 — 1개 12g · 2개 26,210원 · 무료배송",
+    },
+    offers: [{ label: "12g × 2개 (배송비 포함)", price: 26210, size: 24, primary: true }],
+    note: "G마켓 개인 판매자의 2개 구성입니다. 무료배송이지만 같은 2개를 쿠팡·11번가에서는 17,800원에 팔아 10g당 값이 47% 더 높습니다.",
+    tags: ["bundle"],
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4252856943",
+  },
+  {
+    id: "lotteimall-single",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 컨실러 12g 1개",
+    maker: "롯데홈쇼핑",
+    claims: ["낱개", "배송비 2,500원"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 12,
+      contentUnit: "g",
+      activeTotal: 12,
+      source: "롯데홈쇼핑 상품 페이지 — 11,000원 · 배송비 2,500원(15,000원 이상 무료)",
+    },
+    offers: [
+      { label: "12g × 1개 (배송비 2,500원 포함)", price: 13500, size: 12, primary: true },
+      { label: "12g × 2개 (15,000원 이상 무료배송)", price: 22000, size: 24 },
+    ],
+    note: "11,000원에 배송비 2,500원이 붙어 1개는 13,500원(10g당 11,250원)입니다. 2개를 사면 15,000원을 넘어 무료배송이라 10g당 9,167원으로 내려갑니다.",
+    tags: ["onepack"],
+    buyUrl: "https://m.lotteimall.com/goods/viewGoodsDetail.lotte?goods_no=2357498859",
+  },
+  {
+    id: "kurly-single",
+    category: "blemish-cover",
+    name: "블레미쉬 커버 12g 1개",
+    maker: "마켓컬리",
+    claims: ["낱개", "배송비 3,000원"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 12,
+      contentUnit: "g",
+      activeTotal: 12,
+      source: "마켓컬리 상품 페이지 — 11,800원 · 배송비 3,000원(4만원 이상 무료)",
+    },
+    offers: [
+      { label: "12g × 1개 (배송비 3,000원 포함)", price: 14800, size: 12, primary: true },
+      { label: "12g × 4개 (4만원 이상 무료배송)", price: 47200, size: 48 },
+    ],
+    note: "11,800원에 배송비 3,000원이 붙어 10g당 12,333원으로 조사한 판매처 중 가장 비쉽니다. 4개를 채워 4만원을 넘기면 무료배송이라 10g당 9,833원까지 내려갑니다.",
+    tags: ["onepack"],
+    buyUrl: "https://www.kurly.com/goods/5127481",
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -1465,6 +1671,7 @@ export function sellingPriceLabel(category: Category): string {
 }
 
 export function activePriceLabel(category: Category): string {
+  if (category.activeLabel) return category.activeLabel;
   return `유효성분 기준 단가 (${activeShort(category)} ${category.activeBasis.label})`;
 }
 
@@ -1489,6 +1696,9 @@ export function sellingPriceFormula(category: Category): string {
 export function activePriceFormula(category: Category, product: Product): string {
   const active = product.active;
   if (active.priceNote) return active.priceNote;
+  if (active.contentUnit === "g") {
+    return `판매가 ÷ 구성 총 용량 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
+  }
   if (active.contentUnit === "mg") {
     return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal / 1000)}g`;
   }

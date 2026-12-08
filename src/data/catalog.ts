@@ -98,6 +98,12 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "무정제수 수딩젤 · 100ml당 비교",
         status: "ready",
       },
+      {
+        name: "블레미쉬 커버",
+        categoryId: "blemish-cover",
+        detail: "한스킨 컨실러 12g · 1+1·배송비 포함 10g당 비교",
+        status: "ready",
+      },
       { name: "선크림", detail: "무기자차·유기자차 자외선 차단 성분", status: "soon" },
     ],
   },

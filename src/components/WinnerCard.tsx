@@ -32,7 +32,7 @@ function scopeLabel(category: Category, filter: string): string {
 function sameWinnerNote(winners: Winners): string | null {
   const ids = [winners.price.product.id, winners.content.product.id, winners.value.product.id];
   if (new Set(ids).size !== 1) return null;
-  return "이 품목은 유효성분 함량이 같아, 세 기준 1위가 같은 상품입니다.";
+  return "이 품목은 성분·함량 차이가 없어, 세 기준 1위가 같은 상품입니다.";
 }
 
 function Value({ category, mode, entry }: { category: Category; mode: RankModeId; entry: ScoredProduct }) {

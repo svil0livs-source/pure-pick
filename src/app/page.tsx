@@ -27,7 +27,7 @@ export const metadata: Metadata = {
  * 배송·반품 정책은 판매처마다 다르고 우리가 만드는 값이 아니라서 채워 넣을 수 없고,
  * 상품 사진도 각 판매처 것이므로 대표 이미지 한 장으로 대신할 수 없습니다.
  * 그래서 가격 Offer 스키마를 걷어내고, 실제 화면에 있는 정보(사이트 소개와
- * 비교 품목 8개)만 `WebSite` + `ItemList`로 남겨 판매자 목록 오류가 생기지 않게 했습니다.
+ * 비교 품목 전체)만 `WebSite` + `ItemList`로 남겨 판매자 목록 오류가 생기지 않게 했습니다.
  */
 const structuredData = {
   "@context": "https://schema.org",
