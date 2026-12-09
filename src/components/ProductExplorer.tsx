@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  WINNER_LABEL,
   activePriceFormula,
   activePriceLabel,
   activeShort,
@@ -19,9 +18,12 @@ import {
   primaryOffer,
   products,
   PRICE_AS_OF,
+  rankModeLabel,
+  rankModeSummary,
   rankModes,
   rankProducts,
   sellingPriceFormula,
+  winnerLabel,
   sellingPriceLabel,
   type Category,
   type Product,
@@ -275,7 +277,7 @@ function ProductRow({
           )}
           {top && (
             <span className="whitespace-nowrap rounded-full bg-forest/10 px-2 py-[2px] text-[9px] font-medium tracking-[0.1em] text-forest">
-              {WINNER_LABEL[mode]}
+              {winnerLabel(category, mode)}
             </span>
           )}
         </div>
@@ -561,7 +563,7 @@ export default function ProductExplorer() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setMode(item.id)}
-                title={item.summary}
+                title={rankModeSummary(category, item.id)}
                 className={[
                   "rounded-full border px-3 py-1.5 text-[12px] transition-colors",
                   selected
@@ -569,7 +571,7 @@ export default function ProductExplorer() {
                     : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
                 ].join(" ")}
               >
-                {item.label}
+                {rankModeLabel(category, item.id)}
               </button>
             );
           })}

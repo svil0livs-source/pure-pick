@@ -21,7 +21,7 @@ export const PRICE_AS_OF = "2026년 12월";
 export const AFFILIATE_DISCLOSURE =
   "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 
-export type UnitKind = "volume" | "weight";
+export type UnitKind = "volume" | "weight" | "count";
 
 export type CategoryId =
   | "aloe"
@@ -35,7 +35,8 @@ export type CategoryId =
   | "blemish-cover"
   | "royal-jelly-fresh"
   | "royal-jelly-powder"
-  | "royal-jelly-pill";
+  | "royal-jelly-pill"
+  | "mts-roller";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -73,8 +74,8 @@ export interface ActiveContent {
    * 성분 함량 차이가 없는 단일 제품(블레미쉬 커버)은 구성 총 용량(g).
    */
   contentValue: number;
-  /** 고함량 값의 단위 */
-  contentUnit: "%" | "mg" | "g";
+  /** 고함량 값의 단위 — MTS 롤러처럼 성분 대신 스펙(바늘 수)을 재는 품목은 "핀" */
+  contentUnit: "%" | "mg" | "g" | "핀";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -114,6 +115,12 @@ export interface Product {
   active: ActiveContent;
   /** 한 줄 설명 */
   note: string;
+  /**
+   * ‘고스펙’ 순위용 등급 — 성분 함량으로 줄 세울 수 없는 품목(MTS 롤러)에서만 쓴다.
+   * 높을수록 스펙이 좋다: 멸균 포장·국내생산 > 헤드 교체 가능 > 티타늄 표기 > 핀 수.
+   * 등급이 같으면 바늘 수가 많은 순으로 내려간다.
+   */
+  specTier?: number;
   /** 카드에 함께 보이는 추가 안내 (주의 상품 근거 등) */
   caution?: string;
   /** 주의 안내 상자의 제목 — 비우면 ‘주의’ */
@@ -251,6 +258,10 @@ export interface Category {
   valueNote?: string;
   /** 고함량 정렬 설명 — 비우면 ‘함량 높은 순, 같으면 무첨가’ 기본 문장을 쓴다 */
   contentSortNote?: string;
+  /** 이 품목에서만 부르는 순위 기준 이름 (예: 고함량 → 고스펙) */
+  rankLabels?: Partial<Record<RankModeId, string>>;
+  /** 이 품목에서만 쓰는 순위 기준 설명 (버튼 툴팁) */
+  rankNotes?: Partial<Record<RankModeId, string>>;
   /** 필터를 풀 때 버튼 문구 (예: "정제수 포함 제품까지") */
   expandLabel: string;
   /** 영양제 품목의 기대 효능·복용 팁·주의사항 — 품목 헤더 아래 접이식 안내 */
@@ -405,6 +416,53 @@ const ROYAL_JELLY_FORM_GUIDE: FormGuide = {
     "맛과 냉동 보관을 감당할 수 있으면 프레시(국산 250g 13만 원대), 간편함이 우선이면 캡슐 중 1일 로열젤리 함량이 높은 것, 그 사이 가성비는 동결건조 분말(10g당 3,000원대)입니다.",
   note:
     "프레시·분말·캡슐은 서로 다른 저울이라 100g당 값을 그대로 비교할 수 없습니다. 식품공전상 10-HDA 기준은 생로얄젤리 1.6% 이상, 건조제품 4.0% 이상, 첨가물이 들어간 로열젤리제품 0.56% 이상입니다. 배우 하지원은 2025년 2월 JTBC 냉장고를 부탁해에서 15년째 로열젤리 원액에 꿀을 섞어 먹는다고 밝혔습니다(특정 브랜드 언급은 없음).",
+};
+
+/* ─────────────────────────────────────────────────────────────
+   MTS 롤러 홈케어 안내 — 바늘 길이·소독·교체는 제품을 가르는 기준이면서
+   동시에 안전 기준이라, 순위표 위에서 한 번에 보여 준다.
+   ───────────────────────────────────────────────────────────── */
+
+const MTS_GUIDE: FormGuide = {
+  title: "바늘 길이·소독·교체, 뭘 먼저 볼까요?",
+  summary:
+    "같은 MTS 롤러라도 0.25mm와 0.5mm는 피부에 닿는 깊이도, 필요한 관리 방식도 다릅니다.",
+  forms: [
+    {
+      name: "0.25mm · 홈케어 입문",
+      tag: "가장 흔한 홈케어 길이",
+      points: [
+        "각질층에 닿는 짧은 길이라 통증과 붉은기가 비교적 적습니다.",
+        "처음에는 0.2~0.3mm로 시작해 피부 반응을 본 뒤 길이를 올리는 방식이 흔합니다.",
+        "같은 부위는 주 1~2회, 짧게 굴리는 정도로 시작하세요.",
+      ],
+      fit: "집에서 처음 시작하거나 매주 꾸준히 관리하려는 분.",
+    },
+    {
+      name: "0.5mm 이상 · 주의",
+      tag: "자극 큼 · 전문가 영역",
+      points: [
+        "0.5mm부터는 붉은기와 따끔거림이 커지고, 같은 부위 재사용 간격도 길어야 합니다.",
+        "1.0mm 이상은 관리실·병의원에서 다루는 깊이로, 홈케어용으로 권하지 않습니다.",
+        "염증·여드름·상처가 있는 부위에는 길이와 상관없이 쓰지 않습니다.",
+      ],
+      fit: "관리실 시술을 대신하려는 목적이라면 전문가 상담이 먼저입니다.",
+    },
+    {
+      name: "소독 vs 교체",
+      tag: "위생이 먼저",
+      points: [
+        "쓰기 전후 알코올(에탄올)로 소독하고 완전히 말린 뒤 케이스에 넣어 보관합니다.",
+        "8~10회 쓰면 바늘이 휘거나 무뎌지므로 그때를 교체 시점으로 봅니다.",
+        "헤드 교체형은 몸통은 두고 헤드만 사서 갈 수 있고, 일회용 멸균 제품은 한 번 쓰고 버리는 것이 원칙입니다.",
+      ],
+      fit: "위생을 가장 중요하게 보거나 오래 쓸 계획인 분.",
+    },
+  ],
+  pick:
+    "처음이면 0.25mm 티타늄·헤드교체형(1개 2만 원 안팎)이 소독과 교체를 같이 챙기기 쉽습니다. 길이·재질·바늘 수를 모두 적은 제품을 고르고, 0.5mm 이상은 홈케어에서 쓰지 않는 편이 안전합니다.",
+  note:
+    "바늘 길이에 따른 자극과 회복 기간은 피부 상태에 따라 다릅니다. 제품 사용설명과 피부과·에스테틱 안내를 따르고, 임신 중이거나 피부 질환·출혈 경향이 있으면 사용 전에 의사와 상의하세요.",
 };
 
 /**
@@ -823,6 +881,54 @@ export const categories: Category[] = [
       "대표 구성의 총량(캡슐 내용물 무게)이 큰 순입니다. 1일 섭취량과 10-HDA 표기는 카드에 따로 적었습니다.",
     expandLabel: "전체",
     formGuide: ROYAL_JELLY_FORM_GUIDE,
+  },
+  {
+    id: "mts-roller",
+    index: "13",
+    kicker: "마이크로니들 · 홈케어",
+    title: "MTS 마이크로니들 롤러",
+    shortTitle: "MTS 롤러",
+    unit: "count",
+    selling: { basis: 1, measure: "개", divisor: "size", label: "1개당" },
+    activeBasis: { basis: 100, measure: "핀", label: "100핀당", short: "바늘" },
+    activeLabel: "바늘 수 기준 단가 (100핀당)",
+    content: {
+      label: "바늘 수",
+      short: "바늘",
+      note: "제품이 표기한 바늘 수(핀)입니다. 192핀과 540핀은 한 번에 닿는 점의 수가 세 배 가까이 차이 납니다. 핀 수를 적지 않은 제품은 ‘—’로 두고 카드에 미표기라고 적었습니다.",
+    },
+    intro:
+      "같은 ‘티타늄 MTS 롤러’라도 표기가 제각각입니다. 바늘 수를 540핀이라고 적는 제품이 있는가 하면 재질만 적고 핀 수를 빼는 제품이 있고, 길이는 0.25mm와 0.5mm가 같은 값에 팔리기도 합니다. 그래서 ① 멸균 포장·국내생산 여부 ② 헤드 교체(리필) 가능성 ③ 재질(티타늄) 표기 ④ 바늘 수 ⑤ 바늘 길이를 확인해 배송비를 더한 1개 값으로 비교했습니다.",
+    banner: {
+      title: "0.25mm는 홈케어, 0.5mm부터는 주의입니다",
+      body: "바늘 길이가 길수록 피부에 더 깊게 닿고 자극도 커집니다. 홈케어는 0.25~0.3mm가 흔하고, 0.5mm 이상은 붉은기·따끔거림이 커져 같은 부위를 오래 비우고 써야 합니다. 한 롤러를 여러 사람이 돌려 쓰지 말고, 쓰기 전후 알코올 소독과 8~10회 교체를 기본으로 보세요. 멸균 포장은 개봉 뒤 그 상태가 유지되지 않습니다.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "titanium", label: "티타늄만" },
+      { id: "refill", label: "헤드교체형만" },
+      { id: "pins", label: "바늘 수 표기만" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "바늘 길이·핀 수·재질을 모두 올리고, 배송비를 더한 1개 결제금액이 낮은 순입니다.",
+      titanium: "바늘 재질을 티타늄으로 적은 제품만 남겼습니다. 재질을 적지 않은 제품은 확인할 수 없어 뺐습니다.",
+      refill: "헤드를 갈아 끼우는 제품만 남겼습니다. 헤드만 따로 사는 값은 카드에 적었습니다.",
+      pins: "바늘 수를 숫자로 적은 제품만 남겼습니다. 핀 수가 없으면 100핀당 값을 낼 수 없습니다.",
+    },
+    valueNote:
+      "바늘 수를 표기한 제품만 100핀당 값으로 계산했습니다. 핀 수가 같아도 바늘 길이가 다르면 자극이 달라 이 값만으로 우열을 정할 수 없고, 멸균·국내생산·특허 같은 껍데기는 가격에 포함됩니다.",
+    contentSortNote:
+      "바늘 수가 많고 적음보다 먼저 멸균 포장·국내생산 여부, 헤드 교체 가능성, 티타늄 표기를 봤습니다. 등급이 같으면 바늘 수가 많은 순이고, 가격은 맨 마지막에만 봅니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비를 더한 1개 값이 낮은 순",
+      content: "멸균·헤드교체·티타늄·바늘 수가 좋은 순",
+      value: "바늘 100핀당 가격이 낮은 순",
+    },
+    formGuide: MTS_GUIDE,
   },
 ];
 
@@ -2076,6 +2182,182 @@ export const products: Product[] = [
     tone: "caution",
     buyUrl: "https://search.shopping.naver.com/catalog/62330488683",
   },
+
+  /* ── MTS 마이크로니들 롤러 ──────────────────────── */
+  {
+    id: "broki-mts-540",
+    category: "mts-roller",
+    name: "MTS 홈케어 더마 롤러 540니들 (0.2~3.0mm)",
+    maker: "브로키",
+    claims: ["540핀", "길이 0.2~3.0mm 선택", "재질 표기 없음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 540,
+      contentUnit: "핀",
+      activeTotal: 540,
+      source:
+        "G마켓 상품 1419934904 — 브로키 MTS 홈케어 더마 롤러 540 니들 0.2mm-3mm · 3,500원 + 배송비 3,000원(7만 원 이상 무료) · 상품평 4.8점(36건)",
+      claimNote: "재질·멸균 표기 없음",
+    },
+    offers: [{ label: "1개 (배송비 포함)", price: 6500, size: 1, primary: true }],
+    note:
+      "바늘 수를 540핀으로 적은 제품 중 가장 쌉니다. 3,500원에 배송비 3,000원이 붙어 1개 6,500원이고, 0.2mm부터 3.0mm까지 길이를 골라 살 수 있습니다. 다만 바늘 재질(티타늄·스테인리스)과 멸균 포장 여부는 페이지에 적혀 있지 않고, 케이스 포함 여부도 확인되지 않습니다. 7만 원 이상이면 배송비가 빠지므로 여러 개를 살 때는 한 번에 담는 편이 낫습니다.",
+    caution:
+      "재질과 멸균 여부가 표기되지 않았습니다. 0.2~3.0mm 중 0.5mm 이상을 고르면 같은 값이라도 자극이 훨씬 커지니, 홈케어에서는 0.25~0.3mm를 권합니다.",
+    cautionLabel: "표기 확인",
+    tags: ["pins"],
+    specTier: 2,
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=1419934904",
+  },
+  {
+    id: "stk-titanium-roller",
+    category: "mts-roller",
+    name: "티타늄 더마 롤러 0.25 · 0.3 · 0.5mm",
+    maker: "에스티케이(STK)",
+    claims: ["티타늄 니들", "0.25·0.3·0.5mm 동일가", "중국 OEM"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "핀",
+      activeTotal: 0,
+      priceNote: "바늘 수 미표기",
+      source:
+        "G마켓 상품 3776827274 — (주)STK 티타늄 더마 롤러 · 8,080원 무료배송 · 옵션 0.25mm·0.3mm·0.5mm 동일가 · 원산지 중국 OEM",
+    },
+    offers: [{ label: "1개 (무료배송)", price: 8080, size: 1, primary: true }],
+    note:
+      "8,080원에 배송비가 없어 표기 가격 그대로 결제됩니다. 티타늄 니들이라고 적었고 0.25mm·0.3mm·0.5mm를 같은 값에 고를 수 있습니다. 바늘 수(192핀·540핀)와 멸균 포장 여부는 페이지에 없어 비교할 숫자가 없습니다. 같은 값이라도 0.5mm를 고르면 자극이 훨씬 크니 처음이면 0.25mm를 선택하세요.",
+    tags: ["titanium"],
+    specTier: 2,
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=3776827274",
+  },
+  {
+    id: "neria-face-mts-025",
+    category: "mts-roller",
+    name: "페이스 MTS롤러 0.25mm 티타늄 니들",
+    maker: "네리아",
+    claims: ["티타늄 니들", "0.25mm", "1+1 · 3개 묶음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "핀",
+      activeTotal: 0,
+      priceNote: "바늘 수 미표기",
+      source:
+        "G마켓 상품 3613232684 — 네리아 페이스 MTS롤러 0.25mm 티타늄 니들 17,100원 + 배송비 3,000원(38,000원 이상 무료) · 1+1 32,300원 · 3개묶음 45,600원 무료배송",
+    },
+    offers: [
+      { label: "1개 (배송비 포함)", price: 20100, size: 1, primary: true },
+      { label: "1+1 (2개, 배송비 포함)", price: 35300, size: 2 },
+      { label: "3개 묶음 (무료배송)", price: 45600, size: 3 },
+    ],
+    note:
+      "1개는 17,100원에 배송비 3,000원이 붙어 20,100원입니다. 3개 묶음은 45,600원에 무료배송이라 1개 15,200원까지 내려갑니다. 0.25mm 티타늄 니들이라고만 적었고 바늘 수와 멸균 여부는 표기하지 않았습니다. 같은 판매자가 0.5mm도 함께 팔고 있으니 길이를 확인하고 담으세요.",
+    tags: ["titanium"],
+    specTier: 2,
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=3613232684",
+  },
+  {
+    id: "bellrose-mts-4set",
+    category: "mts-roller",
+    name: "헤드교체형 티타늄 MTS 롤러 4종세트",
+    maker: "벨로즈",
+    claims: ["티타늄 니들", "헤드 교체형", "0.25·0.3mm 선택", "리필 헤드 별매"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "핀",
+      activeTotal: 0,
+      priceNote: "바늘 수 미표기",
+      source:
+        "네이버 브랜드스토어 — 벨로즈 헤드교체형 티타늄 MTS 롤러 4종세트 15,900원(정가 99,900원) + 배송비 3,000원(14만 원 이상 무료) · 0.25mm·0.3mm 선택 · 리필용 헤드 단품 3,000원 상당(0.3mm는 품절) · 평점 4.78(리뷰 1,269건)",
+    },
+    offers: [{ label: "4종세트 1개 (배송비 포함)", price: 18900, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "네이버 브랜드스토어",
+        price: 18900,
+        shipping: "배송비 3,000원 포함",
+        note: "정가 99,900원 → 15,900원",
+        url: "https://brand.naver.com/bellrose/products/9591604644",
+      },
+      {
+        shop: "벨로즈 자사몰",
+        price: 34900,
+        shipping: "배송비 3,000원 포함",
+        note: "같은 세트를 정가 31,900원에 판매",
+        url: "https://bellrose.co.kr/product/%EB%AA%A8%EA%B3%B5%ED%83%84%EB%A0%A5-%EC%8A%A4%ED%82%A8%EB%B6%80%EC%8A%A4%ED%84%B0-mts%EC%84%B8%ED%8A%B8/37/",
+      },
+    ],
+    note:
+      "몸통 하나에 헤드를 갈아 끼우는 세트입니다. 네이버 브랜드스토어에서 15,900원(정가 99,900원)에 팔고 있어 1세트 18,900원으로 들어가고, 같은 세트를 자사몰에서는 31,900원에 팔아 채널에 따라 두 배 가까이 차이 납니다. 리필용 헤드만 따로 살 수 있고, 확인한 날 0.3mm 헤드는 품절이었습니다. 티타늄 니들이라고 적었지만 바늘 수와 멸균 포장 여부는 표기하지 않았습니다. 헤드 4종이 한 세트라 단품 한 개와 1:1로만 비교할 수는 없습니다.",
+    tags: ["titanium", "refill"],
+    specTier: 3,
+    buyUrl: "https://brand.naver.com/bellrose/products/9591604644",
+  },
+  {
+    id: "tramicell-titanium-600",
+    category: "mts-roller",
+    name: "티타늄 MTS롤러 헤드교체형 (600니들)",
+    maker: "트라미셀(에버코스텍)",
+    claims: ["티타늄 600니들", "헤드 교체형", "헤드 추가구매 가능", "길이 표기 없음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 600,
+      contentUnit: "핀",
+      activeTotal: 600,
+      source:
+        "TRAMICELL 자사몰 — 티타늄 MTS롤러[헤드교체형] 19,800원 + 배송비 3,000원 · ‘티타늄 600니들’ 표기 · 본품1개 또는 본품1개+헤드1개 선택 · 헤드 1~3개 추가구매 옵션",
+      claimNote: "바늘 길이 표기 없음",
+    },
+    offers: [{ label: "본품 1개 (배송비 포함)", price: 21800, size: 1, primary: true }],
+    note:
+      "티타늄 600니들이라고 적은 헤드교체형입니다. 본품 19,800원에 배송비 3,000원이 붙어 21,800원이고, 본품과 헤드를 함께 사는 옵션과 헤드 1~3개 추가구매도 있습니다. 다만 바늘 길이(mm)를 페이지 글자로 적지 않아 홈케어용 0.25mm인지 확인되지 않고, 멸균 포장 여부도 표기하지 않았습니다. 리뷰가 아직 없는 신규 상품입니다.",
+    caution:
+      "바늘 길이와 멸균 여부를 표기하지 않았습니다. 같은 600니들이라도 길이에 따라 자극이 크게 달라지므로, 구매 전에 판매자에게 길이와 포장 방식을 확인하고 0.5mm 이상이면 홈케어에서 쓰지 마세요.",
+    cautionLabel: "길이 확인",
+    tags: ["titanium", "refill", "pins"],
+    specTier: 3,
+    buyUrl: "https://tramicell.com/product/detail.html?product_no=23",
+  },
+  {
+    id: "mts600-cmr025",
+    category: "mts-roller",
+    name: "MTS 600롤러 (국내생산 · 감마멸균)",
+    maker: "엠티에스(MTS)",
+    claims: ["600 마이크로 디스크니들", "감마멸균", "국내생산", "360도 회전 헤드", "특허 13건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 600,
+      contentUnit: "핀",
+      activeTotal: 600,
+      source:
+        "G마켓 상품 4730340778 — MTS 600롤러(CMR025) 79,000원 → 76,000원 무료배송 · 제조사 페이지 ‘600개 마이크로 디스크니들·360도 회전·감마멸균·국내생산·13개 특허’ 표기",
+      claimNote: "밀리(mm) 길이 글자 표기 없음",
+    },
+    offers: [{ label: "1개 (무료배송)", price: 76000, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "G마켓 · 공감만렙",
+        price: 76000,
+        shipping: "무료배송",
+        note: "정가 79,000원 → 76,000원 · 오늘출발",
+        url: "https://item.gmarket.co.kr/Item?goodsCode=4730340778",
+      },
+      {
+        shop: "EM스토어",
+        price: 79000,
+        shipping: "배송비 별도",
+        note: "제조사 직계열 몰 · 모델명 CMR025",
+        url: "https://store.emapp.cc/product/%ed%94%bc%eb%b6%80%ea%b3%bc%ec%97%90%ec%84%9c-%ec%93%b0%eb%8a%94-%ed%99%94%ec%9e%a5%ed%92%88%ed%9d%a1%ec%88%98-%ec%9c%a0%eb%8f%84%ea%b8%b0-mts-600%eb%a1%a4%eb%9f%ac-%ea%b5%ad%eb%82%b4%ec%83%9d/",
+      },
+    ],
+    note:
+      "국내에서 만든 제품으로 감마멸균 포장, 360도 회전하는 600개 마이크로 디스크니들, 13개 특허를 내세웁니다. G마켓에서 76,000원 무료배송(정가 79,000원)이고, 제조사 계열 몰에서는 79,000원에 팔아 가격 차이는 크지 않습니다. 600니들 중에서는 가장 비싸지만 멸균 포장과 국내생산이 가격에 반영된 제품입니다. 바늘 길이(mm)는 글자로 적지 않았고 모델명이 CMR025입니다. 상품평이 없어 후기를 기대하기는 어렵습니다.",
+    tags: ["pins"],
+    specTier: 4,
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4730340778",
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -2149,7 +2431,24 @@ export const rankModes: RankMode[] = [
   { id: "value", label: "진짜가성비", summary: "유효성분 대비 가격이 합리적인 순" },
 ];
 
-/** ml / g / 통 표기 */
+/** 순위 기준 이름 — 품목이 다른 이름을 쓰면 그 이름(예: 고함량 → 고스펙) */
+export function rankModeLabel(category: Category, mode: RankModeId): string {
+  return (
+    category.rankLabels?.[mode] ?? rankModes.find((item) => item.id === mode)?.label ?? ""
+  );
+}
+
+/** 1위 카드의 기준 이름 (예: “고스펙 1위”) */
+export function winnerLabel(category: Category, mode: RankModeId): string {
+  return `${rankModeLabel(category, mode)} 1위`;
+}
+
+/** 순위 기준을 훑어볼 때 쓰는 한 줄 설명 — 품목별 설명이 있으면 그쪽 */
+export function rankModeSummary(category: Category, mode: RankModeId): string {
+  return category.rankNotes?.[mode] ?? rankModes.find((item) => item.id === mode)?.summary ?? "";
+}
+
+/** ml / g / 개 표기 */
 export function measureUnit(category: Category): string {
   return category.selling.measure;
 }
@@ -2184,6 +2483,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
       -product.active.contentValue,
       -additives,
     ];
+  }
+  // MTS 롤러는 성분 함량이 없어 스펙 등급(멸균·헤드교체·티타늄) 다음에 바늘 수를 본다
+  if (category.id === "mts-roller") {
+    return [-(product.specTier ?? 0), -product.active.contentValue];
   }
   return [-product.active.contentValue, -additives];
 }
@@ -2229,12 +2532,16 @@ export function offerUnitLabel(category: Category): string {
 /** 판매 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
 export function sellingPriceFormula(category: Category): string {
   if (category.selling.divisor === "pack") return "한 통 가격 그대로 (용량 차이가 커 통 단위로 비교)";
+  if (category.selling.basis === 1) return "결제금액 그대로 (배송비 포함 1개 값)";
   return `판매가 ÷ 총 용량 × ${category.selling.basis}${category.selling.measure}`;
 }
 
 export function activePriceFormula(category: Category, product: Product): string {
   const active = product.active;
   if (active.priceNote) return active.priceNote;
+  if (active.contentUnit === "핀") {
+    return `판매가 ÷ 표기 바늘 ${formatAmount(active.contentValue)}핀 × ${category.activeBasis.basis}핀`;
+  }
   if (active.contentUnit === "g") {
     return `판매가 ÷ 구성 총 용량 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
   }
@@ -2329,6 +2636,9 @@ export function winnerValue(
   entry: ScoredProduct,
 ): { value: string; unit: string } {
   if (mode === "content") {
+    if (entry.product.active.contentValue <= 0) {
+      return { value: "—", unit: "미표기" };
+    }
     return {
       value: formatAmount(entry.product.active.contentValue),
       unit: entry.product.active.contentUnit,

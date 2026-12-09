@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  WINNER_LABEL,
   availableCategories,
   categoryWinners,
   rankModes,
+  winnerLabel,
   winnerValue,
   type Category,
   type RankModeId,
@@ -124,7 +124,7 @@ export function HeroWinnerCard() {
                     >
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="text-[10px] tracking-[0.2em] text-mint/70">
-                          {WINNER_LABEL[item.id]}
+                          {winnerLabel(category, item.id)}
                         </span>
                         <Value category={category} mode={item.id} entry={entry} />
                       </span>
@@ -209,7 +209,7 @@ export function WinnerSummary({ category }: { category: Category }) {
               ].join(" ")}
             >
               <span className="w-[70px] shrink-0 text-[9px] leading-tight tracking-[0.12em] text-ink-faint sm:block sm:w-auto sm:text-[10px] sm:tracking-[0.16em]">
-                {WINNER_LABEL[item.id]}
+                {winnerLabel(category, item.id)}
               </span>
               <span className="ml-auto shrink-0 sm:ml-0 sm:mt-1.5 sm:block">
                 <Value category={category} mode={item.id} entry={entry} />
