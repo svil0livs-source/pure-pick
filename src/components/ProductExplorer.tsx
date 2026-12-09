@@ -190,7 +190,7 @@ function ShopPriceTable({
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 text-[9.5px] leading-tight text-ink-faint">
+                <p className="mt-0.5 break-keep text-[9.5px] leading-tight text-ink-faint">
                   {[shop.shipping, shop.note].filter(Boolean).join(" · ")}
                 </p>
               </div>
