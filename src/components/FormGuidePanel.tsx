@@ -57,6 +57,7 @@ export default function FormGuidePanel({ guide }: { guide: FormGuide }) {
           <div className="border-t border-line bg-mint/30 px-4 py-3 sm:px-5">
             <p className="text-[11.5px] leading-[1.75] text-ink">
               <span className="mr-1.5 font-medium text-forest">그래서 뭘 사면 되나</span>
+              {" "}
               {guide.pick}
             </p>
           </div>
