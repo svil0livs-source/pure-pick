@@ -163,6 +163,8 @@ const STORES: { host: string; name: string }[] = [
   { host: "jambaekee.com", name: "잠백이 공식몰" },
   { host: "enuri.com", name: "에누리" },
   { host: "hoabee.com", name: "호아비 공식몰" },
+  { host: "tramicell.com", name: "트라미셀 공식몰" },
+  { host: "bellrose.co.kr", name: "벨로즈 공식몰" },
 ];
 
 function hostOf(url: string): string {
