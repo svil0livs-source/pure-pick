@@ -190,7 +190,7 @@ function ShopPriceTable({
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 truncate text-[9.5px] leading-tight text-ink-faint">
+                <p className="mt-0.5 text-[9.5px] leading-tight text-ink-faint">
                   {[shop.shipping, shop.note].filter(Boolean).join(" · ")}
                 </p>
               </div>
@@ -212,7 +212,7 @@ function ShopPriceTable({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${shop.shop}에서 ${product.name} 보기`}
-                className="shrink-0 rounded-full border border-line-strong bg-paper-card px-2 py-1 text-[10px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+                className="shrink-0 rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[10.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
               >
                 이동
               </a>
@@ -407,13 +407,13 @@ function ProductRow({
             })}
           </div>
 
-          <p className="mt-2.5 text-[12px] leading-[1.75] text-ink-soft">{product.note}</p>
-
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">
               <ShopPriceTable product={product} category={category} />
             </div>
           )}
+
+          <p className="mt-2.5 text-[12px] leading-[1.75] text-ink-soft">{product.note}</p>
 
           {product.active.blendNote && (
             <p className="mt-2.5 rounded-lg border border-amber-line bg-amber-soft/60 px-3 py-2 text-[11px] leading-[1.7] text-ink-soft">
