@@ -83,6 +83,24 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "정제·캡슐만 · 1일 콜라겐 mg · 10g당 비교",
         status: "ready",
       },
+      {
+        name: "로열젤리 (프레시)",
+        categoryId: "royal-jelly-fresh",
+        detail: "생로얄젤리 · 100g당 비교 · 국산/수입산",
+        status: "ready",
+      },
+      {
+        name: "로열젤리 (분말)",
+        categoryId: "royal-jelly-powder",
+        detail: "동결건조 분말 · 10g당 비교 · 10-HDA 표기",
+        status: "ready",
+      },
+      {
+        name: "로열젤리 (캡슐·정)",
+        categoryId: "royal-jelly-pill",
+        detail: "캡슐·정만 · 1일 로열젤리 mg · 10g당 비교",
+        status: "ready",
+      },
     ],
   },
   {

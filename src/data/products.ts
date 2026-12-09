@@ -32,7 +32,10 @@ export type CategoryId =
   | "creatine-powder"
   | "collagen-powder"
   | "collagen-pill"
-  | "blemish-cover";
+  | "blemish-cover"
+  | "royal-jelly-fresh"
+  | "royal-jelly-powder"
+  | "royal-jelly-pill";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -132,6 +135,7 @@ const STORES: { host: string; name: string }[] = [
   { host: "kingkong-factory.com", name: "머슬킹콩 공식몰" },
   { host: "jambaekee.com", name: "잠백이 공식몰" },
   { host: "enuri.com", name: "에누리" },
+  { host: "hoabee.com", name: "호아비 공식몰" },
 ];
 
 function hostOf(url: string): string {
@@ -231,6 +235,31 @@ export interface Category {
   expandLabel: string;
   /** 영양제 품목의 기대 효능·복용 팁·주의사항 — 품목 헤더 아래 접이식 안내 */
   benefits?: BenefitGuide;
+  /** 한 품목이 여러 제형으로 나뉠 때 제형 차이를 설명하는 접이식 안내 */
+  formGuide?: FormGuide;
+}
+
+/**
+ * 제형 차이 안내 — 같은 품목 안에서 프레시·분말·캡슐이 섞이지 않도록
+ * 무엇을 재는 값인지 먼저 알려 준다.
+ */
+export interface FormGuide {
+  /** 접힌 상태의 제목 */
+  title: string;
+  /** 접힌 상태의 한 줄 요약 */
+  summary: string;
+  /** 제형별 카드 */
+  forms: {
+    name: string;
+    tag: string;
+    points: string[];
+    /** 어떤 사람에게 맞는지 */
+    fit: string;
+  }[];
+  /** 한 줄 결론 */
+  pick: string;
+  /** 근거·출처 각주 */
+  note?: string;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -310,6 +339,52 @@ const BENEFITS_COLLAGEN: BenefitGuide = {
     "‘3g 스틱’은 포 총중량이고 콜라겐 양이 아닙니다. ‘29,700mg’처럼 병 전체 합계로 적은 표기도 있습니다.",
     "건강기능식품과 일반식품(기타가공품) 표시를 구분해 확인하세요.",
   ],
+};
+
+/* ─────────────────────────────────────────────────────────────
+   로열젤리 제형 안내 — 프레시·분말·캡슐은 서로 다른 저울에 오른다.
+   세 품목(10~12)이 같은 안내를 공유한다.
+   ───────────────────────────────────────────────────────────── */
+
+const ROYAL_JELLY_FORM_GUIDE: FormGuide = {
+  title: "프레시 · 분말 · 캡슐, 뭐가 다른가요?",
+  summary: "같은 로열젤리도 물기를 날렸는지, 캡슐에 담았는지에 따라 100g당 가격과 실제 로열젤리 양이 전혀 달라집니다.",
+  forms: [
+    {
+      name: "프레시 (생로얄젤리)",
+      tag: "원액 · 냉동보관",
+      points: [
+        "벌집에서 채취한 원액 그대로라 10-HDA 같은 성분이 가장 덜 손상됩니다.",
+        "수분이 65% 안팎이라 무게의 대부분이 물입니다. 그래서 100g당 단가가 가장 높습니다.",
+        "냉동 보관이 기본이고, 시고 쓴맛이 강해 꿀에 섞어 먹는 방식이 흔합니다.",
+      ],
+      fit: "맛과 냉동실 자리를 감당할 수 있고, 원액을 직접 덜어 먹고 싶은 분.",
+    },
+    {
+      name: "분말 (동결건조)",
+      tag: "물기 제거 · 실온보관",
+      points: [
+        "생로얄젤리를 얼려 물기를 날린 가루라, 생 3g이 분말 1g 안팎이 됩니다.",
+        "실온 보관과 휴대가 쉬워 오래 두고 먹기 좋습니다.",
+        "같은 로열젤리 양이면 프레시보다 10g당 단가가 낮습니다. 덱스트린 같은 부형제가 섞였는지 확인하세요.",
+      ],
+      fit: "가성비와 보관 편의를 같이 보는 분.",
+    },
+    {
+      name: "캡슐·정",
+      tag: "간편 · 함량 확인",
+      points: [
+        "맛 없이 물과 함께 넘길 수 있어 가장 간편합니다.",
+        "1정 500mg이 전부 로열젤리인지, 부형제를 뺀 실제 함량인지 확인해야 합니다.",
+        "하루 몇 정인지에 따라 한 통이 며칠분인지가 크게 달라집니다.",
+      ],
+      fit: "맛·보관 없이 꾸준히 챙기는 게 우선인 분.",
+    },
+  ],
+  pick:
+    "맛과 냉동 보관을 감당할 수 있으면 프레시(국산 250g 13만 원대), 간편함이 우선이면 캡슐 중 1일 로열젤리 함량이 높은 것, 그 사이 가성비는 동결건조 분말(10g당 3,000원대)입니다.",
+  note:
+    "프레시·분말·캡슐은 서로 다른 저울이라 100g당 값을 그대로 비교할 수 없습니다. 식품공전상 10-HDA 기준은 생로얄젤리 1.6% 이상, 건조제품 4.0% 이상, 첨가물이 들어간 로열젤리제품 0.56% 이상입니다. 배우 하지원은 2025년 2월 JTBC 냉장고를 부탁해에서 15년째 로열젤리 원액에 꿀을 섞어 먹는다고 밝혔습니다(특정 브랜드 언급은 없음).",
 };
 
 /**
@@ -629,6 +704,105 @@ export const categories: Category[] = [
     contentSortNote:
       "한 번에 사는 구성의 총 용량이 큰 순입니다. 성분·함량은 모두 같아 가격은 맨 마지막에만 봅니다.",
     expandLabel: "전체 구성",
+  },
+  {
+    id: "royal-jelly-fresh",
+    index: "10",
+    kicker: "생젤리 · 원액",
+    title: "생 로얄젤리 (프레시)",
+    shortTitle: "로얄젤리 프레시",
+    unit: "weight",
+    selling: { basis: 100, measure: "g", divisor: "size", label: "100g당" },
+    activeBasis: { basis: 100, measure: "g", label: "100g당", short: "로열젤리" },
+    content: {
+      label: "대표 구성 총량",
+      short: "총량",
+      note: "비교한 생로얄젤리는 모두 로열젤리 100%라 배합 함량으로는 갈리지 않습니다. 그래서 고함량 순위는 한 번에 사는 구성의 총량(g)이 큰 순으로 매겼습니다. 10-HDA 함량은 표기한 제품만 카드에 적었습니다.",
+    },
+    intro:
+      "벌집에서 갓 채취한 원액 그대로입니다. 수분이 65% 안팎이라 무게의 대부분이 물이고, 그만큼 100g당 값이 분말·캡슐보다 훨씬 높습니다. 그래서 생로얄젤리끼리 100g당으로만 비교했습니다. 국산은 100g당 5만~12만 원대, 베트남산 1kg은 1만 원 아래로 갈립니다.",
+    banner: {
+      title: "‘생로얄젤리 100%’와 ‘로열젤리제품’은 다릅니다",
+      body: "식품공전은 생로얄젤리의 10-HDA를 1.6% 이상으로 봅니다. 꿀이나 첨가물을 섞은 ‘로열젤리제품’은 0.56% 이상이면 되는데, 그만큼 병에 든 로열젤리 양은 줄어듭니다. 제품명과 원재료명에서 100%인지, 꿀 배합인지 먼저 확인하세요.",
+      tone: "warn",
+    },
+    filters: [{ id: "all", label: "전체 비교" }],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "생로얄젤리만 모아 판매 단가(100g당)가 낮은 순서로 정렬했습니다. 원산지(국산·수입산)와 보관 방법은 각 행에 따로 적었습니다.",
+    },
+    valueNote:
+      "모두 100% 생로얄젤리라 배합 함량이 같아, 판매 단가와 같은 값입니다. 원산지와 채취 시기, 배송 방식(아이스팩·냉동)이 가격 차이를 만듭니다.",
+    contentSortNote:
+      "한 번에 사는 구성의 총량(g)이 큰 순입니다. 로열젤리는 모두 100%라 함량으로 갈리지 않아, 10-HDA를 표기한 제품은 카드에 그 값을 적었습니다.",
+    expandLabel: "전체",
+    formGuide: ROYAL_JELLY_FORM_GUIDE,
+  },
+  {
+    id: "royal-jelly-powder",
+    index: "11",
+    kicker: "동결건조 · 가루",
+    title: "동결건조 로얄젤리 분말",
+    shortTitle: "로얄젤리 분말",
+    unit: "weight",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당", short: "로열젤리" },
+    content: {
+      label: "대표 구성 총량",
+      short: "총량",
+      note: "분말은 부형제가 없는 100% 제품끼리 함량이 같아, 고함량 순위는 한 번에 사는 구성의 총량(g)이 큰 순으로 매겼습니다. 10-HDA 함량과 원산지는 카드에 적었습니다.",
+    },
+    intro:
+      "생로얄젤리를 얼려 물기를 날린 가루입니다. 생 3g이 분말 1g 안팎이라 같은 무게라도 실제 로열젤리 양이 3배 안팎입니다. 그래서 분말끼리 10g당으로만 비교하고, 생로얄젤리와는 무게로 직접 비교하지 않았습니다. 덱스트린 같은 부형제가 섞이면 로열젤리 양은 그만큼 줄어듭니다.",
+    banner: {
+      title: "‘동결건조 100%’와 ‘로열젤리제품’을 구분하세요",
+      body: "원재료명이 ‘동결건조 로열젤리 100%’인지, 덱스트린·유청분말 같은 부형제가 들어간 ‘로열젤리제품’인지로 갈립니다. 건조제품의 10-HDA 기준은 4.0% 이상이고, 함량을 표기하지 않은 제품은 비교할 숫자가 없습니다.",
+      tone: "warn",
+    },
+    filters: [{ id: "all", label: "전체 비교" }],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "동결건조 분말만 모아 판매 단가(10g당)가 낮은 순서로 정렬했습니다. 10-HDA 표기와 원산지는 각 행에 따로 적었습니다.",
+    },
+    valueNote:
+      "부형제가 없는 100% 분말이라 배합 함량이 같아, 판매 단가와 같은 값입니다. 10-HDA 함량과 원산지(캐나다·호주)는 카드에 적었습니다.",
+    contentSortNote:
+      "대표 구성의 총량(g)이 큰 순입니다. 같은 로열젤리 100%라 함량으로 갈리지 않습니다.",
+    expandLabel: "전체",
+    formGuide: ROYAL_JELLY_FORM_GUIDE,
+  },
+  {
+    id: "royal-jelly-pill",
+    index: "12",
+    kicker: "캡슐 · 정",
+    title: "로얄젤리 캡슐·정",
+    shortTitle: "로얄젤리 캡슐",
+    unit: "weight",
+    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당", short: "로열젤리" },
+    content: {
+      label: "대표 구성 총량",
+      short: "총량",
+      note: "1정의 총중량과 로열젤리 함량이 다를 수 있고, 하루 몇 정인지에 따라 한 통의 기간이 달라집니다. 그래서 10g당 단가와 함께 1일 로열젤리 mg을 카드에 적었습니다. 고함량 순위는 구성 총량이 큰 순입니다.",
+    },
+    intro:
+      "캡슐·정은 맛 없이 넘길 수 있어 가장 간편합니다. 다만 1정 500mg이 전부 로열젤리인지, 부형제를 뺀 실제 함량인지, 하루 몇 정인지에 따라 1일 섭취량이 두 배 넘게 벌어집니다. 같은 원료라면 분말을 캡슐에 담는 비용이 붙어 10g당 단가는 분말보다 높습니다.",
+    banner: {
+      title: "‘1일 몇 정’부터 확인하세요",
+      body: "같은 60정이라도 하루 2정이면 한 달, 하루 1정이면 두 달입니다. 10-HDA 6% 표기는 캡슐 500mg 중 30mg이 10-HDA라는 뜻이고, 표기가 없는 제품은 총중량만 큽니다.",
+      tone: "warn",
+    },
+    filters: [{ id: "all", label: "전체 비교" }],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "캡슐·정만 모아 판매 단가(10g당)가 낮은 순서로 정렬했습니다. 1일 로열젤리와 10-HDA 표기는 각 행에 따로 적었습니다.",
+    },
+    valueNote:
+      "캡슐 내용물의 로열젤리 양으로 나눈 10g당 단가입니다. 1일 로열젤리 mg은 카드에 적었습니다. 분말과 비교하려면 10g당 값으로 보세요.",
+    contentSortNote:
+      "대표 구성의 총량(캡슐 내용물 무게)이 큰 순입니다. 1일 섭취량과 10-HDA 표기는 카드에 따로 적었습니다.",
+    expandLabel: "전체",
+    formGuide: ROYAL_JELLY_FORM_GUIDE,
   },
 ];
 
@@ -1536,6 +1710,252 @@ export const products: Product[] = [
     note: "11,800원에 배송비 3,000원이 붙어 10g당 12,333원으로 조사한 판매처 중 가장 비쉽니다. 4개를 채워 4만원을 넘기면 무료배송이라 10g당 9,833원까지 내려갑니다.",
     tags: ["onepack"],
     buyUrl: "https://www.kurly.com/goods/5127481",
+  },
+
+  /* ── 로열젤리 프레시(생로얄젤리) ──────────────── */
+  {
+    id: "jinhae-royal-jelly-4",
+    category: "royal-jelly-fresh",
+    name: "생로얄제리 국산 50g × 4병 (1개월분)",
+    maker: "진해양봉",
+    claims: ["국산 100%", "1일 3스푼", "냉동보관"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 200,
+      contentUnit: "g",
+      activeTotal: 200,
+      source:
+        "브랜드스토어 — 국산 생로얄제리 50g×4병 230,000원(정가 260,000원) · 1일 3스푼 · 냉동보관 안내",
+    },
+    offers: [
+      { label: "50g × 4병 (1개월분)", price: 230000, size: 200, primary: true },
+      { label: "50g × 1병", price: 59000, size: 50 },
+      { label: "50g × 24병 (6개월분)", price: 1150000, size: 1200 },
+    ],
+    note: "1937년부터 이어온 양봉농가 브랜드로 국산만 취급합니다. 50g 한 병을 하루 3스푼으로 먹어 7일 남짓이고 4병이 한 달분입니다. 10g당 11,500원으로 국산 중에서도 비싼 편이지만, 24병 세트(1,150,000원)는 10g당 9,583원까지 내려갑니다. 채취·소분일을 표기하고 아이스팩을 넣어 보냅니다.",
+    tags: ["fresh"],
+    buyUrl: "https://brand.naver.com/honeyjh/products/11663843549",
+  },
+  {
+    id: "haechan-royal-jelly-2",
+    category: "royal-jelly-fresh",
+    name: "국내산 100% 생로얄제리 50g × 2병",
+    maker: "해찬골벌꿀",
+    claims: ["국내산 100%", "1일 2스푼", "냉동보관"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "g",
+      activeTotal: 100,
+      source: "네이버 가격비교 — 국내산 100% 생로얄제리 50g×2병 69,000원 · 1일 2스푼 · 냉동보관",
+    },
+    offers: [{ label: "50g × 2병", price: 69000, size: 100, primary: true }],
+    note: "산지에서 바로 보내는 국내산 생로얄제리입니다. 하루 2스푼, 냉동보관 안내이고 100g당 69,000원입니다. 꿀을 섞지 않은 원액이라 시고 쓴맛이 강합니다. 리뷰 1,400건이 넘고 평점 4.87입니다.",
+    tags: ["fresh"],
+    buyUrl: "https://search.shopping.naver.com/catalog/82688561221",
+  },
+  {
+    id: "kkulbarun-royal-jelly-1",
+    category: "royal-jelly-fresh",
+    name: "생로얄제리 국산 50g",
+    maker: "꿀바른",
+    claims: ["국산", "1일 2스푼", "배송비 3,000원"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 50,
+      contentUnit: "g",
+      activeTotal: 50,
+      source: "네이버 가격비교 — 상품가 35,000원 + 배송비 3,000원 · 1일 2스푼 · 7일분",
+    },
+    offers: [{ label: "50g × 1병 (배송비 포함)", price: 38000, size: 50, primary: true }],
+    note: "상품가 35,000원에 배송비 3,000원이 붙어 38,000원입니다. 50g 한 병이 7일분 안팎이고 100g당 76,000원입니다. 낱병이라 처음 맛을 보기에는 부담이 적고, 여러 병을 사면 배송비가 한 번만 붙어 단가가 내려갑니다.",
+    tags: ["fresh"],
+    buyUrl: "https://search.shopping.naver.com/catalog/82624495902",
+  },
+  {
+    id: "hampyeong-royal-jelly-5",
+    category: "royal-jelly-fresh",
+    name: "국산 프리미엄 생로얄젤리 50g × 5병",
+    maker: "함평청정꿀",
+    claims: ["국산", "1일 1스푼", "냉동보관"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 250,
+      contentUnit: "g",
+      activeTotal: 250,
+      source: "네이버 가격비교 — 국산 생로얄젤리 50g×5병 130,000원 · 냉동보관",
+    },
+    offers: [{ label: "50g × 5병 (250g)", price: 130000, size: 250, primary: true }],
+    note: "5병 묶음(250g) 130,000원으로 국산 생로얄젤리 중 100g당 52,000원으로 가장 낮습니다. 냉동보관 안내이고 리뷰 156건에 평점 4.94입니다. 한 병씩 냉장으로 옮겨 먹는 방식이 편합니다.",
+    tags: ["fresh"],
+    buyUrl: "https://search.shopping.naver.com/catalog/88279787900",
+  },
+  {
+    id: "hoabee-royal-jelly-1kg",
+    category: "royal-jelly-fresh",
+    name: "생로얄젤리 1kg (베트남산)",
+    maker: "호아비",
+    claims: ["베트남산", "10-HDA 1.6% 이상 선별", "냉동보관"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "g",
+      activeTotal: 1000,
+      source:
+        "브랜드 공식몰 — 생로얄젤리 1kg 95,000원(5만 원 이상 무료배송) · 베트남 달랏 산지 · ‘10-HDA 1.6 이상만 선별’ 안내",
+    },
+    offers: [{ label: "1kg", price: 95000, size: 1000, primary: true }],
+    note: "베트남 달랏 고산지대에서 채취한 생로얄젤리 1kg입니다. 공식몰 95,000원(100g당 9,500원)이고, 네이버 가격비교 기준 쿠팡 85,800원까지 내려갑니다. 국산 100g당 5만~12만 원과 비교하면 10분의 1 수준이라 오래 먹을 때 유리합니다. 1kg은 냉동실 자리가 필요합니다.",
+    caution:
+      "국산이 아니라 베트남산입니다. 제품 페이지에는 ‘10-HDA 1.6% 이상만 선별한다’고만 적혀 있고, 수치를 적은 검사 성적서는 페이지에서 확인되지 않았습니다. 국내 기준(생로얄젤리 10-HDA 1.6% 이상)에 맞춘 제품이라고 밝히는 수준으로 보고 원산지를 꼭 확인하세요.",
+    cautionLabel: "원산지",
+    tags: ["fresh"],
+    buyUrl: "https://hoabee.com/shop_view/?idx=7",
+  },
+
+  /* ── 로열젤리 분말 ──────────────────────────── */
+  {
+    id: "agblue-royal-jelly-powder",
+    category: "royal-jelly-powder",
+    name: "동결건조 로얄제리 분말 50g × 4통 (3+1)",
+    maker: "에이지블루",
+    claims: ["캐나다산", "동결건조 100%", "실온보관"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 200,
+      contentUnit: "g",
+      activeTotal: 200,
+      source:
+        "브랜드스토어 — 캐나다산 동결건조 로얄젤리 파우더 100% · 50g×4통(3+1) 60,000원 · 1일 1스푼 · 10-HDA ‘식약처 기준 125%’ 표기",
+      claimNote: "10-HDA 표기 — 식약처 기준 125%",
+    },
+    offers: [{ label: "50g × 4통 (200g)", price: 60000, size: 200, primary: true }],
+    note: "3통 값을 내면 1통을 더 주는 구성으로, 200g에 60,000원(10g당 3,000원)입니다. 쿠폰을 적용하면 54,000원(10g당 2,700원)까지 내려갑니다. ‘350% 고농축’은 생로얄젤리 대비 농축 배수 표기이고, 10-HDA는 ‘식약처 기준 125%’라고만 적어 수치(%)를 직접 쓰지 않았습니다. 1일 1스푼, 실온보관입니다.",
+    tags: ["powder"],
+    buyUrl: "https://smartstore.naver.com/agblue/products/2377724947",
+  },
+  {
+    id: "duson-royal-jelly-powder",
+    category: "royal-jelly-powder",
+    name: "동결건조 로얄젤리 분말 100g (호주산)",
+    maker: "두손애약초",
+    claims: ["호주산", "100% 분말", "실온보관"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "g",
+      activeTotal: 100,
+      source:
+        "네이버 가격비교 — 호주산 동결건조 로얄젤리 분말 100g 43,900원 + 배송비 3,000원 · 1일 1스푼",
+    },
+    offers: [
+      { label: "100g × 1통 (배송비 포함)", price: 46900, size: 100, primary: true },
+      { label: "100g × 5통 (배송비 포함)", price: 211520, size: 500 },
+    ],
+    note: "43,900원에 배송비 3,000원이 붙어 46,900원(10g당 4,690원)입니다. 5통(500g)은 211,520원으로 10g당 4,230원까지 내려갑니다. 10-HDA 함량은 표기하지 않았습니다. 리뷰 94건에 평점 4.91입니다.",
+    tags: ["powder"],
+    buyUrl: "https://search.shopping.naver.com/catalog/57840372885",
+  },
+  {
+    id: "envital-royal-jelly-30",
+    category: "royal-jelly-powder",
+    name: "퀸 로얄젤리 100 1g × 30포",
+    maker: "엔바이탈",
+    claims: ["호주산", "동결건조", "1일 1포", "로열젤리제품(첨가물 포함)"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 30,
+      contentUnit: "g",
+      activeTotal: 30,
+      source:
+        "네이버 가격비교 — 퀸 로얄젤리 100 1g×30포 22,900원 · 식품 유형 ‘로열젤리제품’ · 1일 1포 · 실온보관",
+    },
+    offers: [{ label: "1g × 30포 (30g)", price: 22900, size: 30, primary: true }],
+    note: "1g 스틱 30포로 하루 1포면 30일분입니다. 22,900원(10g당 7,633원)에 무료배송입니다. 식품 유형이 ‘로열젤리제품’이라 로열젤리 외에 부형제가 들어가고, 이 경우 10-HDA는 0.56% 이상이 기준입니다. 제품이 10-HDA 수치는 표기하지 않았습니다. 리뷰 600건에 평점 4.82입니다.",
+    tags: ["powder"],
+    buyUrl: "https://search.shopping.naver.com/catalog/81935733728",
+  },
+
+  /* ── 로열젤리 캡슐·정 ──────────────────────── */
+  {
+    id: "agblue-royal-jelly-60",
+    category: "royal-jelly-pill",
+    name: "로얄제리 500mg 60정 × 4통 (3+1)",
+    maker: "에이지블루",
+    claims: ["캐나다산", "동결건조 분말 100%", "1일 2정 = 1,000mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 120,
+      contentUnit: "g",
+      activeTotal: 120,
+      source:
+        "브랜드스토어 — 캐나다산 로열제리 500mg×60정 4통(240정) 60,000원 · 1일 2정 · 동결건조 로얄젤리 분말 100%",
+    },
+    offers: [{ label: "60정 × 4통 (240정, 120g)", price: 60000, size: 120, primary: true }],
+    note: "500mg 캡슐 60정을 4통(240정) 받는 구성으로 60,000원, 10g당 5,000원입니다. 하루 2정이면 1일 로열젤리 1,000mg으로 4개월분입니다. 10-HDA는 ‘식약처 기준 125%’로 표기했습니다. 리뷰 6,900건이 넘습니다.",
+    tags: ["pill"],
+    buyUrl: "https://smartstore.naver.com/agblue/products/3481866700",
+  },
+  {
+    id: "agblue-royal-jelly-premium",
+    category: "royal-jelly-pill",
+    name: "로얄제리 프리미엄정 500mg 30포",
+    maker: "에이지블루",
+    claims: ["캐나다산", "개별 파우치", "1일 1정 = 500mg", "10-HDA 6% 표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 15,
+      contentUnit: "g",
+      activeTotal: 15,
+      source:
+        "브랜드스토어 — 로얄제리 프리미엄정 500mg×30포 25,000원(정가 100,000원) · 1일 1정 · 데센산 6% 표기",
+    },
+    offers: [{ label: "500mg × 30포 (15g)", price: 25000, size: 15, primary: true }],
+    note: "500mg 한 정을 개별 파우치에 담아 하루 1정(1일 로열젤리 500mg)씩 30일분입니다. 25,000원(정가 100,000원)으로 10g당 16,667원이라 캡슐·정 중에서는 가장 비쌉니다. 3+1 구성은 4박스 75,000원입니다. 이 제품은 데센산(10-HDA) 6%를 표기했습니다.",
+    tags: ["pill"],
+    buyUrl: "https://smartstore.naver.com/agblue/products/6041609103",
+  },
+  {
+    id: "now-royal-jelly-500",
+    category: "royal-jelly-pill",
+    name: "Royal Jelly 500mg 60캡슐",
+    maker: "나우푸드(NOW Foods)",
+    claims: ["동결건조", "10-HDA 6%", "생 로열젤리 1,500mg 환산", "1일 1캡슐"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 30,
+      contentUnit: "g",
+      activeTotal: 30,
+      source:
+        "아이허브 — 로열젤리 500mg(동결건조, 10-HDA 6%) 60캡슐 · 1일 1캡슐 · 생 로열젤리 1,500mg 환산",
+    },
+    offers: [{ label: "500mg × 60캡슐 (30g)", price: 22890, size: 30, primary: true }],
+    note: "캡슐 한 정이 동결건조 분말 500mg이고 생 로열젤리 1,500mg에 해당한다고 표기합니다. 하루 1캡슐이면 2개월분입니다. 22,890원(10g당 7,630원)이고, 아이허브는 4만 원 이상이 무료배송이라 1개만 사면 배송비가 붙습니다 — 결제 화면에서 확인하세요. 10-HDA 6%(30mg)를 숫자로 표기한 몇 안 되는 제품입니다.",
+    tags: ["pill"],
+    buyUrl: "https://kr.iherb.com/pr/now-foods-royal-jelly-60-capsules-500-mg-per-capsule/811",
+  },
+  {
+    id: "vitatree-royal-jelly-1600",
+    category: "royal-jelly-pill",
+    name: "슈퍼 로얄제리 1600mg × 365캡슐",
+    maker: "비타트리(VITATREE)",
+    claims: ["호주 직구", "10-HDA 미표기", "캡슐 총량 기준"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 584,
+      contentUnit: "g",
+      activeTotal: 584,
+      source:
+        "네이버 가격비교 — 비타트리 슈퍼 로얄제리 1600mg×365캡슐 · 배송비 포함 최저 41,180원(11번가)",
+    },
+    offers: [{ label: "365캡슐 (584g)", price: 41180, size: 584, primary: true }],
+    note: "365캡슐 41,180원(배송비 포함)으로 캡슐 한 알이 113원입니다. 하루 1캡슐이면 1년분이라 단가만 보면 가장 쌉니다. 다만 10-HDA 함량을 표기하지 않았고, 제품명의 ‘1,600mg’이 캡슐 1정 기준인지 1회(2캡슐) 기준인지도 페이지에 분명하지 않습니다.",
+    caution:
+      "한국소비자원이 2021년 시험한 비타트리 ‘Premium Gold Super Royal Jelly’는 10-HDA가 0.18%로 로열젤리제품 기준(0.56%)에 못 미쳐 교환 조치됐습니다. 지금 파는 ‘Super Royal Jelly 1600’은 그때 문제가 된 제품과 다른 구성이고 10-HDA를 표기하지 않습니다. 브랜드 전체를 같은 제품으로 보면 안 되지만, 성분 수치를 밝히지 않는 점은 구매 전에 확인하세요.",
+    cautionLabel: "성분 확인",
+    tags: ["pill"],
+    tone: "caution",
+    buyUrl: "https://search.shopping.naver.com/catalog/62330488683",
   },
 ];
 

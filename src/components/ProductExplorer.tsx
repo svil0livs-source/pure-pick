@@ -29,6 +29,7 @@ import {
   type ScoredProduct,
 } from "@/data/products";
 import BenefitsPanel from "./BenefitsPanel";
+import FormGuidePanel from "./FormGuidePanel";
 import { useSelection } from "./CategorySelection";
 import { WinnerSummary } from "./WinnerCard";
 
@@ -445,6 +446,7 @@ export default function ProductExplorer() {
         </div>
 
         {category.benefits && <BenefitsPanel guide={category.benefits} />}
+        {category.formGuide && <FormGuidePanel guide={category.formGuide} />}
       </div>
 
       {/* 지금 품목·필터 기준 1위 요약 3종 — 목록과 같은 계산을 쓴다 */}
