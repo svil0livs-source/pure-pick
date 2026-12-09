@@ -143,6 +143,91 @@ function MetricTable({
   );
 }
 
+/**
+ * 판매처별 가격 — 다나와처럼 같은 상품을 파는 쇼핑몰의 배송비 포함 가격을 낮은 순으로 보여 준다.
+ * `shops`가 있는 상품에서만 나타나고, 가격은 확인 시점 값이라 결제 전에 다시 보라고 안내한다.
+ */
+function ShopPriceTable({
+  product,
+  category,
+}: {
+  product: Product;
+  category: Category;
+}) {
+  const shops = product.shops ?? [];
+  if (shops.length === 0) return null;
+
+  const size = primaryOffer(product).size;
+  const unitPrice = (price: number) =>
+    category.selling.divisor === "size" && size > 0
+      ? price / (size / category.selling.basis)
+      : null;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-line">
+      <div className="flex items-baseline justify-between gap-2 border-b border-line bg-paper-deep/50 px-3 py-1.5">
+        <p className="text-[9.5px] font-medium tracking-[0.14em] text-forest">판매처별 가격</p>
+        <p className="text-[9px] text-ink-faint">배송비 포함 · 낮은 순</p>
+      </div>
+      <ul>
+        {shops.slice(0, 5).map((shop, index) => {
+          const unit = unitPrice(shop.price);
+          return (
+            <li
+              key={`${shop.shop}-${shop.url}`}
+              className={`flex items-center gap-2 px-3 py-2 sm:gap-3 ${index === 0 ? "" : "row-rule"}`}
+            >
+              <span className="tnum w-4 shrink-0 font-serif text-[11px] leading-none text-ink-faint">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5">
+                  <span className="truncate text-[12.5px] font-medium text-ink">{shop.shop}</span>
+                  {index === 0 && (
+                    <span className="shrink-0 rounded-full bg-forest/10 px-1.5 py-[1px] text-[8.5px] font-medium tracking-[0.08em] text-forest">
+                      최저가
+                    </span>
+                  )}
+                </p>
+                <p className="mt-0.5 truncate text-[9.5px] leading-tight text-ink-faint">
+                  {[shop.shipping, shop.note].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+
+              <div className="shrink-0 text-right">
+                <p className="tnum whitespace-nowrap font-serif text-[14.5px] leading-none text-forest sm:text-[15.5px]">
+                  {formatWon(shop.price)}
+                  <span className="ml-0.5 font-sans text-[9.5px] text-forest/70">원</span>
+                </p>
+                {unit !== null && (
+                  <p className="tnum mt-0.5 whitespace-nowrap text-[9px] leading-none text-ink-faint">
+                    {category.selling.label} {formatWon(unit)}원
+                  </p>
+                )}
+              </div>
+
+              <a
+                href={shop.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${shop.shop}에서 ${product.name} 보기`}
+                className="shrink-0 rounded-full border border-line-strong bg-paper-card px-2 py-1 text-[10px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+              >
+                이동
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="border-t border-line px-3 py-1.5 text-[9px] leading-relaxed text-ink-faint">
+        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수
+        있습니다.
+      </p>
+    </div>
+  );
+}
+
 /** 컴팩트 순위 행 — 기본은 한 줄, ‘상세’를 누르면 전성분·계산식·옵션이 펼쳐진다 */
 function ProductRow({
   product,
@@ -291,7 +376,11 @@ function ProductRow({
               onClick={() => setOpen((prev) => !prev)}
               className="whitespace-nowrap rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[11px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
             >
-              {open ? "접기 ▴" : "상세 ▾"}
+              {open
+                ? "접기 ▴"
+                : product.shops && product.shops.length > 0
+                  ? `판매처 ${product.shops.length}곳 ▾`
+                  : "상세 ▾"}
             </button>
           </div>
         </div>
@@ -319,6 +408,12 @@ function ProductRow({
           </div>
 
           <p className="mt-2.5 text-[12px] leading-[1.75] text-ink-soft">{product.note}</p>
+
+          {product.shops && product.shops.length > 0 && (
+            <div className="mt-2.5">
+              <ShopPriceTable product={product} category={category} />
+            </div>
+          )}
 
           {product.active.blendNote && (
             <p className="mt-2.5 rounded-lg border border-amber-line bg-amber-soft/60 px-3 py-2 text-[11px] leading-[1.7] text-ink-soft">

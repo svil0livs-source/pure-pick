@@ -48,6 +48,24 @@ export interface Offer {
   primary?: boolean;
 }
 
+/**
+ * 판매처별 가격 — 다나와처럼 같은 상품을 여러 쇼핑몰에서 나란히 볼 때 쓴다.
+ * 값은 확인한 날짜 기준 실제 판매 페이지에서 확인한 **배송비 포함 가격**만 적고,
+ * 확인하지 못한 판매처는 넣지 않는다. 배열 순서는 가격이 낮은 순으로 둔다.
+ */
+export interface ShopPrice {
+  /** 판매처 이름 (예: "G마켓") */
+  shop: string;
+  /** 배송비 포함 결제 금액(원) */
+  price: number;
+  /** 배송 안내 (예: "무료배송") */
+  shipping?: string;
+  /** 판매처 상품 페이지 */
+  url: string;
+  /** 가격 조건 메모 (예: "쿠폰 적용가") */
+  note?: string;
+}
+
 export interface ActiveContent {
   /**
    * 고함량 순위에 쓰는 값.
@@ -90,6 +108,8 @@ export interface Product {
     ethanolFree?: boolean;
   };
   offers: Offer[];
+  /** 판매처별 가격 — 여러 쇼핑몰에서 파는 상품만 적는다 (없으면 카드에 나오지 않는다) */
+  shops?: ShopPrice[];
   /** 유효성분 표기 — 품목마다 기준 성분이 다르다 (알로에 젤 / 비타민C / NMN / 크레아틴) */
   active: ActiveContent;
   /** 한 줄 설명 */
@@ -1802,15 +1822,45 @@ export const products: Product[] = [
       contentUnit: "g",
       activeTotal: 1000,
       source:
-        "브랜드 공식몰 — 생로얄젤리 1kg 95,000원(5만 원 이상 무료배송) · 베트남 달랏 산지 · ‘10-HDA 1.6 이상만 선별’ 안내",
+        "G마켓·11번가·롯데ON·호아비 공식몰 — 1kg 84,640원(쿠폰가)~95,000원 · 베트남 달랏 산지 · ‘10-HDA 1.6 이상만 선별’ 안내",
     },
-    offers: [{ label: "1kg", price: 95000, size: 1000, primary: true }],
-    note: "베트남 달랏 고산지대에서 채취한 생로얄젤리 1kg입니다. 공식몰 95,000원(100g당 9,500원)이고, 네이버 가격비교 기준 쿠팡 85,800원까지 내려갑니다. 국산 100g당 5만~12만 원과 비교하면 10분의 1 수준이라 오래 먹을 때 유리합니다. 1kg은 냉동실 자리가 필요합니다.",
+    offers: [{ label: "1kg", price: 84640, size: 1000, primary: true }],
+    shops: [
+      {
+        shop: "G마켓",
+        price: 84640,
+        shipping: "무료배송",
+        note: "쿠폰 적용가 · 판매자 호아비",
+        url: "https://item.gmarket.co.kr/Item?goodscode=4826278231",
+      },
+      {
+        shop: "11번가",
+        price: 90250,
+        shipping: "무료배송",
+        note: "신세계몰 판매",
+        url: "https://www.11st.co.kr/products/9635235836",
+      },
+      {
+        shop: "롯데ON",
+        price: 95000,
+        shipping: "무료배송",
+        note: "판매자 호아비 · 내일ON다",
+        url: "https://www.lotteon.com/p/product/LO2464022109",
+      },
+      {
+        shop: "호아비 공식몰",
+        price: 95000,
+        shipping: "무료배송",
+        note: "정가 129,000원",
+        url: "https://hoabee.com/shop_view/?idx=7",
+      },
+    ],
+    note: "베트남 달랏 고산지대에서 채취한 생로얄젤리 1kg입니다. 지금 확인한 오픈마켓 최저가는 G마켓 84,640원(쿠폰가, 100g당 8,464원)이고 11번가 90,250원, 롯데ON·공식몰 95,000원 순입니다. 네이버 가격비교 기준으로는 쿠팡이 85,800원으로 잡힙니다. 국산 100g당 5만~12만 원과 비교하면 10분의 1 수준이라 오래 먹을 때 유리합니다. 1kg은 냉동실 자리가 필요합니다.",
     caution:
       "국산이 아니라 베트남산입니다. 제품 페이지에는 ‘10-HDA 1.6% 이상만 선별한다’고만 적혀 있고, 수치를 적은 검사 성적서는 페이지에서 확인되지 않았습니다. 국내 기준(생로얄젤리 10-HDA 1.6% 이상)에 맞춘 제품이라고 밝히는 수준으로 보고 원산지를 꼭 확인하세요.",
     cautionLabel: "원산지",
     tags: ["fresh"],
-    buyUrl: "https://hoabee.com/shop_view/?idx=7",
+    buyUrl: "https://item.gmarket.co.kr/Item?goodscode=4826278231",
   },
 
   /* ── 로열젤리 분말 ──────────────────────────── */
