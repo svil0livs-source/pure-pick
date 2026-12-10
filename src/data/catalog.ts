@@ -138,6 +138,12 @@ export const catalogGroups: CatalogGroup[] = [
     kicker: "Household",
     description: "묶음·리필 구성이 단가를 바꿉니다. 실제로 사는 구성으로 계산합니다.",
     items: [
+      {
+        name: "화장지 (3겹)",
+        categoryId: "toilet-paper",
+        detail: "두루마리 · 총 길이(롤 수×1롤 m) · 10m당 비교 · 평량",
+        status: "ready",
+      },
       { name: "세제", detail: "세탁세제·주방세제", status: "soon" },
       { name: "샴푸", detail: "계면활성제 성분", status: "soon" },
     ],

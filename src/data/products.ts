@@ -21,7 +21,7 @@ export const PRICE_AS_OF = "2026년 12월";
 export const AFFILIATE_DISCLOSURE =
   "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 
-export type UnitKind = "volume" | "weight" | "count";
+export type UnitKind = "volume" | "weight" | "count" | "length";
 
 export type CategoryId =
   | "aloe"
@@ -36,7 +36,8 @@ export type CategoryId =
   | "royal-jelly-fresh"
   | "royal-jelly-powder"
   | "royal-jelly-pill"
-  | "mts-roller";
+  | "mts-roller"
+  | "toilet-paper";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -74,8 +75,11 @@ export interface ActiveContent {
    * 성분 함량 차이가 없는 단일 제품(블레미쉬 커버)은 구성 총 용량(g).
    */
   contentValue: number;
-  /** 고함량 값의 단위 — MTS 롤러처럼 성분 대신 스펙(바늘 수)을 재는 품목은 "핀" */
-  contentUnit: "%" | "mg" | "g" | "핀";
+  /**
+   * 고함량 값의 단위 — MTS 롤러처럼 성분 대신 스펙(바늘 수)을 재는 품목은 "핀",
+   * 화장지처럼 도톰함(단위면적당 무게)을 재는 품목은 "g/㎡"
+   */
+  contentUnit: "%" | "mg" | "g" | "핀" | "g/㎡";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -472,6 +476,51 @@ const MTS_GUIDE: FormGuide = {
  * 알약·가루가 한 품목에 섞이면 1위 요약과 순위표가 뒤섞이므로,
  * NMN·크레아틴·콜라겐은 처음부터 별도 품목으로 나눠 각자의 1위를 계산한다.
  */
+/* ──────────────────────────────────────────
+   화장지: 롤 수가 아니라 총 길이로 비교한다.
+   ────────────────────────────────────────── */
+
+const TISSUE_GUIDE: FormGuide = {
+  title: "화장지 고르는 법",
+  summary: "롤 수·1롤 길이·평량을 함께 봐야 실제 종이 양이 보입니다",
+  forms: [
+    {
+      name: "30롤의 함정",
+      tag: "총 길이 = 롤 수 × 1롤 길이",
+      points: [
+        "같은 30롤이라도 1롤이 25m면 750m, 30m면 900m, 40m면 1,200m입니다.",
+        "2026년 10월 소비자원이 시험한 30롤 10종도 팩당 750m에서 1,200m까지 벌어졌습니다.",
+        "가격은 판매가 ÷ 총 길이 × 10으로 10m당을 내야 같은 저울이 됩니다.",
+      ],
+      fit: "롤 수만 보고 고르면 같은 값에 종이가 40% 적은 팩을 살 수 있습니다.",
+    },
+    {
+      name: "천연펄프 100%",
+      tag: "재생펄프와 구분",
+      points: [
+        "원료가 ‘펄프 99%(천연펄프 100%)’로 적혀 있으면 천연펄프입니다. 나머지 1%는 합지용 풀입니다.",
+        "재생펄프는 우유팩·종이컵을 다시 쓴 원료입니다. 2022년 소비자원 시험에서는 천연펄프와 품질 차이가 크지 않았습니다.",
+        "무형광 표기가 있는지 함께 보세요. 재생펄프 저가 라인에는 무형광 표기가 없는 제품이 있습니다.",
+      ],
+      fit: "피부에 닿는 시간이 길어, 원료와 무형광 표기를 먼저 보는 편이 안전합니다.",
+    },
+    {
+      name: "겹수보다 평량",
+      tag: "도톰함 = g/㎡",
+      points: [
+        "3겹이어도 평량이 41g/㎡인 제품과 48g/㎡인 제품은 두께감이 다릅니다.",
+        "평량은 제품에 드물게 적혀 있어, 소비자원 시험값이나 실측값으로 확인해야 합니다.",
+        "평량이 높으면 같은 길이라도 종이 양이 많습니다. 대신 10m당 가격은 올라갑니다.",
+      ],
+      fit: "도톰함이 우선이면 평량, 같은 돈으로 받는 종이 양이 우선이면 10m당 가격을 보세요.",
+    },
+  ],
+  pick:
+    "무향·무형광·천연펄프 100%를 표기로 확인한 3겹 중 10m당이 가장 낮은 것은 코디 순수(148원)이고, 도톰함까지 원하면 커클랜드(45.3g/㎡·폭 108mm)와 크리넥스 데코앤소프트 화이트(48.2g/㎡)가 최고급입니다. 넓고 긴 1롤을 원하면 커클랜드, 부드러운 촉감과 물만 쓰는 합지를 원하면 데코앤소프트 화이트가 맞습니다.",
+  note:
+    "평량은 한국소비자원 2026년 10월 시험값(커클랜드·클린케어·순수내추럴·코디 순수)과 38m 제품 실측값(데코앤소프트 화이트)을 구분해 카드에 적었습니다. 같은 이름이라도 1롤 길이·향·색소가 다른 라인이 있으니 상자의 표기를 확인하세요.",
+};
+
 export const categories: Category[] = [
   {
     id: "aloe",
@@ -931,6 +980,52 @@ export const categories: Category[] = [
       value: "바늘 100핀당 가격이 낮은 순",
     },
     formGuide: MTS_GUIDE,
+  },
+  {
+    id: "toilet-paper",
+    index: "14",
+    kicker: "두루마리 · 3겹",
+    title: "두루마리 화장지 (3겹)",
+    shortTitle: "화장지",
+    unit: "length",
+    selling: { basis: 10, measure: "m", divisor: "size", label: "10m당" },
+    activeBasis: { basis: 10, measure: "m", label: "10m당", short: "종이" },
+    activeLabel: "총 길이 기준 단가 (10m당)",
+    content: {
+      label: "평량",
+      short: "평량",
+      note: "1㎡당 종이 무게(g/㎡)입니다. 겹수가 같아도 평량이 높으면 같은 길이라도 도톰합니다. 제품에 드물게 적혀 있어 한국소비자원 시험값과 실측값을 구분해 적었습니다.",
+    },
+    intro:
+      "같은 30롤이라도 1롤이 25m인 제품과 40m인 제품은 총 길이가 1.6배 차이 납니다. 롤 수만 세면 같은 값에 종이가 40% 적은 팩을 사게 됩니다. 그래서 총 길이(롤 수 × 1롤 길이)로 10m당 가격을 내고, 순위를 셋으로 나눴습니다 — ①10m당 최저가 ②무첨가(천연펄프 100%·무형광·무향·무색)에 평량까지 가장 좋은 최고급 ③무향·무형광을 표기로 확인한 제품 중 10m당이 가장 낮은 진짜 가성비.",
+    banner: {
+      title: "‘30롤’은 같은 양이 아닙니다",
+      body: "1롤 25m×30롤=750m, 30m×30롤=900m, 40m×30롤=1,200m입니다. 2026년 10월 소비자원 시험에서도 10m당 가격이 최대 1.9배 벌어졌습니다. 롤 수와 10m당 가격을 함께 보세요.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "clean", label: "무향·무형광·천연펄프만" },
+      { id: "thick", label: "평량 43g 이상" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "3겹 제품만 모아 배송비를 더한 10m당 가격이 낮은 순으로 정렬했습니다. 재생펄프 저가 라인은 순위에서 빼 맨 아래 참고로 두었습니다.",
+      clean: "천연펄프 100%·무형광·무향을 제품 표기로 확인한 제품만 남겼습니다.",
+      thick: "평량 43g/㎡ 이상인 도톰한 제품만 남겼습니다(소비자원 시험값·실측값 기준).",
+    },
+    valueNote:
+      "무형광·무향을 표기로 확인한 제품만 10m당 값으로 줄을 세웠습니다. 가장 싼 숨 프리미엄 블랙(114원)도 무향·무색소 표기가 페이지에서 확인되지 않아 맨 뒤에 두었고, 확인되면 1위가 됩니다.",
+    contentSortNote:
+      "천연펄프 100%·무형광·무향·무색(무잉크)을 모두 갖춘 제품을 먼저 두고, 그 안에서 평량(도톰함)이 높은 순입니다. 같은 이름이라도 부케향·색소가 들어간 라인은 아래로 내려갑니다. 가격은 맨 마지막에만 봅니다.",
+    expandLabel: "무향 미표기·재생펄프 라인 포함",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 10m당 값이 낮은 순",
+      content: "무첨가 조건을 갖춘 제품 중 평량(도톰함)이 높은 순",
+      value: "무향·무형광 확인 제품 중 10m당이 낮은 순",
+    },
+    formGuide: TISSUE_GUIDE,
   },
 ];
 
@@ -2378,6 +2473,221 @@ export const products: Product[] = [
     specTier: 4,
     buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4730340778",
   },
+
+  /* ── 두루마리 화장지 (3겹) ────────────────────────
+     총 길이(m) = 롤 수 × 1롤 길이. 단가는 10m당으로 환산한다.
+     평량(g/㎡)은 한국소비자원 2026.10 시험값과 실측값을 구분해 적었다. */
+  {
+    id: "kleenex-deco-white-38",
+    category: "toilet-paper",
+    name: "데코앤소프트 화이트 3겹 38m × 24롤",
+    maker: "크리넥스 (유한킴벌리)",
+    claims: [
+      "3겹",
+      "천연펄프 100%(코튼 0.1%)",
+      "무형광",
+      "무향",
+      "무색(무잉크)",
+      "물만으로 합지",
+      "더마테스트",
+    ],
+    ingredients: { waterFree: true, fragranceFree: true },
+    active: {
+      contentValue: 48.2,
+      contentUnit: "g/㎡",
+      activeTotal: 912,
+      source:
+        "올리브영 상품 B000000249739 — 3겹 38m×24롤·폭 102mm·32,900원 무료배송(10m당 361원) · 원료 ‘펄프 99%(천연펄프 100%-코튼펄프 0.1% 함유), 합지용풀’·무형광·무향·무색·더마테스트 표기 · 평량은 38m 제품 1롤 187g(심 제외)을 폭 102mm×38m=3.876㎡로 나눈 실측 48.2g/㎡(2025.03 블로그 실측)",
+    },
+    offers: [{ label: "1팩 24롤 (배송비 포함)", price: 32900, size: 912, primary: true }],
+    note:
+      "24롤이지만 1롤이 38m라 총 길이가 912m로, 30롤 30m(900m) 제품과 비슷한 양입니다. 폭도 102mm로 98mm 제품보다 4mm 넓습니다. 겹을 붙일 때 합지용 풀 대신 물만 쓰는 아쿠아프레시 방식이고, 향을 심에 분사하지 않은 화이트(무향) 버전입니다. 평량은 실측 48.2g/㎡로 이번 비교에서 가장 도톰합니다. 다만 올리브영 값 32,900원은 10m당 361원으로 코디 순수(148원)의 두 배가 넘고, 쿠팡 와우회원가 17,640원(10m당 193원)에 팔린 기록도 있습니다(2026.08). 같은 이름의 27m·30롤 제품은 부케향과 색소가 들어간 다른 제품이니 상자의 ‘화이트’ 표기를 확인하세요.",
+    tags: ["clean", "thick"],
+    specTier: 5,
+    buyUrl: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=B000000249739",
+  },
+  {
+    id: "kirkland-premium-40",
+    category: "toilet-paper",
+    name: "시그니춰 프리미엄 3겹 40m × 30롤",
+    maker: "커클랜드 (코스트코)",
+    claims: ["3겹", "천연펄프 100%", "무형광·FSC", "무색·무향", "폭 108mm", "1롤 40m"],
+    ingredients: { waterFree: true, fragranceFree: true },
+    active: {
+      contentValue: 45.3,
+      contentUnit: "g/㎡",
+      activeTotal: 1200,
+      source:
+        "코스트코 코리아 상품 701285 — 3겹 40m×30롤·폭 108mm·25,990원(배송비 포함, 10m당 217원)·‘FSC 인증 무형광 100% 순수 천연펄프’·‘무색무향’ 표기 · 평량 45.3g/㎡은 한국소비자원 2026.10 시험값(같은 40m×108mm·30롤 제품)",
+    },
+    offers: [{ label: "1팩 30롤 (배송비 포함)", price: 25990, size: 1200, primary: true }],
+    shops: [
+      {
+        shop: "코스트코",
+        price: 25990,
+        shipping: "배송비 포함",
+        note: "공식 온라인몰 정상가",
+        url: "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kirkland-Signature-Premium-Bath-Tissue-40m-x-30/p/701285",
+      },
+      {
+        shop: "G마켓",
+        price: 28490,
+        shipping: "무료배송",
+        note: "정가 29,990원 → 쿠폰가",
+        url: "https://item.gmarket.co.kr/Item?goodsCode=4728609777",
+      },
+      {
+        shop: "로즈마트",
+        price: 29900,
+        shipping: "배송비 4,000원 포함",
+        note: "상품가 25,900원 + 배송비",
+        url: "http://www.rosemart.co.kr/shop/goods/goods_view.php?goodsno=900",
+      },
+    ],
+    note:
+      "이번 비교에서 폭(108mm)과 1롤 길이(40m)가 가장 큽니다. 30롤이면 총 길이 1,200m로 25m×30롤(750m) 제품의 1.6배입니다. FSC 인증 무형광 100% 천연펄프에 무색·무향이고, 소비자원 시험에서 평량 45.3g/㎡로 시험 11개 중 가장 도톰했습니다. 다만 파열강도·가루는 ‘양호(★★)’였고 벌크 유연성은 큰 편입니다. 코스트코 온라인몰 25,990원(배송비 포함)이 가장 싸고 G마켓은 28,490원 무료배송입니다. 회원제 매장 상품이라 매장 가격은 다를 수 있습니다.",
+    tags: ["clean", "thick"],
+    specTier: 5,
+    buyUrl:
+      "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kirkland-Signature-Premium-Bath-Tissue-40m-x-30/p/701285",
+  },
+  {
+    id: "kleenex-cleancare-25",
+    category: "toilet-paper",
+    name: "클린케어 3겹 25m × 30롤",
+    maker: "크리넥스 (유한킴벌리)",
+    claims: ["3겹", "천연펄프 100%", "무형광", "무색·무향", "더마테스트", "1롤 25m"],
+    ingredients: { waterFree: true, fragranceFree: true },
+    active: {
+      contentValue: 44.5,
+      contentUnit: "g/㎡",
+      activeTotal: 1500,
+      source:
+        "G마켓 상품 4488253543 — 3겹 25m×30롤 2팩·31,100원 무료배송(10m당 207원)·‘무색무향’ 표기 · 롯데ON 공식브랜드 1팩 18,800원 무료배송(10m당 251원) · 평량 44.5g/㎡은 한국소비자원 2026.10 시험값(25m×98mm·30롤)",
+    },
+    offers: [
+      { label: "2팩 60롤 (G마켓, 배송비 포함)", price: 31100, size: 1500, primary: true },
+      { label: "1팩 30롤 (롯데ON, 배송비 포함)", price: 18800, size: 750 },
+    ],
+    note:
+      "1롤이 25m로 짧아 30롤이면 750m뿐입니다. 같은 값이면 30m·40m 제품보다 종이 양이 적으니 10m당으로 봐야 합니다. 소비자원 2026년 시험에서 평량 44.5g/㎡로 커클랜드 다음으로 도톰했고, 무색·무향·무형광에 더마테스트를 받았습니다. 다만 같은 시험에서 10m당 가격이 11개 중 가장 비쌌고(2026.06 공식몰 2팩 기준 226원), 지금은 G마켓 2팩 31,100원(207원)이 가장 쌉니다. 1팩만 사면 251원이라 2팩 구성이 낫습니다.",
+    tags: ["clean", "thick"],
+    specTier: 5,
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4488253543",
+  },
+  {
+    id: "zalzip-natural-30",
+    category: "toilet-paper",
+    name: "순수내추럴 3겹 30m × 30롤",
+    maker: "잘풀리는집 (미래생활)",
+    claims: ["3겹", "천연펄프 100%", "무형광", "무향", "무인쇄", "파열강도 우수"],
+    ingredients: { waterFree: true, fragranceFree: true },
+    active: {
+      contentValue: 42.8,
+      contentUnit: "g/㎡",
+      activeTotal: 1800,
+      source:
+        "11번가 상품 7259987478 — 3겹 30m×30롤 2팩·‘무향/무형광/무인쇄’ 표기 · 에누리 가격비교 목록 2팩 30,850원 무료배송(10m당 171원) · 평량 42.8g/㎡은 한국소비자원 2026.10 시험값(30m×96mm·30롤)",
+    },
+    offers: [{ label: "2팩 60롤 (배송비 포함)", price: 30850, size: 1800, primary: true }],
+    note:
+      "폭 96mm로 98mm 제품보다 2mm 좁고, 1롤 30m라 30롤이면 900m입니다. 무향·무형광·무인쇄에 평량 42.8g/㎡로, 소비자원 2026년 시험에서 파열강도가 ‘우수(★★★)’였던 4개 중 하나입니다. 2팩 30,850원이면 10m당 171원으로, 평량 43g/㎡에 살짝 못 미치는 대신 값이 쌉니다. 11번가에서는 같은 2팩이 36,900원(205원)이라 판매처에 따라 차이가 큽니다.",
+    tags: ["clean"],
+    specTier: 5,
+    buyUrl: "https://www.11st.co.kr/products/7259987478",
+  },
+  {
+    id: "kodi-soonsoo-30",
+    category: "toilet-paper",
+    name: "코디 순수 3겹 30m × 30롤",
+    maker: "코디 (쌍용C&B)",
+    claims: ["3겹", "천연펄프 100%", "무형광", "무색", "무향", "1롤 30m"],
+    ingredients: { waterFree: true, fragranceFree: true },
+    active: {
+      contentValue: 41.8,
+      contentUnit: "g/㎡",
+      activeTotal: 1800,
+      source:
+        "에누리 가격비교 카탈로그 39185650 — 3겹 30m×30롤 2팩 26,550원 무료배송(10m당 148원)·3팩 33,690원(125원) · 상품정보 ‘천연펄프·무형광·무색·무향’ · 평량 41.8g/㎡은 한국소비자원 2026.10 시험값(30m×98mm·30롤)",
+    },
+    offers: [
+      { label: "2팩 60롤 (배송비 포함)", price: 26550, size: 1800, primary: true },
+      { label: "3팩 90롤 (배송비 포함)", price: 33690, size: 2700 },
+    ],
+    shops: [
+      {
+        shop: "에누리 최저가",
+        price: 26550,
+        shipping: "무료배송",
+        note: "여러 판매처 중 배송비 포함 최저가",
+        url: "https://price.enuri.com/catalog/39185650",
+      },
+      {
+        shop: "신세계쇼핑",
+        price: 34560,
+        shipping: "무료배송",
+        note: "정가 38,390원 → 10% 할인가",
+        url: "https://m.shinsegaetvshopping.com/display/detail/30041061",
+      },
+    ],
+    note:
+      "1롤 30m·폭 98mm로 무난한 구성이고, 천연펄프·무형광·무색·무향을 모두 표기했습니다. 소비자원 2026년 시험에서 평량 41.8g/㎡, 파열강도·가루는 ‘양호(★★)’였습니다. 2팩 26,550원이면 10m당 148원으로, 무향·무형광을 확인한 제품 중 가장 쌉니다. 3팩은 33,690원으로 10m당 125원까지 내려갑니다.",
+    tags: ["clean"],
+    specTier: 5,
+    buyUrl: "https://price.enuri.com/catalog/39185650",
+  },
+  {
+    id: "soom-premium-black-30",
+    category: "toilet-paper",
+    name: "프리미엄 블랙 3겹 30m × 30롤",
+    maker: "숨 (광진산업)",
+    claims: ["3겹", "천연펄프 100%", "무형광", "비데겸용", "폭 95mm", "무향 미표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "g/㎡",
+      activeTotal: 1800,
+      priceNote: "무향·무색소 표기 미확인",
+      source:
+        "마켓컬리 상품 1001533332 — 3겹 30m×30롤 2팩 20,500원 무료배송(컬리 표기 10m당 114원)·‘100% 천연펄프·무형광’ 표기 · 롯데ON 1팩 13,900원 무료배송(10m당 154원)",
+    },
+    offers: [
+      { label: "2팩 60롤 (컬리, 배송비 포함)", price: 20500, size: 1800, primary: true },
+      { label: "1팩 30롤 (롯데ON, 배송비 포함)", price: 13900, size: 900 },
+    ],
+    note:
+      "1롤 30m·폭 95mm로 98mm 제품보다 3mm 좁지만 총 길이는 같습니다. 2팩 20,500원이면 10m당 114원으로 이번 비교에서 가장 싸고, 1팩(13,900원)도 154원입니다. 다만 제품 페이지에는 ‘100% 천연펄프·무형광·비데겸용’만 적혀 있고 무향·무색소 표기는 확인되지 않았습니다. 노써치 분석 글은 향과 색소를 넣지 않았다고 소개하지만, 표기로 확인되지 않아 성분 확인 순위(진짜가성비)에서는 맨 뒤에 두었습니다.",
+    caution:
+      "무향·무색소 표기가 제품 페이지에서 확인되지 않았습니다. 표기를 확인한 제품만 모은 ‘무향·무형광·천연펄프’ 필터와 진짜가성비 순위에서는 빠지고, 가격만 보는 최저가 순위에서는 1위입니다.",
+    cautionLabel: "표기 확인",
+    tags: [],
+    specTier: 3,
+    buyUrl: "https://www.kurly.com/goods/1001533332",
+  },
+  {
+    id: "nobrand-3ply-33",
+    category: "toilet-paper",
+    name: "노브랜드 3겹 화장지 33m × 30롤",
+    maker: "노브랜드 (이마트)",
+    claims: ["3겹", "재생펄프", "1롤 33m", "무형광 미표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "g/㎡",
+      activeTotal: 0,
+      priceNote: "재생펄프 — 진짜가성비 비교 제외",
+      source:
+        "G마켓 상품 4538434928 — 3겹 33m×30롤 10,580원 + 배송비 3,000원(3만 원 이상 무료) = 13,580원(10m당 137원) · 에누리 상품정보 ‘재생펄프·너비 98mm’ · SSG 최적가 10,580원(10m당 107원)",
+    },
+    offers: [{ label: "1팩 30롤 (배송비 포함)", price: 13580, size: 990, primary: true }],
+    note:
+      "재생펄프(우유팩·종이컵 재활용) 3겹으로, 1롤 33m라 30롤이면 990m입니다. G마켓 10,580원에 배송비 3,000원이 붙어 13,580원, 10m당 137원으로 이번 비교에서 가장 쌉니다. SSG에서는 10,580원(10m당 107원)에 팔았습니다. 상품 정보에는 겹수·펄프·너비만 있고 무형광 표기가 없습니다. 성분은 접고 가격만 보시려면 이 제품이 답입니다.",
+    tags: ["recycled"],
+    tone: "caution",
+    cautionLabel: "원료 구분",
+    specTier: 0,
+    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4538434928",
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -2508,6 +2818,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "mts-roller") {
     return [-(product.specTier ?? 0), -product.active.contentValue];
   }
+  // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 평량(도톰함)이 큰 순
+  if (category.id === "toilet-paper") {
+    return [-(product.specTier ?? 0), -product.active.contentValue];
+  }
   return [-product.active.contentValue, -additives];
 }
 
@@ -2553,12 +2867,18 @@ export function offerUnitLabel(category: Category): string {
 export function sellingPriceFormula(category: Category): string {
   if (category.selling.divisor === "pack") return "한 통 가격 그대로 (용량 차이가 커 통 단위로 비교)";
   if (category.selling.basis === 1) return "결제금액 그대로 (배송비 포함 1개 값)";
+  if (category.selling.measure === "m") {
+    return `판매가 ÷ 총 길이(m) × ${category.selling.basis}m`;
+  }
   return `판매가 ÷ 총 용량 × ${category.selling.basis}${category.selling.measure}`;
 }
 
 export function activePriceFormula(category: Category, product: Product): string {
   const active = product.active;
   if (active.priceNote) return active.priceNote;
+  if (category.unit === "length") {
+    return `판매가 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
+  }
   if (active.contentUnit === "핀") {
     return `판매가 ÷ 표기 바늘 ${formatAmount(active.contentValue)}핀 × ${category.activeBasis.basis}핀`;
   }

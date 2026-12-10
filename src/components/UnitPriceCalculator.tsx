@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { formatWon } from "@/data/products";
 
-type Mode = "volume" | "weight";
+type Mode = "volume" | "weight" | "length";
 
 const presets: Record<Mode, { a: { price: string; size: string }; b: { price: string; size: string } }> = {
   volume: { a: { price: "18500", size: "1000" }, b: { price: "5400", size: "300" } },
   weight: { a: { price: "13400", size: "1000" }, b: { price: "30600", size: "500" } },
+  // 화장지: 같은 30롤·같은 값이라도 1롤이 25m인지 30m인지에 따라 총 길이가 달라진다
+  length: { a: { price: "13900", size: "750" }, b: { price: "13900", size: "900" } },
 };
 
 function toNumber(value: string) {
@@ -55,9 +57,11 @@ export default function UnitPriceCalculator() {
   const [b, setB] = useState(presets.volume.b);
 
   const basis = mode === "volume" ? 100 : 10;
-  const unitName = mode === "volume" ? "ml" : "g";
-  const unitLabel = mode === "volume" ? "100ml당" : "10g당";
-  const bulkLabel = mode === "volume" ? "1,000ml 기준" : "100g 기준";
+  const unitLabel = mode === "volume" ? "100ml당" : mode === "weight" ? "10g당" : "10m당";
+  const bulkLabel = mode === "volume" ? "1,000ml 기준" : mode === "weight" ? "100g 기준" : "100m 기준";
+  const sizeLabel = mode === "volume" ? "총 용량 (ml)" : mode === "weight" ? "총 용량 (g)" : "총 길이 (m)";
+  const pricePlaceholder = mode === "volume" ? "18,500" : mode === "weight" ? "13,400" : "20,500";
+  const sizePlaceholder = mode === "volume" ? "1,000" : mode === "weight" ? "500" : "1,800 (롤 수 × 1롤 m)";
 
   const priceA = toNumber(a.price);
   const sizeA = toNumber(a.size);
@@ -106,7 +110,7 @@ export default function UnitPriceCalculator() {
             </h2>
           </div>
           <p className="max-w-lg text-[14px] leading-[1.85] text-ink-soft lg:justify-self-end">
-            지금 사려는 두 제품의 가격과 용량을 넣어 보세요. 100ml·10g당 단가와 차이를 바로
+            지금 사려는 두 제품의 가격과 용량·총 길이를 넣어 보세요. 100ml·10g·10m당 단가와 차이를 바로
             계산합니다.
           </p>
         </div>
@@ -119,6 +123,7 @@ export default function UnitPriceCalculator() {
                   [
                     { id: "volume", label: "ml (액체·젤)" },
                     { id: "weight", label: "g (분말)" },
+                    { id: "length", label: "m (화장지)" },
                   ] as { id: Mode; label: string }[]
                 ).map((item) => (
                   <button
@@ -199,14 +204,14 @@ export default function UnitPriceCalculator() {
                       id={`${mode}-${item.key}-price`}
                       label="가격 (원)"
                       value={item.side.price}
-                      placeholder={mode === "volume" ? "18,500" : "13,400"}
+                      placeholder={pricePlaceholder}
                       onChange={(next) => item.setSide((prev) => ({ ...prev, price: next }))}
                     />
                     <Field
                       id={`${mode}-${item.key}-size`}
-                      label={`총 용량 (${unitName})`}
+                      label={sizeLabel}
                       value={item.side.size}
-                      placeholder={mode === "volume" ? "1,000" : "500"}
+                      placeholder={sizePlaceholder}
                       onChange={(next) => item.setSide((prev) => ({ ...prev, size: next }))}
                     />
                   </div>
@@ -258,7 +263,7 @@ export default function UnitPriceCalculator() {
               </div>
             ) : (
               <p className="text-[13px] text-ink-faint">
-                두 제품의 가격과 용량을 모두 채우면 차이를 계산해 드립니다.
+                두 제품의 가격과 용량·총 길이를 모두 채우면 차이를 계산해 드립니다.
               </p>
             )}
           </div>

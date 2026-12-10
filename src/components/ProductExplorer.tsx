@@ -98,9 +98,11 @@ function MetricTable({
   product: Product;
   entry: ScoredProduct;
 }) {
-  // 함량(%)만 다른 제품(비타민C 100%)에서만 ‘판매 단가와 같다’고 적는다.
+  // 함량(%)만 다른 제품(비타민C 100%)과 총 길이를 10m당으로 나눈 화장지에서만 ‘판매 단가와 같다’고 적는다.
   const sameValue =
-    entry.unit === entry.activeUnit && entry.activeUnit > 0 && product.active.contentUnit === "%";
+    entry.unit === entry.activeUnit &&
+    entry.activeUnit > 0 &&
+    (product.active.contentUnit === "%" || category.unit === "length");
 
   return (
     <dl className="mt-3 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
@@ -124,7 +126,9 @@ function MetricTable({
             </dd>
             <p className="mt-1 text-[9.5px] leading-tight text-ink-faint">
               {sameValue
-                ? `${category.content.short} ${formatAmount(product.active.contentValue)}${product.active.contentUnit} — 판매 단가와 같습니다`
+                ? category.unit === "length"
+                  ? `총 길이 ${formatAmount(product.active.activeTotal)}m 기준이라 판매 단가와 같습니다`
+                  : `${category.content.short} ${formatAmount(product.active.contentValue)}${product.active.contentUnit} — 판매 단가와 같습니다`
                 : activePriceFormula(category, product)}
             </p>
           </>
