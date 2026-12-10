@@ -157,6 +157,7 @@ const STORES: { host: string; name: string }[] = [
   { host: "lotteon.com", name: "롯데ON" },
   { host: "lotteimall.com", name: "롯데홈쇼핑" },
   { host: "kurly.com", name: "마켓컬리" },
+  { host: "oliveyoung.co.kr", name: "올리브영" },
   { host: "sidmool.com", name: "시드물 공식몰" },
   { host: "coreonemall.com", name: "코리원 공식몰" },
   { host: "ckdhc.com", name: "종근당건강 공식몰" },
@@ -990,7 +991,7 @@ export const categories: Category[] = [
     unit: "length",
     selling: { basis: 10, measure: "m", divisor: "size", label: "10m당" },
     activeBasis: { basis: 10, measure: "m", label: "10m당", short: "종이" },
-    activeLabel: "총 길이 기준 단가 (10m당)",
+    activeLabel: "종이 10m당 단가",
     content: {
       label: "평량",
       short: "평량",
