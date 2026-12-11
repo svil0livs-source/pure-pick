@@ -16,8 +16,10 @@ export function DropMark({ className = "" }: { className?: string }) {
 }
 
 export default function SiteHeader() {
+  // 모바일에서는 헤더를 고정하지 않는다 — 순위표를 가리지 않도록 스크롤하면 위로 사라지고,
+  // sm 이상에서만 상단에 붙는다.
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md">
+    <header className="z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md sm:sticky sm:top-0">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-2.5">
           <DropMark className="h-6 w-6 shrink-0 text-forest" />

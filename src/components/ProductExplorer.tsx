@@ -498,11 +498,16 @@ export default function ProductExplorer() {
         </p>
       </div>
 
-      {/* 품목 선택 탭 01~08 */}
+      {/*
+        품목 선택 탭 01~14.
+        모바일: 옆으로 넘기지 않고 3열 칩으로 14개를 한 번에 펼쳐 둔다. 따로 고정하지 않아
+        스크롤을 내리면 순위표와 함께 위로 사라진다(고정 헤더 없음).
+        sm 이상: 기존 데스크톱 탭 바 그대로.
+      */}
       <div
         role="tablist"
         aria-label="품목 선택"
-        className="mt-3 flex gap-1.5 overflow-x-auto rounded-2xl border border-line bg-paper-card p-1.5 [scrollbar-width:none] sm:grid sm:grid-cols-3 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden"
+        className="mt-3 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5 sm:gap-1.5 lg:grid-cols-5"
       >
         {categories.map((item) => {
           const selected = item.id === active;
@@ -514,7 +519,7 @@ export default function ProductExplorer() {
               aria-selected={selected}
               onClick={() => select(item.id)}
               className={[
-                "flex shrink-0 items-center gap-2 rounded-xl px-3 py-1.5 text-left transition-colors sm:px-2.5 sm:py-2",
+                "flex min-w-0 flex-col items-start justify-center rounded-lg px-2 py-1.5 text-left transition-colors sm:flex-row sm:items-center sm:gap-2 sm:rounded-xl sm:px-2.5 sm:py-2",
                 selected
                   ? "bg-ink text-paper"
                   : "text-ink-soft hover:bg-mint/50 hover:text-forest",
@@ -522,13 +527,15 @@ export default function ProductExplorer() {
             >
               <span
                 className={[
-                  "tnum shrink-0 font-serif text-[10.5px] tracking-[0.12em]",
+                  "tnum shrink-0 font-serif text-[9.5px] leading-none tracking-[0.12em]",
                   selected ? "text-mint/80" : "text-ink-faint",
                 ].join(" ")}
               >
                 {item.index}
               </span>
-              <span className="mt-0.5 block whitespace-nowrap font-serif text-[13px]">{item.shortTitle}</span>
+              <span className="mt-[3px] block w-full break-keep font-serif text-[11px] leading-[1.25] sm:mt-0 sm:w-auto sm:whitespace-nowrap sm:text-[13px]">
+                {item.shortTitle}
+              </span>
             </button>
           );
         })}
