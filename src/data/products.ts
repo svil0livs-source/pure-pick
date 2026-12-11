@@ -2534,6 +2534,50 @@ export const products: Product[] = [
     buyUrl: "https://price.enuri.com/catalog/71651156",
   },
   {
+    id: "kleenex-deco-white-25",
+    category: "toilet-paper",
+    name: "데코앤소프트 화이트 3겹 25m × 30롤",
+    maker: "크리넥스 (유한킴벌리)",
+    claims: ["3겹", "천연펄프", "무형광", "무향", "무색", "폭 98mm", "1롤 25m", "더마테스트"],
+    ingredients: { waterFree: true, fragranceFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "g/㎡",
+      activeTotal: 1500,
+      source:
+        "에누리 가격비교 카탈로그 129806098 — 3겹·천연펄프·폭 98mm·무형광 O·무색·무향·더마테스트(유한킴벌리 제공 정보), 상품가 28,280원 + 배송비 3,000원 · 11번가 상품 7774272289 — 28,900원 무료배송(배송비 포함 최저가, 10m당 193원) · 옥션 F708113842 — 31,410원 무료배송 · 가격 갱신일 2026.12.11 · 평량은 이 25m·98mm 규격의 시험값·실측값이 확인되지 않아 적지 않음(38m·102mm 제품의 실측 48.2g/㎡는 다른 규격이라 옮길 수 없음)",
+    },
+    offers: [{ label: "2팩 60롤 (배송비 포함)", price: 28900, size: 1500, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 28900,
+        shipping: "무료배송",
+        note: "배송비 포함 최저가 · 내일 도착보장",
+        url: "https://www.11st.co.kr/products/7774272289",
+      },
+      {
+        shop: "에누리 최저가",
+        price: 31280,
+        shipping: "배송비 포함",
+        note: "G마켓 상품가 28,280원 + 배송비 3,000원",
+        url: "https://price.enuri.com/catalog/129806098",
+      },
+      {
+        shop: "옥션 · 엘리트스토어",
+        price: 31410,
+        shipping: "무료배송",
+        note: "정가 34,900원 → 10% 할인가",
+        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F708113842",
+      },
+    ],
+    note:
+      "1롤이 25m라 2팩 60롤이면 1,500m로, 30m×30롤 두 팩(1,800m)보다 종이가 300m 적습니다. 폭은 98mm이고 무향·무색 화이트에 무형광·천연펄프, 더마테스트까지 표기된 제품입니다. 11번가 28,900원 무료배송이 배송비 포함 최저가로 10m당 193원이고, 에누리가 잡은 최저 상품가는 G마켓 28,280원이지만 배송비 3,000원이 붙어 31,280원(209원), 옥션은 31,410원(209원)입니다(2026.12.11 확인). 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다. 30롤 1팩만 파는 상품은 대개 색소와 은은한 부케향이 들어간 다른 제품(에누리 카탈로그 101823738)이라 상자의 ‘화이트’ 표기를 확인해야 하고, 에누리가 잡은 4팩(120롤)은 83,980원으로 10m당 280원이라 2팩이 낫습니다.",
+    tags: ["clean"],
+    specTier: 5,
+    buyUrl: "https://www.11st.co.kr/products/7774272289",
+  },
+  {
     id: "kirkland-premium-40",
     category: "toilet-paper",
     name: "시그니춰 프리미엄 3겹 40m × 30롤",
