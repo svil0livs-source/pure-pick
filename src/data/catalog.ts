@@ -125,7 +125,7 @@ export const catalogGroups: CatalogGroup[] = [
       {
         name: "MTS 롤러",
         categoryId: "mts-roller",
-        detail: "마이크로니들 · 1개 값 · 바늘 수·재질·헤드교체 비교",
+        detail: "마이크로니들 · 다나와·에누리 역산 · 1개·묶음 개당 비교",
         status: "ready",
       },
       { name: "선크림", detail: "무기자차·유기자차 자외선 차단 성분", status: "soon" },

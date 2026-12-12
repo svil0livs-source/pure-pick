@@ -163,21 +163,32 @@ function ShopPriceTable({
   const shops = product.shops ?? [];
   if (shops.length === 0) return null;
 
-  const size = primaryOffer(product).size;
-  const unitPrice = (price: number) =>
-    category.selling.divisor === "size" && size > 0
-      ? price / (size / category.selling.basis)
+  const baseSize = primaryOffer(product).size;
+  const unitOf = (price: number, rowSize: number) =>
+    category.selling.divisor === "size" && rowSize > 0
+      ? price / (rowSize / category.selling.basis)
       : null;
+  // 묶음 행이 섞여 있어도 개당(100ml·10m당) 단가가 낮은 순으로 줄을 세운다
+  const rows = shops
+    .map((shop) => ({ shop, rowSize: shop.size ?? baseSize }))
+    .sort(
+      (a, b) =>
+        (unitOf(a.shop.price, a.rowSize) ?? a.shop.price) -
+        (unitOf(b.shop.price, b.rowSize) ?? b.shop.price),
+    );
 
   return (
     <div className="overflow-hidden rounded-xl border border-line">
       <div className="flex items-baseline justify-between gap-2 border-b border-line bg-paper-deep/50 px-3 py-1.5">
         <p className="text-[9.5px] font-medium tracking-[0.14em] text-forest">판매처별 가격</p>
-        <p className="text-[9px] text-ink-faint">배송비 포함 · 낮은 순</p>
+        <p className="text-[9px] text-ink-faint">
+          배송비 포함 ·
+          {category.selling.divisor === "pack" ? " 낮은 순" : ` ${category.selling.label} 낮은 순`}
+        </p>
       </div>
       <ul>
-        {shops.slice(0, 5).map((shop, index) => {
-          const unit = unitPrice(shop.price);
+        {rows.slice(0, 7).map(({ shop, rowSize }, index) => {
+          const unit = unitOf(shop.price, rowSize);
           return (
             <li
               key={`${shop.shop}-${shop.url}`}
@@ -190,9 +201,14 @@ function ShopPriceTable({
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5">
                   <span className="truncate text-[12.5px] font-medium text-ink">{shop.shop}</span>
+                  {rowSize !== baseSize && (
+                    <span className="shrink-0 rounded-full bg-paper-deep px-1.5 py-[1px] text-[8.5px] text-ink-soft">
+                      {rowSize}개 묶음
+                    </span>
+                  )}
                   {index === 0 && (
                     <span className="shrink-0 rounded-full bg-forest/10 px-1.5 py-[1px] text-[8.5px] font-medium tracking-[0.08em] text-forest">
-                      최저가
+                      {rowSize !== baseSize ? "개당 최저" : "최저가"}
                     </span>
                   )}
                 </p>
@@ -227,8 +243,8 @@ function ShopPriceTable({
         })}
       </ul>
       <p className="border-t border-line px-3 py-1.5 text-[9px] leading-relaxed text-ink-faint">
-        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수
-        있습니다.
+        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 묶음 행은 1개(헤드 1개)당으로 환산해 줄을
+        세웠고, 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수 있습니다.
       </p>
     </div>
   );
@@ -253,6 +269,13 @@ function ProductRow({
   const metric = rowMetric(category, product, scored, mode);
   const badge = cautionBadge(product);
   const offer = primaryOffer(product);
+  // 구성 표에서 개당 단가가 가장 낮은 행에 배지를 붙인다
+  const offerUnits = product.offers.map((item) => offerUnit(item, product, category));
+  const cheapestUnit = Math.min(...offerUnits.filter((value) => value > 0));
+  const cheapestIndex =
+    category.selling.divisor === "size" && product.offers.length > 1
+      ? offerUnits.findIndex((value) => value === cheapestUnit)
+      : -1;
   // 참고(저가) 행은 성분을 접고 가격만 보는 분이 바로 누를 수 있게 버튼 색을 바꾼다
   const buyClass = isCaution
     ? "buy !px-2.5 !py-1.5 !text-[11px] bg-clay hover:bg-[#8d4a1a]"
@@ -444,12 +467,19 @@ function ProductRow({
               <span className="tnum col-span-2 text-right sm:col-span-1">{offerUnitLabel(category)}</span>
             </div>
             <ul>
-              {product.offers.map((item) => (
+              {product.offers.map((item, index) => (
                 <li
                   key={item.label}
                   className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 px-3 py-1.5 text-[11.5px] sm:grid-cols-[1fr_auto_120px]"
                 >
-                  <span className="text-ink-soft">{item.label}</span>
+                  <span className="flex flex-wrap items-center gap-1.5 text-ink-soft">
+                    {item.label}
+                    {index === cheapestIndex && (
+                      <span className="whitespace-nowrap rounded-full bg-forest/10 px-1.5 py-[1px] text-[9px] font-medium tracking-[0.06em] text-forest">
+                        개당 최저
+                      </span>
+                    )}
+                  </span>
                   <span className="tnum text-right text-ink">{formatWon(item.price)}원</span>
                   <span className="tnum col-span-2 text-right text-[11px] text-ink-faint sm:col-span-1">
                     {offerUnit(item, product, category) > 0
@@ -460,6 +490,13 @@ function ProductRow({
               ))}
             </ul>
           </div>
+
+          {product.bundleNote && (
+            <div className="mt-2 rounded-lg border border-mint-deep bg-mint/40 px-3 py-2">
+              <p className="text-[9.5px] font-medium tracking-[0.14em] text-forest">묶음 단가</p>
+              <p className="mt-1 text-[11.5px] leading-[1.7] text-ink-soft">{product.bundleNote}</p>
+            </div>
+          )}
 
           <MetricTable category={category} product={product} entry={scored} />
 
