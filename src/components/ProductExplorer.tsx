@@ -8,6 +8,7 @@ import {
   buyButtonLabel,
   buyCaption,
   categories,
+  contentDisplay,
   evaluate,
   formatAmount,
   formatWon,
@@ -65,11 +66,8 @@ function rowMetric(
   mode: RankModeId,
 ): { value: string; suffix: string; label: string } {
   if (mode === "content") {
-    return {
-      value: product.active.contentValue > 0 ? formatAmount(product.active.contentValue) : "—",
-      suffix: product.active.contentValue > 0 ? product.active.contentUnit : "",
-      label: category.content.label,
-    };
+    const display = contentDisplay(product, category);
+    return { value: display.value, suffix: display.unit, label: display.label };
   }
   if (mode === "value") {
     if (entry.activeUnit > 0) {
@@ -344,6 +342,12 @@ function ProductRow({
                 <span>
                   {activeShort(category)} {formatWon(scored.activeUnit)}원/{category.activeBasis.label}
                 </span>
+              </>
+            )}
+            {product.ply && product.ply >= 4 && category.unit === "length" && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{product.ply}겹</span>
               </>
             )}
             {product.active.contentValue > 0 && (
