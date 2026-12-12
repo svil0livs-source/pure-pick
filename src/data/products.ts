@@ -3151,6 +3151,7 @@ export const products: Product[] = [
       {
         shop: "마켓컬리",
         price: 15500,
+        size: 900,
         shipping: "무료배송",
         note: "1팩 30롤 · 10m당 172원",
         url: "https://www.kurly.com/goods/1001931093",
@@ -3203,6 +3204,7 @@ export const products: Product[] = [
       {
         shop: "마켓컬리",
         price: 23145,
+        size: 1200,
         shipping: "배송비 3,000원 포함",
         note: "1팩 30롤 · 상품가 20,145원 + 배송비(4만 원 미만) · 10m당 193원",
         url: "https://www.kurly.com/goods/1002177920",
@@ -3210,6 +3212,7 @@ export const products: Product[] = [
       {
         shop: "에누리 · 1팩",
         price: 24780,
+        size: 1200,
         shipping: "배송비 3,000원 포함",
         note: "상품가 21,780원 + 배송비 3,000원 · 10m당 207원",
         url: "https://price.enuri.com/catalog/62574375",
