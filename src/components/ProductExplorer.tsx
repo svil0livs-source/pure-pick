@@ -233,7 +233,7 @@ function ShopPriceTable({
                 href={shop.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${shop.shop}에서 ${product.name} 보기`}
+                aria-label={`${product.name} ${shop.shop} 가격 보기`}
                 className="shrink-0 rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[10.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
               >
                 이동
