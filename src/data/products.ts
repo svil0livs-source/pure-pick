@@ -3293,7 +3293,6 @@ export const products: Product[] = [
       "색상 염색 제품이라 무색 조건에 맞지 않고, 6롤 소량이라 10m당 1,646원입니다. 값 비교용이 아니라 선물·인테리어용으로만 참고하세요.",
     cautionLabel: "용도 구분",
     tags: [],
-    tone: "caution",
     specTier: 0,
     ply: 3,
     buyUrl: "https://www.kurly.com/goods/1000180284",
