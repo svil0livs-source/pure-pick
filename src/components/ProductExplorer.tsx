@@ -201,12 +201,18 @@ function ShopPriceTable({
                   <span className="truncate text-[12.5px] font-medium text-ink">{shop.shop}</span>
                   {rowSize !== baseSize && (
                     <span className="shrink-0 rounded-full bg-paper-deep px-1.5 py-[1px] text-[8.5px] text-ink-soft">
-                      {rowSize}개 묶음
+                      {category.unit === "length"
+                        ? `${formatAmount(rowSize)}m 묶음`
+                        : `${rowSize}개 묶음`}
                     </span>
                   )}
                   {index === 0 && (
                     <span className="shrink-0 rounded-full bg-forest/10 px-1.5 py-[1px] text-[8.5px] font-medium tracking-[0.08em] text-forest">
-                      {rowSize !== baseSize ? "개당 최저" : "최저가"}
+                      {rowSize !== baseSize
+                        ? category.unit === "length"
+                          ? "10m당 최저"
+                          : "개당 최저"
+                        : "최저가"}
                     </span>
                   )}
                 </p>
@@ -241,8 +247,8 @@ function ShopPriceTable({
         })}
       </ul>
       <p className="border-t border-line px-3 py-1.5 text-[9px] leading-relaxed text-ink-faint">
-        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 묶음 행은 1개(헤드 1개)당으로 환산해 줄을
-        세웠고, 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수 있습니다.
+        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 묶음 행은 1개(화장지는 10m)당 단가로
+        환산해 줄을 세웠고, 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수 있습니다.
       </p>
     </div>
   );
