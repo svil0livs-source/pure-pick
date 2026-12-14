@@ -48,7 +48,11 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
     return `${base} 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
-    const base = `${activePriceLabel(category)}가 낮은 순입니다.`;
+    // MTS 롤러는 100핀당이 아니라 안전 점수 1점당 결제금액으로 줄을 세운다
+    const base =
+      category.id === "mts-roller"
+        ? "안전 점수 1점당 결제금액이 낮은 순입니다."
+        : `${activePriceLabel(category)}가 낮은 순입니다.`;
     return category.valueNote ? `${base} ${category.valueNote}` : base;
   }
   return category.filterNotes[filter] ?? category.filterNotes.all;
