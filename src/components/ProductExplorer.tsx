@@ -14,6 +14,8 @@ import {
   formatWon,
   isPartnerLink,
   matchesFilter,
+  mtsSafety,
+  mtsValueUnit,
   offerUnit,
   offerUnitLabel,
   primaryOffer,
@@ -33,6 +35,7 @@ import {
 } from "@/data/products";
 import BenefitsPanel from "./BenefitsPanel";
 import FormGuidePanel from "./FormGuidePanel";
+import { MtsSpecDetail, MtsSpecSummary } from "./MtsSpecPanel";
 import { useSelection } from "./CategorySelection";
 import { WinnerSummary } from "./WinnerCard";
 
@@ -52,7 +55,13 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
 }
 
 /** 접힌 행에서도 보이게 하는 경고 배지 — cautionLabel이 없으면 ‘성분 확인’ */
-function cautionBadge(product: Product): string | null {
+function cautionBadge(category: Category, product: Product): string | null {
+  // MTS 롤러는 안전성 확인 결과를 그대로 배지로 쓴다
+  if (category.lengthTabs && product.mts) {
+    const safety = mtsSafety(product);
+    if (!safety.rankable) return "규격 미확인";
+    return safety.sterilizationUnknown ? "멸균 미확인" : null;
+  }
   if (product.cautionLabel) return product.cautionLabel;
   if (product.caution) return "성분 확인";
   return null;
@@ -70,6 +79,11 @@ function rowMetric(
     return { value: display.value, suffix: display.unit, label: display.label };
   }
   if (mode === "value") {
+    if (category.id === "mts-roller") {
+      const value = mtsValueUnit(product, category);
+      if (value <= 0) return { value: "—", suffix: "", label: "안전성 미확인" };
+      return { value: formatWon(value), suffix: "원", label: "안전 점수 1점당" };
+    }
     if (entry.activeUnit > 0) {
       return {
         value: formatWon(entry.activeUnit),
@@ -271,7 +285,7 @@ function ProductRow({
   const top = rank === 1;
   const scored = evaluate(product, category);
   const metric = rowMetric(category, product, scored, mode);
-  const badge = cautionBadge(product);
+  const badge = cautionBadge(category, product);
   const offer = primaryOffer(product);
   // 구성 표에서 개당 단가가 가장 낮은 행에 배지를 붙인다
   const offerUnits = product.offers.map((item) => offerUnit(item, product, category));
@@ -300,7 +314,9 @@ function ProductRow({
         {/* 순위 */}
         <div className="flex items-center gap-2 sm:w-[76px] sm:shrink-0 sm:flex-col sm:items-start sm:gap-1">
           {rank === null ? (
-            <span className="text-[10px] tracking-widest text-clay">참고</span>
+            <span className="text-[10px] tracking-widest text-clay">
+              {category.cautionRankLabel ?? "참고"}
+            </span>
           ) : (
             <span className="tnum font-serif text-[19px] leading-none text-ink-faint">
               {String(rank).padStart(2, "0")}
@@ -314,12 +330,13 @@ function ProductRow({
         </div>
 
         {/* 제품명 · 배지 · 핵심 숫자 — 누르면 상세가 펼쳐진다 */}
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          className="min-w-0 flex-1 text-left"
-        >
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            className="w-full text-left"
+          >
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-[10.5px] tracking-wide text-ink-faint">{product.maker}</span>
             {badge && (
@@ -371,7 +388,10 @@ function ProductRow({
               </span>
             )}
           </span>
-        </button>
+          </button>
+
+          {category.lengthTabs && <MtsSpecSummary product={product} />}
+        </div>
 
         {/* 기준 값 + 구매 + 상세 */}
         <div className="flex flex-col gap-1 sm:shrink-0">
@@ -449,6 +469,8 @@ function ProductRow({
               );
             })}
           </div>
+
+          {category.lengthTabs && <MtsSpecDetail product={product} />}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">
@@ -639,30 +661,83 @@ export default function ProductExplorer() {
           })}
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-2">
-          <span className="mr-1 text-[10.5px] tracking-wider text-ink-faint">필터</span>
-          {category.filters.map((item) => {
-            const selected = item.id === filter;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setFilter(active, item.id)}
+        {category.lengthTabs ? (
+          <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-t border-line pt-2">
+            <span className="mr-1 text-[10.5px] font-medium tracking-wider text-ink-faint">
+              바늘 규격
+            </span>
+            {category.lengthTabs.map((item) => {
+              const selected = item.id === filter;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  title={item.note}
+                  onClick={() => setFilter(active, item.id)}
+                  className={[
+                    "rounded-full border px-3.5 py-1.5 text-[12.5px] transition-colors",
+                    selected
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
+                  ].join(" ")}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+            <span className="ml-auto text-[10.5px] text-ink-faint">{count}개 상품</span>
+          </div>
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-2">
+            <span className="mr-1 text-[10.5px] tracking-wider text-ink-faint">필터</span>
+            {category.filters.map((item) => {
+              const selected = item.id === filter;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setFilter(active, item.id)}
+                  className={[
+                    "rounded-full border px-2.5 py-1 text-[11.5px] transition-colors",
+                    selected
+                      ? "border-forest bg-mint/70 text-forest"
+                      : "border-line bg-paper text-ink-soft hover:border-forest/60 hover:text-forest",
+                  ].join(" ")}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+            <span className="ml-auto text-[10.5px] text-ink-faint">{count}개 상품</span>
+          </div>
+        )}
+      </div>
+
+      {/* MTS 롤러: 안전성 기준 3단계 — 가격 순위보다 먼저 읽히게 둔다 */}
+      {category.safetyLegend && (
+        <div className="mt-2 grid gap-1.5 rounded-xl border border-line bg-paper-card px-3 py-2 sm:grid-cols-3 sm:gap-2 sm:px-4">
+          {category.safetyLegend.map((item) => (
+            <div key={item.label} className="flex items-baseline gap-1.5">
+              <span
                 className={[
-                  "rounded-full border px-2.5 py-1 text-[11.5px] transition-colors",
-                  selected
-                    ? "border-forest bg-mint/70 text-forest"
-                    : "border-line bg-paper text-ink-soft hover:border-forest/60 hover:text-forest",
+                  "shrink-0 rounded-full border px-1.5 py-[1px] text-[9px] font-medium",
+                  item.tone === "ok"
+                    ? "border-forest bg-forest text-paper"
+                    : item.tone === "warn"
+                      ? "border-amber-line bg-amber-soft text-clay"
+                      : "border-line-strong bg-paper-deep text-ink-soft",
                 ].join(" ")}
               >
                 {item.label}
-              </button>
-            );
-          })}
-          <span className="ml-auto text-[10.5px] text-ink-faint">{count}개 상품</span>
+              </span>
+              <span className="text-[10.5px] leading-snug text-ink-soft">{item.desc}</span>
+            </div>
+          ))}
         </div>
-      </div>
+      )}
 
       {/* 컴팩트 순위표 */}
       <div className="mt-2 flex flex-col gap-1.5">

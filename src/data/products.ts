@@ -74,6 +74,46 @@ export interface ShopPrice {
   size?: number;
 }
 
+/**
+ * MTS 롤러 스펙 6항목 — 판매 페이지에서 **확인한 값만** 적고, 확인하지 못한 항목은 null로 둔다.
+ * 화면은 null을 ‘미확인’으로 표기한다(추정으로 채우지 않는다).
+ */
+export interface MtsSpec {
+  /** 길이 탭에 올릴 바늘 길이(mm) — 판매 옵션에서 확인한 값만 */
+  lengths: number[];
+  /** 카드에 그대로 보여 줄 길이 표기 (예: "0.25·0.3·0.5mm 선택") */
+  lengthLabel: string;
+  /** 길이를 확인한 위치 */
+  lengthSource: string;
+  /** 바늘 수(핀) */
+  needles: number | null;
+  /** 바늘 소재 (예: "티타늄") */
+  material: string | null;
+  /** 멸균 표기 (예: "감마멸균") — 미표기면 null */
+  sterilization: string | null;
+  /** 제조국 (예: "대한민국", "중국") */
+  origin: string | null;
+  /** 개별 포장 표기 (예: "개별 멸균 포장", "5개입 낱개 포장") */
+  packaging: string | null;
+  /** 헤드 교체 가능 여부 — 표기가 없으면 null */
+  headReplaceable: boolean | null;
+  /** 스펙을 확인한 날 */
+  specCheckedOn: string;
+  /** 가격을 확인한 날 */
+  priceCheckedOn: string;
+  /** 6항목을 어디서 확인했는지 적는 근거 줄 */
+  specSource: string;
+}
+
+/** MTS 롤러 규격 탭 — 0.25mm와 0.3mm를 따로 줄 세운다 */
+export interface MtsLengthTab {
+  id: string;
+  label: string;
+  /** 비교할 바늘 길이(mm) — ‘전체’는 null */
+  mm: number | null;
+  note: string;
+}
+
 export interface ActiveContent {
   /**
    * 고함량 순위에 쓰는 값.
@@ -154,6 +194,8 @@ export interface Product {
   buyLabel?: string;
   /** 참고 카드로만 보여 주는 상품 */
   tone?: "caution";
+  /** MTS 롤러 전용 스펙 — 안전성 게이트·6항목 표기에 쓴다 */
+  mts?: MtsSpec;
 }
 
 /**
@@ -286,6 +328,12 @@ export interface Category {
   contentSortNote?: string;
   /** 이 품목에서만 부르는 순위 기준 이름 (예: 고함량 → 고스펙) */
   rankLabels?: Partial<Record<RankModeId, string>>;
+  /** 필터 대신 규격 탭을 쓰는 품목(MTS 롤러) — 필터를 규격으로 해석한다 */
+  lengthTabs?: MtsLengthTab[];
+  /** 순위표에서 뺀 상품의 머리말 (예: 참고 → 제외) */
+  cautionRankLabel?: string;
+  /** 안전성 기준 3단계 안내 — 순위표 위에 표로 보여 준다 */
+  safetyLegend?: { label: string; desc: string; tone: "ok" | "warn" | "out" }[];
   /** 이 품목에서만 쓰는 순위 기준 설명 (버튼 툴팁) */
   rankNotes?: Partial<Record<RankModeId, string>>;
   /** 필터를 풀 때 버튼 문구 (예: "정제수 포함 제품까지") */
@@ -502,7 +550,7 @@ const MTS_GUIDE: FormGuide = {
     },
   ],
   pick:
-    "처음이면 0.25mm 티타늄·헤드교체형(1개 2만 원 안팎)이 소독과 교체를 같이 챙기기 쉽습니다. 길이·재질·바늘 수를 모두 적은 제품을 고르고, 0.5mm 이상은 홈케어에서 쓰지 않는 편이 안전합니다. 위생상 8~10회마다 바꾸는 제품이라 여러 개가 필요하면 배송비 포함 개당 단가로 비교하세요 — 배송비가 붙는 단품보다 무료배송으로 넘어가는 묶음이 개당 쌀 때가 많습니다.",
+    "처음이면 0.25mm를 고르세요. 같은 규격이라면 소재(티타늄)·멸균·개별 포장이 적힌 제품을 먼저 보고, 그 안에서 가격을 비교하는 편이 안전합니다. 지금 순위표에 올라온 제품은 모두 멸균 표기가 없어 ⚠️ 주의 대상이고, 길이·소재가 적힌 제품끼리만 값을 견줬습니다. 0.3mm는 0.25mm보다 자극이 조금 커서, 같은 값이면 소재·멸균이 적힌 쪽을 권합니다. 위생상 8~10회마다 바꾸는 제품이라 여러 개가 필요하면 배송비 포함 개당 단가로 비교하세요 — 배송비가 붙는 단품보다 무료배송으로 넘어가는 묶음이 개당 쌀 때가 많습니다.",
   note:
     "바늘 길이에 따른 자극과 회복 기간은 피부 상태에 따라 다릅니다. 제품 사용설명과 피부과·에스테틱 안내를 따르고, 임신 중이거나 피부 질환·출혈 경향이 있으면 사용 전에 의사와 상의하세요.",
 };
@@ -1051,36 +1099,76 @@ export const categories: Category[] = [
       note: "제품이 표기한 바늘 수(핀)입니다. 192핀과 540핀은 한 번에 닿는 점의 수가 세 배 가까이 차이 납니다. 핀 수를 적지 않은 제품은 ‘—’로 두고 카드에 미표기라고 적었습니다.",
     },
     intro:
-      "같은 ‘티타늄 MTS 롤러’라도 표기가 제각각입니다. 바늘 수를 540핀이라고 적는 제품이 있는가 하면 재질만 적고 핀 수를 빼는 제품이 있고, 길이는 0.25mm와 0.5mm가 같은 값에 팔리기도 합니다. 그래서 ① 멸균 포장·국내생산 여부 ② 헤드 교체(리필) 가능성 ③ 재질(티타늄) 표기 ④ 바늘 수 ⑤ 바늘 길이를 확인해 배송비를 더한 1개 값으로 비교했습니다. 여기에 다나와·에누리 가격비교의 판매처별 가격과 2개·3개 묶음, 헤드 리필 구성을 함께 올려 1개당(헤드 1개당) 단가로 풀어 적었습니다. 가격은 2026년 12월 12일에 다시 확인했고, 다나와·에누리·옥션·G마켓·11번가·SSG.COM·네이버 브랜드스토어·자사몰에서 본 배송비 포함 금액입니다.",
+      "MTS 롤러는 성분표가 아니라 **바늘 규격과 위생**으로 갈립니다. 같은 ‘티타늄 MTS’라도 0.25mm와 0.3mm는 피부에 닿는 깊이가 다르고, 바늘 수·소재·멸균·제조국·포장을 적은 제품과 안 적은 제품의 차이가 가격보다 큽니다. 그래서 규격(0.25mm·0.3mm)을 먼저 나누고, ① 니들 길이 ② 바늘 수 ③ 소재 ④ 멸균 ⑤ 제조국 ⑥ 개별 포장 여섯 항목을 판매 페이지에서 확인한 값만 적었습니다. 확인되지 않은 항목은 ‘미확인’으로 두고, 길이·소재가 확인되지 않은 제품은 가격이 싸도 순위표에서 빼 하단 ‘규격 미확인’으로 내렸습니다. 순위는 안전성 확인을 통과한 제품끼리만 매기고, 가격은 배송비를 더한 1개(헤드 1개) 값입니다. 가격은 2026년 12월 14일에 다시 확인했습니다.",
     banner: {
-      title: "0.25mm는 홈케어, 0.5mm부터는 주의입니다",
-      body: "바늘 길이가 길수록 피부에 더 깊게 닿고 자극도 커집니다. 홈케어는 0.25~0.3mm가 흔하고, 0.5mm 이상은 붉은기·따끔거림이 커져 같은 부위를 오래 비우고 써야 합니다. 한 롤러를 여러 사람이 돌려 쓰지 말고, 쓰기 전후 알코올 소독과 8~10회 교체를 기본으로 보세요. 멸균 포장은 개봉 뒤 그 상태가 유지되지 않습니다.",
+      title: "0.25mm·0.3mm는 홈케어, 0.5mm부터는 주의입니다",
+      body: "바늘 길이가 길수록 더 깊게 닿고 자극도 커집니다. 홈케어는 0.25~0.3mm가 흔하고, 0.5mm 이상은 붉은기·따끔거림이 커져 같은 부위를 오래 비우고 써야 합니다. 길이와 소재가 적히지 않은 제품은 같은 값이라도 무엇을 사는지 알 수 없어 순위에서 뺐습니다. 한 롤러를 여러 사람이 돌려 쓰지 말고, 쓰기 전후 알코올 소독과 8~10회 교체를 기본으로 보세요. 멸균 포장은 개봉 뒤 그 상태가 유지되지 않습니다.",
       tone: "warn",
     },
     filters: [
-      { id: "all", label: "전체 비교" },
-      { id: "titanium", label: "티타늄만" },
-      { id: "refill", label: "헤드교체형만" },
-      { id: "pins", label: "바늘 수 표기만" },
+      { id: "0.25", label: "0.25mm" },
+      { id: "0.3", label: "0.3mm" },
+      { id: "all", label: "전체" },
     ],
-    defaultFilter: "all",
+    defaultFilter: "0.25",
+    lengthTabs: [
+      {
+        id: "0.25",
+        label: "0.25mm",
+        mm: 0.25,
+        note: "홈케어 입문에 가장 흔한 길이입니다. 0.25mm를 실제로 고를 수 있는 제품만 모았습니다.",
+      },
+      {
+        id: "0.3",
+        label: "0.3mm",
+        mm: 0.3,
+        note: "0.25mm보다 조금 더 깊게 닿는 길이입니다. 0.3mm 옵션이 확인된 제품만 모았습니다.",
+      },
+      {
+        id: "all",
+        label: "전체",
+        mm: null,
+        note: "규격을 가리지 않고 안전성 확인을 통과한 제품을 한 줄로 세웠습니다.",
+      },
+    ],
     filterNotes: {
-      all: "바늘 길이·핀 수·재질을 모두 올리고, 배송비를 더한 1개 결제금액이 낮은 순입니다. 묶음으로 살 때 개당 값이 얼마가 되는지는 각 카드의 구성 표와 ‘묶음 단가’ 줄에 적었습니다.",
-      titanium: "바늘 재질을 티타늄으로 적은 제품만 남겼습니다. 재질을 적지 않은 제품은 확인할 수 없어 뺐습니다.",
-      refill: "헤드를 갈아 끼우는 제품만 남겼습니다. 헤드만 따로 사는 값은 카드에 적었습니다.",
-      pins: "바늘 수를 숫자로 적은 제품만 남겼습니다. 핀 수가 없으면 100핀당 값을 낼 수 없습니다.",
+      "0.25": "0.25mm를 고를 수 있는 제품만 모아, 니들 길이·소재가 확인된 것끼리 순위를 냈습니다. 배송비를 더한 1개 값이 낮은 순이고, 멸균이 확인되지 않은 제품은 ⚠️ 배지로 표시했습니다.",
+      "0.3": "0.3mm 옵션이 확인된 제품만 모았습니다. 0.3mm는 0.25mm보다 자극이 조금 커서, 같은 값이면 소재·멸균이 적힌 쪽을 권합니다. 배송비를 더한 1개 값이 낮은 순입니다.",
+      all: "규격을 가리지 않고 안전성 확인(길이·소재)을 통과한 제품만 모았습니다. 배송비를 더한 1개 값이 낮은 순이고, 0.25·0.3mm를 모두 고를 수 있는 제품은 카드에 선택 가능한 길이를 적었습니다.",
     },
     valueNote:
-      "바늘 수를 표기한 제품만 100핀당 값으로 계산했습니다. 핀 수가 같아도 바늘 길이가 다르면 자극이 달라 이 값만으로 우열을 정할 수 없고, 멸균·국내생산·특허 같은 껍데기는 가격에 포함됩니다.",
+      "안전성 확인을 통과한 제품만 대상으로, **안전 항목 점수 1점을 얻는 데 드는 결제금액**(판매가 ÷ 점수)이 낮은 순입니다. 100핀당 가격만으로 줄을 세우면 길이·소재·멸균을 적지 않은 제품이 1위가 되므로, 그 값은 카드 안 참고 숫자로만 남겼습니다.",
     contentSortNote:
-      "바늘 수가 많고 적음보다 먼저 멸균 포장·국내생산 여부, 헤드 교체 가능성, 티타늄 표기를 봤습니다. 등급이 같으면 바늘 수가 많은 순이고, 가격은 맨 마지막에만 봅니다.",
-    expandLabel: "전체",
-    rankLabels: { content: "고스펙" },
+      "니들 길이·소재·멸균·바늘 수·제조국·개별 포장을 점수로 바꿔(최대 16점) 등급을 매기고, 높은 등급 순입니다. 등급이 같으면 바늘 수가 많은 순, 그것도 같으면 1개 값이 낮은 순입니다. 가격은 맨 마지막에만 봅니다.",
+    expandLabel: "전체 규격",
+    rankLabels: { content: "안전·고스펙" },
     rankNotes: {
-      price: "배송비를 더한 1개 값이 낮은 순 (묶음 개당 단가는 카드에 따로)",
-      content: "멸균·헤드교체·티타늄·바늘 수가 좋은 순",
-      value: "바늘 100핀당 가격이 낮은 순",
+      price: "배송비를 더한 1개 값이 낮은 순 (안전성 확인 통과 제품만)",
+      content: "길이·소재·멸균·바늘 수·제조국·포장을 점수화한 등급 순 (최대 16점)",
+      value: "안전 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
     },
+    safetyLegend: [
+      {
+        label: "비교 가능",
+        desc: "니들 길이와 소재가 판매 페이지에 적혀 있어 순위에 올렸습니다.",
+        tone: "ok",
+      },
+      {
+        label: "주의",
+        desc: "순위에는 올리되 멸균 표기가 없는 제품은 ⚠️ 배지를 붙였습니다.",
+        tone: "warn",
+      },
+      {
+        label: "순위 제외",
+        desc: "길이·소재가 없거나 규격이 모호해 아래 ‘규격 미확인’으로 내렸습니다.",
+        tone: "out",
+      },
+    ],
+    cautionTitle: "규격 미확인 · 순위 제외 (구매 주의)",
+    cautionNote:
+      "니들 길이나 소재가 판매 페이지에 적혀 있지 않아 안전성을 확인할 수 없는 제품입니다. 가격이 싸도 진짜 가성비 순위에는 넣지 않았습니다. 사려면 판매자에게 바늘 길이(mm)·소재·멸균 여부를 먼저 확인하고, 길이를 알 수 없으면 홈케어용으로 쓰지 마세요.",
+    cautionRowHint: "규격·소재가 미확인이라 순위에서 뺐습니다 ↓",
+    cautionRankLabel: "제외",
     formGuide: MTS_GUIDE,
   },
   {
@@ -2481,10 +2569,24 @@ export const products: Product[] = [
     note:
       "바늘 수를 540핀으로 적은 제품 중 가장 쌉니다. 3,500원에 배송비 3,000원이 붙어 1개 6,500원이고, 0.2mm부터 3.0mm까지 길이를 골라 살 수 있습니다. 다만 바늘 재질(티타늄·스테인리스)과 멸균 포장 여부는 페이지에 적혀 있지 않고, 케이스 포함 여부도 확인되지 않습니다. 7만 원 이상이면 배송비가 빠지므로 여러 개를 살 때는 한 번에 담는 편이 낫습니다.",
     caution:
-      "재질과 멸균 여부가 표기되지 않았습니다. 0.2~3.0mm 중 0.5mm 이상을 고르면 같은 값이라도 자극이 훨씬 커지니, 홈케어에서는 0.25~0.3mm를 권합니다.",
-    cautionLabel: "표기 확인",
+      "재질과 멸균 여부가 표기되지 않았습니다. 길이(0.2~3.0mm)는 고를 수 있지만 소재를 확인할 수 없어 순위에서 뺐습니다. 0.5mm 이상을 고르면 같은 값이라도 자극이 훨씬 커지니, 홈케어에서는 0.25~0.3mm를 권합니다.",
+    cautionLabel: "소재 미확인",
     tags: ["pins"],
-    specTier: 2,
+    mts: {
+      lengths: [0.25, 0.3],
+      lengthLabel: "0.2~3.0mm 선택 (0.25·0.3mm 포함)",
+      lengthSource: "G마켓 상품 1419934904 옵션 — 길이를 골라 담는 방식",
+      needles: 540,
+      material: null,
+      sterilization: null,
+      origin: null,
+      packaging: null,
+      headReplaceable: null,
+      specCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-14",
+      specSource:
+        "G마켓 상품정보 고시(브로키·다온무역) — 원산지·제조국·제조자 모두 ‘상세페이지 참조’로만 적혀 있고, 페이지 본문에도 재질·멸균 표기가 없습니다",
+    },
     buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=1419934904",
   },
   {
@@ -2511,7 +2613,21 @@ export const products: Product[] = [
     note:
       "8,080원에 배송비가 없어 표기 가격 그대로 결제됩니다. 티타늄 니들이라고 적었고 0.25mm·0.3mm·0.5mm를 같은 값에 고를 수 있습니다. 바늘 수(192핀·540핀)와 멸균 포장 여부는 페이지에 없어 비교할 숫자가 없습니다. 같은 값이라도 0.5mm를 고르면 자극이 훨씬 크니 처음이면 0.25mm를 선택하세요.",
     tags: ["titanium"],
-    specTier: 2,
+    mts: {
+      lengths: [0.25, 0.3],
+      lengthLabel: "0.25·0.3·0.5mm 선택 (동일가)",
+      lengthSource: "G마켓 상품 3776827274 옵션 — 0.25mm·0.3mm·0.5mm 동일가",
+      needles: null,
+      material: "티타늄",
+      sterilization: null,
+      origin: "중국",
+      packaging: null,
+      headReplaceable: null,
+      specCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-14",
+      specSource:
+        "G마켓 상품정보 고시(에스티케이) — 품명 ‘티타늄 더마 롤러’, 제조국 ‘중국 OEM’ / 바늘 수·멸균·포장 단위는 표기 없음",
+    },
     buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=3776827274",
   },
   {
@@ -2593,7 +2709,21 @@ export const products: Product[] = [
     note:
       "같은 제품이 옥션에 10,770원(배송비 3,000원)으로 올라와 1개 13,770원으로 내려갔습니다. 이전에 적었던 11번가 15,300원보다 1,500원 넘게 싸고, 11번가는 12.10 다나와 목록에서 16,020원으로 올라 19,020원이 됐습니다. 두 개를 살 거면 G마켓 1+1(30,800원)이 아니라 3개 묶음(41,400원 무료배송)을 보세요 — 개당 13,800원으로 1개 값과 30원 차이밖에 나지 않습니다. 신세계몰 2개 묶음(26,630원 + 배송비 3,000원)은 12.10 다나와 목록에서 빠졌습니다. 0.25mm 티타늄 니들이라고만 적었고 바늘 수와 멸균 여부는 표기하지 않았습니다. 같은 판매자가 0.5mm도 함께 팔고 있으니 길이를 확인하고 담으세요.",
     tags: ["titanium"],
-    specTier: 2,
+    mts: {
+      lengths: [0.25],
+      lengthLabel: "0.25mm",
+      lengthSource: "상품명·에누리 catalog 112956597 — ‘페이스 MTS롤러 0.25mm’",
+      needles: null,
+      material: "티타늄",
+      sterilization: null,
+      origin: null,
+      packaging: null,
+      headReplaceable: null,
+      specCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-14",
+      specSource:
+        "에누리 카탈로그·G마켓 상품명 ‘티타늄 니들 0.25mm’ / G마켓 상품정보 고시는 원산지·제조국 ‘상세설명 참조’, 바늘 수·멸균 표기 없음",
+    },
     buyUrl: "https://price.enuri.com/catalog/112956597",
   },
   {
@@ -2653,7 +2783,21 @@ export const products: Product[] = [
     note:
       "몸통 하나에 헤드를 갈아 끼우는 세트입니다. 네이버 브랜드스토어에서 15,900원(정가 99,900원)에 팔고 있어 1세트 18,900원으로 들어가고, 같은 세트를 자사몰에서는 31,900원(정가 44,900원)에 팔아 채널에 따라 두 배 가까이 차이 납니다. 세트는 0.25mm·0.3mm 모두 고를 수 있고, 리필용 헤드는 3,000원인데 0.3mm만 남아 그마저 품절입니다. 티타늄 니들이라고 적었지만 바늘 수와 멸균 포장 여부는 표기하지 않았습니다. 중국산(쓰리에이치비)이고, 헤드 4종이 한 세트라 단품 한 개와 1:1로만 비교할 수는 없어 헤드 1개당으로는 4,725원입니다.",
     tags: ["titanium", "refill"],
-    specTier: 3,
+    mts: {
+      lengths: [0.25, 0.3],
+      lengthLabel: "0.25·0.3mm 동일가 (세트)",
+      lengthSource: "네이버 브랜드스토어 상품 9591604644 옵션 — 0.25mm·0.3mm 동일가",
+      needles: null,
+      material: "티타늄",
+      sterilization: null,
+      origin: "중국",
+      packaging: null,
+      headReplaceable: true,
+      specCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-14",
+      specSource:
+        "네이버 브랜드스토어 상품명 ‘헤드교체형 티타늄 MTS 롤러 4종세트’ · 리필 헤드 별매 3,000원 / 판매처는 쓰리에이치비(중국) / 바늘 수·멸균·포장 단위 표기 없음",
+    },
     buyUrl: "https://brand.naver.com/bellrose/products/9591604644",
   },
   {
@@ -2661,7 +2805,7 @@ export const products: Product[] = [
     category: "mts-roller",
     name: "티타늄 MTS롤러 헤드교체형 (600니들)",
     maker: "트라미셀(에버코스텍)",
-    claims: ["티타늄 600니들", "헤드 교체형", "헤드 추가구매 가능", "길이 표기 없음"],
+    claims: ["티타늄 600니들", "헤드 교체형", "헤드 추가구매 가능", "길이 표기 없음", "자사몰 품절(12-14)"],
     ingredients: { waterFree: true },
     active: {
       contentValue: 600,
@@ -2679,12 +2823,26 @@ export const products: Product[] = [
     bundleNote:
       "헤드는 본품과 함께 살 때 9,800원(29,600원 − 19,800원)이고, 헤드만 3개를 한 번에 담으면 26,000원이라 개당 8,667원으로 내려갑니다. 본품+헤드3개는 45,800원 + 배송비 3,000원 = 48,800원으로 헤드 4개를 개당 12,200원씩 사는 셈입니다. 헤드 2개 옵션 가격은 페이지에서 확인되지 않았습니다.",
     note:
-      "티타늄 600니들이라고 적은 헤드교체형입니다. 본품 19,800원에 배송비 3,000원이 붙어 22,800원이고, 본품과 헤드를 함께 사는 옵션(29,600원)과 헤드 1~3개 추가구매(3개 26,000원)도 있습니다. 다만 바늘 길이(mm)를 페이지 글자로 적지 않아 홈케어용 0.25mm인지 확인되지 않고, 멸균 포장 여부도 표기하지 않았습니다. 리뷰가 아직 없는 신규 상품이고, 다나와·에누리에는 올라와 있지 않아 이 가격이 유일한 판매가입니다.",
+      "티타늄 600니들이라고 적은 헤드교체형입니다. 본품 19,800원에 배송비 3,000원이 붙어 22,800원이고, 본품과 헤드를 함께 사는 옵션(29,600원)과 헤드 1~3개 추가구매(3개 26,000원)도 있습니다. 다만 바늘 길이(mm)를 페이지 글자로 적지 않아 홈케어용 0.25mm인지 확인되지 않고, 멸균 포장 여부도 표기하지 않았습니다. 리뷰가 아직 없는 신규 상품이고, 다나와·에누리에는 올라와 있지 않아 이 가격이 유일한 판매가입니다. 2026-12-14 다시 열어 보니 자사몰이 SOLD OUT(재입고 알림만 가능)이라 지금은 바로 살 수 없습니다.",
     caution:
-      "바늘 길이와 멸균 여부를 표기하지 않았습니다. 같은 600니들이라도 길이에 따라 자극이 크게 달라지므로, 구매 전에 판매자에게 길이와 포장 방식을 확인하고 0.5mm 이상이면 홈케어에서 쓰지 마세요.",
-    cautionLabel: "길이 확인",
+      "바늘 길이(mm)와 소재를 글자로 적지 않았습니다. 같은 600니들이라도 길이에 따라 자극이 크게 달라지고, 재질을 모르면 안전성을 견줄 수 없어 순위에서 뺐습니다. 모델명 CMR025가 0.25mm를 뜻하는 것으로 보이지만 판매 페이지에 길이 표기가 없어 확인 전에는 구매를 권하지 않습니다.",
+    cautionLabel: "길이·소재 미확인",
     tags: ["titanium", "refill", "pins"],
-    specTier: 3,
+    mts: {
+      lengths: [],
+      lengthLabel: "표기 없음",
+      lengthSource: "자사몰 상품요약정보·옵션에 바늘 길이(mm) 표기 없음",
+      needles: 600,
+      material: "티타늄",
+      sterilization: null,
+      origin: null,
+      packaging: null,
+      headReplaceable: true,
+      specCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-14",
+      specSource:
+        "TRAMICELL 자사몰 product_no=23 — ‘티타늄 600니들’만 적고 바늘 길이(mm)·멸균·제조국 표기 없음 / 2026-12-14 기준 자사몰 SOLD OUT(재입고 알림만 가능)",
+    },
     buyUrl: "https://tramicell.com/product/detail.html?product_no=23",
   },
   {
@@ -2724,7 +2882,21 @@ export const products: Product[] = [
     note:
       "국내에서 만든 제품으로 감마멸균 포장, 360도 회전하는 600개 마이크로 디스크니들, 13개 특허를 내세웁니다. G마켓에서 정가 79,000원에 3% 쿠폰을 받으면 76,000원 무료배송이고, 쿠폰을 받지 않으면 79,000원으로 제조사 계열 몰과 같은 값입니다. G마켓 쿠폰은 로그인해야 받을 수 있으니 담은 뒤 쿠폰 적용 여부를 확인하세요. 600니들 중에서는 가장 비싸지만 멸균 포장과 국내생산이 가격에 반영된 제품입니다. 바늘 길이(mm)는 글자로 적지 않았고 모델명이 CMR025입니다. 상품평이 없어 후기를 기대하기는 어렵습니다.",
     tags: ["pins"],
-    specTier: 4,
+    mts: {
+      lengths: [],
+      lengthLabel: "글자 표기 없음 (모델명 CMR025)",
+      lengthSource: "G마켓·EM스토어 상품 페이지에 바늘 길이(mm) 글자 표기 없음",
+      needles: 600,
+      material: null,
+      sterilization: "감마멸균",
+      origin: "대한민국",
+      packaging: null,
+      headReplaceable: null,
+      specCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-14",
+      specSource:
+        "G마켓 상품정보 고시(공감만렙) — 제조국 대한민국·제조자 (주)앰티에스 / 다나와 pcode 18855893 ‘600니들·감마멸균·360회전헤드’ / EM스토어 모델명 CMR025 — 바늘 길이·소재 표기 없음",
+    },
     buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4730340778",
   },
 
@@ -3924,9 +4096,159 @@ export function measureUnit(category: Category): string {
   return category.selling.measure;
 }
 
+/** MTS 안전 점수의 만점 — 항목별 배점을 더한 값 */
+export const MTS_MAX_SCORE = 16;
+
+/** 카드에 보여 줄 6항목 — 확인된 값만 value에 넣고, 나머지는 ‘미확인’으로 표시한다 */
+export interface MtsSpecItem {
+  label: string;
+  value: string | null;
+}
+
+export function mtsSpecItems(product: Product): MtsSpecItem[] {
+  const spec = product.mts;
+  if (!spec) {
+    return [
+      { label: "바늘 길이", value: null },
+      { label: "바늘 수", value: null },
+      { label: "소재", value: null },
+      { label: "멸균", value: null },
+      { label: "제조국", value: null },
+      { label: "개별 포장", value: null },
+    ];
+  }
+  return [
+    { label: "바늘 길이", value: spec.lengths.length > 0 ? spec.lengthLabel : null },
+    { label: "바늘 수", value: spec.needles ? `${formatAmount(spec.needles)}개` : null },
+    { label: "소재", value: spec.material },
+    { label: "멸균", value: spec.sterilization },
+    { label: "제조국", value: spec.origin },
+    { label: "개별 포장", value: spec.packaging },
+  ];
+}
+
+/** 안전 점수 한 항목의 근거 */
+export interface MtsPoint {
+  label: string;
+  point: number;
+  detail: string;
+}
+
+export interface MtsSafety {
+  /** 순위표에 올릴 수 있는지 — 니들 길이와 소재가 모두 확인되어야 한다 */
+  rankable: boolean;
+  /** 순위에서 뺀 이유 */
+  reasons: string[];
+  /** 멸균 표기가 없어 주의 배지가 붙는지 */
+  sterilizationUnknown: boolean;
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  points: MtsPoint[];
+  /** 확인하지 못한 항목 이름 */
+  missing: string[];
+}
+
+/**
+ * MTS 롤러 안전성 평가 — 가격보다 먼저 본다.
+ * - 순위 가능: 니들 길이·소재가 판매 페이지에 적혀 있음
+ * - 주의: 멸균 표기가 없음(순위는 하되 ⚠️ 배지)
+ * - 순위 제외: 길이·소재를 확인할 수 없거나 규격이 모호함
+ * 점수는 멸균 3 · 소재 3(티타늄 4) · 길이 3 · 개별포장 2 · 제조국 1(국내 2) · 바늘 수 1 · 헤드교체 1 로 최대 16점입니다.
+ */
+export function mtsSafety(product: Product): MtsSafety {
+  const spec = product.mts;
+  if (!spec) {
+    return {
+      rankable: false,
+      reasons: ["스펙 정보 없음"],
+      sterilizationUnknown: true,
+      score: 0,
+      grade: "D",
+      points: [],
+      missing: ["바늘 길이", "바늘 수", "소재", "멸균", "제조국", "개별 포장"],
+    };
+  }
+
+  const points: MtsPoint[] = [];
+  let score = 0;
+
+  if (spec.lengths.length > 0) {
+    score += 3;
+    points.push({ label: "바늘 길이", point: 3, detail: spec.lengthLabel });
+  }
+  if (spec.material) {
+    const titanium = spec.material.includes("티타늄");
+    const point = titanium ? 4 : 3;
+    score += point;
+    points.push({ label: "소재", point, detail: spec.material });
+  }
+  if (spec.sterilization) {
+    score += 3;
+    points.push({ label: "멸균", point: 3, detail: spec.sterilization });
+  }
+  if (spec.needles) {
+    score += 1;
+    points.push({ label: "바늘 수", point: 1, detail: `${formatAmount(spec.needles)}개` });
+  }
+  if (spec.origin) {
+    const domestic = spec.origin.includes("대한민국");
+    const point = domestic ? 2 : 1;
+    score += point;
+    points.push({ label: "제조국", point, detail: spec.origin });
+  }
+  if (spec.packaging) {
+    score += 2;
+    points.push({ label: "개별 포장", point: 2, detail: spec.packaging });
+  }
+  if (spec.headReplaceable) {
+    score += 1;
+    points.push({ label: "헤드 교체", point: 1, detail: "교체형" });
+  }
+
+  const reasons: string[] = [];
+  if (spec.lengths.length === 0) reasons.push("니들 길이 표기 없음");
+  if (!spec.material) reasons.push("소재 표기 없음");
+
+  const missing = mtsSpecItems(product)
+    .filter((item) => item.value === null)
+    .map((item) => item.label);
+
+  const grade: MtsSafety["grade"] =
+    score >= 13 ? "A" : score >= 9 ? "B" : score >= 5 ? "C" : "D";
+
+  return {
+    rankable: reasons.length === 0,
+    reasons,
+    sterilizationUnknown: !spec.sterilization,
+    score,
+    grade,
+    points,
+    missing,
+  };
+}
+
+/** 진짜가성비 값 — 안전 점수 1점을 얻는 데 드는 결제금액(원/점) */
+export function mtsValueUnit(product: Product, category: Category): number {
+  const safety = mtsSafety(product);
+  if (!safety.rankable || safety.score <= 0) return 0;
+  return Math.round((sellingUnit(product, category) / safety.score) * 10) / 10;
+}
+
+/** 지금 고른 규격 탭에 이 제품이 들어가는지 */
+export function mtsInScope(product: Product, lengthTab: string): boolean {
+  if (!product.mts) return false;
+  if (lengthTab === "all") return true;
+  return product.mts.lengths.includes(Number(lengthTab));
+}
+
 /** 순위 기준별 비교값 — 작을수록 위 (가격을 보는 최저가·진짜가성비용) */
 export function rankScore(product: Product, mode: RankModeId, category: Category): number {
   if (mode === "value") {
+    // MTS 롤러는 안전성 확인을 통과한 제품만, 안전 점수 1점당 결제금액으로 줄을 세운다
+    if (category.id === "mts-roller") {
+      const value = mtsValueUnit(product, category);
+      return value > 0 ? value : 1e9;
+    }
     // 화장지의 진짜가성비는 ‘무향·무형광을 표기로 확인한’ 제품만 견준다 (valueNote와 같은 기준)
     if (category.id === "toilet-paper" && !product.ingredients.fragranceFree) return 1e9;
     // 소독용 에탄올은 18L 말통을 빼고 가정에서 6개월 안에 다 쓰는 4L 이하만 견준다
@@ -3963,9 +4285,9 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "ethanol") {
     return [-(product.specTier ?? 0), -product.active.contentValue];
   }
-  // MTS 롤러는 성분 함량이 없어 스펙 등급(멸균·헤드교체·티타늄) 다음에 바늘 수를 본다
+  // MTS 롤러는 성분 함량이 없어 안전·스펙 점수(멸균·소재·길이·포장·제조국)를 먼저 보고, 같으면 바늘 수를 본다
   if (category.id === "mts-roller") {
-    return [-(product.specTier ?? 0), -product.active.contentValue];
+    return [-mtsSafety(product).score, -(product.mts?.needles ?? 0)];
   }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
@@ -4097,6 +4419,25 @@ export function sortScored(entries: ScoredProduct[], mode: RankModeId, category:
  * 목록과 상단 요약 카드가 이 함수 하나를 같이 써서 1위 상품·숫자가 어긋나지 않는다.
  */
 export function rankProducts(category: Category, filter: string, mode: RankModeId) {
+  // MTS 롤러: 규격 탭을 먼저 적용하고, 안전성(길이·소재) 확인을 통과한 제품만 순위에 올린다
+  if (category.lengthTabs) {
+    const all = products.filter((product) => product.category === category.id);
+    const inScope = all.filter((product) => mtsInScope(product, filter));
+    const scored = inScope.map((product) => evaluate(product, category));
+    return {
+      ranked: sortScored(
+        scored.filter((entry) => mtsSafety(entry.product).rankable),
+        mode,
+        category,
+      ),
+      cautions: all
+        .filter((product) => !mtsSafety(product).rankable)
+        .map((product) => evaluate(product, category))
+        .sort((a, b) => a.unit - b.unit),
+      hidden: 0,
+    };
+  }
+
   const visible = products.filter(
     (product) => product.category === category.id && matchesFilter(product, filter),
   );
@@ -4132,6 +4473,11 @@ export function contentDisplay(
   product: Product,
   category: Category,
 ): { value: string; unit: string; label: string } {
+  // MTS 롤러의 고스펙 칸은 안전·스펙 등급과 점수를 보여 준다
+  if (category.id === "mts-roller" && product.mts) {
+    const safety = mtsSafety(product);
+    return { value: safety.grade, unit: `${safety.score}점`, label: "안전·스펙 등급" };
+  }
   if (product.active.contentValue > 0) {
     return {
       value: formatAmount(product.active.contentValue),
@@ -4156,6 +4502,12 @@ export function winnerValue(
     return { value: display.value, unit: display.unit };
   }
   if (mode === "value") {
+    // MTS 롤러의 진짜가성비는 안전 점수 1점당 결제금액이다 (100핀당 값은 카드 참고 숫자)
+    if (category.id === "mts-roller") {
+      const value = mtsValueUnit(entry.product, category);
+      if (value <= 0) return { value: "—", unit: "안전성 미확인" };
+      return { value: formatWon(value), unit: "원 / 안전 점수 1점" };
+    }
     if (entry.activeUnit <= 0) return { value: "—", unit: entry.product.active.priceNote ?? "" };
     return {
       value: formatWon(entry.activeUnit),
