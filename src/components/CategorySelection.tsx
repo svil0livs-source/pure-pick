@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { categories, type CategoryId, type RankModeId } from "@/data/products";
 
 /**
@@ -33,6 +33,21 @@ export function CategorySelectionProvider({ children }: { children: React.ReactN
   const [active, setActive] = useState<CategoryId>(categories[0].id);
   const [mode, setMode] = useState<RankModeId>("value");
   const [filters, setFilters] = useState<Filters>(initialFilters);
+
+  // 공유 링크용 — ?item=mts-roller 로 열면 그 품목을 바로 보여 준다.
+  // (서버가 그린 화면은 알로에라서, 첫 렌더 뒤에 한 번만 맞춘다)
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("item");
+    if (!wanted) return;
+    const found = categories.find((category) => category.id === wanted);
+    if (!found) return;
+    setActive(found.id);
+    if (window.location.hash === "#compare") {
+      requestAnimationFrame(() =>
+        document.getElementById("compare")?.scrollIntoView({ block: "start" }),
+      );
+    }
+  }, []);
 
   const value = useMemo<Selection>(
     () => ({
