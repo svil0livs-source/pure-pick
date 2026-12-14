@@ -377,7 +377,11 @@ function ProductRow({
         <div className="flex flex-col gap-1 sm:shrink-0">
           {isCaution && (
             <p className="text-[9.5px] leading-tight text-clay sm:text-right">
-              성분 상관없이 <span className="font-medium">무조건 최저가</span>만 원한다면 ↓
+              {category.cautionRowHint ?? (
+                <>
+                  성분 상관없이 <span className="font-medium">무조건 최저가</span>만 원한다면 ↓
+                </>
+              )}
             </p>
           )}
           <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
@@ -546,8 +550,8 @@ export default function ProductExplorer() {
       </div>
 
       {/*
-        품목 선택 탭 01~14.
-        모바일: 옆으로 넘기지 않고 3열 칩으로 14개를 한 번에 펼쳐 둔다. 따로 고정하지 않아
+        품목 선택 탭 01~15.
+        모바일: 옆으로 넘기지 않고 3열 칩으로 15개를 한 번에 펼쳐 둔다. 따로 고정하지 않아
         스크롤을 내리면 순위표와 함께 위로 사라진다(고정 헤더 없음).
         sm 이상: 기존 데스크톱 탭 바 그대로.
       */}
@@ -675,13 +679,17 @@ export default function ProductExplorer() {
         {cautions.length > 0 && (
           <div className="mt-1 rounded-xl border border-amber-line bg-amber-soft/60 px-3 py-2.5 sm:px-4">
             <p className="text-[9.5px] font-medium tracking-[0.14em] text-clay">
-              참고 · 무조건 최저가 선택 시
+              {category.cautionTitle ?? "참고 · 무조건 최저가 선택 시"}
             </p>
-            <p className="mt-1 text-[11.5px] leading-[1.7] text-ink-soft">
-              성분은 접어 두고 <span className="font-medium text-ink">가격만 보고 고르셔도 됩니다.</span> 아래{" "}
-              {cautions.length}종은 순위에서 뺀 참고 상품이고, 각 행의 주황색 구매 버튼으로 판매처에 바로 갈 수
-              있습니다. 성분이 걸리시면 위 순위표에서 고르세요.
-            </p>
+            {category.cautionNote ? (
+              <p className="mt-1 text-[11.5px] leading-[1.7] text-ink-soft">{category.cautionNote}</p>
+            ) : (
+              <p className="mt-1 text-[11.5px] leading-[1.7] text-ink-soft">
+                성분은 접어 두고 <span className="font-medium text-ink">가격만 보고 고르셔도 됩니다.</span> 아래{" "}
+                {cautions.length}종은 순위에서 뺀 참고 상품이고, 각 행의 주황색 구매 버튼으로 판매처에 바로 갈 수
+                있습니다. 성분이 걸리시면 위 순위표에서 고르세요.
+              </p>
+            )}
           </div>
         )}
 
@@ -720,8 +728,10 @@ export default function ProductExplorer() {
           </button>
           {hiddenCaution > 0 && (
             <p className="max-w-md text-center text-[10.5px] leading-relaxed text-ink-faint">
-              지금 필터에서 빠진 <span className="text-clay">저가 참고 {hiddenCaution}종</span>도 함께 열립니다 — 성분
-              상관없이 무조건 최저가만 원하시면 여기서 펼쳐 보세요.
+              지금 필터에서 빠진 <span className="text-clay">참고 {hiddenCaution}종</span>도 함께 열립니다 —{" "}
+              {category.cautionTitle
+                ? "순위에 넣지 않은 제품입니다."
+                : "성분 상관없이 무조건 최저가만 원하시면 여기서 펼쳐 보세요."}
             </p>
           )}
         </div>

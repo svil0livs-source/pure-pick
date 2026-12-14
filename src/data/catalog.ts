@@ -144,6 +144,12 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "두루마리 · 총 길이(롤 수×1롤 m) · 10m당 비교 · 겹수·평량·폭",
         status: "ready",
       },
+      {
+        name: "소독용 에탄올 (83%)",
+        categoryId: "ethanol",
+        detail: "의약외품 83% · 용량·배송비 포함 100ml당 비교 · 70%·스프레이·무수 구분",
+        status: "ready",
+      },
       { name: "세제", detail: "세탁세제·주방세제", status: "soon" },
       { name: "샴푸", detail: "계면활성제 성분", status: "soon" },
     ],
