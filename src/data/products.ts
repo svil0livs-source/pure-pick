@@ -4486,7 +4486,7 @@ export function contentDisplay(
   // MTS 롤러의 고스펙 칸은 안전·스펙 등급과 점수를 보여 준다
   if (category.id === "mts-roller" && product.mts) {
     const safety = mtsSafety(product);
-    return { value: safety.grade, unit: `${safety.score}점`, label: "안전·스펙 등급" };
+    return { value: safety.grade, unit: `· ${safety.score}점`, label: "안전·스펙 등급" };
   }
   if (product.active.contentValue > 0) {
     return {
