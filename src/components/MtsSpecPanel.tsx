@@ -119,37 +119,30 @@ export function MtsSpecDetail({ product }: { product: Product }) {
                 ].join(" ")}
               >
                 {confirmed ? item.value : "미확인"}
-                <span
-                  className={[
-                    "ml-1 rounded-full px-1.5 py-[1px] text-[8.5px]",
-                    confirmed ? "bg-mint text-forest" : "bg-amber-soft text-clay",
-                  ].join(" ")}
-                >
-                  {confirmed ? "확인" : "미확인"}
-                </span>
+                {confirmed && (
+                  <span className="ml-1 rounded-full bg-mint px-1.5 py-[1px] text-[8.5px] text-forest">
+                    확인
+                  </span>
+                )}
               </dd>
             </div>
           );
         })}
-        <div className="bg-paper-card px-3 py-2">
-          <dt className="text-[9.5px] leading-tight text-ink-faint">헤드 교체</dt>
-          <dd className="mt-0.5 text-[11.5px] leading-snug text-ink">
-            {spec.headReplaceable === null ? (
-              <span className="text-clay">미확인</span>
-            ) : spec.headReplaceable ? (
-              <>
-                교체형 <span className="ml-1 rounded-full bg-mint px-1.5 py-[1px] text-[8.5px] text-forest">확인</span>
-              </>
-            ) : (
-              "일체형"
-            )}
-          </dd>
-        </div>
       </dl>
 
       <div className="border-t border-line px-3 py-2">
         <p className="text-[9.5px] font-medium tracking-[0.14em] text-forest">
           점수 {safety.score} / {MTS_MAX_SCORE}점 · 등급 {safety.grade}
+        </p>
+        <p className="mt-0.5 text-[10px] leading-tight text-ink-faint">
+          헤드 교체 ·{" "}
+          <span className="text-ink-soft">
+            {spec.headReplaceable === null
+              ? "미확인"
+              : spec.headReplaceable
+                ? "교체형(헤드만 따로 구매 가능)"
+                : "일체형"}
+          </span>
         </p>
         <div className="mt-1 flex flex-wrap gap-1">
           {safety.points.map((point) => (

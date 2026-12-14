@@ -41,6 +41,9 @@ export function CategorySelectionProvider({ children }: { children: React.ReactN
     if (!wanted) return;
     const found = categories.find((category) => category.id === wanted);
     if (!found) return;
+    // 주소창(?item=)은 React 바깥 상태라서, 첫 렌더 뒤 한 번만 맞춘다.
+    // (서버가 그린 화면은 알로에라서 렌더 중에 읽으면 hydration이 어긋난다)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActive(found.id);
     if (window.location.hash === "#compare") {
       requestAnimationFrame(() =>
