@@ -74,7 +74,7 @@ export function MtsSpecSummary({ product }: { product: Product }) {
               <dt className="truncate text-[8.5px] leading-tight text-ink-faint">{item.label}</dt>
               <dd
                 className={[
-                  "mt-0.5 truncate text-[10px] leading-tight",
+                  "mt-0.5 break-keep text-[10px] leading-tight",
                   confirmed ? "font-medium text-forest" : "text-clay",
                 ].join(" ")}
                 title={item.value ?? "미확인"}
