@@ -78,7 +78,7 @@ export default function Hero() {
         </p>
 
         {/* 만든 이유 — 접지 않고 항상 펼쳐 둔다 */}
-        <div className="mt-3 max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:mt-4 sm:px-6 sm:py-5">
+        <div className="mt-3 max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:mt-4 sm:px-6 sm:py-5 lg:max-w-3xl">
           <p className="text-[9.5px] tracking-[0.24em] text-forest">만든 이유</p>
           <p className="mt-2 break-keep font-serif text-[17px] leading-[1.45] tracking-[-0.01em] text-ink sm:text-[19px]">
             {SLOGAN_STORY_TITLE}
