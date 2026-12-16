@@ -31,7 +31,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           id="category-guide-title"
           className="mt-3 font-serif text-[1.5rem] leading-tight text-ink sm:text-[1.9rem]"
         >
-          {category.title}은 이렇게 계산했습니다
+          {category.title}의 가격 계산 기준
         </h2>
         <p className="mt-2 max-w-2xl text-[12.5px] leading-[1.8] text-ink-soft">
           같은 기준으로 다시 계산한 값만 순위에 올립니다. 카드마다 실제 가격을 확인한 날짜를 함께 표시했고, 결제 전

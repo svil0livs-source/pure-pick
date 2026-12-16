@@ -226,7 +226,7 @@ export function categoryAnswer(category: Category): string {
   };
 
   return (
-    `${category.title}을 ${filterLabel} 기준으로 ${ranked.length}종 비교했습니다. ` +
+    `${category.title} 비교는 ${filterLabel} 기준으로 순위에 오른 ${ranked.length}종을 대상으로 합니다. ` +
     `최저가는 ${formatWinner("price")}, ` +
     `${rankModeLabel(category, "content")} 1위는 ${formatWinner("content")}, ` +
     `${rankModeLabel(category, "value")} 1위는 ${formatWinner("value")}입니다. ` +
