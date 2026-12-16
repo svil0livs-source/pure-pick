@@ -220,9 +220,11 @@ function ShopPriceTable({
                   <span className="truncate text-[12.5px] font-medium text-ink">{shop.shop}</span>
                   {rowSize !== baseSize && (
                     <span className="shrink-0 rounded-full bg-paper-deep px-1.5 py-[1px] text-[8.5px] text-ink-soft">
-                      {category.unit === "length"
-                        ? `${formatAmount(rowSize)}m 묶음`
-                        : `${rowSize}개 묶음`}
+                      {category.selling.divisor === "pack"
+                        ? `${rowSize}개 묶음`
+                        : category.unit === "length"
+                          ? `${formatAmount(rowSize)}m 묶음`
+                          : `${formatAmount(rowSize / baseSize)}개 묶음`}
                     </span>
                   )}
                   {index === 0 && (
@@ -230,7 +232,9 @@ function ShopPriceTable({
                       {rowSize !== baseSize
                         ? category.unit === "length"
                           ? "10m당 최저"
-                          : "개당 최저"
+                          : category.selling.divisor === "pack"
+                            ? "개당 최저"
+                            : `${category.selling.label} 최저`
                         : "최저가"}
                     </span>
                   )}

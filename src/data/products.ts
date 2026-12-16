@@ -95,8 +95,9 @@ export interface ShopPrice {
   /** 가격 조건 메모 (예: "쿠폰 적용가") */
   note?: string;
   /**
-   * 이 행이 몇 개 묶음인지 — 2개·3개처럼 여러 개 구성일 때만 적는다.
-   * 비우면 대표 구성(1개)의 수량으로 계산해 개당 단가를 낸다.
+   * 이 행의 총 용량·총 길이 — 용량(ml·g)은 총 ml·g, 화장지는 총 m를 적는다.
+   * 한 통 기준 품목(화장지처럼 단가를 그대로 쓰는 품목)은 묶음 수를 적는다.
+   * 비우면 대표 구성의 용량으로 계산해 단가를 낸다.
    */
   size?: number;
 }
@@ -3944,7 +3945,7 @@ export const products: Product[] = [
         shipping: "무료배송",
         note: "2개 8,690원 → 개당 4,345원 · 100ml당 869원",
         url: "https://price.enuri.com/catalog/102423567",
-        size: 2,
+        size: 1000,
       },
       {
         shop: "G마켓",
