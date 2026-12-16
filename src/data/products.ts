@@ -19,7 +19,34 @@ export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 export const PRICE_AS_OF = "2026년 12월";
 
 export const AFFILIATE_DISCLOSURE =
-  "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  "이 포스팅은 쿠팡 파트너스 및 링크프라이스 등 제휴마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+
+/** 링크프라이스 매체 코드 — 진짜가성비 비교사이트 (A100712109) */
+const LINKPRICE_MEDIA_CODE = "A100712109";
+
+/**
+ * 링크프라이스 제휴 딥링크.
+ * 상품 상세 URL을 그대로 tu에 넣어 클릭 추적이 되는 주소로 감싼다.
+ * G마켓·옥션은 lpweb.kr, 아이허브는 bestmore.net 클릭 도메인을 쓴다.
+ */
+function linkprice(merchant: "gmarket" | "auction" | "iherb", url: string): string {
+  const host = merchant === "iherb" ? "https://bestmore.net" : "https://lpweb.kr";
+  return `${host}/click.php?m=${merchant}&a=${LINKPRICE_MEDIA_CODE}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(url)}`;
+}
+
+/** 링크프라이스 딥링크인지 (lpweb.kr·bestmore.net 클릭 주소) */
+export function isLinkpriceUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      (parsed.hostname === "lpweb.kr" || parsed.hostname === "bestmore.net") &&
+      parsed.pathname === "/click.php" &&
+      parsed.searchParams.get("a") === LINKPRICE_MEDIA_CODE
+    );
+  } catch {
+    return false;
+  }
+}
 
 export type UnitKind = "volume" | "weight" | "count" | "length";
 
@@ -233,12 +260,31 @@ const STORES: { host: string; name: string }[] = [
   { host: "bellrose.co.kr", name: "벨로즈 공식몰" },
 ];
 
+/**
+ * 판매처 판별용 호스트. 링크프라이스 딥링크는 원본 상품 주소가 tu 파라미터에 들어 있어
+ * 원본 주소의 호스트를 돌려준다(버튼 문구·판매처 이름이 그대로 나오도록).
+ */
 function hostOf(url: string): string {
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    const parsed = new URL(url);
+    if (isLinkpriceUrl(url)) {
+      const target = parsed.searchParams.get("tu");
+      if (target) return new URL(target).hostname.replace(/^www\./, "");
+    }
+    return parsed.hostname.replace(/^www\./, "");
   } catch {
     return "";
   }
+}
+
+/** 쿠팡 파트너스 수수료가 걸린 링크인지 (link.coupang.com 단축·AFFSDP 링크) */
+export function isCoupangPartnerLink(product: Product): boolean {
+  return hostOf(product.buyUrl) === "link.coupang.com";
+}
+
+/** 수수료가 걸린 제휴 링크인지 (쿠팡 파트너스 또는 링크프라이스) */
+export function isPartnerLink(product: Product): boolean {
+  return isCoupangPartnerLink(product) || isLinkpriceUrl(product.buyUrl);
 }
 
 /** 판매처 이름 — 모르는 도메인이면 빈 문자열 */
@@ -248,11 +294,6 @@ export function buyStore(product: Product): string {
   return STORES.find((store) => host === store.host || host.endsWith(`.${store.host}`))?.name ?? "";
 }
 
-/** 쿠팡 파트너스 수수료가 걸린 링크인지 (link.coupang.com 단축·AFFSDP 링크) */
-export function isPartnerLink(product: Product): boolean {
-  return hostOf(product.buyUrl) === "link.coupang.com";
-}
-
 /** 구매 버튼 문구 — 판매처에 따라 “쿠팡에서 보기”, “아이허브에서 보기” 등으로 바뀐다 */
 export function buyButtonLabel(product: Product): string {
   if (product.buyLabel) return product.buyLabel;
@@ -260,10 +301,13 @@ export function buyButtonLabel(product: Product): string {
   return store ? `${store}에서 보기` : "판매처에서 보기";
 }
 
-/** 버튼 아래 작은 안내 — 파트너스 링크일 때만 수수료 고지를 붙인다 */
+/** 버튼 아래 작은 안내 — 제휴 링크일 때만 수수료 고지를 붙인다 */
 export function buyCaption(product: Product): string {
-  if (isPartnerLink(product)) return "쿠팡 파트너스 활동";
+  if (isCoupangPartnerLink(product)) return "쿠팡 파트너스 활동";
   const store = buyStore(product);
+  if (isLinkpriceUrl(product.buyUrl)) {
+    return store ? `${store} · 링크프라이스 제휴` : "링크프라이스 제휴";
+  }
   return store ? `${store} 판매가 기준` : "판매처 가격은 바뀔 수 있습니다";
 }
 
@@ -1448,14 +1492,14 @@ export const products: Product[] = [
         price: 13800,
         shipping: "배송비 3,000원 포함",
         note: "10,800원 + 배송비 3,000원 · 판매자 코리원",
-        url: "https://item.gmarket.co.kr/Item?goodsCode=2577189312",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=2577189312"),
       },
       {
         shop: "옥션",
         price: 13800,
         shipping: "배송비 3,000원 포함",
         note: "10,800원 + 배송비 3,000원 · 판매자 코리원",
-        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=C736201988",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=C736201988"),
       },
     ],
     note: "10g당 138원(배송비 포함). 1kg 대용량이라 오래 쓰지만, 습기를 피해 밀폐 보관이 필요합니다. 쿠팡 파트너스에는 없고 코리원 공식몰·G마켓·옥션 모두 상품가 10,800원에 배송비 3,000원이 붙어 결제 금액은 13,800원으로 같습니다.",
@@ -1478,19 +1522,19 @@ export const products: Product[] = [
         price: 56184,
         shipping: "4만원 이상 무료배송",
         note: "직구 판매가",
-        url: "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390"),
       },
       {
         shop: "옥션",
         price: 58900,
         shipping: "무료배송",
         note: "판매자 아이허브iHerb · 해외직구",
-        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D303755418",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D303755418"),
       },
     ],
     note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 413원으로 코리원의 세 배 수준입니다. 아이허브에서 4만 원이 넘어 배송비 없이 받습니다. 지금 확인한 판매처는 아이허브 56,184원과 옥션 58,900원(무료배송)입니다.",
     tags: ["powder"],
-    buyUrl: "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390"),
   },
   {
     id: "puresfood-vitc-stick",
@@ -1542,26 +1586,26 @@ export const products: Product[] = [
         price: 26700,
         shipping: "4만원 이상 무료배송",
         note: "직구 판매가",
-        url: "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577",
+        url: linkprice("iherb", "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577"),
       },
       {
         shop: "G마켓",
         price: 27250,
         shipping: "배송비 4,500원 포함",
         note: "22,750원 + 배송비 4,500원 · 아이허브 판매",
-        url: "https://item.gmarket.co.kr/Item?goodsCode=4804746088",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4804746088"),
       },
       {
         shop: "옥션",
         price: 31770,
         shipping: "무료배송",
         note: "쿠폰 적용가 · 판매자 비타짐글로벌",
-        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E843313317",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E843313317"),
       },
     ],
     note: "1일 2캡슐에 NMN 500mg. 60캡슐은 60일분이 아니라 30일분이고, 앞면 500mg도 2캡슐 합계입니다. 순도는 표기하지 않았습니다. 지금 확인한 판매처는 아이허브 26,700원, G마켓 27,250원(22,750원+배송비 4,500원), 옥션 31,770원 순입니다.",
     tags: ["capsule"],
-    buyUrl: "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577",
+    buyUrl: linkprice("iherb", "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577"),
   },
   {
     id: "cgn-nmn-capsule",
@@ -1579,7 +1623,7 @@ export const products: Product[] = [
     offers: [{ label: "175mg × 60캡슐 (총 NMN 10.5g)", price: 21403, size: 10.5, primary: true }],
     note: "캡슐 하나가 1일분(175mg)이라 한 통이 60일분입니다. 순도를 98%로 밝힌 몇 안 되는 제품이지만, 인체시험에서 쓰인 250mg/일보다는 낮은 용량입니다.",
     tags: ["capsule"],
-    buyUrl: "https://kr.iherb.com/pr/california-gold-nutrition-nmn-175-mg-60-veggie-capsules/104104",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-nmn-175-mg-60-veggie-capsules/104104"),
   },
   {
     id: "prohealth-nmn-1000",
@@ -1597,7 +1641,7 @@ export const products: Product[] = [
     offers: [{ label: "500mg × 60캡슐 (총 NMN 30g)", price: 88263, size: 30, primary: true }],
     note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(100mg당 114원)보다 2.6배 비쌉니다.",
     tags: ["capsule"],
-    buyUrl: "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-1000-60-capsules-500-mg-per-capsule/114167",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-1000-60-capsules-500-mg-per-capsule/114167"),
   },
   {
     id: "rokit-nmn-ptero",
@@ -1656,7 +1700,7 @@ export const products: Product[] = [
     offers: [{ label: "60g (1g × 60회)", price: 44576, size: 60, primary: true }],
     note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 한 통이 1g/일 기준 60일분이고, 조사한 제품 중 100mg당 단가가 가장 낮습니다.",
     tags: ["powder"],
-    buyUrl: "https://kr.iherb.com/pr/neurogan-health-nmn-powder-2-1-oz-60-g/160750",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-nmn-powder-2-1-oz-60-g/160750"),
   },
   {
     id: "cgn-nmn-powder",
@@ -1674,7 +1718,7 @@ export const products: Product[] = [
     offers: [{ label: "90g (0.3g × 300회)", price: 96199, size: 90, primary: true }],
     note: "1스쿱이 0.3g(300mg)이라 90g이 300회분입니다. 1g씩 먹는 것으로 오해하면 90일분으로 잘못 계산합니다.",
     tags: ["powder"],
-    buyUrl: "https://kr.iherb.com/pr/california-gold-nutrition-nmn-powder-3-18-oz-90-g/137255",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-nmn-powder-3-18-oz-90-g/137255"),
   },
   {
     id: "prohealth-nmn-powder",
@@ -1692,7 +1736,7 @@ export const products: Product[] = [
     offers: [{ label: "100g (1g × 100회)", price: 114297, size: 100, primary: true }],
     note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(100mg당 294원)보다 2.6배 쌉니다.",
     tags: ["powder"],
-    buyUrl: "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-pure-nmn-powder-100-g/114173",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-pure-nmn-powder-100-g/114173"),
   },
   {
     id: "justglow-nmn-powder",
@@ -1759,7 +1803,7 @@ export const products: Product[] = [
       "NMN mg가 표기되지 않아 100mg당 단가를 낼 수 없습니다. 14포에 39,500원(배송 포함)이라 1포가 2,800원 안팎인데, 그 값에 NMN이 얼마나 들었는지는 알 수 없습니다.",
     cautionLabel: "함량 미표기",
     tags: ["powder"],
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4751802821",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4751802821"),
     tone: "caution",
   },
 
@@ -1895,7 +1939,7 @@ export const products: Product[] = [
     offers: [{ label: "1kg (5g × 200회)", price: 38730, size: 1000, primary: true }],
     note: "수입 대용량의 기준선입니다. 스쿱이 들어 있지 않고, 하루 3g이 116원입니다.",
     tags: ["powder"],
-    buyUrl: "https://kr.iherb.com/pr/now-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg/140145",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg/140145"),
   },
   {
     id: "healthorigins-creatine-creapure-600",
@@ -2029,7 +2073,7 @@ export const products: Product[] = [
     offers: [{ label: "464g (5g 스쿱 × 93회)", price: 52971, size: 464, primary: true }],
     note: "스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다. 464g 52,971원으로 4만 원 이상이라 무료배송이고, 콜라겐 1g당 114원으로 국내 스틱보다 3~7배 쌉니다. 다만 대용량이라 휴대가 불편하고 스쿱 계량 오차가 있습니다.",
     tags: ["powder"],
-    buyUrl: "https://kr.iherb.com/pr/california-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g/64902",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g/64902"),
   },
 
   /* ── 콜라겐 알약·캡슐 ──────────────────────────────────── */
@@ -2107,7 +2151,7 @@ export const products: Product[] = [
     offers: [{ label: "240캡슐 (콜라겐 120g)", price: 20154, size: 120, primary: true }],
     note: "2,000mg은 캡슐 4정 합계이고, 캡슐 총중량은 표기하지 않아 콜라겐 양으로만 계산했습니다. 라벨 권장량인 4캡슐 1일 2회를 따르면 한 통이 30일분입니다. 20,154원으로 4만 원 미만이라 배송비 약 5,000원이 붙습니다.",
     tags: ["pill"],
-    buyUrl: "https://kr.iherb.com/pr/doctor-s-best-collagen-types-1-3-vitamin-c-240-capsules/38474",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-collagen-types-1-3-vitamin-c-240-capsules/38474"),
   },
 
   /* ── 한스킨 블레미쉬 커버 컨실러 12g ─────────────────── */
@@ -2224,7 +2268,7 @@ export const products: Product[] = [
     offers: [{ label: "12g × 2개 (배송비 포함)", price: 26210, size: 24, primary: true }],
     note: "G마켓 개인 판매자의 2개 구성입니다. 무료배송이지만 같은 2개를 쿠팡·11번가에서는 17,800원에 팔아 10g당 값이 47% 더 높습니다.",
     tags: ["bundle"],
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4252856943",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4252856943"),
   },
   {
     id: "lotteimall-single",
@@ -2368,14 +2412,14 @@ export const products: Product[] = [
         price: 81790,
         shipping: "무료배송",
         note: "쿠폰 적용가 · 판매자 호아비",
-        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E891890069",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E891890069"),
       },
       {
         shop: "G마켓",
         price: 84640,
         shipping: "무료배송",
         note: "쿠폰 적용가 · 판매자 호아비",
-        url: "https://item.gmarket.co.kr/Item?goodscode=4826278231",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=4826278231"),
       },
       {
         shop: "11번가",
@@ -2404,7 +2448,7 @@ export const products: Product[] = [
       "국산이 아니라 베트남산입니다. 제품 페이지에는 ‘10-HDA 1.6% 이상만 선별한다’고만 적혀 있고, 수치를 적은 검사 성적서는 페이지에서 확인되지 않았습니다. 국내 기준(생로얄젤리 10-HDA 1.6% 이상)에 맞춘 제품이라고 밝히는 수준으로 보고 원산지를 꼭 확인하세요.",
     cautionLabel: "원산지",
     tags: ["fresh"],
-    buyUrl: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E891890069",
+    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E891890069"),
   },
 
   /* ── 로열젤리 분말 ──────────────────────────── */
@@ -2526,7 +2570,7 @@ export const products: Product[] = [
     offers: [{ label: "500mg × 60캡슐 (30g)", price: 22890, size: 30, primary: true }],
     note: "캡슐 한 정이 동결건조 분말 500mg이고 생 로열젤리 1,500mg에 해당한다고 표기합니다. 하루 1캡슐이면 2개월분입니다. 22,890원(10g당 7,630원)이고, 아이허브는 4만 원 이상이 무료배송이라 1개만 사면 배송비가 붙습니다 — 결제 화면에서 확인하세요. 10-HDA 6%(30mg)를 숫자로 표기한 몇 안 되는 제품입니다.",
     tags: ["pill"],
-    buyUrl: "https://kr.iherb.com/pr/now-foods-royal-jelly-60-capsules-500-mg-per-capsule/811",
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-royal-jelly-60-capsules-500-mg-per-capsule/811"),
   },
   {
     id: "vitatree-royal-jelly-1600",
@@ -2597,7 +2641,7 @@ export const products: Product[] = [
       specSource:
         "G마켓 상품정보 고시(브로키·다온무역) — 원산지·제조국·제조자 모두 ‘상세페이지 참조’로만 적혀 있고, 페이지 본문에도 재질·멸균 표기가 없습니다",
     },
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=1419934904",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=1419934904"),
   },
   {
     id: "stk-titanium-roller",
@@ -2638,7 +2682,7 @@ export const products: Product[] = [
       specSource:
         "G마켓 상품정보 고시(에스티케이) — 품명 ‘티타늄 더마 롤러’, 제조국 ‘중국 OEM’ / 바늘 수·멸균·포장 단위는 표기 없음",
     },
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=3776827274",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3776827274"),
   },
   {
     id: "neria-face-mts-025",
@@ -2692,7 +2736,7 @@ export const products: Product[] = [
         price: 16240,
         shipping: "배송비 3,000원 포함",
         note: "13,240원 → 16,240원 · 오늘출발 14시",
-        url: "https://item.gmarket.co.kr/Item?goodsCode=3613232684",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3613232684"),
       },
       {
         shop: "SSG.COM",
@@ -2879,7 +2923,7 @@ export const products: Product[] = [
         price: 76000,
         shipping: "무료배송",
         note: "79,000원 → 3% 쿠폰 적용 76,000원 · 오늘출발",
-        url: "https://item.gmarket.co.kr/Item?goodsCode=4730340778",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4730340778"),
       },
       {
         shop: "EM스토어",
@@ -2907,7 +2951,7 @@ export const products: Product[] = [
       specSource:
         "G마켓 상품정보 고시(공감만렙) — 제조국 대한민국·제조자 (주)앰티에스 / 다나와 pcode 18855893 ‘600니들·감마멸균·360회전헤드’ / EM스토어 모델명 CMR025 — 바늘 길이·소재 표기 없음",
     },
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4730340778",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4730340778"),
   },
 
   /* ── 두루마리 화장지 (3겹) ────────────────────────
@@ -2952,7 +2996,7 @@ export const products: Product[] = [
         price: 55860,
         shipping: "무료배송",
         note: "정가 58,800원 → 5% 쿠폰적용가",
-        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F580543783",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F580543783"),
       },
       {
         shop: "11번가 · 케이쇼핑KShopping",
@@ -3008,7 +3052,7 @@ export const products: Product[] = [
         price: 31410,
         shipping: "무료배송",
         note: "정가 34,900원 → 10% 할인가",
-        url: "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F708113842",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F708113842"),
       },
     ],
     note:
@@ -3067,7 +3111,7 @@ export const products: Product[] = [
         price: 36200,
         shipping: "무료배송",
         note: "오늘출발 · 평일 13시 전 주문",
-        url: "https://item.gmarket.co.kr/Item?goodsCode=4207253976",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4207253976"),
       },
     ],
     note:
@@ -3109,7 +3153,7 @@ export const products: Product[] = [
         price: 28490,
         shipping: "무료배송",
         note: "정가 29,990원 → 쿠폰가",
-        url: "https://item.gmarket.co.kr/Item?goodsCode=4728609777",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4728609777"),
       },
       {
         shop: "로즈마트",
@@ -3152,7 +3196,7 @@ export const products: Product[] = [
     specTier: 5,
     ply: 3,
     widthMm: 98,
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4488253543",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4488253543"),
   },
   {
     id: "zalzip-natural-30",
@@ -3273,7 +3317,7 @@ export const products: Product[] = [
     specTier: 0,
     ply: 3,
     widthMm: 98,
-    buyUrl: "https://item.gmarket.co.kr/Item?goodsCode=4538434928",
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4538434928"),
   },
 
   /* ── 크리넥스 대안으로 추가한 프리미엄 라인 (2026-12-12 조사) ──
