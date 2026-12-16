@@ -24,8 +24,8 @@ function stats() {
 }
 
 /**
- * 첫 화면 상단 — 브랜드 한 줄 + 슬로건 + 접힌 스토리.
- * 스토리는 기본으로 접어 두고, 품목 탭·1위 카드·순위표가 첫 화면에 바로 보이게 한다.
+ * 첫 화면 상단 — 브랜드 한 줄 + 슬로건 + '만든 이유' 스토리.
+ * 스토리는 접지 않고 항상 펼쳐 두어, 들어오자마자 사이트를 만든 이유를 읽게 한다.
  */
 export default function Hero() {
   const numbers = stats();
@@ -72,41 +72,31 @@ export default function Hero() {
           {SLOGAN_SUB}
         </p>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3">
-          <span className="hidden items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] font-medium text-forest sm:inline-flex">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
-            {SLOGAN_AXES.join(" · ")}
-          </span>
+        <p className="mt-2.5 hidden items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] font-medium text-forest sm:mt-3 sm:inline-flex">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
+          {SLOGAN_AXES.join(" · ")}
+        </p>
 
-          <details className="group w-full">
-            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line-strong bg-paper-card px-3.5 py-1.5 text-[11.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest [&::-webkit-details-marker]:hidden">
-              만든 이유 스토리 보기
-              <span aria-hidden="true" className="transition-transform group-open:rotate-180">
-                ▾
-              </span>
-            </summary>
+        {/* 만든 이유 — 접지 않고 항상 펼쳐 둔다 */}
+        <div className="mt-3 max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:mt-4 sm:px-6 sm:py-5">
+          <p className="text-[9.5px] tracking-[0.24em] text-forest">만든 이유</p>
+          <p className="mt-2 break-keep font-serif text-[17px] leading-[1.45] tracking-[-0.01em] text-ink sm:text-[19px]">
+            {SLOGAN_STORY_TITLE}
+          </p>
 
-            <div className="mt-3 max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:px-6 sm:py-5">
-              <p className="text-[9.5px] tracking-[0.24em] text-forest">만든 이유</p>
-              <p className="mt-2 break-keep font-serif text-[17px] leading-[1.45] tracking-[-0.01em] text-ink sm:text-[19px]">
-                {SLOGAN_STORY_TITLE}
+          <div className="mt-3 space-y-2.5 break-keep text-[12.5px] leading-[1.8] text-ink-soft sm:text-[13.5px]">
+            {SLOGAN_STORY.map((paragraph) => (
+              <p key={paragraph} className="whitespace-pre-line">
+                {paragraph}
               </p>
+            ))}
+          </div>
 
-              <div className="mt-3 space-y-2.5 break-keep text-[12.5px] leading-[1.8] text-ink-soft sm:text-[13.5px]">
-                {SLOGAN_STORY.map((paragraph) => (
-                  <p key={paragraph} className="whitespace-pre-line">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-
-              <p className="mt-4 break-keep border-t border-line pt-3 font-serif text-[13.5px] leading-[1.6] text-ink sm:text-[14.5px]">
-                {SLOGAN_STORY_CLOSING[0]}
-                <br />
-                <span className="text-forest">{SLOGAN_STORY_CLOSING[1]}</span>
-              </p>
-            </div>
-          </details>
+          <p className="mt-4 break-keep border-t border-line pt-3 font-serif text-[13.5px] leading-[1.6] text-ink sm:text-[14.5px]">
+            {SLOGAN_STORY_CLOSING[0]}
+            <br />
+            <span className="text-forest">{SLOGAN_STORY_CLOSING[1]}</span>
+          </p>
         </div>
       </div>
     </section>
