@@ -29,8 +29,14 @@ const initialFilters: Filters = categories.reduce<Filters>((acc, category) => {
   return acc;
 }, {});
 
-export function CategorySelectionProvider({ children }: { children: React.ReactNode }) {
-  const [active, setActive] = useState<CategoryId>(categories[0].id);
+export function CategorySelectionProvider({
+  children,
+  initialCategory,
+}: {
+  children: React.ReactNode;
+  initialCategory?: CategoryId;
+}) {
+  const [active, setActive] = useState<CategoryId>(initialCategory ?? categories[0].id);
   const [mode, setMode] = useState<RankModeId>("value");
   const [filters, setFilters] = useState<Filters>(initialFilters);
 

@@ -15,13 +15,14 @@ export function DropMark({ className = "" }: { className?: string }) {
   );
 }
 
-export default function SiteHeader() {
+export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string }) {
   // 모바일에서는 헤더를 고정하지 않는다 — 순위표를 가리지 않도록 스크롤하면 위로 사라지고,
   // sm 이상에서만 상단에 붙는다.
+  // 품목 개별 페이지에서는 homePrefix="/"를 넘겨 홈의 해당 섹션으로 이동하게 한다.
   return (
     <header className="z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md sm:sticky sm:top-0">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5">
+        <a href={`${homePrefix}#top`} className="flex min-w-0 items-center gap-2.5">
           <DropMark className="h-6 w-6 shrink-0 text-forest" />
           <span className="truncate font-serif text-[15px] font-bold tracking-tight text-ink sm:text-[18px] lg:text-[19px]">
             {SITE_NAME}
@@ -29,19 +30,19 @@ export default function SiteHeader() {
         </a>
 
         <nav className="hidden items-center gap-5 text-[13px] text-ink-soft md:flex" aria-label="주요 섹션">
-          <a href="#catalog" className="whitespace-nowrap transition-colors hover:text-forest">
+          <a href={`${homePrefix}#catalog`} className="whitespace-nowrap transition-colors hover:text-forest">
             비교 품목
           </a>
-          <a href="#compare" className="whitespace-nowrap transition-colors hover:text-forest">
+          <a href={`${homePrefix}#compare`} className="whitespace-nowrap transition-colors hover:text-forest">
             비교 목록
           </a>
-          <a href="#calculator" className="whitespace-nowrap transition-colors hover:text-forest">
+          <a href={`${homePrefix}#calculator`} className="whitespace-nowrap transition-colors hover:text-forest">
             단가 계산기
           </a>
-          <a href="#method" className="whitespace-nowrap transition-colors hover:text-forest">
+          <a href={`${homePrefix}#method`} className="whitespace-nowrap transition-colors hover:text-forest">
             비교 원칙
           </a>
-          <a href="#basis" className="whitespace-nowrap transition-colors hover:text-forest">
+          <a href={`${homePrefix}#basis`} className="whitespace-nowrap transition-colors hover:text-forest">
             가격 기준
           </a>
         </nav>

@@ -19,8 +19,11 @@ function GradeBadge({ grade, score }: { grade: string; score: number }) {
         ? "border-forest/40 bg-mint text-forest"
         : "border-amber-line bg-amber-soft text-clay";
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-[1px] text-[9px] font-medium ${tone}`}>
-      안전 {grade}
+    <span
+      title="스펙·정보 공개 점수 — 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다"
+      className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-[1px] text-[9px] font-medium ${tone}`}
+    >
+      정보 공개 {grade}
       <span className="tnum opacity-80">
         {score}/{MTS_MAX_SCORE}
       </span>
@@ -53,9 +56,6 @@ export function MtsSpecSummary({ product }: { product: Product }) {
             멸균 확인
           </span>
         )}
-        <span className="tnum rounded-full bg-paper-deep px-1.5 py-[1px] text-[9px] text-ink-soft">
-          가격 {spec.priceCheckedOn} 확인
-        </span>
       </div>
 
       <dl className="mt-1 grid grid-cols-3 gap-1 sm:grid-cols-6">
@@ -85,6 +85,9 @@ export function MtsSpecSummary({ product }: { product: Product }) {
           );
         })}
       </dl>
+      <p className="mt-1.5 text-[9px] leading-relaxed text-ink-faint">
+        스펙·정보 공개 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
+      </p>
     </div>
   );
 }
@@ -99,7 +102,7 @@ export function MtsSpecDetail({ product }: { product: Product }) {
     <div className="mt-2.5 overflow-hidden rounded-xl border border-line">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-line bg-paper-deep/50 px-3 py-1.5">
         <p className="text-[9.5px] font-medium tracking-[0.14em] text-forest">
-          스펙 확인 · 안전성 점수
+          스펙 확인 · 스펙·정보 공개 점수
         </p>
         <p className="tnum text-[9px] text-ink-faint">
           스펙 {spec.specCheckedOn} · 가격 {spec.priceCheckedOn} 확인
@@ -132,7 +135,10 @@ export function MtsSpecDetail({ product }: { product: Product }) {
 
       <div className="border-t border-line px-3 py-2">
         <p className="text-[9.5px] font-medium tracking-[0.14em] text-forest">
-          점수 {safety.score} / {MTS_MAX_SCORE}점 · 등급 {safety.grade}
+          스펙·정보 공개 점수 {safety.score} / {MTS_MAX_SCORE}점 · 등급 {safety.grade}
+        </p>
+        <p className="mt-1 text-[9.5px] leading-relaxed text-ink-soft">
+          이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
         </p>
         <p className="mt-0.5 text-[10px] leading-tight text-ink-faint">
           헤드 교체 ·{" "}
@@ -167,7 +173,7 @@ export function MtsSpecDetail({ product }: { product: Product }) {
         {!safety.rankable && (
           <p className="mt-2 rounded-lg border border-amber-line bg-amber-soft/70 px-2.5 py-1.5 text-[10.5px] leading-relaxed text-ink-soft">
             <span className="mr-1 font-medium text-clay">순위 제외</span>
-            {safety.reasons.join(" · ")} — 이 항목이 확인되어야 안전성을 견줄 수 있어 순위표에 올리지
+            {safety.reasons.join(" · ")} — 이 항목이 확인되어야 스펙을 견줄 수 있어 순위표에 올리지
             않았습니다.
           </p>
         )}

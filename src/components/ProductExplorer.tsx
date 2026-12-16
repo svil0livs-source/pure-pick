@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { categoryPath } from "@/data/categoryPaths";
+import { priceCheckedLabel } from "@/data/priceDates";
 import {
   activePriceFormula,
   activePriceLabel,
@@ -30,6 +33,7 @@ import {
   winnerLabel,
   sellingPriceLabel,
   type Category,
+  type CategoryId,
   type Product,
   type RankModeId,
   type ScoredProduct,
@@ -49,10 +53,10 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
     return `${base} 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
-    // MTS 롤러는 100핀당이 아니라 안전 점수 1점당 결제금액으로 줄을 세운다
+    // MTS 롤러는 100핀당이 아니라 스펙·정보 공개 점수 1점당 결제금액으로 줄을 세운다
     const base =
       category.id === "mts-roller"
-        ? "안전 점수 1점당 결제금액이 낮은 순입니다."
+        ? "스펙·정보 공개 점수 1점당 결제금액이 낮은 순입니다."
         : `${activePriceLabel(category)}가 낮은 순입니다.`;
     return category.valueNote ? `${base} ${category.valueNote}` : base;
   }
@@ -61,7 +65,7 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
 
 /** 접힌 행에서도 보이게 하는 경고 배지 — cautionLabel이 없으면 ‘성분 확인’ */
 function cautionBadge(category: Category, product: Product): string | null {
-  // MTS 롤러는 안전성 확인 결과를 그대로 배지로 쓴다
+  // MTS 롤러는 스펙 표기 확인 결과를 그대로 배지로 쓴다
   if (category.lengthTabs && product.mts) {
     const safety = mtsSafety(product);
     if (!safety.rankable) return "규격 미확인";
@@ -86,8 +90,8 @@ function rowMetric(
   if (mode === "value") {
     if (category.id === "mts-roller") {
       const value = mtsValueUnit(product, category);
-      if (value <= 0) return { value: "—", suffix: "", label: "안전성 미확인" };
-      return { value: formatWon(value), suffix: "원", label: "안전 점수 1점당" };
+      if (value <= 0) return { value: "—", suffix: "", label: "스펙 미확인" };
+      return { value: formatWon(value), suffix: "원", label: "스펙·정보 공개 점수 1점당" };
     }
     if (entry.activeUnit > 0) {
       return {
@@ -296,6 +300,7 @@ function ProductRow({
   const metric = rowMetric(category, product, scored, mode);
   const badge = cautionBadge(category, product);
   const offer = primaryOffer(product);
+  const checkedLabel = priceCheckedLabel(product);
   // 구성 표에서 개당 단가가 가장 낮은 행에 배지를 붙인다
   const offerUnits = product.offers.map((item) => offerUnit(item, product, category));
   const cheapestUnit = Math.min(...offerUnits.filter((value) => value > 0));
@@ -368,6 +373,14 @@ function ProductRow({
               {offer.label}
               {product.offers.length > 1 ? " 기준" : ""}
             </span>
+            {checkedLabel && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="tnum rounded-full border border-line bg-paper-card px-1.5 py-[1px] text-[9.5px] text-ink-faint">
+                  가격 {checkedLabel}
+                </span>
+              </>
+            )}
             {scored.activeUnit > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -547,7 +560,9 @@ function ProductRow({
 
           <div className="mt-2.5 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
             <p className="text-[9.5px] leading-relaxed text-ink-faint">표기 근거 · {product.active.source}</p>
-            <p className="text-[9.5px] leading-relaxed text-ink-faint">{buyCaption(product)}</p>
+            <p className="text-[9.5px] leading-relaxed text-ink-faint">
+              가격 확인일 · {checkedLabel || "미확인"} · {buyCaption(product)}
+            </p>
           </div>
         </div>
       )}
@@ -555,11 +570,12 @@ function ProductRow({
   );
 }
 
-export default function ProductExplorer() {
+export default function ProductExplorer({ categoryId }: { categoryId?: CategoryId }) {
   const { active, select, mode, setMode, filters, setFilter } = useSelection();
 
-  const category = categories.find((item) => item.id === active) ?? categories[0];
-  const filter = filters[category.id] ?? "all";
+  const category =
+    categories.find((item) => item.id === (categoryId ?? active)) ?? categories[0];
+  const filter = filters[category.id] ?? category.defaultFilter ?? "all";
 
   const { ranked, cautions, hidden } = rankProducts(category, filter, mode);
   const count = ranked.length + cautions.length;
@@ -575,9 +591,18 @@ export default function ProductExplorer() {
     <section id="compare" className="mx-auto max-w-6xl px-5 pt-4 pb-14 sm:px-8 sm:pt-7 lg:pb-20">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="eyebrow">상품 비교</p>
-        <p className="hidden text-[10.5px] text-ink-faint sm:block">
-          품목을 고르면 1위 카드와 순위표가 함께 바뀝니다
-        </p>
+        {categoryId ? (
+          <Link
+            href="/#catalog"
+            className="text-[10.5px] text-forest underline-offset-2 hover:underline"
+          >
+            전체 {categories.length}개 품목 보기 →
+          </Link>
+        ) : (
+          <p className="hidden text-[10.5px] text-ink-faint sm:block">
+            품목을 고르면 1위 카드와 순위표가 함께 바뀝니다
+          </p>
+        )}
       </div>
 
       {/*
@@ -586,53 +611,75 @@ export default function ProductExplorer() {
         스크롤을 내리면 순위표와 함께 위로 사라진다(고정 헤더 없음).
         sm 이상: 기존 데스크톱 탭 바 그대로.
       */}
-      <div
-        role="tablist"
-        aria-label="품목 선택"
-        className="mt-3 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5 sm:gap-1.5 lg:grid-cols-5"
-      >
-        {categories.map((item) => {
-          const selected = item.id === active;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => select(item.id)}
-              className={[
-                "flex min-w-0 flex-col items-start justify-center rounded-lg px-2 py-1.5 text-left transition-colors sm:flex-row sm:items-center sm:gap-2 sm:rounded-xl sm:px-2.5 sm:py-2",
-                selected
-                  ? "bg-ink text-paper"
-                  : "text-ink-soft hover:bg-mint/50 hover:text-forest",
-              ].join(" ")}
-            >
-              <span
+      {!categoryId && (
+        <div
+          role="tablist"
+          aria-label="품목 선택"
+          className="mt-3 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5 sm:gap-1.5 lg:grid-cols-5"
+        >
+          {categories.map((item) => {
+            const selected = item.id === active;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => select(item.id)}
                 className={[
-                  "tnum shrink-0 font-serif text-[9.5px] leading-none tracking-[0.12em]",
-                  selected ? "text-mint/80" : "text-ink-faint",
+                  "flex min-w-0 flex-col items-start justify-center rounded-lg px-2 py-1.5 text-left transition-colors sm:flex-row sm:items-center sm:gap-2 sm:rounded-xl sm:px-2.5 sm:py-2",
+                  selected
+                    ? "bg-ink text-paper"
+                    : "text-ink-soft hover:bg-mint/50 hover:text-forest",
                 ].join(" ")}
               >
-                {item.index}
-              </span>
-              <span className="mt-[3px] block w-full break-keep font-serif text-[11px] leading-[1.25] sm:mt-0 sm:w-auto sm:whitespace-nowrap sm:text-[13px]">
-                {item.shortTitle}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <span
+                  className={[
+                    "tnum shrink-0 font-serif text-[9.5px] leading-none tracking-[0.12em]",
+                    selected ? "text-mint/80" : "text-ink-faint",
+                  ].join(" ")}
+                >
+                  {item.index}
+                </span>
+                <span className="mt-[3px] block w-full break-keep font-serif text-[11px] leading-[1.25] sm:mt-0 sm:w-auto sm:whitespace-nowrap sm:text-[13px]">
+                  {item.shortTitle}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}
       <div className="mt-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="flex items-baseline gap-2 font-serif text-[18px] leading-snug text-ink sm:text-[25px]">
             <span className="tnum text-[11px] tracking-[0.18em] text-forest">{category.index}</span>
-            {category.title}
+            {!categoryId ? (
+              <Link
+                href={categoryPath(category.id)}
+                className="decoration-forest/40 underline-offset-4 hover:underline"
+                title={`${category.title} 품목 페이지`}
+              >
+                {category.title}
+              </Link>
+            ) : (
+              category.title
+            )}
           </h2>
-          <p className="text-[10.5px] text-ink-faint">
-            {category.kicker} · {category.selling.divisor === "pack" ? "한 통" : category.selling.label} 기준
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-[10.5px] text-ink-faint">
+              {category.kicker} · {category.selling.divisor === "pack" ? "한 통" : category.selling.label} 기준
+            </p>
+            {!categoryId && (
+              <Link
+                href={categoryPath(category.id)}
+                className="rounded-full border border-forest/30 bg-mint/50 px-2.5 py-1 text-[10.5px] font-medium text-forest transition-colors hover:border-forest"
+              >
+                이 품목만 크게 보기 →
+              </Link>
+            )}
+          </div>
         </div>
 
         {category.benefits && <BenefitsPanel guide={category.benefits} />}
@@ -684,7 +731,7 @@ export default function ProductExplorer() {
                   role="tab"
                   aria-selected={selected}
                   title={item.note}
-                  onClick={() => setFilter(active, item.id)}
+                  onClick={() => setFilter(category.id, item.id)}
                   className={[
                     "rounded-full border px-3.5 py-1.5 text-[12.5px] transition-colors",
                     selected
@@ -708,7 +755,7 @@ export default function ProductExplorer() {
                   key={item.id}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setFilter(active, item.id)}
+                  onClick={() => setFilter(category.id, item.id)}
                   className={[
                     "rounded-full border px-2.5 py-1 text-[11.5px] transition-colors",
                     selected
@@ -725,7 +772,7 @@ export default function ProductExplorer() {
         )}
       </div>
 
-      {/* MTS 롤러: 안전성 기준 3단계 — 가격 순위보다 먼저 읽히게 둔다 */}
+      {/* MTS 롤러: 스펙 표기 기준 3단계 — 가격 순위보다 먼저 읽히게 둔다 */}
       {category.safetyLegend && (
         <div className="mt-2 grid gap-1.5 rounded-xl border border-line bg-paper-card px-3 py-2 sm:grid-cols-3 sm:gap-2 sm:px-4">
           {category.safetyLegend.map((item) => (
@@ -745,6 +792,9 @@ export default function ProductExplorer() {
               <span className="text-[10.5px] leading-snug text-ink-soft">{item.desc}</span>
             </div>
           ))}
+          <p className="border-t border-line pt-1.5 text-[10px] leading-relaxed text-ink-soft sm:col-span-3">
+            이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
+          </p>
         </div>
       )}
 
@@ -796,7 +846,7 @@ export default function ProductExplorer() {
         <div className="mt-4 flex flex-col items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setFilter(active, "all")}
+            onClick={() => setFilter(category.id, "all")}
             className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-card px-4 py-2 text-[12px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
           >
             {category.expandLabel} {hidden}종 더 비교하기

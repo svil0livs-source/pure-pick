@@ -1,0 +1,242 @@
+import {
+  categories,
+  categoryWinners,
+  rankModeLabel,
+  rankProducts,
+  winnerValue,
+  type Category,
+  type CategoryId,
+} from "./products";
+
+/**
+ * 품목별 개별 페이지의 검색 문구·핵심 질문·관련 품목.
+ * 확인된 비교 데이터(categoryWinners)로 비교 요약 문장을 만들고,
+ * 여기에는 품목 고유의 안내 문장만 둔다.
+ */
+export interface CategorySeo {
+  /** 페이지 <title> (레이아웃이 “ · 진짜가성비 비교사이트”를 붙인다) */
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  question: string;
+  /** 비교 요약 뒤에 붙이는 품목별 한 줄 안내 */
+  summaryNote: string;
+  related: CategoryId[];
+}
+
+export const CATEGORY_SEO: Record<CategoryId, CategorySeo> = {
+  aloe: {
+    title: "무정제수 알로에 수딩젤 추천·100ml당 가격 비교",
+    description:
+      "정제수 0% 알로에 수딩젤을 전성분과 알로에 배합 함량, 100ml당 가격으로 비교합니다. ‘순도 100%’ 환산 표기의 실제 배합과 최저가·고함량·진짜가성비 1위를 확인하세요.",
+    h1: "무정제수 알로에 수딩젤 가격 비교",
+    lead:
+      "정제수 0% 제품부터 ‘순도 100%’ 환산 표기 제품까지, 전성분과 알로에 배합 함량, 100ml당 가격을 같은 기준으로 다시 계산했습니다.",
+    question: "알로에 수딩젤, ‘99%’ 표기와 정제수 0% 제품 중 무엇을 골라야 할까요?",
+    summaryNote:
+      "‘순도 100%’는 원료 환산 표기인 경우가 많아, 실제 배합 함량과 전성분 1번이 무엇인지 함께 봐야 합니다.",
+    related: ["vitamin-c", "blemish-cover", "mts-roller"],
+  },
+  "vitamin-c": {
+    title: "100% 비타민C 분말 최저가·10g당 가격 비교",
+    description:
+      "첨가물 없는 100% 아스코르빈산 비타민C 분말을 10g당 가격으로 비교합니다. 분말·스틱의 단가와 최저가·고함량·진짜가성비 순위를 한눈에.",
+    h1: "비타민C 분말 10g당 가격 비교",
+    lead:
+      "첨가물 없는 식용 100% 아스코르빈산만 모아 10g당 가격과 포장 형태를 비교했습니다.",
+    question: "100% 비타민C 분말, 같은 원료라면 10g당 얼마가 적당할까요?",
+    summaryNote: "분말과 스틱은 같은 원료라도 포장 비용만큼 단가가 벌어집니다.",
+    related: ["nmn-powder", "creatine-powder", "collagen-powder"],
+  },
+  "nmn-pill": {
+    title: "NMN 캡슐·정 가격 비교 — 1일 NMN mg와 100mg당 단가",
+    description:
+      "NMN 캡슐·정을 1일 NMN mg과 100mg당 단가로 비교합니다. 앞면 숫자와 실제 함량이 다른 제품들의 최저가·고함량·진짜가성비 순위.",
+    h1: "NMN 캡슐·정 가격 비교",
+    lead:
+      "캡슐·정만 따로 모아 앞면 숫자가 아니라 1일 NMN mg과 100mg당 단가로 다시 줄 세웠습니다.",
+    question: "NMN 캡슐, 앞면에 적힌 mg 숫자만 보고 고르면 왜 순위가 바뀔까요?",
+    summaryNote:
+      "‘500mg’이 2캡슐 합계이거나 정제 총중량인 경우가 많아 1일 NMN mg을 확인해야 합니다.",
+    related: ["nmn-powder", "creatine-pill", "collagen-pill"],
+  },
+  "nmn-powder": {
+    title: "NMN 가루·파우더 가격 비교 — 100mg당 단가와 1일 함량",
+    description:
+      "NMN 가루·파우더를 스쿱 크기와 1일 NMN mg, 100mg당 단가로 비교합니다. 캡슐보다 2배 안팎 싼 파우더의 최저가·고함량·진짜가성비 순위.",
+    h1: "NMN 가루·파우더 가격 비교",
+    lead:
+      "가루·파우더만 모아 스쿱 1회의 NMN mg과 총 NMN g으로 100mg당 단가를 계산했습니다.",
+    question: "NMN 파우더, 스쿱 크기가 다르면 100mg당 가격은 어떻게 달라질까요?",
+    summaryNote: "스쿱이 0.3g인지 1g인지에 따라 한 통의 회분이 세 배 넘게 달라집니다.",
+    related: ["nmn-pill", "creatine-powder", "vitamin-c"],
+  },
+  "creatine-pill": {
+    title: "크레아틴 알약·캡슐 가격 비교 — 순수 크레아틴 10g당",
+    description:
+      "크레아틴 알약·캡슐을 부형제를 뺀 순수 크레아틴 10g당 단가로 비교합니다. 정제의 실제 모노하이드레이트 비율과 최저가·고함량 순위.",
+    h1: "크레아틴 알약·캡슐 가격 비교",
+    lead:
+      "알약·캡슐만 모아 부형제를 뺀 순수 크레아틴(모노 무게 × 87.9%) 10g당 값으로 비교했습니다.",
+    question: "크레아틴 정제의 ‘100%’ 표기, 실제 크레아틴 양은 얼마일까요?",
+    summaryNote:
+      "‘크레아틴 100%’ 표기는 모노하이드레이트가 유일한 원료라는 뜻이라 정제 중 실제 모노 비율을 봐야 합니다.",
+    related: ["creatine-powder", "nmn-pill", "collagen-pill"],
+  },
+  "creatine-powder": {
+    title: "크레아틴 가루 가격 비교 — 10g당 단가와 크레아퓨어 구분",
+    description:
+      "크레아틴 가루·파우더를 10g당 가격과 크레아퓨어 인증 여부로 비교합니다. 모노하이드레이트 100% 제품의 최저가·고함량·진짜가성비 순위.",
+    h1: "크레아틴 가루·파우더 가격 비교",
+    lead: "가루·파우더만 모아 10g당 가격과 크레아퓨어 인증 여부로 비교했습니다.",
+    question: "크레아틴 가루, ‘99.9% 고순도’와 크레아퓨어는 무엇이 다를까요?",
+    summaryNote:
+      "‘99.9% 고순도’는 원료 불순물 기준이고 독일 알즈켐의 크레아퓨어 인증과는 다른 말입니다.",
+    related: ["creatine-pill", "nmn-powder", "vitamin-c"],
+  },
+  "collagen-powder": {
+    title: "저분자 콜라겐 가루·스틱 가격 비교 — 1일 콜라겐 mg",
+    description:
+      "저분자 콜라겐 가루·스틱을 실제 콜라겐 양과 1일 콜라겐 mg, 10g당 단가로 비교합니다. ‘3g’ 표기의 함정과 최저가·진짜가성비 순위.",
+    h1: "저분자 콜라겐 가루·스틱 가격 비교",
+    lead:
+      "가루·스틱만 모아 부형제를 뺀 실제 콜라겐 양과 1일 콜라겐 mg, 10g당 단가로 비교했습니다.",
+    question: "3g 콜라겐 스틱, 정말 3g이 전부 콜라겐일까요?",
+    summaryNote:
+      "3g 스틱의 3g은 콜라겐이 아니라 포 전체 무게인 경우가 많아 1일 함량을 따로 봐야 합니다.",
+    related: ["collagen-pill", "vitamin-c", "royal-jelly-powder"],
+  },
+  "collagen-pill": {
+    title: "저분자 콜라겐 알약·캡슐 가격 비교 — 1일 콜라겐 기준",
+    description:
+      "저분자 콜라겐 알약·캡슐을 1일 콜라겐 mg과 순수 콜라겐 10g당 단가로 비교합니다. 제품명 숫자에 가려진 실제 함량과 최저가 순위.",
+    h1: "저분자 콜라겐 알약·캡슐 가격 비교",
+    lead:
+      "알약·캡슐만 모아 1일 콜라겐 mg과 순수 콜라겐 10g당 단가로 다시 계산했습니다.",
+    question: "콜라겐 캡슐의 ‘2,000mg’ 표기, 1일 콜라겐 함량으로 환산하면?",
+    summaryNote:
+      "제품명의 ‘2,000mg’이 캡슐 4정 합계이거나 지표성분 숫자인 경우가 있습니다.",
+    related: ["collagen-powder", "vitamin-c", "royal-jelly-pill"],
+  },
+  "blemish-cover": {
+    title: "한스킨 블레미쉬 커버 컨실러 12g 최저가 비교",
+    description:
+      "한스킨 블레미쉬 커버 컨실러 12g을 1+1·묶음 구성과 배송비 포함 10g당 가격으로 비교합니다. 판매처별 최저가와 구성별 단가.",
+    h1: "한스킨 블레미쉬 커버 컨실러 가격 비교",
+    lead:
+      "한스킨 블레미쉬 커버 컨실러 12g을 판매처·구성별로 모아 배송비 포함 10g당 가격으로 비교했습니다.",
+    question: "블레미쉬 커버 12g, ‘1+1’과 낱개 중 10g당 싼 구성은?",
+    summaryNote:
+      "공식 1+1과 낱개, 다른 몰의 묶음 구성을 총 결제금액 기준으로 환산해 비교했습니다.",
+    related: ["aloe", "mts-roller", "vitamin-c"],
+  },
+  "royal-jelly-fresh": {
+    title: "생 로얄젤리 프레시 가격 비교 — 100g당·국산/수입",
+    description:
+      "생 로얄젤리(프레시)를 원산지와 100g당 가격으로 비교합니다. 국산·수입산 원액의 최저가와 프레시·분말·캡슐 차이 안내.",
+    h1: "생 로얄젤리(프레시) 가격 비교",
+    lead: "생로얄젤리 원액만 모아 100g당 가격과 원산지, 보관 방식을 비교했습니다.",
+    question: "생 로얄젤리, 국산과 수입산 100g당 가격 차이는 얼마나 될까요?",
+    summaryNote:
+      "생로얄젤리는 수분이 65% 안팎이라 분말·캡슐과 직접 비교하지 않고 프레시끼리만 100g당으로 봤습니다.",
+    related: ["royal-jelly-powder", "royal-jelly-pill", "collagen-powder"],
+  },
+  "royal-jelly-powder": {
+    title: "동결건조 로얄젤리 분말 가격 비교 — 10g당·10-HDA",
+    description:
+      "동결건조 로얄젤리 분말을 10g당 가격과 10-HDA 표기, 원산지로 비교합니다. 부형제 없는 100% 분말의 최저가와 진짜가성비 순위.",
+    h1: "동결건조 로얄젤리 분말 가격 비교",
+    lead:
+      "동결건조 로얄젤리 분말만 모아 10g당 가격과 10-HDA 표기, 원산지로 비교했습니다.",
+    question: "동결건조 로얄젤리 분말, 10g당 가격과 10-HDA 표기는 어떻게 볼까요?",
+    summaryNote:
+      "원재료명이 ‘동결건조 로열젤리 100%’인지, 덱스트린 같은 부형제가 들어간 제품인지 먼저 확인해야 합니다.",
+    related: ["royal-jelly-fresh", "royal-jelly-pill", "collagen-powder"],
+  },
+  "royal-jelly-pill": {
+    title: "로얄젤리 캡슐·정 가격 비교 — 10g당·1일 함량",
+    description:
+      "로얄젤리 캡슐·정을 1일 로열젤리 함량과 10g당 가격으로 비교합니다. 10-HDA 표기와 구성별 단가, 최저가·진짜가성비 순위.",
+    h1: "로얄젤리 캡슐·정 가격 비교",
+    lead:
+      "로얄젤리 캡슐·정만 모아 10g당 단가와 1일 로열젤리 mg, 10-HDA 표기로 비교했습니다.",
+    question: "로얄젤리 캡슐, 1일 몇 정인지에 따라 가격 차이가 얼마나 날까요?",
+    summaryNote:
+      "같은 60정이라도 하루 몇 정인지에 따라 한 통의 기간과 1일 섭취량이 달라집니다.",
+    related: ["royal-jelly-fresh", "royal-jelly-powder", "collagen-pill"],
+  },
+  "mts-roller": {
+    title: "MTS 마이크로니들 롤러 비교 — 0.25·0.3mm 스펙 공개 점수",
+    description:
+      "MTS 마이크로니들 롤러를 0.25mm·0.3mm 규격별로 비교합니다. 바늘 길이·소재·멸균·제조국 등 6항목 스펙·정보 공개 점수와 1개당 가격 기준 순위.",
+    h1: "MTS 마이크로니들 롤러 가격·스펙 비교",
+    lead:
+      "MTS 마이크로니들 롤러를 0.25mm·0.3mm 규격별로 나누고, 판매 페이지에서 확인한 스펙 6항목과 1개(헤드 1개) 가격으로 비교했습니다.",
+    question: "MTS 롤러 0.25mm·0.3mm, 가격보다 먼저 확인할 스펙은 무엇일까요?",
+    summaryNote:
+      "점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다. 니들 길이와 소재가 확인된 제품만 순위에 올렸습니다.",
+    related: ["aloe", "ethanol", "blemish-cover"],
+  },
+  "toilet-paper": {
+    title: "두루마리 화장지 3겹·4겹 가격 비교 — 10m당 최저가",
+    description:
+      "두루마리 화장지 3겹·4겹을 총 길이 기준 10m당 가격으로 비교합니다. 롤 수에 가려진 실제 가격과 무향·무형광·천연펄프 고스펙 순위.",
+    h1: "두루마리 화장지 3겹·4겹 가격 비교",
+    lead:
+      "두루마리 화장지 3겹·4겹을 롤 수 × 1롤 길이로 환산한 총 길이와 10m당 가격으로 비교했습니다.",
+    question: "30롤 화장지, 같은 롤 수인데 10m당 가격이 왜 1.9배 차이날까요?",
+    summaryNote:
+      "무향·무형광·천연펄프를 표기로 확인한 제품 중에서 고스펙과 진짜가성비를 따로 줄 세웠습니다.",
+    related: ["ethanol", "aloe", "blemish-cover"],
+  },
+  ethanol: {
+    title: "소독용 에탄올 83% 가격 비교 — 100ml당 최저가",
+    description:
+      "소독용 에탄올 83% 의약외품을 배송비 포함 100ml당 가격으로 비교합니다. 1L·4L·18L 용량별 최저가와 70%·스프레이·99% 구분.",
+    h1: "소독용 에탄올 83% 가격 비교",
+    lead:
+      "소독용 에탄올 83% 의약외품 원액을 배송비 포함 100ml당 가격으로 비교하고, 70%·스프레이·99% 무수는 따로 구분했습니다.",
+    question: "소독용 에탄올 83%, 1L와 4L·18L 중 집에서 쓸 건 무엇일까요?",
+    summaryNote:
+      "18L 말통은 100ml당이 가장 싸지만 개봉 후 6개월 안에 쓰기 어려워 진짜가성비에서는 4L 이하를 봤습니다.",
+    related: ["toilet-paper", "mts-roller", "aloe"],
+  },
+};
+
+/** 세 기준 1위를 실제 데이터에서 문장으로 정리한다 */
+export function categoryAnswer(category: Category): string {
+  const { ranked } = rankProducts(category, category.defaultFilter, "price");
+  const winners = categoryWinners(category, category.defaultFilter);
+  if (!winners) {
+    return `${category.title} 비교 데이터를 준비하고 있습니다.`;
+  }
+
+  const filterLabel =
+    category.defaultFilter === "all"
+      ? "전체"
+      : (category.filters.find((item) => item.id === category.defaultFilter)?.label ??
+        "기본 필터");
+
+  const formatWinner = (mode: "price" | "content" | "value") => {
+    const entry = winners[mode];
+    const value = winnerValue(category, mode, entry);
+    const gap = value.unit.startsWith("·") ? " " : "";
+    return `${entry.product.maker} ${entry.product.name}(${value.value}${gap}${value.unit})`;
+  };
+
+  return (
+    `${category.title}을 ${filterLabel} 기준으로 ${ranked.length}종 비교했습니다. ` +
+    `최저가는 ${formatWinner("price")}, ` +
+    `${rankModeLabel(category, "content")} 1위는 ${formatWinner("content")}, ` +
+    `${rankModeLabel(category, "value")} 1위는 ${formatWinner("value")}입니다. ` +
+    CATEGORY_SEO[category.id].summaryNote
+  );
+}
+
+/** 관련 품목 내부 링크용 — 없는 id는 걸러 낸다 */
+export function relatedCategories(category: Category): Category[] {
+  return CATEGORY_SEO[category.id].related
+    .map((id) => categories.find((item) => item.id === id))
+    .filter((item): item is Category => Boolean(item));
+}

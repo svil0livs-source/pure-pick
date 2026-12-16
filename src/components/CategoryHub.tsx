@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { catalogGroups, type CatalogGroup } from "@/data/catalog";
+import { categoryPath } from "@/data/categoryPaths";
 import { categories, products } from "@/data/products";
 import { useSelection } from "./CategorySelection";
 
@@ -72,7 +74,7 @@ export default function CategoryHub() {
                     if (ready) {
                       const selected = active === item.categoryId;
                       return (
-                        <li key={item.name}>
+                        <li key={item.name} className="flex flex-col gap-0.5">
                           <button
                             type="button"
                             onClick={() => open(item.categoryId!)}
@@ -94,6 +96,12 @@ export default function CategoryHub() {
                               <span aria-hidden="true"> →</span>
                             </span>
                           </button>
+                          <Link
+                            href={categoryPath(item.categoryId!)}
+                            className="self-end px-1 text-[10px] text-forest/80 underline-offset-2 hover:text-forest hover:underline"
+                          >
+                            {item.name} 품목 페이지 →
+                          </Link>
                         </li>
                       );
                     }

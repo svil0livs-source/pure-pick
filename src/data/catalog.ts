@@ -125,10 +125,9 @@ export const catalogGroups: CatalogGroup[] = [
       {
         name: "MTS 롤러",
         categoryId: "mts-roller",
-        detail: "마이크로니들 · 0.25·0.3mm 규격별 · 안전 스펙 6항목 점수",
+        detail: "마이크로니들 · 0.25·0.3mm 규격별 · 스펙·정보 공개 6항목 점수",
         status: "ready",
       },
-      { name: "선크림", detail: "무기자차·유기자차 자외선 차단 성분", status: "soon" },
     ],
   },
   {
@@ -150,8 +149,6 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "의약외품 83% · 용량·배송비 포함 100ml당 비교 · 70%·스프레이·무수 구분",
         status: "ready",
       },
-      { name: "세제", detail: "세탁세제·주방세제", status: "soon" },
-      { name: "샴푸", detail: "계면활성제 성분", status: "soon" },
     ],
   },
   {

@@ -2,7 +2,7 @@ import { AFFILIATE_DISCLOSURE } from "@/data/products";
 import { SITE_NAME, SLOGAN_BODY, SLOGAN_MAIN, SLOGAN_SUB } from "@/data/site";
 import { DropMark } from "./SiteHeader";
 
-export default function SiteFooter() {
+export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string }) {
   return (
     <footer className="mt-24 border-t border-line bg-paper-deep/60">
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
@@ -24,19 +24,19 @@ export default function SiteFooter() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-10 gap-y-3 text-[13px] text-ink-soft">
-            <a href="#catalog" className="hover:text-forest">
+            <a href={`${homePrefix}#catalog`} className="hover:text-forest">
               비교 품목
             </a>
-            <a href="#method" className="hover:text-forest">
+            <a href={`${homePrefix}#method`} className="hover:text-forest">
               비교 원칙
             </a>
-            <a href="#compare" className="hover:text-forest">
+            <a href={`${homePrefix}#compare`} className="hover:text-forest">
               비교 목록
             </a>
-            <a href="#calculator" className="hover:text-forest">
+            <a href={`${homePrefix}#calculator`} className="hover:text-forest">
               단가 계산기
             </a>
-            <a href="#basis" className="hover:text-forest">
+            <a href={`${homePrefix}#basis`} className="hover:text-forest">
               가격 기준
             </a>
           </div>
