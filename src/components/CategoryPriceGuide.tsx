@@ -48,7 +48,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
             </dd>
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
-            <dt className="font-serif text-[14px] text-forest">함량·성분 기준</dt>
+            <dt className="font-serif text-[14px] text-forest">
+              {isSpine ? "스펙 점수 기준" : "함량·성분 기준"}
+            </dt>
             <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
               {isSpine
