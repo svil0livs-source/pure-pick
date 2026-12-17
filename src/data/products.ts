@@ -5479,7 +5479,7 @@ export function contentDisplay(
   // 스파인코렉터의 고스펙 칸은 재질·규격·무게 표기를 점수화한 스펙 점수를 보여 준다
   if (category.id === "spine-corrector") {
     const { score } = spineScore(product);
-    return { value: String(score), unit: "/ 10점", label: "스펙 점수" };
+    return { value: String(score), unit: "/10점", label: "스펙 점수" };
   }
   if (product.active.contentValue > 0) {
     return {
