@@ -65,7 +65,8 @@ export type CategoryId =
   | "royal-jelly-pill"
   | "mts-roller"
   | "toilet-paper"
-  | "ethanol";
+  | "ethanol"
+  | "spine-corrector";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -151,9 +152,10 @@ export interface ActiveContent {
   contentValue: number;
   /**
    * 고함량 값의 단위 — MTS 롤러처럼 성분 대신 스펙(바늘 수)을 재는 품목은 "핀",
-   * 화장지처럼 도톰함(단위면적당 무게)을 재는 품목은 "g/㎡"
+   * 화장지처럼 도톰함(단위면적당 무게)을 재는 품목은 "g/㎡",
+   * 스파인코렉터처럼 견디는 무게를 재는 품목은 "kg"
    */
-  contentUnit: "%" | "mg" | "g" | "핀" | "g/㎡";
+  contentUnit: "%" | "mg" | "g" | "핀" | "g/㎡" | "kg";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -224,6 +226,37 @@ export interface Product {
   tone?: "caution";
   /** MTS 롤러 전용 스펙 — 안전성 게이트·6항목 표기에 쓴다 */
   mts?: MtsSpec;
+  /** 스파인코렉터 전용 스펙 — 재질·규격·무게·내하중·원산지 표기를 확인한 값만 적는다 */
+  spine?: SpineSpec;
+}
+
+/**
+ * 스파인코렉터 스펙 — 판매 페이지·다나와 스펙에서 **확인한 값만** 적고,
+ * 확인하지 못한 항목은 null로 둔다(추정으로 채우지 않는다).
+ * 이 값들로 스펙 점수(spineScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ */
+export interface SpineSpec {
+  /** 재질 표기 (예: "EPP(발포 폴리프로필렌)", "원목") — 미표기면 null */
+  material: string | null;
+  /**
+   * 재질 점수 — EPP·발포 폴리프로필렌 3점, 원목·바이오폼 2점,
+   * PVC·우레탄·스펀지 1점, 미표기 0점.
+   */
+  materialTier: number;
+  /** 최대 하중(kg) — 판매 페이지에 적힌 값만 */
+  loadKg: number | null;
+  /** 제품 무게(kg) */
+  weightKg: number | null;
+  /** 규격 표기 (가로×세로×높이) */
+  sizeText: string | null;
+  /** 상단 아치 분리·접이 여부 — 표기가 없으면 null */
+  foldable: boolean | null;
+  /** 제조국 (예: "대한민국", "중국") */
+  origin: string | null;
+  /** 그 밖에 확인한 구성·구조 표기 (예: "아크 바렐 구조", "투웨이 높이 조절") */
+  extras: string[];
+  /** 스펙을 확인한 근거 */
+  source: string;
 }
 
 /**
@@ -725,6 +758,92 @@ const ETHANOL_GUIDE: FormGuide = {
   note:
     "소독용 에탄올은 의약외품이라 병에 적힌 ‘의약외품’ 표기와 유통기한을 먼저 확인하세요. 인화성이 있어 불꽃 가까이 두지 말고, 상처·점막에는 자극이 있을 수 있습니다. 개봉 후에는 뚜껑을 닫아 서늘한 곳에 두고 6개월 안에 쓰는 편이 좋습니다. 가격은 2026년 12월 16일 에누리닷컴·다나와에서 확인한 배송비 포함 금액입니다.",
 };
+
+/* ──────────────────────────────────────────
+   스파인코렉터: 성분표가 없어 재질·규격·무게·내하중 표기로 가름한다.
+   같은 ‘스파인코렉터’라도 EPP 보드와 원목, 아크 바렐은 쓰임이 다르다.
+   ────────────────────────────────────────── */
+
+const SPINE_GUIDE: FormGuide = {
+  title: "EPP · 원목 · 아크 바렐, 뭐가 다른가요?",
+  summary:
+    "같은 ‘스파인코렉터’라도 재질과 형태가 다르면 무게·탄성·쓰는 자세가 달라집니다. 브랜드보다 재질과 규격을 먼저 보세요.",
+  forms: [
+    {
+      name: "EPP 보드 (발포 폴리프로필렌)",
+      tag: "가장 흔한 홈케어 기본형",
+      points: [
+        "발포 폴리프로필렌을 성형한 것이라 1~1.6kg대로 가볍고, 눌렸다가 돌아오는 탄성이 있습니다.",
+        "충격을 흡수하고 바닥을 긁지 않아 집에서 쓰기 좋고, 물세척이 됩니다. 대신 오래 눌러 두면 자국이 남을 수 있습니다.",
+        "브랜드가 가장 많은 구간이라 같은 EPP라도 가격이 3만 원대 초반까지 벌어집니다. 재질만 적고 무게·규격을 빼는 제품이 많으니 함께 보세요.",
+      ],
+      fit: "처음 사서 자세·높이를 익히고, 보관·이동이 잦은 집.",
+    },
+    {
+      name: "원목 · 우드 프레임",
+      tag: "단단하고 무거움",
+      points: [
+        "나무를 깎아 만든 것이라 누르면 거의 휘지 않고 지압이 강합니다. 5kg 안팎으로 무거워 보관 자리를 잡습니다.",
+        "같은 하중에서도 EPP보다 단단해 적응 전에는 통증이 크게 느껴질 수 있습니다. 두꺼운 매트를 깔고 시작하세요.",
+        "값이 15만 원 안팎으로 뛰어, 처음 사는 사람에게는 권하지 않습니다.",
+      ],
+      fit: "EPP로 적응한 뒤 더 강한 자극을 원하고, 고정해서 쓰는 분.",
+    },
+    {
+      name: "아크 바렐 (아치 롤)",
+      tag: "굴곡이 강한 롤형",
+      points: [
+        "길이 90cm 안팎의 반원통형이라 몸을 가로로 걸쳐 등을 펴는 데 쓰입니다. 같은 곡률이 계속 눌려 부담이 더 강합니다.",
+        "보통 스파인코렉터보다 짧고 지름이 커서 목·등 상부에 쓰기 어렵습니다.",
+        "일반 보드와 같은 저울에 올리기 어려워 이 페이지에서는 ‘아크 바렐’ 태그로 따로 표시했습니다.",
+      ],
+      fit: "가슴·등 상부를 펴는 동작이 목적인 분.",
+    },
+  ],
+  pick:
+    "처음이면 EPP 보드 3만 원대(런웨이브 31,910원 · 엠디버디 34,900~35,000원)로 시작하는 게 안전합니다. 재질·규격·무게를 함께 적은 제품이 적응에도, 중고로 넘길 때도 유리합니다. 원목·프리미엄은 EPP로 2~3개월 적응한 뒤에 보세요.",
+  note:
+    "스파인코렉터는 척추를 ‘교정’하는 의료기기가 아니라 등을 펴는 스트레칭 도구입니다. 통증·디스크 진단을 받았다면 쓰기 전에 의료진과 상의하세요. 처음에는 3~5분부터 시작해 몸이 받아들이는 만큼만 하고, 거북목·허리 통증이 심할 때 억지로 눕지 마세요. 규격(가로×세로×높이)은 다나와 상품 스펙에 적힌 값을 그대로 옮겼고, 다나와에 스펙이 없는 제품은 ‘미표기’로 두었습니다.",
+};
+
+/**
+ * 스파인코렉터 스펙 점수 — 재질·내하중·규격·무게·원산지·구성 표기를 점수로 바꾼다.
+ * 최대 10점(재질 3 · 내하중 2 · 원산지 2 · 규격 1 · 무게 1 · 구성 1).
+ * 이 점수는 제품 표기·정보 공개 충실도 기준이며, 내구성·안전성을 보증하지 않는다.
+ */
+export function spineScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.spine;
+  if (!spec) {
+    return {
+      score: 0,
+      grade: "D",
+      missing: ["재질", "내하중", "규격", "무게", "원산지", "구성"],
+    };
+  }
+  let score = 0;
+  score += Math.min(Math.max(spec.materialTier, 0), 3);
+  if (spec.loadKg) score += 2;
+  if (spec.sizeText) score += 1;
+  if (spec.weightKg) score += 1;
+  if (spec.origin) score += spec.origin.includes("대한민국") ? 2 : 1;
+  if (spec.extras.length > 0) score += 1;
+
+  const missing: string[] = [];
+  if (!spec.material) missing.push("재질");
+  if (!spec.loadKg) missing.push("내하중");
+  if (!spec.sizeText) missing.push("규격");
+  if (!spec.weightKg) missing.push("무게");
+  if (!spec.origin) missing.push("원산지");
+  if (spec.extras.length === 0) missing.push("구성");
+
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8 ? "A" : score >= 6 ? "B" : score >= 4 ? "C" : "D";
+  return { score, grade, missing };
+}
 
 export const categories: Category[] = [
   {
@@ -1325,6 +1444,76 @@ export const categories: Category[] = [
       value: "83% 원액 중 4L 이하에서 100ml당이 낮은 순",
     },
     formGuide: ETHANOL_GUIDE,
+  },
+  {
+    id: "spine-corrector",
+    index: "16",
+    kicker: "홈 필라테스 · 등 스트레칭",
+    title: "필라테스 스파인코렉터 (척추 이완·등 스트레칭 보드)",
+    shortTitle: "스파인코렉터",
+    unit: "count",
+    selling: { basis: 1, measure: "개", divisor: "size", label: "1개당" },
+    activeBasis: { basis: 1, measure: "점", label: "1점당", short: "스펙" },
+    activeLabel: "스펙 점수 1점당 결제금액",
+    content: {
+      label: "내하중",
+      short: "하중",
+      note: "제품이 견딘다고 표기한 최대 하중(kg)입니다. 성인 60~80kg이면 100kg 표기 제품이면 충분하고, 150kg·200kg 표기는 업소·체격이 큰 사람용입니다. 하중을 적지 않은 제품이 많아, 표기한 제품만 이 칸에 숫자가 나옵니다.",
+    },
+    intro:
+      "스파인코렉터는 성분표가 없습니다. 같은 ‘스파인코렉터’라도 재질이 EPP(발포 폴리프로필렌)인지 원목인지, 아크 바렐형인지에 따라 무게·탄성·쓰는 자세가 달라지고, 같은 EPP라도 3만 원부터 4만 원까지 벌어집니다. 그래서 ① 배송비 포함 1개 값 ② 재질·규격·무게·내하중·원산지·구성을 표기한 정도를 점수로 바꾼 스펙 점수(최대 10점) ③ 스펙 점수 1점당 결제금액을 나란히 뒀습니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 내구성·안전성을 보증하지 않습니다. 다나와에 규격·재질이 적혀 있지 않은 제품은 ‘미표기’로 두고 점수를 낮게 계산했으며, 표기가 부족해 순위에 올리기 어려운 제품은 하단 ‘확인 필요’로 내렸습니다. 가격은 2026년 12월 17일 다나와 가격비교에서 쇼핑몰별 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘스파인코렉터’라는 이름값은 없습니다 — 재질과 규격을 먼저 보세요",
+      body: "같은 EPP 보드가 31,910원과 175,120원까지 벌어지고, 원목·아크 바렐은 쓰임이 다릅니다. 재질(EPP·원목)·규격(가로×세로×높이)·무게를 적은 제품이 적응에도, 중고로 넘길 때도 유리합니다. 하중 150kg 표기는 성인 1명 기준으로는 여유가 큰 값이라, 하중이 높다고 더 좋은 제품은 아닙니다. 척추를 ‘교정’하는 의료기기가 아니라 등을 펴는 스트레칭 도구이므로, 통증·디스크 진단을 받았다면 쓰기 전에 의료진과 상의하세요.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "epp", label: "EPP 보드만" },
+      { id: "arc", label: "아크 바렐만" },
+      { id: "long", label: "길이 90cm 이상" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "재질·형태를 가리지 않고 배송비 포함 1개 값이 낮은 순으로 정렬했습니다. 재질·규격 표기가 부족한 제품은 맨 아래 ‘확인 필요’로 뺐습니다.",
+      epp: "EPP(발포 폴리프로필렌)로 재질을 표기한 제품만 남겼습니다. 같은 EPP라도 무게·규격 표기 여부에 따라 스펙 점수가 갈립니다.",
+      arc: "아크 바렐(아치 롤)형만 모았습니다. 길이가 90cm 안팎으로 짧고 곡률이 강해, 일반 보드와 같은 자세로 쓰지 않습니다.",
+      long: "길이가 90cm 이상인 제품만 남겼습니다. 등 전체를 걸치려면 90cm 이상이 편합니다.",
+    },
+    valueNote:
+      "스펙 점수 1점을 얻는 데 드는 결제금액입니다. 재질·내하중·규격·무게·원산지·구성을 표기한 제품일수록 점수가 높아, 표기를 많이 한 제품이 유리해집니다. 이 점수는 표기·정보 공개 충실도 기준이며 내구성·안전성을 보증하지 않습니다. 표기가 거의 없는 제품은 점수가 0에 가까워 이 순위에서 밀립니다.",
+    contentSortNote:
+      "재질(EPP 3점 · 원목·바이오폼 2점 · PVC·폼 1점) → 내하중 표기(2점) → 원산지(국내 2점·해외 1점) → 규격 표기(1점) → 무게 표기(1점) → 구성·구조 표기(1점)를 더해 최대 10점으로 매기고, 높은 점수 순입니다. 점수가 같으면 내하중이 큰 순, 그것도 같으면 1개 값이 낮은 순입니다. 가격은 맨 마지막에만 봅니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 1개 값이 낮은 순",
+      content: "재질·내하중·규격·무게·원산지·구성 표기를 점수화한 스펙 점수 순 (최대 10점)",
+      value: "스펙 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    safetyLegend: [
+      {
+        label: "비교 가능",
+        desc: "재질과 규격을 판매 페이지·다나와 스펙에서 확인해 순위에 올렸습니다.",
+        tone: "ok",
+      },
+      {
+        label: "정보 부족",
+        desc: "순위에는 올리되 재질·무게 표기가 없는 제품은 스펙 점수가 낮게 계산됩니다.",
+        tone: "warn",
+      },
+      {
+        label: "순위 제외",
+        desc: "규격·재질이 전혀 없거나 가격이 판매처마다 2배 이상 벌어져 하단 ‘확인 필요’로 뺐습니다.",
+        tone: "out",
+      },
+    ],
+    cautionTitle: "확인 필요 · 순위에서 뺀 제품",
+    cautionNote:
+      "규격·재질 표기가 없거나, 판매처 사이 가격이 2배 넘게 벌어져 같은 제품인지 확인이 안 되는 제품입니다. 가격이 싸 보여도 사기 전에 판매자에게 재질·규격·무게를 먼저 물어보세요. 아래 참고 상품은 주황색 구매 버튼으로 판매처에 바로 갈 수 있습니다.",
+    cautionRowHint: "표기·가격 확인이 필요해 순위에서 뺐습니다 ↓",
+    cautionRankLabel: "제외",
+    formGuide: SPINE_GUIDE,
   },
 ];
 
@@ -4155,6 +4344,650 @@ export const products: Product[] = [
     tone: "caution",
     buyUrl: "https://price.enuri.com/catalog/104504239",
   },
+
+  /* ── 스파인코렉터 (필라테스 보드)
+     대표 가격은 배송비를 더한 실결제액. 재질·규격·무게·내하중·원산지는 확인한 값만 적고,
+     스펙 점수(spineScore)를 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+     2026-12-17 다나와 가격비교(쇼핑몰별 배송비 포함)에서 확인한 값만 적었다. */
+  {
+    id: "lanewave-spine",
+    category: "spine-corrector",
+    name: "런웨이브 스파인 코렉터",
+    maker: "런웨이브",
+    claims: ["EPP 재질", "98×37×27cm", "무게·내하중 미표기", "옥션 무료배송"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 14715500, 가격갱신일 2026.12.17) — 옥션 31,910원 무료배송(정가 39,900원 20% 할인) · G마켓 33,920원 무료배송 · 11번가 46,200원 · 롯데홈쇼핑 46,350원 · SSG.COM 46,940원 · 다나와 스펙: 재질 EPP, 크기 98x37x27cm, 무게·내하중·원산지 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 옥션)", price: 31910, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "옥션",
+        price: 31910,
+        shipping: "무료배송",
+        note: "정가 39,900원에서 20% 할인 · 1개 값",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D326235644"),
+      },
+      {
+        shop: "G마켓",
+        price: 33920,
+        shipping: "무료배송",
+        note: "쿠폰 적용가 · 1개 값",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=2922578621"),
+      },
+      {
+        shop: "11번가",
+        price: 46200,
+        shipping: "무료배송",
+        note: "같은 상품이 46,200원",
+        url: "https://www.11st.co.kr/products/3494469268",
+      },
+      {
+        shop: "롯데홈쇼핑",
+        price: 46350,
+        shipping: "무료배송",
+        note: "최대 10개월 무이자",
+        url: "https://prod.danawa.com/info/?pcode=14715500",
+      },
+    ],
+    bundleNote:
+      "배송비가 모두 무료라 판매처만 바꿔도 1개 값이 31,910~46,940원까지 1만 5천 원 넘게 차이납니다. 옥션·G마켓에서 사면 11번가·롯데홈쇼핑보다 1만 2천 원 이상 싸게 사는 셈입니다. 묶음 구성은 없습니다.",
+    note:
+      "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다. 재질이 EPP로 적혀 있고 규격(98×37×27cm)도 확인됩니다. 다만 무게·내하중·원산지가 상품 페이지에 없어 스펙 점수는 4점입니다. 옥션 가격은 정가 39,900원에서 20% 할인된 값이고, 쿠폰·카드 조건에 따라 결제 금액이 달라질 수 있습니다.",
+    tags: ["epp", "long"],
+    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D326235644"),
+    spine: {
+      material: "EPP(발포 폴리프로필렌)",
+      materialTier: 3,
+      loadKg: null,
+      weightKg: null,
+      sizeText: "98 × 37 × 27cm",
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 크기 98x37x27cm. 무게·내하중·원산지·분리형 여부는 표기 없음",
+    },
+  },
+  {
+    id: "mdbuddy-md1489",
+    category: "spine-corrector",
+    name: "엠디버디 스파인코렉터 MD-1489",
+    maker: "엠디버디",
+    claims: ["EPP 재질", "96×38×26cm", "무게 1.6kg", "11번가 무료배송"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 16697375, 가격갱신일 2026.11.09) — 오늘의집 29,900원 + 배송비 5,000원 = 34,900원 · 11번가 35,000원 무료배송 · 옥션 47,070원 · G마켓 47,070원 · 다나와 스펙: 재질 EPP, 크기 96x38x26cm, 무게 1.6kg",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 11번가)", price: 35000, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "오늘의집",
+        price: 34900,
+        shipping: "배송비 5,000원 포함",
+        note: "상품가 29,900원 + 배송비 5,000원",
+        url: "https://prod.danawa.com/info/?pcode=16697375",
+      },
+      {
+        shop: "11번가",
+        price: 35000,
+        shipping: "무료배송",
+        note: "무료배송이라 1개 값 그대로",
+        url: "https://www.11st.co.kr/products/4238729594",
+      },
+      {
+        shop: "옥션",
+        price: 47070,
+        shipping: "무료배송",
+        note: "정가 52,300원에서 10% 할인",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F708665191"),
+      },
+      {
+        shop: "G마켓",
+        price: 47070,
+        shipping: "무료배송",
+        note: "옥션과 같은 값",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4900625237"),
+      },
+    ],
+    bundleNote:
+      "오늘의집이 상품가 29,900원으로 가장 싸지만 배송비 5,000원이 붙어 34,900원이고, 무료배송인 11번가가 35,000원이라 100원 차이입니다. 옥션·G마켓은 47,070원으로 1만 2천 원 비쌉니다.",
+    note:
+      "재질(EPP)·규격·무게를 모두 적은 제품 중 가장 쌉니다. 스펙 점수 5점으로 이번 비교에서 가장 높아, 표기만 놓고 보면 가장 정보가 많은 제품입니다. 무게 1.6kg은 EPP 보드 가운데 무거운 편이라 고정해서 쓰기 좋고, 내하중·원산지는 표기가 없습니다.",
+    tags: ["epp", "long"],
+    buyUrl: "https://www.11st.co.kr/products/4238729594",
+    spine: {
+      material: "EPP(발포 폴리프로필렌)",
+      materialTier: 3,
+      loadKg: null,
+      weightKg: 1.6,
+      sizeText: "96 × 38 × 26cm",
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 크기 96x38x26cm · 무게 1.6kg. 내하중·원산지·분리형 여부는 표기 없음",
+    },
+  },
+  {
+    id: "spoholic-arc-barrel",
+    category: "spine-corrector",
+    name: "스포홀릭 아크바렐 스파인코렉터",
+    maker: "스포홀릭",
+    claims: ["아크 바렐(아치 롤)", "94×37×26cm", "최대하중 150kg", "재질 미표기"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 150,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 122635541, 가격갱신일 2026.09.17) — 옥션 35,910원 무료배송(정가 37,410원 3% 할인) · G마켓 35,920원 · 11번가 43,620원 · 롯데ON 50,700원 · 다나와 스펙: 크기 37x26x94cm, 최대하중 150kg, 재질·무게 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 옥션)", price: 35910, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "옥션",
+        price: 35910,
+        shipping: "무료배송",
+        note: "정가 37,410원에서 3% 할인",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F519962464"),
+      },
+      {
+        shop: "G마켓",
+        price: 35920,
+        shipping: "무료배송",
+        note: "옥션과 10원 차이",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4713482109"),
+      },
+      {
+        shop: "11번가",
+        price: 43620,
+        shipping: "무료배송",
+        note: "7,700원 비쌈",
+        url: "https://www.11st.co.kr/products/9621628671",
+      },
+      {
+        shop: "롯데ON",
+        price: 50700,
+        shipping: "무료배송",
+        note: "가장 비싼 판매처",
+        url: "https://prod.danawa.com/info/?pcode=122635541",
+      },
+    ],
+    bundleNote:
+      "옥션과 G마켓이 35,910원·35,920원으로 사실상 같고, 11번가(43,620원)·롯데ON(50,700원)은 8천~1만 5천 원 비쌉니다. 아크 바렐은 길이가 94cm라 90cm 이상 보드와 같은 자세로 눕기 어렵습니다.",
+    note:
+      "이번 비교에서 내하중(150kg)을 적은 유일한 제품입니다. 다만 아크 바렐형이라 길이가 94cm로 반원통 곡률이 강해, 등 전체를 걸치는 일반 보드와는 쓰는 자세가 다릅니다. 재질·무게 표기가 없어 스펙 점수는 3점입니다. 하중 150kg은 성인 1명 기준으로는 여유가 큰 값이라, 하중이 높다고 더 좋은 제품은 아닙니다.",
+    tags: ["arc", "long"],
+    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F519962464"),
+    spine: {
+      material: null,
+      materialTier: 0,
+      loadKg: 150,
+      weightKg: null,
+      sizeText: "94 × 37 × 26cm",
+      foldable: null,
+      origin: null,
+      extras: ["아크 바렐 구조"],
+      source: "다나와 상품 스펙(2026-12-17): 크기 37x26x94cm · 최대하중 150kg. 재질·무게·원산지 표기 없음",
+    },
+  },
+  {
+    id: "sportler-spt-rc2",
+    category: "spine-corrector",
+    name: "스포틀러 스파인 코렉터 SPT-RC2",
+    maker: "스포틀러",
+    claims: ["97×37.5×26.5cm", "무게 1.4kg", "재질 미표기", "11번가 배송비 5,000원"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 16132379, 가격갱신일 2026.08.29) — 11번가 33,220원 + 배송비 5,000원 = 38,220원 · SSG.COM·신세계몰·이마트몰 35,800원 + 배송비 5,000원 = 40,800원 · 다나와 스펙: 크기 97x37.5x26.5cm, 무게 1.4kg, 재질 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 11번가)", price: 38220, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "11번가",
+        price: 38220,
+        shipping: "배송비 5,000원 포함",
+        note: "상품가 33,220원 + 배송비 5,000원",
+        url: "https://www.11st.co.kr/products/9021068152",
+      },
+      {
+        shop: "SSG.COM",
+        price: 40800,
+        shipping: "배송비 5,000원 포함",
+        note: "상품가 35,800원 + 배송비 5,000원",
+        url: "https://prod.danawa.com/info/?pcode=16132379",
+      },
+      {
+        shop: "신세계몰",
+        price: 40800,
+        shipping: "배송비 5,000원 포함",
+        note: "상품가 35,800원 + 배송비 5,000원",
+        url: "https://prod.danawa.com/info/?pcode=16132379",
+      },
+      {
+        shop: "이마트몰",
+        price: 40800,
+        shipping: "배송비 5,000원 포함",
+        note: "상품가 35,800원 + 배송비 5,000원",
+        url: "https://prod.danawa.com/info/?pcode=16132379",
+      },
+    ],
+    bundleNote:
+      "네 판매처 모두 배송비가 5,000원이라 상품가 차이가 그대로 결제 금액 차이가 됩니다. 11번가(38,220원)가 SSG·신세계몰·이마트몰(40,800원)보다 2,580원 쌉니다.",
+    note:
+      "규격과 무게(1.4kg)가 적혀 있어 EPP 보드 가운데 가벼운 편에 속합니다. 다만 재질 표기가 없어 EPP인지 확인되지 않고, 내하중·원산지도 없습니다. 배송비 5,000원이 붙어 3만 원대 후반이 되므로, 배송비가 무료인 3만 원대 초반 제품과는 실제 결제액이 비슷해집니다.",
+    tags: ["long"],
+    buyUrl: "https://www.11st.co.kr/products/9021068152",
+    spine: {
+      material: null,
+      materialTier: 0,
+      loadKg: null,
+      weightKg: 1.4,
+      sizeText: "97 × 37.5 × 26.5cm",
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 크기 97x37.5x26.5cm · 무게 1.4kg. 재질·내하중·원산지 표기 없음",
+    },
+  },
+  {
+    id: "bodymap-spine",
+    category: "spine-corrector",
+    name: "바디맵 스파인코렉터 일체형 단품",
+    maker: "바디맵",
+    claims: ["일체형 단품", "규격·재질 미표기", "옥션 무료배송"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      priceNote: "규격·재질 미표기 — 스펙 점수 없음",
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 19562939, 가격갱신일 2026.12.13) — 옥션 40,770원 무료배송(일체형 단품) · 롯데ON 41,190원 · SK스토아 42,050원 · 11번가 45,950원 · 쿠팡 51,100원 · G마켓 52,280원 · 다나와 스펙: 재질·크기·무게 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 옥션)", price: 40770, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "옥션",
+        price: 40770,
+        shipping: "무료배송",
+        note: "일체형 단품 기준",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E634218246"),
+      },
+      {
+        shop: "롯데ON",
+        price: 41190,
+        shipping: "무료배송",
+        note: "옥션과 420원 차이",
+        url: "https://prod.danawa.com/info/?pcode=19562939",
+      },
+      {
+        shop: "11번가",
+        price: 45950,
+        shipping: "무료배송",
+        note: "5,180원 비쌈",
+        url: "https://www.11st.co.kr/products/8980397032",
+      },
+      {
+        shop: "쿠팡",
+        price: 51100,
+        shipping: "무료배송",
+        note: "스파인웨이브 97×37.5×27cm 기준",
+        url: "https://prod.danawa.com/info/?pcode=19562939",
+      },
+    ],
+    bundleNote:
+      "같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔립니다. 다나와 최저가 40,770원은 일체형 단품 기준이고, 스파인웨이브(97×37.5×27cm)는 쿠팡 51,100원입니다. 사기 전에 어느 구성인지 확인하세요.",
+    note:
+      "리뷰 수가 많은 대표 제품이지만, 다나와와 판매처 어디에도 재질·규격·무게가 적혀 있지 않아 스펙 점수를 매길 수 없습니다. 그래서 스펙 점수 기준 순위에서는 맨 아래에 놓입니다(최저가 순위에서는 4위). 사려면 판매자에게 재질(EPP 여부)과 규격을 먼저 문의하세요.",
+    tags: [],
+    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E634218246"),
+    spine: {
+      material: null,
+      materialTier: 0,
+      loadKg: null,
+      weightKg: null,
+      sizeText: null,
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 재질·크기·무게·최대하중·원산지 모두 표기 없음",
+    },
+  },
+  {
+    id: "wsleports-arif-arc",
+    category: "spine-corrector",
+    name: "우성레포츠 아리프 스파인 코렉터 아크 바렐",
+    maker: "우성레포츠(아리프)",
+    claims: ["아크 바렐", "79.5×36×30cm", "재질·무게·하중 미표기"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 20327309, 가격갱신일 2026.08.24) — SSG.COM 44,565원 무료배송 · 신세계몰·이마트몰 46,910원 무료배송 · 다나와 스펙: 크기 36x79.5x30cm, 재질·무게·최대하중 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · SSG.COM)", price: 44565, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "SSG.COM",
+        price: 44565,
+        shipping: "무료배송",
+        note: "세 판매처 중 가장 낮음",
+        url: "https://prod.danawa.com/info/?pcode=20327309",
+      },
+      {
+        shop: "신세계몰",
+        price: 46910,
+        shipping: "무료배송",
+        note: "2,345원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=20327309",
+      },
+      {
+        shop: "이마트몰",
+        price: 46910,
+        shipping: "무료배송",
+        note: "신세계몰과 같은 값",
+        url: "https://prod.danawa.com/info/?pcode=20327309",
+      },
+    ],
+    bundleNote:
+      "판매처가 SSG·신세계몰·이마트몰 세 곳뿐이고 모두 무료배송입니다. SSG.COM(44,565원)이 나머지 두 곳보다 2,345원 쌉니다. 길이 79.5cm라 90cm 이상 보드보다 짧습니다.",
+    note:
+      "아크 바렐형 가운데 등받이 지지대가 넓은 편(36×79.5×30cm)입니다. 규격만 적혀 있고 재질·무게·최대하중이 없어 스펙 점수는 2점으로 낮습니다. 판매처가 세 곳뿐이라 품절이 나면 값이 바로 오를 수 있습니다.",
+    tags: ["arc"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=20327309",
+    spine: {
+      material: null,
+      materialTier: 0,
+      loadKg: null,
+      weightKg: null,
+      sizeText: "79.5 × 36 × 30cm",
+      foldable: null,
+      origin: null,
+      extras: ["아크 바렐 구조"],
+      source: "다나와 상품 스펙(2026-12-17): 크기 36x79.5x30cm. 재질·무게·최대하중·원산지 표기 없음",
+    },
+  },
+  {
+    id: "motioncare-two-way-wood",
+    category: "spine-corrector",
+    name: "모션케어필라테스 투웨이 우드 스파인코렉터",
+    maker: "모션케어필라테스",
+    claims: ["원목(우드) 프레임", "73×50×28cm", "투웨이 높이 조절", "무게·하중 미표기"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 94936376, 가격갱신일 2026.08.29) — 쿠팡 159,600원 무료배송 · 오늘의집 173,800원 + 배송비 10,000원 = 183,800원 · 다나와 스펙: 크기 50x73x28cm, 재질·무게·최대하중 표기 없음(제품명에 우드)",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 쿠팡)", price: 159600, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "쿠팡",
+        price: 159600,
+        shipping: "무료배송",
+        note: "오늘의집보다 24,200원 쌈",
+        url: "https://prod.danawa.com/info/?pcode=94936376",
+      },
+      {
+        shop: "오늘의집",
+        price: 183800,
+        shipping: "배송비 10,000원 포함",
+        note: "상품가 173,800원 + 배송비 10,000원",
+        url: "https://prod.danawa.com/info/?pcode=94936376",
+      },
+    ],
+    bundleNote:
+      "판매처가 두 곳뿐이고 배송비가 갈립니다. 쿠팡이 무료배송 159,600원, 오늘의집은 배송비 10,000원이 붙어 183,800원입니다. 원목이라 EPP 보드보다 12만 원 이상 비쌉니다.",
+    note:
+      "제품명에 ‘우드’가 붙은 원목 프레임입니다. 다나와 스펙에는 재질·무게가 따로 적혀 있지 않아, 제품명 표기만으로 재질 점수를 2점 줬습니다. 투웨이(높이 조절) 구조라 각도를 바꿔 쓸 수 있고, 규격은 73×50×28cm로 일반 보드보다 짧고 높습니다. 처음 사는 사람에게는 권하지 않는 가격대입니다.",
+    tags: ["wood"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=94936376",
+    spine: {
+      material: "원목(우드)",
+      materialTier: 2,
+      loadKg: null,
+      weightKg: null,
+      sizeText: "73 × 50 × 28cm",
+      foldable: null,
+      origin: null,
+      extras: ["투웨이(높이 조절) 구조"],
+      source: "다나와 상품 스펙(2026-12-17): 크기 50x73x28cm. 재질은 제품명의 ‘우드’ 표기만 확인, 무게·최대하중·원산지 표기 없음",
+    },
+  },
+  {
+    id: "wadu-baro-spine-premium",
+    category: "spine-corrector",
+    name: "휘니스포츠 와두 바로스파인 프리미엄 스파인코렉터",
+    maker: "휘니스포츠(와두)",
+    claims: ["96×38×26cm", "무게 4kg", "재질 미표기", "GS SHOP 무료배송"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 103599725, 가격갱신일 2026.10.15) — GS SHOP 175,120원 무료배송 · G마켓·옥션·11번가 189,000원 무료배송 · 다나와 스펙: 크기 38x96x26cm, 무게 4kg, 재질·최대하중 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · GS SHOP)", price: 175120, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "GS SHOP",
+        price: 175120,
+        shipping: "무료배송",
+        note: "최대 16개월 무이자",
+        url: "https://prod.danawa.com/info/?pcode=103599725",
+      },
+      {
+        shop: "G마켓",
+        price: 189000,
+        shipping: "무료배송",
+        note: "최대 24개월 무이자",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4518378352"),
+      },
+      {
+        shop: "옥션",
+        price: 189000,
+        shipping: "무료배송",
+        note: "최대 24개월 무이자",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F368988963"),
+      },
+      {
+        shop: "11번가",
+        price: 189000,
+        shipping: "무료배송",
+        note: "최대 16개월 무이자",
+        url: "https://www.11st.co.kr/products/8608763559",
+      },
+    ],
+    bundleNote:
+      "GS SHOP이 175,120원으로 G마켓·옥션·11번가(189,000원)보다 13,880원 쌉니다. 모두 무료배송이고 묶음 구성은 없습니다. 후불·무이자 조건은 판매처마다 다릅니다.",
+    note:
+      "무게가 4kg으로 EPP 보드(1~1.6kg)의 세 배 가까이 됩니다. 원목에 가까운 무게지만 재질은 표기되지 않아 스펙 점수는 2점입니다. 브랜드 광고에 ‘국내생산’이 적혀 있지만 판매 페이지에서 제조국을 확인하지 못해 원산지 점수는 주지 않았습니다. EPP로 적응한 뒤 더 단단한 자극을 원할 때 보는 가격대입니다.",
+    tags: ["long"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=103599725",
+    spine: {
+      material: null,
+      materialTier: 0,
+      loadKg: null,
+      weightKg: 4,
+      sizeText: "96 × 38 × 26cm",
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 크기 38x96x26cm · 무게 4kg. 재질·최대하중·제조국 표기 없음",
+    },
+  },
+  {
+    id: "iwanner-epp-spine",
+    category: "spine-corrector",
+    name: "아이워너 EPP 스파인 코렉터",
+    maker: "아이워너",
+    claims: ["EPP 재질", "규격 표기 불일치", "판매처 가격차 2배 이상"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 20322719) — SK스토아 12,200원 무료배송(오티마트) · 11번가 26,440원 + 배송비 4,500원 = 30,940원 · 옥션 26,950원 + 3,000원 = 29,950원 · G마켓 27,600원 + 5,000원 = 32,600원 · 쿠팡 32,800원 + 3,000원 = 35,800원 · 다나와 스펙: 크기 55x30x36cm, 무게 1.4kg, 쿠팡 상품 표기는 795x360x300mm",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · SK스토아)", price: 12200, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "SK스토아",
+        price: 12200,
+        shipping: "무료배송",
+        note: "오티마트 판매분 · 다른 판매처와 2배 이상 차이",
+        url: "https://prod.danawa.com/info/?pcode=20322719",
+      },
+      {
+        shop: "옥션",
+        price: 29950,
+        shipping: "배송비 3,000원 포함",
+        note: "상품가 26,950원 + 배송비 3,000원",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D495982369"),
+      },
+      {
+        shop: "11번가",
+        price: 30940,
+        shipping: "배송비 4,500원 포함",
+        note: "상품가 26,440원 + 배송비 4,500원",
+        url: "https://www.11st.co.kr/products/6106195256",
+      },
+      {
+        shop: "쿠팡",
+        price: 35800,
+        shipping: "배송비 3,000원 포함",
+        note: "상품가 32,800원 + 배송비 3,000원",
+        url: "https://prod.danawa.com/info/?pcode=20322719",
+      },
+    ],
+    bundleNote:
+      "같은 이름으로 12,200원(SK스토아)과 29,950~35,800원(옥션·11번가·쿠팡)이 함께 잡힙니다. 12,200원은 오티마트 판매분인데 규격이 다르게 적혀 있어, 실제로 받는 제품이 같은지 확인하기 전에는 순위에 올리지 않았습니다.",
+    note:
+      "가장 싼 판매처가 12,200원으로 다른 판매처(3만 원 안팎)의 절반도 안 됩니다. 다만 다나와 규격은 55×30×36cm, 쿠팡 상품 표기는 795×360×300mm로 서로 달라 같은 구성인지 확인이 필요합니다. 재질이 EPP로 적혀 있어 스펙 점수는 3점이지만, 규격 불일치 때문에 순위에서 뺐습니다.",
+    tags: ["epp"],
+    caution:
+      "판매처 사이 가격이 2배 넘게 벌어지고 규격 표기가 서로 다릅니다. 12,200원짜리를 받아 보고 규격·구성이 다르면 반품 비용이 생길 수 있으니, 사기 전에 판매자에게 크기(가로×세로×높이)와 구성품을 확인하세요.",
+    cautionLabel: "가격·규격 확인",
+    tone: "caution",
+    buyUrl: "https://prod.danawa.com/info/?pcode=20322719",
+    spine: {
+      material: "EPP(발포 폴리프로필렌)",
+      materialTier: 3,
+      loadKg: null,
+      weightKg: 1.4,
+      sizeText: null,
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 무게 1.4kg. 규격은 다나와 55x30x36cm·쿠팡 795x360x300mm로 서로 달라 미표기 처리",
+    },
+  },
+  {
+    id: "allthehere-spine",
+    category: "spine-corrector",
+    name: "올더히어 스파인 코렉터",
+    maker: "올더히어",
+    claims: ["규격·재질·제조사 미표기", "쿠팡 무료배송"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "kg",
+      activeTotal: 1,
+      priceNote: "규격·재질 미표기 — 스펙 점수 없음",
+      source:
+        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 15328664, 가격갱신일 2026.12.17) — 쿠팡 34,900원 무료배송 · G마켓 48,600원 · 옥션 53,000원 · 11번가 54,870원 · SK스토아 61,240원 · 다나와 스펙: 제조사 ‘확인중’, 재질·크기·무게 표기 없음",
+    },
+    offers: [
+      { label: "1개 (배송비 포함 · 쿠팡)", price: 34900, size: 1, primary: true },
+    ],
+    shops: [
+      {
+        shop: "쿠팡",
+        price: 34900,
+        shipping: "무료배송",
+        note: "다른 판매처보다 1만 원 이상 쌈",
+        url: "https://prod.danawa.com/info/?pcode=15328664",
+      },
+      {
+        shop: "G마켓",
+        price: 48600,
+        shipping: "무료배송",
+        note: "13,700원 비쌈",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4740967129"),
+      },
+      {
+        shop: "옥션",
+        price: 53000,
+        shipping: "무료배송",
+        note: "최대 24개월 무이자",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F548568377"),
+      },
+      {
+        shop: "11번가",
+        price: 54870,
+        shipping: "무료배송",
+        note: "가장 비쌈",
+        url: "https://www.11st.co.kr/products/8327425436",
+      },
+    ],
+    bundleNote:
+      "쿠팡만 34,900원이고 나머지는 48,600~54,870원이라 판매처 선택이 1만 원 이상 차이를 만듭니다. 다만 재질·규격·제조사가 어디에도 적혀 있지 않아, 34,900원이 같은 제품인지 확인하기 어렵습니다.",
+    note:
+      "가격은 3만 원대로 낮지만 다나와 기준 제조사가 ‘확인중’이고 재질·규격·무게 표기가 없습니다. 무엇을 사는지 확인되지 않아 순위에서 뺐습니다. 브랜드 이름으로 검색하면 ‘국산 스파인코렉터’로 소개되는 판매처가 있으니, 판매자에게 재질(EPP 여부)과 규격을 먼저 물어보세요.",
+    tags: [],
+    caution:
+      "제조사·재질·규격이 표기되지 않은 제품입니다. 같은 이름으로 여러 판매처에 올라가 있어도 구성이 다를 수 있으니, 사기 전에 재질과 크기를 확인하세요.",
+    cautionLabel: "정보 부족",
+    tone: "caution",
+    buyUrl: "https://prod.danawa.com/info/?pcode=15328664",
+    spine: {
+      material: null,
+      materialTier: 0,
+      loadKg: null,
+      weightKg: null,
+      sizeText: null,
+      foldable: null,
+      origin: null,
+      extras: [],
+      source: "다나와 상품 스펙(2026-12-17): 제조사 ‘확인중’, 재질·크기·무게·최대하중·원산지 모두 표기 없음",
+    },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -4196,7 +5029,9 @@ export function sellingUnit(product: Product, category: Category): number {
  */
 export function activeUnitPrice(product: Product, category: Category): number {
   const offer = primaryOffer(product);
-  const total = product.active.activeTotal;
+  // 스파인코렉터는 성분이 없어 ‘스펙 점수 1점당 결제금액’을 유효성분 단가 자리에 쓴다
+  const total =
+    category.id === "spine-corrector" ? spineScore(product).score : product.active.activeTotal;
   // 원료 환산형처럼 나눗셈 자체가 의미 없는 제품(priceNote)은 숫자를 만들지 않는다
   if (!total || !offer.price || product.active.priceNote) return 0;
   return Math.round((offer.price / total) * category.activeBasis.basis);
@@ -4208,7 +5043,9 @@ export function offerUnit(offer: Offer, product: Product, category: Category): n
     return unitPrice(offer.price, offer.size, category.selling.basis);
   }
   const primary = primaryOffer(product);
-  const total = product.active.activeTotal * (offer.size / primary.size);
+  const score =
+    category.id === "spine-corrector" ? spineScore(product).score : product.active.activeTotal;
+  const total = score * (offer.size / primary.size);
   if (!total || product.active.priceNote) return 0;
   return Math.round((offer.price / total) * category.activeBasis.basis);
 }
@@ -4443,6 +5280,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "mts-roller") {
     return [-mtsSafety(product).score, -(product.mts?.needles ?? 0)];
   }
+  // 스파인코렉터는 재질·스펙을 표기한 정도(스펙 점수)를 먼저 보고, 같으면 내하중을 본다
+  if (category.id === "spine-corrector") {
+    return [-spineScore(product).score, -product.active.contentValue];
+  }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
   if (category.id === "toilet-paper") {
@@ -4507,6 +5348,9 @@ export function sellingPriceFormula(category: Category): string {
 export function activePriceFormula(category: Category, product: Product): string {
   const active = product.active;
   if (active.priceNote) return active.priceNote;
+  if (category.id === "spine-corrector") {
+    return `결제금액 ÷ 스펙 점수 ${formatAmount(spineScore(product).score)}점 × ${category.activeBasis.basis}점`;
+  }
   if (category.unit === "length") {
     return `판매가 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
   }
@@ -4631,6 +5475,11 @@ export function contentDisplay(
   if (category.id === "mts-roller" && product.mts) {
     const safety = mtsSafety(product);
     return { value: safety.grade, unit: `· ${safety.score}점`, label: "스펙·정보 공개 등급" };
+  }
+  // 스파인코렉터의 고스펙 칸은 재질·규격·무게 표기를 점수화한 스펙 점수를 보여 준다
+  if (category.id === "spine-corrector") {
+    const { score } = spineScore(product);
+    return { value: String(score), unit: "/ 10점", label: "스펙 점수" };
   }
   if (product.active.contentValue > 0) {
     return {

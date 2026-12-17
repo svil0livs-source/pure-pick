@@ -103,6 +103,16 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "crova-anhydrous-19": "2026-12-16",
   "dana-ethanol-4": "2026-12-16",
   "duwon-ethanol-1": "2026-12-16",
+  "lanewave-spine": "2026-12-17",
+  "mdbuddy-md1489": "2026-12-17",
+  "spoholic-arc-barrel": "2026-12-17",
+  "sportler-spt-rc2": "2026-12-17",
+  "bodymap-spine": "2026-12-17",
+  "wsleports-arif-arc": "2026-12-17",
+  "motioncare-two-way-wood": "2026-12-17",
+  "wadu-baro-spine-premium": "2026-12-17",
+  "iwanner-epp-spine": "2026-12-17",
+  "allthehere-spine": "2026-12-17",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

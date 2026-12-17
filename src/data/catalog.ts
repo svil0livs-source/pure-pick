@@ -149,6 +149,12 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "의약외품 83% · 용량·배송비 포함 100ml당 비교 · 70%·스프레이·무수 구분",
         status: "ready",
       },
+      {
+        name: "스파인코렉터",
+        categoryId: "spine-corrector",
+        detail: "필라테스 보드 · 재질(EPP·원목)·규격·무게·내하중 표기 · 배송비 포함 1개 값 비교",
+        status: "ready",
+      },
     ],
   },
   {

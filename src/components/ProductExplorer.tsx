@@ -57,7 +57,9 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
     const base =
       category.id === "mts-roller"
         ? "스펙·정보 공개 점수 1점당 결제금액이 낮은 순입니다."
-        : `${activePriceLabel(category)}가 낮은 순입니다.`;
+        : category.id === "spine-corrector"
+          ? "스펙 점수 1점당 결제금액이 낮은 순입니다."
+          : `${activePriceLabel(category)}가 낮은 순입니다.`;
     return category.valueNote ? `${base} ${category.valueNote}` : base;
   }
   return category.filterNotes[filter] ?? category.filterNotes.all;
@@ -607,7 +609,7 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
 
       {/*
         품목 선택 탭 01~15.
-        모바일: 옆으로 넘기지 않고 3열 칩으로 15개를 한 번에 펼쳐 둔다. 따로 고정하지 않아
+        모바일: 옆으로 넘기지 않고 3열 칩으로 16개를 한 번에 펼쳐 둔다. 따로 고정하지 않아
         스크롤을 내리면 순위표와 함께 위로 사라진다(고정 헤더 없음).
         sm 이상: 기존 데스크톱 탭 바 그대로.
       */}

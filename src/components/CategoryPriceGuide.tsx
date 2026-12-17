@@ -18,6 +18,7 @@ import { priceCheckedRange } from "@/data/priceDates";
 export default function CategoryPriceGuide({ category }: { category: Category }) {
   const range = priceCheckedRange(category.id);
   const isMts = category.id === "mts-roller";
+  const isSpine = category.id === "spine-corrector";
 
   return (
     <section
@@ -50,7 +51,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
             <dt className="font-serif text-[14px] text-forest">함량·성분 기준</dt>
             <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
-              {category.content.note}
+              {isSpine
+                ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
+                : category.content.note}
             </dd>
           </div>
           {rankModes.map((item) => (
@@ -84,6 +87,16 @@ export default function CategoryPriceGuide({ category }: { category: Category })
               <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
                 스펙·정보 공개 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
                 점수 산정 기준과 배점은 그대로 유지했습니다.
+              </dd>
+            </div>
+          )}
+          {isSpine && (
+            <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+              <dt className="font-serif text-[14px] text-clay">점수 안내</dt>
+              <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+                스펙 점수는 재질(EPP 3 · 원목·바이오폼 2 · PVC·폼 1점) · 내하중 표기 2점 · 원산지(국내 2 · 해외 1점) ·
+                규격 표기 1점 · 무게 표기 1점 · 구성·구조 표기 1점을 더한 값(최대 10점)입니다. 제품 표기·정보 공개
+                충실도 기준이며, 내구성·안전성이나 ‘척추 교정’ 효과를 보증하지 않습니다.
               </dd>
             </div>
           )}
