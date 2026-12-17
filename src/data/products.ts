@@ -422,6 +422,13 @@ export interface Category {
   cautionNote?: string;
   /** 참고 상품 행의 버튼 위 한 줄 — 비우면 ‘성분 상관없이 무조건 최저가만 원한다면’ */
   cautionRowHint?: string;
+  /**
+   * 그 순위 기준에 맞지 않아 번호를 매기지 않은 상품 묶음의 제목.
+   * 비우면 ‘진짜가성비 순위에서 뺀 상품’·‘고스펙 순위에서 뺀 상품’ 기본 문장을 쓴다.
+   */
+  excludedTitle?: string;
+  /** 그 묶음의 설명 — 왜 번호를 주지 않았는지 이 품목 말로 적는다 */
+  excludedNote?: string;
   /** 영양제 품목의 기대 효능·복용 팁·주의사항 — 품목 헤더 아래 접이식 안내 */
   benefits?: BenefitGuide;
   /** 한 품목이 여러 제형으로 나뉠 때 제형 차이를 설명하는 접이식 안내 */
@@ -801,7 +808,7 @@ const SPINE_GUIDE: FormGuide = {
     },
   ],
   pick:
-    "처음이면 EPP 보드 3만 원대(런웨이브 31,910원 · 엠디버디 34,900~35,000원)로 시작하는 게 안전합니다. 재질·규격·무게를 함께 적은 제품이 적응에도, 중고로 넘길 때도 유리합니다. 원목·프리미엄은 EPP로 2~3개월 적응한 뒤에 보세요.",
+    "처음이면 EPP 보드 3만 원대(런웨이브 31,910원 · 엠디버디 34,900원)로 시작하는 게 안전합니다. 재질·규격·무게를 함께 적은 제품이 적응에도, 중고로 넘길 때도 유리합니다. 원목·프리미엄은 EPP로 2~3개월 적응한 뒤에 보세요.",
   note:
     "스파인코렉터는 척추를 ‘교정’하는 의료기기가 아니라 등을 펴는 스트레칭 도구입니다. 통증·디스크 진단을 받았다면 쓰기 전에 의료진과 상의하세요. 처음에는 3~5분부터 시작해 몸이 받아들이는 만큼만 하고, 거북목·허리 통증이 심할 때 억지로 눕지 마세요. 규격(가로×세로×높이)은 다나와 상품 스펙에 적힌 값을 그대로 옮겼고, 다나와에 스펙이 없는 제품은 ‘미표기’로 두었습니다.",
 };
@@ -1391,6 +1398,12 @@ export const categories: Category[] = [
       content: "무첨가 조건을 갖춘 제품 중 겹수 → 평량 → 폭 순",
       value: "무향·무형광 확인 제품 중 10m당이 낮은 순",
     },
+    cautionTitle: "참고 · 값 비교에서 뺀 상품 (최저가·고스펙 순위 밖)",
+    cautionNote:
+      "재생펄프로 만든 노브랜드와 색상 염색 6롤 소량 레노바는 다른 화장지와 같은 저울에 올리기 어려워 순위에서 뺐습니다. 성분·용도를 접고 값만 보시려면 노브랜드(10m당 137원)가, 집들이·선물용이면 레노바가 답입니다.",
+    excludedTitle: "진짜가성비에서 뺀 3종 (최저가·고스펙 순위에는 그대로)",
+    excludedNote:
+      "무향·무색을 표기로 확인하지 못해 같은 저울에 올릴 수 없는 제품입니다. 번호는 매기지 않았지만 확인한 값은 그대로 적었으니, 향·색을 신경 쓰지 않으면 최저가 순위에서 고르세요.",
     formGuide: TISSUE_GUIDE,
   },
   {
@@ -1435,7 +1448,7 @@ export const categories: Category[] = [
     expandLabel: "전체",
     cautionTitle: "참고 · 순위에서 뺀 제품",
     cautionNote:
-      "99% 무수는 소독용이 아니고 70%·스프레이는 농도·형태가 달라 100ml당 순위에 넣지 않았습니다. 아래 참고 상품은 주황색 구매 버튼으로 판매처에 바로 갈 수 있습니다.",
+      "99% 무수는 소독용이 아니라(95%를 넘으면 살균력이 오히려 떨어짐) 100ml당 순위에 넣지 않고 아래 참고로만 두었습니다. 70%·스프레이형·18L 말통은 최저가 순위에는 그대로 있고, 진짜가성비 순위에서만 뺐습니다.",
     cautionRowHint: "순위에 넣지 않은 참고 상품입니다 ↓",
     rankLabels: { content: "고스펙" },
     rankNotes: {
@@ -1443,6 +1456,9 @@ export const categories: Category[] = [
       content: "83% 의약외품 + 피부·의료용구용 표기 순",
       value: "83% 원액 중 4L 이하에서 100ml당이 낮은 순",
     },
+    excludedTitle: "진짜가성비에서 뺀 4종 (최저가 순위에는 그대로)",
+    excludedNote:
+      "18L 말통은 100ml당이 가장 싸지만 개봉 후 6개월 안에 다 쓰기 어려운 업소용이고, 70%는 농도가, 스프레이는 분무기값이 붙어 83% 원액 4L 이하와 같은 저울에 올리지 않았습니다. 값만 보시려면 최저가 순위에서 고르세요.",
     formGuide: ETHANOL_GUIDE,
   },
   {
@@ -1461,7 +1477,7 @@ export const categories: Category[] = [
       note: "제품이 견딘다고 표기한 최대 하중(kg)입니다. 성인 60~80kg이면 100kg 표기 제품이면 충분하고, 150kg·200kg 표기는 업소·체격이 큰 사람용입니다. 하중을 적지 않은 제품이 많아, 표기한 제품만 이 칸에 숫자가 나옵니다.",
     },
     intro:
-      "스파인코렉터는 성분표가 없습니다. 같은 ‘스파인코렉터’라도 재질이 EPP(발포 폴리프로필렌)인지 원목인지, 아크 바렐형인지에 따라 무게·탄성·쓰는 자세가 달라지고, 같은 EPP라도 3만 원부터 4만 원까지 벌어집니다. 그래서 ① 배송비 포함 1개 값 ② 재질·규격·무게·내하중·원산지·구성을 표기한 정도를 점수로 바꾼 스펙 점수(최대 10점) ③ 스펙 점수 1점당 결제금액을 나란히 뒀습니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 내구성·안전성을 보증하지 않습니다. 다나와에 규격·재질이 적혀 있지 않은 제품은 ‘미표기’로 두고 점수를 낮게 계산했으며, 표기가 부족해 순위에 올리기 어려운 제품은 하단 ‘확인 필요’로 내렸습니다. 가격은 2026년 12월 17일 다나와 가격비교에서 쇼핑몰별 배송비 포함 금액으로 확인했습니다.",
+      "스파인코렉터는 성분표가 없습니다. 같은 ‘스파인코렉터’라도 재질이 EPP(발포 폴리프로필렌)인지 원목인지, 아크 바렐형인지에 따라 무게·탄성·쓰는 자세가 달라지고, 같은 EPP라도 3만 원부터 4만 원까지 벌어집니다. 그래서 ① 배송비 포함 1개 값 ② 재질·규격·무게·내하중·원산지·구성을 표기한 정도를 점수로 바꾼 스펙 점수(최대 10점) ③ 스펙 점수 1점당 결제금액을 나란히 뒀습니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 내구성·안전성을 보증하지 않습니다. 다나와에 규격·재질이 적혀 있지 않은 제품은 ‘미표기’로 두고 점수를 낮게 계산했으며, 스펙 점수가 0점인 제품은 고스펙·진짜가성비 순위에서 빼고 최저가 순위에만 두었습니다. 규격 표기가 판매처마다 어긋나는 제품은 하단 ‘확인 필요’로 내렸습니다. 가격은 2026년 12월 17일 다나와 가격비교에서 쇼핑몰별 배송비 포함 금액으로 확인했습니다.",
     banner: {
       title: "‘스파인코렉터’라는 이름값은 없습니다 — 재질과 규격을 먼저 보세요",
       body: "같은 EPP 보드가 31,910원과 175,120원까지 벌어지고, 원목·아크 바렐은 쓰임이 다릅니다. 재질(EPP·원목)·규격(가로×세로×높이)·무게를 적은 제품이 적응에도, 중고로 넘길 때도 유리합니다. 하중 150kg 표기는 성인 1명 기준으로는 여유가 큰 값이라, 하중이 높다고 더 좋은 제품은 아닙니다. 척추를 ‘교정’하는 의료기기가 아니라 등을 펴는 스트레칭 도구이므로, 통증·디스크 진단을 받았다면 쓰기 전에 의료진과 상의하세요.",
@@ -1499,20 +1515,23 @@ export const categories: Category[] = [
       },
       {
         label: "정보 부족",
-        desc: "순위에는 올리되 재질·무게 표기가 없는 제품은 스펙 점수가 낮게 계산됩니다.",
+        desc: "재질·무게·규격 중 일부만 적혀 있어 스펙 점수가 낮게 계산됩니다. 순위에는 올립니다.",
         tone: "warn",
       },
       {
         label: "순위 제외",
-        desc: "규격·재질이 전혀 없거나 가격이 판매처마다 2배 이상 벌어져 하단 ‘확인 필요’로 뺐습니다.",
+        desc: "재질·규격이 아예 없어 스펙 점수가 0점이면 고스펙·진짜가성비에서 빼고, 규격 표기가 판매처마다 어긋나면 ‘확인 필요’로 뺄니다.",
         tone: "out",
       },
     ],
     cautionTitle: "확인 필요 · 순위에서 뺀 제품",
     cautionNote:
-      "규격·재질 표기가 없거나, 판매처 사이 가격이 2배 넘게 벌어져 같은 제품인지 확인이 안 되는 제품입니다. 가격이 싸 보여도 사기 전에 판매자에게 재질·규격·무게를 먼저 물어보세요. 아래 참고 상품은 주황색 구매 버튼으로 판매처에 바로 갈 수 있습니다.",
+      "규격 표기가 판매처마다 어긋나 같은 제품인지 확인이 안 되는 제품입니다. 가격이 싸 보여도 사기 전에 판매자에게 재질·규격·무게를 먼저 물어보세요. 아래 참고 상품은 주황색 구매 버튼으로 판매처에 바로 갈 수 있습니다.",
     cautionRowHint: "표기·가격 확인이 필요해 순위에서 뺐습니다 ↓",
     cautionRankLabel: "제외",
+    excludedTitle: "스펙 점수로 줄 세울 수 없어 뺀 2종 (최저가 순위에는 그대로)",
+    excludedNote:
+      "재질·규격·무게가 어디에도 적혀 있지 않아 스펙 점수를 매길 수 없는 제품입니다. 고스펙·진짜가성비 번호는 주지 않았지만 확인한 값은 그대로 적었으니, 값만 보고 고르실 때는 최저가 순위에서 보세요. 사기 전에 판매자에게 재질(EPP 여부)·규격을 물어보는 편이 안전합니다.",
     formGuide: SPINE_GUIDE,
   },
 ];
@@ -3827,6 +3846,7 @@ export const products: Product[] = [
       "색상 염색 제품이라 무색 조건에 맞지 않고, 6롤 소량이라 10m당 1,646원입니다. 값 비교용이 아니라 선물·인테리어용으로만 참고하세요.",
     cautionLabel: "용도 구분",
     tags: [],
+    tone: "caution",
     specTier: 0,
     ply: 3,
     buyUrl: "https://www.kurly.com/goods/1000180284",
@@ -4429,14 +4449,14 @@ export const products: Product[] = [
         "2026-12-17 확인 · 다나와 상품 가격비교(pcode 16697375, 가격갱신일 2026.11.09) — 오늘의집 29,900원 + 배송비 5,000원 = 34,900원 · 11번가 35,000원 무료배송 · 옥션 47,070원 · G마켓 47,070원 · 다나와 스펙: 재질 EPP, 크기 96x38x26cm, 무게 1.6kg",
     },
     offers: [
-      { label: "1개 (배송비 포함 · 11번가)", price: 35000, size: 1, primary: true },
+      { label: "1개 (배송비 포함 · 오늘의집)", price: 34900, size: 1, primary: true },
     ],
     shops: [
       {
         shop: "오늘의집",
         price: 34900,
         shipping: "배송비 5,000원 포함",
-        note: "상품가 29,900원 + 배송비 5,000원",
+        note: "상품가 29,900원 + 배송비 5,000원 · 최저가",
         url: "https://prod.danawa.com/info/?pcode=16697375",
       },
       {
@@ -4462,11 +4482,11 @@ export const products: Product[] = [
       },
     ],
     bundleNote:
-      "오늘의집이 상품가 29,900원으로 가장 싸지만 배송비 5,000원이 붙어 34,900원이고, 무료배송인 11번가가 35,000원이라 100원 차이입니다. 옥션·G마켓은 47,070원으로 1만 2천 원 비쌉니다.",
+      "오늘의집이 상품가 29,900원으로 가장 싸서 배송비 5,000원을 더해도 34,900원으로 가장 낮고, 무료배송인 11번가가 35,000원으로 100원 차이입니다. 옥션·G마켓은 47,070원으로 1만 2천 원 비쌉니다.",
     note:
-      "재질(EPP)·규격·무게를 모두 적은 제품 중 가장 쌉니다. 스펙 점수 5점으로 이번 비교에서 가장 높아, 표기만 놓고 보면 가장 정보가 많은 제품입니다. 무게 1.6kg은 EPP 보드 가운데 무거운 편이라 고정해서 쓰기 좋고, 내하중·원산지는 표기가 없습니다.",
+      "재질(EPP)·규격·무게를 모두 적은 제품 중 가장 쌉니다. 스펙 점수 5점으로 이번 비교에서 가장 높아, 표기만 놓고 보면 가장 정보가 많은 제품입니다. 배송비를 더하면 오늘의집 34,900원이 가장 낮고 11번가가 35,000원입니다. 무게 1.6kg은 EPP 보드 가운데 무거운 편이라 고정해서 쓰기 좋고, 내하중·원산지는 표기가 없습니다.",
     tags: ["epp", "long"],
-    buyUrl: "https://www.11st.co.kr/products/4238729594",
+    buyUrl: "https://prod.danawa.com/info/?pcode=16697375",
     spine: {
       material: "EPP(발포 폴리프로필렌)",
       materialTier: 3,
@@ -4660,8 +4680,11 @@ export const products: Product[] = [
     bundleNote:
       "같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔립니다. 다나와 최저가 40,770원은 일체형 단품 기준이고, 스파인웨이브(97×37.5×27cm)는 쿠팡 51,100원입니다. 사기 전에 어느 구성인지 확인하세요.",
     note:
-      "리뷰 수가 많은 대표 제품이지만, 다나와와 판매처 어디에도 재질·규격·무게가 적혀 있지 않아 스펙 점수를 매길 수 없습니다. 그래서 스펙 점수 기준 순위에서는 맨 아래에 놓입니다(최저가 순위에서는 4위). 사려면 판매자에게 재질(EPP 여부)과 규격을 먼저 문의하세요.",
+      "리뷰 수가 많은 대표 제품이지만, 다나와와 판매처 어디에도 재질·규격·무게가 적혀 있지 않아 스펙 점수를 매길 수 없습니다. 그래서 스펙 점수로 줄을 세우는 고스펙·진짜가성비 순위에서는 번호를 받지 못하고(스펙 순위 아래 ‘제외’ 목록), 1개 값만 보는 최저가 순위에서는 4위입니다. 사려면 판매자에게 재질(EPP 여부)과 규격을 먼저 문의하세요.",
     tags: [],
+    caution:
+      "재질·규격·무게가 어디에도 적혀 있지 않아 스펙 점수가 0점입니다. 같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔리니, 산다면 구성과 크기를 판매자에게 확인하세요.",
+    cautionLabel: "정보 부족",
     buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E634218246"),
     spine: {
       material: null,
@@ -4969,12 +4992,11 @@ export const products: Product[] = [
     bundleNote:
       "쿠팡만 34,900원이고 나머지는 48,600~54,870원이라 판매처 선택이 1만 원 이상 차이를 만듭니다. 다만 재질·규격·제조사가 어디에도 적혀 있지 않아, 34,900원이 같은 제품인지 확인하기 어렵습니다.",
     note:
-      "가격은 3만 원대로 낮지만 다나와 기준 제조사가 ‘확인중’이고 재질·규격·무게 표기가 없습니다. 무엇을 사는지 확인되지 않아 순위에서 뺐습니다. 브랜드 이름으로 검색하면 ‘국산 스파인코렉터’로 소개되는 판매처가 있으니, 판매자에게 재질(EPP 여부)과 규격을 먼저 물어보세요.",
+      "가격은 3만 원대로 낮지만 다나와 기준 제조사가 ‘확인중’이고 재질·규격·무게 표기가 없습니다. 스펙 점수가 0점이라 스펙으로 줄을 세우는 고스펙·진짜가성비 순위에서는 번호를 받지 못하고(스펙 순위 아래 ‘제외’ 목록), 1개 값만 보는 최저가 순위에서는 2위입니다. 브랜드 이름으로 검색하면 ‘국산 스파인코렉터’로 소개되는 판매처가 있으니, 사기 전에 판매자에게 재질(EPP 여부)과 규격을 먼저 물어보세요.",
     tags: [],
     caution:
       "제조사·재질·규격이 표기되지 않은 제품입니다. 같은 이름으로 여러 판매처에 올라가 있어도 구성이 다를 수 있으니, 사기 전에 재질과 크기를 확인하세요.",
     cautionLabel: "정보 부족",
-    tone: "caution",
     buyUrl: "https://prod.danawa.com/info/?pcode=15328664",
     spine: {
       material: null,
@@ -5232,6 +5254,42 @@ export function mtsInScope(product: Product, lengthTab: string): boolean {
   return product.mts.lengths.includes(Number(lengthTab));
 }
 
+/**
+ * 순위에서 빼는 이유 — 고른 기준(진짜가성비·고스펙)에 맞지 않아 번호를 매기지 않는 상품.
+ * null이면 그 순위에 올린다. 화면은 이 문장을 행에 그대로 보여 준다.
+ *
+ * - 화장지 진짜가성비: 무향·무색을 표기로 확인한 제품만 (valueNote와 같은 기준)
+ * - 소독용 에탄올 진짜가성비: 83% 원액 중 4L 이하만 (70%·스프레이·18L 말통은 제외)
+ * - 스파인코렉터 고스펙·진짜가성비: 재질·규격 표기가 없어 스펙 점수가 0점인 제품은 제외
+ */
+export function rankExclusionReason(
+  product: Product,
+  category: Category,
+  mode: RankModeId,
+): string | null {
+  if (category.id === "toilet-paper" && mode === "value") {
+    // 6롤 소량·색상 염색 라인은 10m당 값으로 다른 화장지와 견주는 대상이 아니다
+    if (product.active.activeTotal > 0 && product.active.activeTotal < 400) {
+      return "6롤 소량·색상 염색 — 값 비교 대상 아님";
+    }
+    if (!product.ingredients.fragranceFree) return "무향·무색 표기 미확인";
+    return null;
+  }
+  if (category.id === "ethanol" && mode === "value") {
+    if (product.active.contentValue !== 83) {
+      return `${formatAmount(product.active.contentValue)}% — 83% 원액과 농도가 다름`;
+    }
+    if (product.tags.includes("spray")) return "스프레이형 — 분무기값이 붙어 있음";
+    if (!product.tags.includes("home")) return "18L 말통 — 6개월 안에 다 쓰기 어려운 업소용";
+    return null;
+  }
+  if (category.id === "spine-corrector" && mode !== "price") {
+    if (spineScore(product).score === 0) return "재질·규격 표기 없음 — 스펙 점수 0점";
+    return null;
+  }
+  return null;
+}
+
 /** 순위 기준별 비교값 — 작을수록 위 (가격을 보는 최저가·진짜가성비용) */
 export function rankScore(product: Product, mode: RankModeId, category: Category): number {
   if (mode === "value") {
@@ -5240,10 +5298,8 @@ export function rankScore(product: Product, mode: RankModeId, category: Category
       const value = mtsValueUnit(product, category);
       return value > 0 ? value : 1e9;
     }
-    // 화장지의 진짜가성비는 ‘무향·무형광을 표기로 확인한’ 제품만 견준다 (valueNote와 같은 기준)
-    if (category.id === "toilet-paper" && !product.ingredients.fragranceFree) return 1e9;
-    // 소독용 에탄올은 18L 말통을 빼고 가정에서 6개월 안에 다 쓰는 4L 이하만 견준다
-    if (category.id === "ethanol" && !product.tags.includes("home")) return 1e9;
+    // 기준에 맞지 않는 상품은 목록에서 빼고 별도 묶음으로 내린다(rankProducts)
+    if (rankExclusionReason(product, category, mode)) return 1e9;
     const value = activeUnitPrice(product, category);
     // 순수 성분량을 알 수 없는 제품은 순위에서 맨 뒤로 보낸다 (Infinity끼리 빼서 NaN이 되지 않게 유한값)
     return value > 0 ? value : 1e9;
@@ -5413,7 +5469,7 @@ export function sortScored(entries: ScoredProduct[], mode: RankModeId, category:
 }
 
 /**
- * 품목·필터별 목록. 순위 대상(일반 상품)과 참고 상품(주의 상품)을 나눠 돌려준다.
+ * 품목·필터별 목록. 순위 대상(일반 상품)·순위 제외(기준에 안 맞는 상품)·참고 상품(주의 상품)을 나눠 돌려준다.
  * 목록과 상단 요약 카드가 이 함수 하나를 같이 써서 1위 상품·숫자가 어긋나지 않는다.
  */
 export function rankProducts(category: Category, filter: string, mode: RankModeId) {
@@ -5428,6 +5484,7 @@ export function rankProducts(category: Category, filter: string, mode: RankModeI
         mode,
         category,
       ),
+      excluded: [] as ScoredProduct[],
       cautions: all
         .filter((product) => !mtsSafety(product).rankable)
         .map((product) => evaluate(product, category))
@@ -5440,12 +5497,18 @@ export function rankProducts(category: Category, filter: string, mode: RankModeI
     (product) => product.category === category.id && matchesFilter(product, filter),
   );
   const scored = visible.map((product) => evaluate(product, category));
+  // 참고(주의) 상품은 따로 모으고, 나머지 중에서도 지금 기준에 맞지 않는 상품은 번호 없이 내린다
+  const regular = scored.filter((entry) => entry.product.tone !== "caution");
+  const excluded = regular.filter(
+    (entry) => rankExclusionReason(entry.product, category, mode) !== null,
+  );
   return {
     ranked: sortScored(
-      scored.filter((entry) => entry.product.tone !== "caution"),
+      regular.filter((entry) => rankExclusionReason(entry.product, category, mode) === null),
       mode,
       category,
     ),
+    excluded: sortScored(excluded, mode, category),
     cautions: scored.filter((entry) => entry.product.tone === "caution"),
     hidden: products.filter(
       (product) => product.category === category.id && !matchesFilter(product, filter),

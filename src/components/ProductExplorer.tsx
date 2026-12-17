@@ -28,6 +28,7 @@ import {
   rankModeLabel,
   rankModeSummary,
   rankModes,
+  rankExclusionReason,
   rankProducts,
   sellingPriceFormula,
   winnerLabel,
@@ -289,14 +290,18 @@ function ProductRow({
   rank,
   category,
   mode,
+  exclusionReason,
 }: {
   product: Product;
   rank: number | null;
   category: Category;
   mode: RankModeId;
+  /** 지금 순위 기준에서 빼서 번호를 주지 않은 이유 — 있으면 행에 그대로 적는다 */
+  exclusionReason?: string;
 }) {
   const [open, setOpen] = useState(false);
   const isCaution = product.tone === "caution";
+  const isExcluded = !isCaution && Boolean(exclusionReason);
   const top = rank === 1;
   const scored = evaluate(product, category);
   const metric = rowMetric(category, product, scored, mode);
@@ -321,9 +326,11 @@ function ProductRow({
         "group overflow-hidden rounded-xl border transition-colors",
         isCaution
           ? "border-amber-line bg-amber-soft/40"
-          : top
-            ? "border-forest/35 bg-mint/40"
-            : "border-line bg-paper-card",
+          : isExcluded
+            ? "border-line-strong bg-paper-deep/35"
+            : top
+              ? "border-forest/35 bg-mint/40"
+              : "border-line bg-paper-card",
       ].join(" ")}
     >
       <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
@@ -331,7 +338,7 @@ function ProductRow({
         <div className="flex items-center gap-2 sm:w-[76px] sm:shrink-0 sm:flex-col sm:items-start sm:gap-1">
           {rank === null ? (
             <span className="text-[10px] tracking-widest text-clay">
-              {category.cautionRankLabel ?? "참고"}
+              {isExcluded ? "제외" : category.cautionRankLabel ?? "참고"}
             </span>
           ) : (
             <span className="tnum font-serif text-[19px] leading-none text-ink-faint">
@@ -428,14 +435,22 @@ function ProductRow({
               )}
             </p>
           )}
+          {isExcluded && (
+            <p className="max-w-[190px] text-[9.5px] leading-tight text-ink-soft sm:text-right">
+              {exclusionReason}
+            </p>
+          )}
           <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
-            <div className="text-right sm:w-[112px]">
-              <p className="tnum whitespace-nowrap font-serif text-[17px] leading-none text-forest">
-                {metric.value}
-                <span className="ml-0.5 font-sans text-[10px] text-forest/70">{metric.suffix}</span>
-              </p>
-              <p className="mt-1 text-[9px] leading-tight text-ink-faint">{metric.label}</p>
-            </div>
+            {/* 기준 값이 ‘—’(산출 불가)이고 제외 이유를 이미 적었으면 같은 말을 두 번 하지 않는다 */}
+            {!(isExcluded && metric.value === "—") && (
+              <div className="text-right sm:w-[112px]">
+                <p className="tnum whitespace-nowrap font-serif text-[17px] leading-none text-forest">
+                  {metric.value}
+                  <span className="ml-0.5 font-sans text-[10px] text-forest/70">{metric.suffix}</span>
+                </p>
+                <p className="mt-1 text-[9px] leading-tight text-ink-faint">{metric.label}</p>
+              </div>
+            )}
 
             <a
               href={product.buyUrl}
@@ -579,8 +594,8 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
     categories.find((item) => item.id === (categoryId ?? active)) ?? categories[0];
   const filter = filters[category.id] ?? category.defaultFilter ?? "all";
 
-  const { ranked, cautions, hidden } = rankProducts(category, filter, mode);
-  const count = ranked.length + cautions.length;
+  const { ranked, excluded, cautions, hidden } = rankProducts(category, filter, mode);
+  const count = ranked.length + excluded.length + cautions.length;
   // 지금 필터에서 가려진 저가 참고 상품 — 펼치기 버튼 아래에 함께 열린다고 알려 준다
   const hiddenCaution = products.filter(
     (product) =>
@@ -811,6 +826,37 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
             mode={mode}
           />
         ))}
+
+        {/*
+          지금 기준에 맞지 않아 번호를 매기지 않은 상품 — 순위표 바로 아래에 이유와 함께 따로 둔다.
+          최저가 순위에서는 이 상품들도 번호를 받으므로, 제목에 그 사실을 함께 적는다.
+        */}
+        {excluded.length > 0 && (
+          <>
+            <div className="mt-1 rounded-xl border border-line-strong bg-paper-deep/60 px-3 py-2.5 sm:px-4">
+              <p className="text-[9.5px] font-medium tracking-[0.14em] text-ink-soft">
+                {category.excludedTitle ??
+                  `${rankModeLabel(category, mode)} 순위에서 뺀 상품`}
+              </p>
+              <p className="mt-1 text-[11.5px] leading-[1.7] text-ink-soft">
+                {category.excludedNote ??
+                  "이 기준에 맞지 않아 번호를 매기지 않았습니다. 확인한 값은 그대로 적었으니, 값만 보실 때는 최저가 순위에서 고르세요."}
+              </p>
+            </div>
+            {excluded.map((entry) => (
+              <ProductRow
+                key={`excluded-${entry.product.id}`}
+                product={entry.product}
+                rank={null}
+                category={category}
+                mode={mode}
+                exclusionReason={
+                  rankExclusionReason(entry.product, category, mode) ?? "이 기준에서 뺀 상품"
+                }
+              />
+            ))}
+          </>
+        )}
 
         {cautions.length > 0 && (
           <div className="mt-1 rounded-xl border border-amber-line bg-amber-soft/60 px-3 py-2.5 sm:px-4">
