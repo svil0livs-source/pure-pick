@@ -40,7 +40,7 @@ function Value({ category, mode, entry }: { category: Category; mode: RankModeId
   return (
     <span className="tnum whitespace-nowrap font-serif text-[17px] leading-none sm:text-[21px]">
       {value}
-      <span className="ml-1 font-sans text-[10.5px] font-normal opacity-70">{unit}</span>
+      <span className="ml-1 font-sans text-[10.5px] sm:text-[12.5px] font-normal opacity-70">{unit}</span>
     </span>
   );
 }
@@ -76,12 +76,12 @@ export function HeroWinnerCard() {
       </svg>
 
       <div className="relative">
-        <div className="flex items-center justify-between text-[10px] tracking-[0.3em] text-mint/70">
+        <div className="flex items-center justify-between text-[10px] sm:text-[12px] tracking-[0.3em] text-mint/70">
           <span>DATA PICK</span>
           <span className="tnum">2026.12</span>
         </div>
 
-        <p className="mt-7 font-serif text-[19px] leading-snug text-paper">
+        <p className="mt-7 font-serif text-[19px] sm:text-[21px] leading-snug text-paper">
           성분표로 다시 뽑은 1위
         </p>
 
@@ -97,7 +97,7 @@ export function HeroWinnerCard() {
                 onClick={() => select(option.id)}
                 title={option.title}
                 className={[
-                  "rounded-full border px-3 py-1 text-[11.5px] transition-colors",
+                  "rounded-full border px-3 py-1 text-[11.5px] sm:text-[13.5px] transition-colors",
                   selected
                     ? "border-paper bg-paper font-medium text-forest-deep"
                     : "border-paper/25 text-paper/80 hover:border-paper/60 hover:text-paper",
@@ -123,12 +123,12 @@ export function HeroWinnerCard() {
                       aria-label={`${item.label} 1위 ${entry.product.name} — 이 기준으로 비교 목록 보기`}
                     >
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className="text-[10px] tracking-[0.2em] text-mint/70">
+                        <span className="text-[10px] sm:text-[12px] tracking-[0.2em] text-mint/70">
                           {winnerLabel(category, item.id)}
                         </span>
                         <Value category={category} mode={item.id} entry={entry} />
                       </span>
-                      <span className="text-[12px] leading-snug text-paper/85">
+                      <span className="text-[12px] sm:text-[14px] leading-snug text-paper/85">
                         {entry.product.maker} · {entry.product.name}
                       </span>
                     </button>
@@ -137,18 +137,18 @@ export function HeroWinnerCard() {
               })}
             </ul>
             {sameWinnerNote(winners) && (
-              <p className="mt-3 text-[10.5px] leading-relaxed text-mint/60">
+              <p className="mt-3 text-[10.5px] sm:text-[12.5px] leading-relaxed text-mint/60">
                 {sameWinnerNote(winners)}
               </p>
             )}
           </>
         ) : (
-          <p className="mt-6 border-t border-paper/12 pt-5 text-[12px] leading-relaxed text-mint/70">
+          <p className="mt-6 border-t border-paper/12 pt-5 text-[12px] sm:text-[14px] leading-relaxed text-mint/70">
             이 품목은 비교 데이터를 준비하고 있습니다.
           </p>
         )}
 
-        <p className="mt-5 text-[11px] leading-relaxed text-mint/60">
+        <p className="mt-5 text-[11px] sm:text-[13px] leading-relaxed text-mint/60">
           {scopeLabel(category, filter)} · 주의 상품 제외 · 2026년 12월 확인 가격
           <br />
           숫자를 누르면 그 기준으로 비교 목록을 정렬합니다.
@@ -156,7 +156,7 @@ export function HeroWinnerCard() {
 
         <a
           href="#compare"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-paper px-5 py-2.5 text-[13px] font-medium text-forest-deep transition-transform hover:translate-y-[-1px]"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-paper px-5 py-2.5 text-[13px] sm:text-[15px] font-medium text-forest-deep transition-transform hover:translate-y-[-1px]"
         >
           비교 목록 보기
           <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3" fill="none">
@@ -185,8 +185,8 @@ export function WinnerSummary({ category }: { category: Category }) {
   return (
     <div className="rounded-2xl border border-line bg-paper-card px-4 py-3.5 sm:px-6 sm:py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[11px] font-medium tracking-[0.22em] text-forest">이 품목의 1위</p>
-        <p className="hidden text-[11px] text-ink-faint sm:block">
+        <p className="text-[11px] sm:text-[13px] font-medium tracking-[0.22em] text-forest">이 품목의 1위</p>
+        <p className="hidden text-[11px] sm:text-[13px] text-ink-faint sm:block">
           {scopeLabel(category, filter)} · 주의 상품 제외 · 누르면 그 기준으로 정렬
         </p>
       </div>
@@ -208,23 +208,23 @@ export function WinnerSummary({ category }: { category: Category }) {
                   : "border-line bg-paper hover:border-forest/50",
               ].join(" ")}
             >
-              <span className="w-[70px] shrink-0 text-[9px] leading-tight tracking-[0.12em] text-ink-faint sm:block sm:w-auto sm:text-[10px] sm:tracking-[0.16em]">
+              <span className="w-[70px] shrink-0 text-[9px] leading-tight tracking-[0.12em] text-ink-faint sm:block sm:w-auto sm:text-[11.5px] sm:tracking-[0.16em]">
                 {winnerLabel(category, item.id)}
               </span>
               <span className="ml-auto shrink-0 sm:ml-0 sm:mt-1.5 sm:block">
                 <Value category={category} mode={item.id} entry={entry} />
               </span>
-              <span className="order-last w-full min-w-0 truncate font-serif text-[13px] text-ink sm:order-none sm:mt-1 sm:block sm:text-[15px]">
+              <span className="order-last w-full min-w-0 truncate font-serif text-[13px] text-ink sm:order-none sm:mt-1 sm:block sm:text-[16px]">
                 {entry.product.name}
               </span>
-              <span className="hidden text-[10px] text-ink-faint sm:block">{entry.product.maker}</span>
+              <span className="hidden text-[10px] sm:text-[12px] text-ink-faint sm:block">{entry.product.maker}</span>
             </button>
           );
         })}
       </div>
 
       {sameWinnerNote(winners) && (
-        <p className="mt-3 text-[10.5px] leading-relaxed text-ink-faint">{sameWinnerNote(winners)}</p>
+        <p className="mt-3 text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">{sameWinnerNote(winners)}</p>
       )}
     </div>
   );

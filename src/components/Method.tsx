@@ -27,7 +27,7 @@ export default function Method() {
               세 번 재고, 한 번 고릅니다
             </h2>
           </div>
-          <p className="max-w-xl text-[14px] leading-[1.85] text-ink-soft lg:justify-self-end">
+          <p className="max-w-xl text-[14px] sm:text-[16px] leading-[1.85] text-ink-soft lg:justify-self-end">
             리뷰 점수와 광고 문구는 비교에서 뺐습니다. 남은 기준은 성분표와 단가, 두 가지입니다.
             아래 목록은 고른 순위 기준(최저가·고함량·진짜가성비)과 필터에 따라 다시 줄을 세웁니다.
           </p>
@@ -36,9 +36,9 @@ export default function Method() {
         <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
           {steps.map((step) => (
             <li key={step.n} className="bg-paper px-6 py-7 sm:px-7 sm:py-8">
-              <span className="tnum font-serif text-[13px] tracking-[0.2em] text-forest">{step.n}</span>
-              <h3 className="mt-4 font-serif text-[18px] text-ink">{step.title}</h3>
-              <p className="mt-3 text-[13px] leading-[1.75] text-ink-soft">{step.body}</p>
+              <span className="tnum font-serif text-[13px] sm:text-[15px] tracking-[0.2em] text-forest">{step.n}</span>
+              <h3 className="mt-4 font-serif text-[18px] sm:text-[20px] text-ink">{step.title}</h3>
+              <p className="mt-3 text-[13px] sm:text-[15px] leading-[1.75] text-ink-soft">{step.body}</p>
             </li>
           ))}
         </ol>

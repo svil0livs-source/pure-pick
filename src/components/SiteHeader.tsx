@@ -29,7 +29,7 @@ export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string })
           </span>
         </a>
 
-        <nav className="hidden items-center gap-5 text-[13px] text-ink-soft md:flex" aria-label="주요 섹션">
+        <nav className="hidden items-center gap-5 text-[13px] sm:text-[15px] text-ink-soft md:flex" aria-label="주요 섹션">
           <a href={`${homePrefix}#catalog`} className="whitespace-nowrap transition-colors hover:text-forest">
             비교 품목
           </a>
@@ -47,7 +47,7 @@ export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string })
           </a>
         </nav>
 
-        <span className="tnum shrink-0 rounded-full border border-line bg-paper-card px-3 py-1 text-[11px] text-ink-soft">
+        <span className="tnum shrink-0 rounded-full border border-line bg-paper-card px-3 py-1 text-[11px] sm:text-[13px] text-ink-soft">
           {`2026.12 기준`}
         </span>
       </div>

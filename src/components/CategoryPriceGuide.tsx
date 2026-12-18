@@ -34,24 +34,24 @@ export default function CategoryPriceGuide({ category }: { category: Category })
         >
           {category.title}의 가격 계산 기준
         </h2>
-        <p className="mt-2 max-w-2xl text-[12.5px] leading-[1.8] text-ink-soft">
+        <p className="mt-2 max-w-2xl text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
           같은 기준으로 다시 계산한 값만 순위에 올립니다. 카드마다 실제 가격을 확인한 날짜를 함께 표시했고, 결제 전
           가격은 판매처에서 한 번 더 확인하세요.
         </p>
 
         <dl className="mt-6 border-t border-line">
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
-            <dt className="font-serif text-[14px] text-forest">판매 단가</dt>
-            <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+            <dt className="font-serif text-[14px] sm:text-[16px] text-forest">판매 단가</dt>
+            <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{sellingPriceLabel(category)}</span> ·{" "}
               {sellingPriceFormula(category)}
             </dd>
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
-            <dt className="font-serif text-[14px] text-forest">
+            <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
               {isSpine ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
-            <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+            <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
               {isSpine
                 ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
@@ -63,15 +63,15 @@ export default function CategoryPriceGuide({ category }: { category: Category })
               key={item.id}
               className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6"
             >
-              <dt className="font-serif text-[14px] text-forest">{rankModeLabel(category, item.id)}</dt>
-              <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+              <dt className="font-serif text-[14px] sm:text-[16px] text-forest">{rankModeLabel(category, item.id)}</dt>
+              <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
                 {rankModeSummary(category, item.id)}
               </dd>
             </div>
           ))}
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
-            <dt className="font-serif text-[14px] text-forest">가격 확인일</dt>
-            <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+            <dt className="font-serif text-[14px] sm:text-[16px] text-forest">가격 확인일</dt>
+            <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               {range ? (
                 <>
                   이 품목 제품의 실제 가격 확인일은{" "}
@@ -85,8 +85,8 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           {isMts && (
             <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
-              <dt className="font-serif text-[14px] text-clay">점수 안내</dt>
-              <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+              <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+              <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
                 스펙·정보 공개 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
                 점수 산정 기준과 배점은 그대로 유지했습니다.
               </dd>
@@ -94,8 +94,8 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           )}
           {isSpine && (
             <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
-              <dt className="font-serif text-[14px] text-clay">점수 안내</dt>
-              <dd className="text-[12.5px] leading-[1.8] text-ink-soft">
+              <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+              <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
                 스펙 점수는 재질(EPP 3 · 원목·바이오폼 2 · PVC·폼 1점) · 내하중 표기 2점 · 원산지(국내 2 · 해외 1점) ·
                 규격 표기 1점 · 무게 표기 1점 · 구성·구조 표기 1점을 더한 값(최대 10점)입니다. 제품 표기·정보 공개
                 충실도 기준이며, 내구성·안전성이나 ‘척추 교정’ 효과를 보증하지 않습니다.
@@ -104,7 +104,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           )}
         </dl>
 
-        <p className="mt-4 text-[11px] leading-relaxed text-ink-faint">
+        <p className="mt-4 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
           전체 품목에 공통으로 적용하는 계산 원칙과 제외 기준은{" "}
           <Link href="/#basis" className="text-forest underline-offset-2 hover:underline">
             메인 페이지의 가격 기준

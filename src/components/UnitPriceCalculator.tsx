@@ -34,7 +34,7 @@ function Field({
   const shown = value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return (
     <label htmlFor={id} className="block">
-      <span className="text-[11px] tracking-wide text-ink-faint">{label}</span>
+      <span className="text-[11px] sm:text-[13px] tracking-wide text-ink-faint">{label}</span>
       <span className="mt-2 flex items-baseline gap-2 border-b border-line-strong pb-2 transition-colors focus-within:border-forest">
         <input
           id={id}
@@ -44,7 +44,7 @@ function Field({
           value={shown}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value.replace(/[^\d]/g, "").slice(0, 9))}
-          className="tnum w-full bg-transparent font-serif text-[22px] text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:text-ink-faint/60"
+          className="tnum w-full bg-transparent font-serif text-[22px] sm:text-[24px] text-ink outline-none placeholder:font-sans placeholder:text-[15px] sm:placeholder:text-[17px] placeholder:text-ink-faint/60"
         />
       </span>
     </label>
@@ -109,7 +109,7 @@ export default function UnitPriceCalculator() {
               두 제품, 어느 쪽이 싼가요
             </h2>
           </div>
-          <p className="max-w-lg text-[14px] leading-[1.85] text-ink-soft lg:justify-self-end">
+          <p className="max-w-lg text-[14px] sm:text-[16px] leading-[1.85] text-ink-soft lg:justify-self-end">
             지금 사려는 두 제품의 가격과 용량·총 길이를 넣어 보세요. 100ml·10g·10m당 단가와 차이를 바로
             계산합니다.
           </p>
@@ -132,7 +132,7 @@ export default function UnitPriceCalculator() {
                     aria-pressed={mode === item.id}
                     onClick={() => switchMode(item.id)}
                     className={[
-                      "rounded-full px-3.5 py-1.5 text-[12px] transition-colors",
+                      "rounded-full px-3.5 py-1.5 text-[12px] sm:text-[14px] transition-colors",
                       mode === item.id ? "bg-ink text-paper" : "text-ink-soft hover:text-forest",
                     ].join(" ")}
                   >
@@ -141,12 +141,12 @@ export default function UnitPriceCalculator() {
                 ))}
               </div>
               {isSample && (
-                <span className="rounded-full border border-amber-line bg-amber-soft px-2.5 py-1 text-[10.5px] text-clay">
+                <span className="rounded-full border border-amber-line bg-amber-soft px-2.5 py-1 text-[10.5px] sm:text-[12.5px] text-clay">
                   예시 값으로 계산 중
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-3 text-[12px]">
+            <div className="flex items-center gap-3 text-[12px] sm:text-[14px]">
               <button
                 type="button"
                 onClick={swap}
@@ -187,13 +187,13 @@ export default function UnitPriceCalculator() {
                 >
                   <div className="mb-5 flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <span className="tnum flex h-6 w-6 items-center justify-center rounded-full border border-line-strong text-[11px] text-ink-soft">
+                      <span className="tnum flex h-6 w-6 items-center justify-center rounded-full border border-line-strong text-[11px] sm:text-[13px] text-ink-soft">
                         {item.key}
                       </span>
-                      <span className="text-[12px] text-ink-soft">제품 {item.key}</span>
+                      <span className="text-[12px] sm:text-[14px] text-ink-soft">제품 {item.key}</span>
                     </span>
                     {best && (
-                      <span className="rounded-full bg-forest px-2.5 py-1 text-[10px] tracking-wide text-paper">
+                      <span className="rounded-full bg-forest px-2.5 py-1 text-[10px] sm:text-[12px] tracking-wide text-paper">
                         더 저렴
                       </span>
                     )}
@@ -217,10 +217,10 @@ export default function UnitPriceCalculator() {
                   </div>
 
                   <div className="mt-6 flex items-baseline gap-1.5">
-                    <span className="tnum font-serif text-[25px] leading-none text-forest">
+                    <span className="tnum font-serif text-[25px] sm:text-[27px] leading-none text-forest">
                       {item.unit > 0 ? formatWon(item.unit) : "—"}
                     </span>
-                    <span className="text-[11px] text-ink-faint">
+                    <span className="text-[11px] sm:text-[13px] text-ink-faint">
                       {item.unit > 0 ? `원 / ${unitLabel}` : `${unitLabel} 단가`}
                     </span>
                   </div>
@@ -232,7 +232,7 @@ export default function UnitPriceCalculator() {
           <div className="border-t border-line bg-paper-deep/60 px-5 py-6 sm:px-7">
             {complete && cheaper ? (
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[14px] leading-relaxed text-ink">
+                <p className="text-[14px] sm:text-[16px] leading-relaxed text-ink">
                   {cheaper === "same" ? (
                     <>두 제품의 단가가 같습니다.</>
                   ) : (
@@ -248,28 +248,28 @@ export default function UnitPriceCalculator() {
                   )}
                 </p>
                 <div className="rounded-xl border border-line bg-paper px-4 py-3">
-                  <p className="text-[10.5px] tracking-wide text-ink-faint">{bulkLabel} 같은 양이면</p>
+                  <p className="text-[10.5px] sm:text-[12.5px] tracking-wide text-ink-faint">{bulkLabel} 같은 양이면</p>
                   <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                    <span className="tnum flex items-baseline justify-center gap-1 rounded-lg bg-paper-deep/80 px-2 py-1.5 text-[12px] text-ink">
-                      <span className="font-sans text-[10px] text-ink-faint">A</span>
+                    <span className="tnum flex items-baseline justify-center gap-1 rounded-lg bg-paper-deep/80 px-2 py-1.5 text-[12px] sm:text-[14px] text-ink">
+                      <span className="font-sans text-[10px] sm:text-[12px] text-ink-faint">A</span>
                       {formatWon(unitA * 10)}원
                     </span>
-                    <span className="tnum flex items-baseline justify-center gap-1 rounded-lg bg-paper-deep/80 px-2 py-1.5 text-[12px] text-ink">
-                      <span className="font-sans text-[10px] text-ink-faint">B</span>
+                    <span className="tnum flex items-baseline justify-center gap-1 rounded-lg bg-paper-deep/80 px-2 py-1.5 text-[12px] sm:text-[14px] text-ink">
+                      <span className="font-sans text-[10px] sm:text-[12px] text-ink-faint">B</span>
                       {formatWon(unitB * 10)}원
                     </span>
                   </div>
                 </div>
               </div>
             ) : (
-              <p className="text-[13px] text-ink-faint">
+              <p className="text-[13px] sm:text-[15px] text-ink-faint">
                 두 제품의 가격과 용량·총 길이를 모두 채우면 차이를 계산해 드립니다.
               </p>
             )}
           </div>
         </div>
 
-        <p className="mt-4 text-[11px] text-ink-faint">
+        <p className="mt-4 text-[11px] sm:text-[13px] text-ink-faint">
           배송비·쿠폰·카드 할인은 계산에 넣지 않았습니다. 단가가 비슷하면 배송 조건과 실제 사용량을 함께
           보세요.
         </p>

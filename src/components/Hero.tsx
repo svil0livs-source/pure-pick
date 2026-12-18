@@ -40,8 +40,8 @@ export default function Hero() {
 
       <div className="relative mx-auto max-w-6xl px-5 pt-4 pb-5 sm:px-8 sm:pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <p className="text-[10px] tracking-[0.3em] text-ink-faint">성분·함량·가격 비교 플랫폼</p>
-          <p className="tnum hidden text-[10.5px] text-ink-faint sm:block">
+          <p className="text-[10px] sm:text-[12px] tracking-[0.3em] text-ink-faint">성분·함량·가격 비교 플랫폼</p>
+          <p className="tnum hidden text-[10.5px] sm:text-[12.5px] text-ink-faint sm:block">
             상품 {numbers.compared}종 · 품목 {numbers.items}개 · 품목 내 단가 차이 최대{" "}
             {numbers.ratio.toFixed(1)}배
           </p>
@@ -72,19 +72,19 @@ export default function Hero() {
           {SLOGAN_SUB}
         </p>
 
-        <p className="mt-2.5 hidden items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] font-medium text-forest sm:mt-3 sm:inline-flex">
+        <p className="mt-2.5 hidden items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] sm:text-[13px] font-medium text-forest sm:mt-3 sm:inline-flex">
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
           {SLOGAN_AXES.join(" · ")}
         </p>
 
         {/* 만든 이유 — 접지 않고 항상 펼쳐 둔다 */}
         <div className="mt-3 max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:mt-4 sm:px-6 sm:py-5 lg:max-w-3xl">
-          <p className="text-[9.5px] tracking-[0.24em] text-forest">만든 이유</p>
+          <p className="text-[9.5px] sm:text-[11.5px] tracking-[0.24em] text-forest">만든 이유</p>
           <p className="mt-2 break-keep font-serif text-[17px] leading-[1.45] tracking-[-0.01em] text-ink sm:text-[19px]">
             {SLOGAN_STORY_TITLE}
           </p>
 
-          <div className="mt-3 space-y-2.5 break-keep text-[12.5px] leading-[1.8] text-ink-soft sm:text-[13.5px]">
+          <div className="mt-3 space-y-2.5 break-keep text-[12.5px] leading-[1.8] text-ink-soft sm:text-[14.5px]">
             {SLOGAN_STORY.map((paragraph) => (
               <p key={paragraph} className="whitespace-pre-line">
                 {paragraph}
@@ -92,7 +92,7 @@ export default function Hero() {
             ))}
           </div>
 
-          <p className="mt-4 break-keep border-t border-line pt-3 font-serif text-[13.5px] leading-[1.6] text-ink sm:text-[14.5px]">
+          <p className="mt-4 break-keep border-t border-line pt-3 font-serif text-[13.5px] leading-[1.6] text-ink sm:text-[15.5px]">
             {SLOGAN_STORY_CLOSING[0]}
             <br />
             <span className="text-forest">{SLOGAN_STORY_CLOSING[1]}</span>

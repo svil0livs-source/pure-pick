@@ -150,7 +150,7 @@ export default async function CategoryPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <p className="border-b border-line bg-paper-deep px-5 py-2 text-center text-[10.5px] leading-relaxed text-ink-faint sm:px-8">
+      <p className="border-b border-line bg-paper-deep px-5 py-2 text-center text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint sm:px-8">
         {AFFILIATE_DISCLOSURE}
       </p>
 
@@ -161,7 +161,7 @@ export default async function CategoryPage({
       <CategorySelectionProvider initialCategory={category.id}>
         <main>
           <section className="mx-auto max-w-6xl px-5 pt-5 pb-1 sm:px-8 sm:pt-7">
-            <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-faint">
+            <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-[13px] text-ink-faint">
               <Link href="/" className="hover:text-forest">
                 홈
               </Link>
@@ -179,11 +179,11 @@ export default async function CategoryPage({
             <h1 className="mt-2 font-serif text-[1.65rem] leading-[1.2] tracking-[-0.01em] text-ink sm:text-[2.3rem]">
               {seo.h1}
             </h1>
-            <p className="mt-3 max-w-2xl break-keep text-[13px] leading-[1.8] text-ink-soft sm:text-[14.5px]">
+            <p className="mt-3 max-w-2xl break-keep text-[13px] leading-[1.8] text-ink-soft sm:text-[15px]">
               {seo.lead}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[10.5px] text-ink-soft">
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[10.5px] sm:text-[12.5px] text-ink-soft">
               <span className="rounded-full border border-line bg-paper-card px-2.5 py-1">
                 비교 상품 {categoryProducts.length}종
               </span>
@@ -212,10 +212,10 @@ export default async function CategoryPage({
               >
                 {seo.question}
               </h2>
-              <p className="mt-3 text-[12.5px] leading-[1.85] text-ink-soft sm:text-[13.5px]">
+              <p className="mt-3 text-[12.5px] leading-[1.85] text-ink-soft sm:text-[14.5px]">
                 {answer}
               </p>
-              <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
+              <p className="mt-3 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
                 위 요약은 이 페이지의 기본 필터에서 주의 상품을 제외하고 계산한 1위입니다. 순위 기준과 필터를 바꾸면
                 비교 목록의 1위도 함께 바뀝니다.
               </p>
@@ -244,16 +244,16 @@ export default async function CategoryPage({
                         href={categoryPath(item.id as CategoryId)}
                         className="group rounded-2xl border border-line bg-paper-card px-4 py-4 transition-colors hover:border-forest"
                       >
-                        <span className="tnum font-serif text-[10px] tracking-[0.18em] text-ink-faint">
+                        <span className="tnum font-serif text-[10px] sm:text-[12px] tracking-[0.18em] text-ink-faint">
                           {item.index}
                         </span>
-                        <span className="mt-1 block font-serif text-[15px] leading-snug text-ink group-hover:text-forest">
+                        <span className="mt-1 block font-serif text-[15px] sm:text-[17px] leading-snug text-ink group-hover:text-forest">
                           {item.title}
                         </span>
-                        <span className="mt-1.5 block text-[11px] leading-relaxed text-ink-faint">
+                        <span className="mt-1.5 block text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
                           {itemSeo.lead}
                         </span>
-                        <span className="mt-2 block text-[11px] font-medium text-forest">
+                        <span className="mt-2 block text-[11px] sm:text-[13px] font-medium text-forest">
                           {item.shortTitle} 비교 보기 →
                         </span>
                       </Link>
@@ -268,7 +268,7 @@ export default async function CategoryPage({
 
           <section className="border-t border-line bg-forest-deep">
             <div className="mx-auto max-w-4xl px-5 py-12 text-center sm:px-8 lg:py-16">
-              <p className="text-[10px] tracking-[0.32em] text-mint/60">
+              <p className="text-[10px] sm:text-[12px] tracking-[0.32em] text-mint/60">
                 {SITE_NAME}의 세 가지 순위
               </p>
               <p className="mt-5 font-serif text-[1.3rem] leading-[1.6] text-paper sm:text-[1.7rem]">
@@ -278,7 +278,7 @@ export default async function CategoryPage({
               </p>
               <Link
                 href="/#catalog"
-                className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-paper px-5 py-2.5 text-[12.5px] font-medium text-forest-deep transition-transform hover:translate-y-[-1px]"
+                className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-paper px-5 py-2.5 text-[12.5px] sm:text-[14.5px] font-medium text-forest-deep transition-transform hover:translate-y-[-1px]"
               >
                 전체 {categories.length}개 품목 비교하기 →
               </Link>

@@ -130,6 +130,13 @@
   }
 }
 
+/* PC(sm: 640px 이상)에서는 본문 글씨를 한 단계 키워 읽기 편하게 한다 */
+@media (min-width: 640px) {
+  .eyebrow {
+    font-size: 0.8125rem;
+  }
+}
+
 /* 표 형태 비교 목록의 행 구분선 */
 .row-rule {
   border-top: 1px solid var(--color-line);

@@ -51,11 +51,11 @@ export default function Basis() {
             <br />
             무엇을 뺐나
           </h2>
-          <p className="mt-5 max-w-sm text-[13.5px] leading-[1.85] text-ink-soft">
+          <p className="mt-5 max-w-sm text-[13.5px] sm:text-[15.5px] leading-[1.85] text-ink-soft">
             {SITE_NAME}는 최저가를 나열하는 곳이 아니라, 같은 조건에서 다시 재는 곳입니다. 그래서 어떤
             숫자를 어떻게 계산했는지 먼저 밝힙니다.
           </p>
-          <p className="mt-6 max-w-sm text-[11px] leading-relaxed text-ink-faint">
+          <p className="mt-6 max-w-sm text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
             순위·단가는 위 기준으로 다시 계산했고, 구매 링크는 판매처로 바로 이어집니다. 수수료 여부는 첫 화면과
             맨 아래에서 한 번 더 안내합니다.
           </p>
@@ -67,8 +67,8 @@ export default function Basis() {
               key={note.k}
               className="grid gap-2 border-b border-line py-5 sm:grid-cols-[140px_1fr] sm:gap-6"
             >
-              <dt className="font-serif text-[15px] text-forest">{note.k}</dt>
-              <dd className="text-[13px] leading-[1.8] text-ink-soft">{note.v}</dd>
+              <dt className="font-serif text-[15px] sm:text-[17px] text-forest">{note.k}</dt>
+              <dd className="text-[13px] sm:text-[15px] leading-[1.8] text-ink-soft">{note.v}</dd>
             </div>
           ))}
         </dl>

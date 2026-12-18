@@ -73,7 +73,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <p className="border-b border-line bg-paper-deep px-5 py-2 text-center text-[10.5px] leading-relaxed text-ink-faint sm:px-8">
+      <p className="border-b border-line bg-paper-deep px-5 py-2 text-center text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint sm:px-8">
         {AFFILIATE_DISCLOSURE}
       </p>
 
@@ -91,7 +91,7 @@ export default function Home() {
 
           <section className="bg-forest-deep">
             <div className="mx-auto max-w-4xl px-5 py-16 text-center sm:px-8 lg:py-20">
-              <p className="text-[10px] tracking-[0.32em] text-mint/60">
+              <p className="text-[10px] sm:text-[12px] tracking-[0.32em] text-mint/60">
                 {SITE_NAME}의 세 가지 순위
               </p>
               <p className="mt-7 font-serif text-[1.6rem] leading-[1.6] text-paper sm:text-[2.1rem]">
@@ -99,7 +99,7 @@ export default function Home() {
                 <br />
                 같은 것을 <span className="text-mint">더 싸게</span> 사는 일.
               </p>
-              <p className="mx-auto mt-7 max-w-md text-[12.5px] leading-[1.9] text-mint/70">
+              <p className="mx-auto mt-7 max-w-md text-[12.5px] sm:text-[14.5px] leading-[1.9] text-mint/70">
                 표기와 총액이 헷갈리게 만들 때, 성분표와 단가로 되돌립니다. 최저가·고함량·진짜가성비, 세 가지 기준으로 다루는 상품군을 계속 넓혀 갑니다.
               </p>
             </div>
