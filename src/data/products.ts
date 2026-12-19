@@ -67,7 +67,8 @@ export type CategoryId =
   | "toilet-paper"
   | "ethanol"
   | "spine-corrector"
-  | "cryo-cooler";
+  | "cryo-cooler"
+  | "hair-oil";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -231,6 +232,8 @@ export interface Product {
   spine?: SpineSpec;
   /** 크라이오 쿨링 마사지기 전용 스펙 — 냉각 방식·도달 온도·이온토·제조국·A/S 표기를 확인한 값만 적는다 */
   cryo?: CryoSpec;
+  /** 헤어 오일 전용 전성분·스펙 — 식물성 오일 배합 위치·함량·실리콘·전성분 공개·무향·열보호만 적는다 */
+  hair?: HairOilSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
 }
@@ -295,6 +298,39 @@ export interface CryoSpec {
   service: string | null;
   /** 그 밖에 확인한 기능 표기 (예: "고주파(RF)", "LED 16개") */
   extras: string[];
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 헤어 오일 전성분·스펙 — 판매 페이지·공식 전성분에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 이 값들로 성분·스펙 점수(hairOilScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ */
+export interface HairOilSpec {
+  /** 전성분 1번(가장 많이 든 성분) — 미확인이면 null */
+  firstIngredient: string | null;
+  /** 식물성 오일 중심도 — 4 전성분 1번이 식물성 오일(100% 단일 포함) · 3 2~5번 · 2 6~15번 · 1 16번 이후 또는 함량만 표기 · 0 없음·미확인 */
+  plantTier: number;
+  /** 핵심 식물성 오일 함량 표기(%) — 라벨에 숫자로 밝힌 값만(100% 단일 오일 포함), 미표기면 null */
+  plantPercent: number | null;
+  /** 확인된 식물성 오일 이름 목록 (예: ["아르간", "동백", "호호바"]) */
+  plantOils: string[];
+  /** 실리콘 오일(사이클로펜타실록산·다이메티콘·다이메티콘올 등)이 전성분 1~2번인지 */
+  siliconeBase: boolean;
+  /** 실리콘 성분이 전성분에 없는지 — 전성분을 확인하지 못했으면 null */
+  siliconeFree: boolean | null;
+  /** 전성분 중 실리콘이 차지하는 위치·성분 요약 (예: "사이클로펜타실록세인·다이메티콘 1~4번") */
+  siliconeNote: string | null;
+  /** 전성분 공개 수준 — full(전성분 전체) · partial(주요 성분만) · none */
+  disclosure: "full" | "partial" | "none";
+  /** 향료 없음(무향) */
+  fragranceFree: boolean;
+  /** 열보호(드라이어·고데기 등의 열로부터 보호) 표기 */
+  heatProtection: boolean;
+  /** 열보호 표기 한 줄 (예: "최대 230℃ 열 보호") — 없으면 null */
+  heatLabel: string | null;
+  /** 한 줄 요약 (예: "실리콘 베이스 + 식물성 오일 8종") */
+  summary: string;
   /** 스펙을 확인한 근거 */
   source: string;
 }
@@ -971,6 +1007,93 @@ export function cryoScore(product: Product): {
   if (!spec.ionto) missing.push("이온토");
   if (!spec.origin) missing.push("제조국");
   if (!spec.service) missing.push("A/S");
+
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8 ? "A" : score >= 6 ? "B" : score >= 4 ? "C" : "D";
+  return { score, grade, missing };
+}
+
+/* ──────────────────────────────────────────
+   헤어 오일: 같은 ‘아르간 오일’이라도 100% 단일 오일, 식물성 오일을 얹은 실리콘 베이스,
+   미네랄오일·에스터 베이스가 섞여 있다. 전성분 순서에서 식물성 오일이 어디에 있는지부터 본다.
+   ────────────────────────────────────────── */
+
+const HAIR_OIL_GUIDE: FormGuide = {
+  title: "100% 식물성 오일 · 실리콘 베이스 · 에스터 베이스, 뭐가 다른가요?",
+  summary:
+    "이름에 ‘아르간 오일’이 들어가도 100% 아르간인 제품은 드뭅니다. 전성분 1번이 무엇인지, 식물성 오일이 몇 번째에 있는지, 향료와 열보호 표기가 있는지를 먼저 보세요.",
+  forms: [
+    {
+      name: "100% 식물성 오일 (단일 오일)",
+      tag: "아르간·호호바·동백 100%",
+      points: [
+        "전성분이 식물성 오일 하나뿐입니다(예: 호호바씨오일 100%, 아르간커넬오일 100%).",
+        "향료·실리콘·보존제가 없어 두피 자극이 걱정되거나 다른 제품과 섞어 쓸 때 방해가 적습니다.",
+        "대신 향이 없고, 오일 자체의 무게감이 있어 극소량부터 써야 합니다. 100% 오일은 100ml당 1만~3만 원대면 무난합니다.",
+      ],
+      fit: "향·실리콘 없이 오일 자체만 쓰고 싶거나, 보습 오일을 다른 제품에 섞으려는 분.",
+    },
+    {
+      name: "실리콘 베이스 세럼",
+      tag: "사이클로펜타실록산·다이메티콘 + 식물성 오일",
+      points: [
+        "전성분 1~2번이 사이클로펜타실록산·다이메티콘·다이메티콘올인 경우가 가장 많습니다. 이 성분들이 퍼짐·윤기·퇴근김을 맡습니다.",
+        "식물성 오일은 3번 이후에 배합되는 경우가 많아, 이름만 ‘아르간’이어도 함량은 1% 미만인 제품도 있습니다(헤나킹은 전성분에 56,000ppm=5.6%로 표기).",
+        "향료가 들어 있는 제품이 대부분이고, 열보호 표기는 케라스타즈처럼 밝힌 제품만 있습니다.",
+      ],
+      fit: "드라이 후 퇴근김·윤기를 빠르게 내고 싶고, 향을 같이 원하는 분.",
+    },
+    {
+      name: "미네랄오일·에스터 베이스",
+      tag: "실리콘 없이 오일 계열 베이스",
+      points: [
+        "에스터(펜타에리스리틸테트라에틸헥사노에이트 등)나 미네랄오일이 베이스이고, 식물성 오일이 3번 안에 들어가는 타입입니다. 츠바키가 대표적입니다.",
+        "실리콘을 피하고 싶지만 100% 순수 오일의 무게감이 부담스러울 때 대안이 됩니다.",
+        "식물성 오일 함량은 여전히 몇 %~10% 안팎이므로, ‘100%’ 표기가 아니라면 함량을 따로 보세요.",
+      ],
+      fit: "실리콘(실록산류)은 빼고 싶지만, 세럼처럼 가볍게 쓰고 싶은 분.",
+    },
+  ],
+  pick:
+    "향·실리콘 없이 오일 자체를 원하면 100% 단일 오일(마타바 호호바 100ml 15,370원 · NOW 아르간 118ml 34,890원)이 성분 점수 9점으로 가장 높습니다. 가볍게 윤기와 향을 원하면 실리콘 베이스 세럼 중 진짜가성비 1위인 하라즈 아르간 세럼(6,150원·100ml)이 가장 싸고, 긴 열 손상 관리까지 원하면 최대 230℃ 열보호를 밝힌 케라스타즈(75ml 73,080원)를 보세요.",
+  note:
+    "성분·스펙 점수는 ① 식물성 오일이 전성분 앞쪽에 오는지(4점) ② 핵심 오일 함량을 밝혔는지(2점) ③ 전성분을 전체 공개했는지(2점) ④ 무향인지(1점) ⑤ 열보호 표기가 있는지(1점)를 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않습니다. 전성분 순서는 판매 페이지·제조사가 적은 전성분 나열 순서를 따랐고, 함량이 숫자로 적힌 제품은 그 값을 적었습니다. 100% 단일 오일은 ‘아르간·호호바’ 같은 이름이 아니라 전성분이 그 오일 하나뿐인 제품입니다.",
+};
+
+/**
+ * 헤어 오일 성분·스펙 점수 — 식물성 오일 배합 위치·함량, 전성분 공개, 무향, 열보호를 점수로 바꾼다.
+ * 최대 10점(식물성 오일 중심도 4 · 함량 표기 2 · 전성분 공개 2 · 무향 1 · 열보호 1).
+ * 제품 표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않는다.
+ */
+export function hairOilScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.hair;
+  if (!spec) {
+    return {
+      score: 0,
+      grade: "D",
+      missing: ["식물성 오일", "오일 함량", "전성분", "무향", "열보호"],
+    };
+  }
+  let score = 0;
+  score += Math.min(Math.max(spec.plantTier, 0), 4);
+  if (spec.plantPercent !== null && spec.plantPercent >= 100) score += 2;
+  else if (spec.plantPercent !== null && spec.plantPercent >= 10) score += 2;
+  else if (spec.plantPercent !== null || spec.plantOils.length > 0) score += 1;
+  if (spec.disclosure === "full") score += 2;
+  else if (spec.disclosure === "partial") score += 1;
+  if (spec.fragranceFree) score += 1;
+  if (spec.heatProtection) score += 1;
+
+  const missing: string[] = [];
+  if (spec.plantTier === 0) missing.push("식물성 오일");
+  if (spec.plantPercent === null) missing.push("오일 함량");
+  if (spec.disclosure !== "full") missing.push("전성분");
+  if (!spec.fragranceFree) missing.push("무향");
+  if (!spec.heatProtection) missing.push("열보호");
 
   const grade: "A" | "B" | "C" | "D" =
     score >= 8 ? "A" : score >= 6 ? "B" : score >= 4 ? "C" : "D";
@@ -1731,6 +1854,76 @@ export const categories: Category[] = [
     excludedNote:
       "얼음물을 넣었을 때만 나오는 온도(-13℃), 피부 온도 감소폭만 밝힌 제품, 판매처 재고·실결제가를 확인할 수 없는 제품, 눈 전용 제품, 냉각 방식을 알 수 없는 저가 제품입니다. 번호는 매기지 않았지만 확인한 값과 이유는 그대로 적었으니, 구매 전 판매자에게 조건을 확인하세요.",
     formGuide: CRYO_GUIDE,
+  },
+  {
+    id: "hair-oil",
+    index: "18",
+    kicker: "헤어 케어 · 식물성 오일 vs 실리콘",
+    title: "헤어 오일 (식물성 오일·실리콘 베이스 비교)",
+    shortTitle: "헤어오일",
+    unit: "volume",
+    selling: { basis: 100, measure: "ml", divisor: "size", label: "100ml당" },
+    activeBasis: { basis: 1, measure: "점", label: "1점당", short: "스펙" },
+    activeLabel: "성분·스펙 점수 1점당 결제금액",
+    content: {
+      label: "핵심 식물성 오일",
+      short: "식물성 오일",
+      note: "전성분에서 확인한 핵심 식물성 오일(아르간·동백·호호바 등)의 배합 위치와 함량입니다. 전성분 1번이 식물성 오일 하나뿐이면 100% 단일 오일로 봤고, 실리콘 베이스 제품은 식물성 오일이 몇 번째에 오는지와 함량 표기를 함께 적었습니다.",
+    },
+    intro:
+      "이름에 ‘아르간 오일’이 들어가도 100% 아르간인 제품은 드뭅니다. ① 전성분이 식물성 오일 하나뿐인 100% 단일 오일 ② 사이클로펜타실록산·다이메티콘 베이스에 식물성 오일을 얹은 실리콘 세럼 ③ 미네랄오일·에스터 베이스에 동백오일을 넣은 제품이 같은 ‘헤어 오일’로 팔립니다. 그래서 ① 배송비 포함 100ml당 값 ② 식물성 오일 배합 위치(4점)·함량 표기(2점)·전성분 공개(2점)·무향(1점)·열보호(1점)를 더한 성분·스펙 점수(최대 10점) ③ 점수 1점당 결제금액을 나란히 뒀습니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않습니다. 전성분을 공개하지 않았거나 품절로 실결제가를 확인할 수 없는 제품은 하단 ‘제외(확인 필요)’로 뺐습니다. 가격은 2026년 12월 19일 다나와·에누리·공식몰·오픈마켓·아이허브에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘퓨어 아르간’의 함량은 5.6%일 수도 있습니다 — 전성분 순서부터 보세요",
+      body: "모로칸오일은 사이클로메티콘·다이메티콘이 1~2번이고 아르간커넬오일은 3번입니다. 헤나킹 퓨어 아르간 오일은 전성분에 아르간커넬오일이 56,000ppm(5.6%)으로 적혀 있습니다. 반면 전성분이 ‘호호바씨오일 100%’ ‘아르간커넬오일 100%’처럼 하나뿐인 제품은 향료도 실리콘도 없습니다. 같은 100ml라도 6,150원부터 97,440원까지 벌어지므로, 먼저 전성분 1번이 무엇인지 확인하세요.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "pure", label: "100% 식물성 오일만" },
+      { id: "silicone", label: "실리콘 베이스만" },
+      { id: "nofragrance", label: "무향만" },
+      { id: "heat", label: "열보호 표기" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "배송비 포함 100ml당 값이 낮은 순으로 정렬했습니다. 성분·실결제가가 확인되지 않은 제품은 맨 아래 ‘제외(확인 필요)’로 뺐습니다.",
+      pure: "전성분이 식물성 오일 하나뿐인 100% 단일 오일만 남겼습니다. 향료·실리콘·보존제가 없습니다.",
+      silicone: "사이클로펜타실록산·다이메티콘·다이메티콘올 같은 실리콘 오일이 전성분 앞쪽(1~2번)에 오는 제품만 모았습니다.",
+      nofragrance: "향료가 들어가지 않은 무향 제품만 남겼습니다. 100% 단일 오일과 무향 세럼입니다.",
+      heat: "드라이어·고데기 등의 열로부터 보호한다고 표기한 제품만 남겼습니다. 열보호를 숫자(℃)로 밝힌 제품은 케라스타즈뿐입니다.",
+    },
+    valueNote:
+      "성분·스펙 점수 1점을 얻는 데 드는 결제금액입니다. 식물성 오일이 전성분 앞쪽에 오고 함량·전성분을 밝힌 제품일수록 점수가 높아, 정보를 많이 공개한 제품이 유리해집니다. 이 점수는 표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않습니다. 전성분을 공개하지 않았거나 품절로 실결제가를 확인할 수 없는 제품은 이 순위에서 빼고 번호 없이 아래에 따로 모았습니다.",
+    contentSortNote:
+      "식물성 오일 중심도(전성분 1번 식물성 오일 4점 · 2~5번 3점 · 6~15번 2점 · 그 뒤 또는 함량만 1점) → 핵심 오일 함량 표기(100% 단일 또는 10% 이상 표기 2점 · 함량 미표기 또는 10% 미만 표기 1점) → 전성분 공개(전체 2점 · 주요 성분만 1점) → 무향 1점 → 열보호 표기 1점을 더해 최대 10점으로 매기고, 높은 점수 순입니다. 점수가 같으면 핵심 오일 함량이 높은 제품, 그것도 같으면 100ml당 값이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 100ml당 값이 낮은 순",
+      content: "식물성 오일 배합 위치·함량·전성분 공개·무향·열보호를 점수화한 성분·스펙 점수 순 (최대 10점)",
+      value: "성분·스펙 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    safetyLegend: [
+      {
+        label: "비교 가능",
+        desc: "전성분이 공개돼 식물성 오일 배합 위치와 실리콘·향료·열보호 표기를 확인해 점수에 넣은 제품입니다.",
+        tone: "ok",
+      },
+      {
+        label: "정보 부족",
+        desc: "전성분은 있지만 오일 함량(%), 열보호 표기가 없는 제품입니다. 점수는 낮지만 순위에 올립니다.",
+        tone: "warn",
+      },
+      {
+        label: "순위 제외",
+        desc: "전성분을 공개하지 않았거나, 공식몰 품절로 실결제가를 확인할 수 없는 제품은 ‘확인 필요’로 빼고 번호를 주지 않습니다.",
+        tone: "out",
+      },
+    ],
+    excludedTitle: "제외(확인 필요) · 성분·실결제가가 확인되지 않은 3종 (모든 순위에서 뺐습니다)",
+    excludedNote:
+      "전성분 목록을 공개하지 않아 식물성 오일 함량·실리콘 비중을 확인할 수 없거나, 공식몰 품절로 현재 실결제가를 확인할 수 없는 제품입니다. 번호는 매기지 않았지만 확인한 값과 이유는 그대로 적었으니, 구매 전 판매자에게 전성분과 현재 판매가를 확인하세요.",
+    formGuide: HAIR_OIL_GUIDE,
   },
 ];
 
@@ -5949,6 +6142,781 @@ export const products: Product[] = [
       source: "다나와(pcode 101629667, 2026-12-18)·판매 페이지 — 주요방식 마사지·쿨링, 품목 괄사. 냉동 보관형 냉매 스틱",
     },
   },
+
+  /* ── 헤어 오일
+     대표 가격은 배송비를 더한 실결제액. 전성분은 판매 페이지·제조사·글로우픽 전성분에서 확인한 값만 적고,
+     성분·스펙 점수(hairOilScore)를 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+     2026-12-19 다나와·에누리·공식몰·오픈마켓·아이허브에서 확인한 값만 적었다. */
+  {
+    id: "haraz-argan-serum",
+    category: "hair-oil",
+    name: "아르간 오일 세럼 100ml (퓨어코튼향)",
+    maker: "하라즈",
+    claims: ["실리콘 베이스", "식물성 오일 8종", "전성분 공개", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 다나와(pcode 123538266, 가격갱신 2026.12.18) — G마켓 6,150원 무료배송·옥션 6,150원 무료배송·현대Hmall 6,280원·11번가 6,370원 · 쿠팡 5,900원(유/무료배송)은 배송비 조건이 분명하지 않아 대표가에서 제외 · 전성분(글로우픽): 사이클로펜타실록세인, 다이메티콘, 다이실록세인, 다이메티콘올, 비타민나무오일, 아르간커넬오일, 동백나무씨오일, 호호바씨오일, 아보카도오일, 포도씨오일, 올리브오일, 해바라기씨오일, 판테놀, 토코페릴아세테이트, 향료, 헥실신남알, 리날룰, 제라니올, 시트로넬올, 알파-아이소메틸아이오논",
+    },
+    offers: [{ label: "1개 100ml (무료배송 · G마켓·옥션)", price: 6150, size: 100, primary: true }],
+    shops: [
+      {
+        shop: "G마켓",
+        price: 6150,
+        shipping: "무료배송",
+        note: "배송비 포함 최저",
+        url: "https://prod.danawa.com/info/?pcode=123538266",
+      },
+      {
+        shop: "옥션",
+        price: 6150,
+        shipping: "무료배송",
+        note: "G마켓과 같은 값",
+        url: "https://prod.danawa.com/info/?pcode=123538266",
+      },
+      {
+        shop: "현대Hmall",
+        price: 6280,
+        shipping: "무료배송",
+        note: "130원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=123538266",
+      },
+      {
+        shop: "11번가",
+        price: 6370,
+        shipping: "무료배송",
+        note: "220원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=123538266",
+      },
+    ],
+    bundleNote:
+      "G마켓·옥션이 6,150원(무료배송)으로 가장 싸고, 현대Hmall 6,280원, 11번가 6,370원 순입니다. 쿠팡은 5,900원으로 표기되지만 배송비 조건이 ‘유/무료배송’으로만 적혀 있어 대표가에서 뺐으니 결제 전에 배송비를 확인하세요. 2개 구성은 11,800원(590원/10ml)입니다.",
+    note:
+      "이번 비교에서 100ml당 값이 가장 낮습니다(6,150원). 앞의 네 가지가 사이클로펜타실록세인·다이메티콘·다이실록세인·다이메티콘올인 실리콘 베이스이고, 5번째부터 비타민나무오일·아르간커넬오일·동백나무씨오일·호호바씨오일·아보카도오일·포도씨오일·올리브오일·해바라기씨오일이 이어집니다. 식물성 오일을 8종이나 넣었지만 전성분 1번은 실리콘이고 함량은 밝히지 않았습니다. 향료가 들어 있고 열보호 표기는 없습니다.",
+    tags: ["silicone"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=123538266",
+    hair: {
+      firstIngredient: "사이클로펜타실록세인",
+      plantTier: 3,
+      plantPercent: null,
+      plantOils: ["비타민나무", "아르간", "동백", "호호바", "아보카도", "포도씨", "올리브", "해바라기"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로펜타실록세인·다이메티콘·다이실록세인·다이메티콘올 1~4번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘 베이스 + 식물성 오일 8종(비타민나무·아르간·동백·호호바 등)",
+      source:
+        "글로우픽 전성분(2026-12-19) — 사이클로펜타실록세인, 다이메티콘, 다이실록세인, 다이메티콘올, 비타민나무오일(5번), 아르간커넬오일, 동백나무씨오일, 호호바씨오일, 아보카도오일, 포도씨오일, 올리브오일, 해바라기씨오일, 판테놀, 토코페릴아세테이트, 향료… (20종 전체)",
+    },
+  },
+  {
+    id: "kundal-macadamia-serum",
+    category: "hair-oil",
+    name: "마카다미아 울트라 헤어세럼",
+    maker: "쿤달",
+    claims: ["실리콘 베이스", "식물성 오일 14종", "전성분 공개", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · SSF샵 12,500원 무료배송(2026-12-17) · 마켓컬리 9,900원 + 배송비 3,000원(4만 원 이상 무료) = 12,900원(2026-12-17) · 쿤달 공식몰 13,500원 + 배송비 2,500원(4만 원 이상 무료) = 16,000원 · 전성분(글로우픽): 사이클로펜타실록세인, 다이실록세인, 다이메티콘, 아이소프로필미리스테이트, 퀸즈랜드넛오일(마카다미아), 다이메티콘/비닐다이메티콘크로스폴리머, 아이소프로필팔미테이트, 호호바씨오일, 해바라기씨오일, 포트마리골드꽃오일, 포도씨오일, 코코넛야자오일, 유럽개암씨오일, 올리브오일, 아사이팜열매오일, 아보카도오일, 아르간커넬오일, 스위트아몬드오일, 살구씨오일, 마룰라씨오일, 라벤더오일, 향료…",
+    },
+    offers: [{ label: "1개 100ml (무료배송 · SSF샵)", price: 12500, size: 100, primary: true }],
+    shops: [
+      {
+        shop: "SSF샵",
+        price: 12500,
+        shipping: "무료배송",
+        note: "배송비 포함 최저",
+        url: "https://www.ssfshop.com/KUNDAL/GR5V25012461405/good",
+      },
+      {
+        shop: "마켓컬리",
+        price: 12900,
+        shipping: "배송비 3,000원 포함",
+        note: "9,900원 + 배송비 3,000원(4만 원 이상 무료)",
+        url: "https://www.kurly.com/goods/5103750",
+      },
+      {
+        shop: "쿤달 공식몰",
+        price: 16000,
+        shipping: "배송비 2,500원 포함",
+        note: "13,500원 + 배송비 2,500원(4만 원 이상 무료) · 쿠폰 적용가 별도",
+        url: "https://kundal.co.kr/product/detail.html?cate_no=1560&display_group=2&product_no=1740",
+      },
+    ],
+    bundleNote:
+      "SSF샵이 12,500원 무료배송으로 가장 싸고, 마켓컬리는 9,900원이지만 배송비 3,000원이 붙어 12,900원, 공식몰은 13,500원에 배송비 2,500원이 붙어 16,000원입니다. 공식몰 쿠폰(최대 50%)을 쓰면 6,750원 + 배송비 2,500원 = 9,250원까지 내려가니 쿠폰 조건을 확인하세요.",
+    note:
+      "마카다미아 오일이 전성분 5번째에 오고, 호호바·해바라기·아르간 등 식물성 오일을 14종 넣었습니다. 다만 앞의 세 가지가 사이클로펜타실록세인·다이실록세인·다이메티콘인 실리콘 베이스이고 향료가 들어 있습니다. 향이 강한 편(체리블라썸·화이트머스크·베이비파우더 등)이라 두피가 예민하면 먼저 확인하세요. 열보호 표기는 없습니다.",
+    tags: ["silicone"],
+    buyUrl: "https://www.ssfshop.com/KUNDAL/GR5V25012461405/good",
+    hair: {
+      firstIngredient: "사이클로펜타실록세인",
+      plantTier: 3,
+      plantPercent: null,
+      plantOils: [
+        "마카다미아",
+        "호호바",
+        "해바라기",
+        "포트마리골드",
+        "포도씨",
+        "코코넛",
+        "개암",
+        "올리브",
+        "아사이팜",
+        "아보카도",
+        "아르간",
+        "스위트아몬드",
+        "살구씨",
+        "마룰라",
+      ],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로펜타실록세인·다이실록세인·다이메티콘 1~3번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘 베이스 + 식물성 오일 14종(마카다미아 5번·호호바·아르간 등)",
+      source:
+        "글로우픽 전성분(2026-12-19) — 사이클로펜타실록세인, 다이실록세인, 다이메티콘, 아이소프로필미리스테이트, 퀸즈랜드넛오일(마카다미아, 5번), 다이메티콘/비닐다이메티콘크로스폴리머, 아이소프로필팔미테이트, 호호바씨오일… 라벤더오일, 향료 (전체 공개)",
+    },
+  },
+  {
+    id: "mise-en-scene-perfect-original",
+    category: "hair-oil",
+    name: "퍼펙트 오리지널 세럼 80ml",
+    maker: "미쟝센 (아모레퍼시픽)",
+    claims: ["실리콘 베이스", "식물성 오일 7종", "전성분 공개", "80ml"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 다나와(pcode 16802975, 가격갱신 2026.12.11) — 11번가 7,340원 + 배송비 3,000원 = 10,340원, 옥션·G마켓 7,570원 + 3,000원 = 10,570원, 쿠팡 8,300원 + 3,000원 = 11,300원 · 2개 15,030원 + 3,000원 = 18,030원(100ml당 11,269원) · 아모레몰 9,400원 + 2,500원(2만 원 이상 무료) = 11,900원 · 전성분(아리따움·글로우픽): 사이클로펜타실록세인, 다이메티콘올, 다이실록세인, C12-15알킬벤조에이트, 향료, 아르간커넬오일, 호호바씨오일, 코코넛야자오일, 살구씨오일, 올리브오일, 마룰라씨오일, 동백나무씨오일, 토마토지질, 글라이코리피드",
+    },
+    offers: [
+      { label: "1개 80ml (배송비 포함 · 11번가)", price: 10340, size: 80, primary: true },
+      { label: "2개 160ml (배송비 포함 · 11번가)", price: 18030, size: 160 },
+    ],
+    shops: [
+      {
+        shop: "다나와 최저가(11번가)",
+        price: 10340,
+        shipping: "배송비 3,000원 포함",
+        note: "7,340원 + 배송비 3,000원",
+        url: "https://prod.danawa.com/info/?pcode=16802975",
+      },
+      {
+        shop: "아모레몰",
+        price: 11900,
+        shipping: "배송비 2,500원 포함",
+        note: "9,400원 + 배송비 2,500원(2만 원 이상 무료)",
+        url: "https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=111310000214&onlineProdSn=20510",
+      },
+    ],
+    bundleNote:
+      "1개(80ml)는 11번가 7,340원 + 배송비 3,000원 = 10,340원이 가장 싸고, 2개 묶음은 15,030원 + 3,000원 = 18,030원으로 100ml당 11,269원까지 내려갑니다. 아모레몰은 9,400원이지만 2만 원 미만이면 배송비 2,500원이 붙어 11,900원입니다.",
+    note:
+      "‘11년 연속 1위 헤어 에센스’로 알려진 실리콘 베이스 세럼입니다. 사이클로펜타실록세인·다이메티콘올·다이실록세인 뒤에 향료가 오고, 아르간커넬오일은 6번째에 있습니다. 식물성 오일은 7종(아르간·호호바·코코넛·살구씨·올리브·마룰라·동백)이지만 함량은 밝히지 않았고 열보호 표기도 없습니다. 80ml라 100ml당 12,925원입니다.",
+    tags: ["silicone"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=16802975",
+    hair: {
+      firstIngredient: "사이클로펜타실록세인",
+      plantTier: 2,
+      plantPercent: null,
+      plantOils: ["아르간", "호호바", "코코넛", "살구씨", "올리브", "마룰라", "동백"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로펜타실록세인·다이메티콘올·다이실록세인 1~3번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘 베이스 + 식물성 오일 7종(아르간 6번·호호바·동백 등)",
+      source:
+        "아리따움·글로우픽 전성분(2026-12-19) — 사이클로펜타실록세인, 다이메티콘올, 다이실록세인, C12-15알킬벤조에이트, 향료, 아르간커넬오일(6번), 호호바씨오일, 코코넛야자오일, 살구씨오일, 올리브오일, 마룰라씨오일, 동백나무씨오일, 코코-카프릴레이트/카프레이트, 토마토지질, 글라이코리피드",
+    },
+  },
+  {
+    id: "atomy-hair-essential-oil",
+    category: "hair-oil",
+    name: "헤어 에센셜 오일",
+    maker: "애터미 (제조 한국콜마)",
+    claims: ["식물성 오일 6종", "실리콘 베이스", "전성분 공개", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 애터미몰 10,800원 + 배송비 2,900원(30,000원 이상 무료) = 13,700원 · 전성분(애터미 상품 고시): 사이클로펜타실록산, 디메치콘올, 아르간트리커넬오일, 메도우폼씨오일, 카멜리아키시씨오일, 아보카도오일, 마카다미아씨오일, 호호바씨오일, 카프릴릭/카프릭트리글리세라이드, 향료",
+    },
+    offers: [{ label: "1개 100ml (배송비 포함 · 애터미몰)", price: 13700, size: 100, primary: true }],
+    bundleNote:
+      "애터미몰 판매가 10,800원에 배송비 2,900원이 붙어 13,700원입니다. 30,000원 이상 구매하면 배송비가 무료가 되니 다른 제품과 함께 담으면 12,800원 안팎이 됩니다.",
+    note:
+      "전성분이 10개뿐이어서 구조가 가장 단순합니다. 사이클로펜타실록산·디메치콘올 뒤에 아르간트리커넬오일이 3번째, 이어서 메도우폼·동백·아보카도·마카다미아·호호바 오일이 들어갑니다. 식물성 오일 6종을 앞쪽에 배치했지만 베이스는 실리콘이고 향료가 들어 있으며 열보호 표기는 없습니다. 정가 10,800원으로 저렴한 편입니다.",
+    tags: ["silicone"],
+    buyUrl: "https://kr.atomy.com/product/000681",
+    hair: {
+      firstIngredient: "사이클로펜타실록산",
+      plantTier: 3,
+      plantPercent: null,
+      plantOils: ["아르간", "메도우폼", "동백", "아보카도", "마카다미아", "호호바"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로펜타실록산·다이메티콘올 1~2번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘 베이스 + 식물성 오일 6종(아르간 3번·동백·호호바 등)",
+      source:
+        "애터미 상품 고시 전성분(2026-12-19) — 사이클로펜타실록산, 디메치콘올, 아르간트리커넬오일, 메도우폼씨오일, 카멜리아키시씨오일, 아보카도오일, 마카다미아씨오일, 호호바씨오일, 카프릴릭/카프릭트리글리세라이드, 향료",
+    },
+  },
+  {
+    id: "mataba-jojoba-100",
+    category: "hair-oil",
+    name: "영국 유기농 100% 비정제 호호바오일 (냉압착)",
+    maker: "마타바 (MATABA)",
+    claims: ["호호바씨오일 100%", "비정제·냉압착", "무향", "유기농"],
+    ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: 100,
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 39318626 — G마켓 12,370원 + 배송비 3,000원(50,000원 이상 무료) = 15,370원 · 상품명 ‘마타바 영국 유기농 100% 비정제 호호바오일 100ml 냉압착’ · 마타바 공식몰 호호바 오일(정제) 100ml는 9,600원 별도 제품",
+    },
+    offers: [{ label: "1개 100ml (배송비 포함 · G마켓)", price: 15370, size: 100, primary: true }],
+    shops: [
+      {
+        shop: "G마켓",
+        price: 15370,
+        shipping: "배송비 3,000원 포함",
+        note: "12,370원 + 배송비 3,000원(5만 원 이상 무료)",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=943759046"),
+      },
+    ],
+    bundleNote:
+      "G마켓 12,370원에 배송비 3,000원이 붙어 15,370원입니다. 5만 원 이상 구매하면 배송비가 무료가 됩니다. 마타바 공식몰의 ‘호호바 오일(정제) 100ml 9,600원’은 정제(필터링) 제품이라 이 비정제 제품과 다릅니다.",
+    note:
+      "이번 비교에서 성분·스펙 점수가 가장 높은 100% 단일 오일입니다(9점). 전성분이 호호바씨오일 하나뿐이라 실리콘·향료·보존제가 없고, 비정제·냉압착 방식입니다. 호호바는 액상 왁스라 머리끝에 1~2방울만 발라도 무겁지 않고, 두피에도 바를 수 있습니다. 100ml당 15,370원입니다.",
+    tags: ["pure", "nofragrance"],
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=943759046"),
+    hair: {
+      firstIngredient: "호호바씨오일",
+      plantTier: 4,
+      plantPercent: 100,
+      plantOils: ["호호바"],
+      siliconeBase: false,
+      siliconeFree: true,
+      siliconeNote: null,
+      disclosure: "full",
+      fragranceFree: true,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "호호바씨오일 100% · 무향",
+      source:
+        "에누리 가격비교·판매 페이지(2026-12-19) — 상품명 ‘영국 유기농 100% 비정제 호호바오일 100ml 냉압착’, 전성분 호호바씨오일 100%",
+    },
+  },
+  {
+    id: "loreal-extraordinary-oil",
+    category: "hair-oil",
+    name: "엑스트라오디네리 오일 100ml (7종 택1)",
+    maker: "로레알파리",
+    claims: ["실리콘·변성알코올 베이스", "해바라기·코코넛 등 오일", "전성분 공개", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 다나와(pcode 48924914, 가격갱신 2026.12.13) — 옥션 15,850원 무료배송, G마켓 15,870원 무료배송, 롯데홈쇼핑 16,030원, 현대Hmall 16,220원, 11번가 16,400원 · 전성분(에누리 카탈로그 24904054·글로우픽, 대표 오리지널 기준): 사이클로펜타실록세인, 변성알코올, 페닐트라이메티콘, 다이메티콘올, C12-15알킬벤조에이트, 캐모마일꽃추출물, 코코넛야자오일, 해바라기씨오일, 돌콩오일, 연꽃꽃추출물, 향료… · 7종 택1(리치·에어리실크·로즈 등)은 전성분이 다릅니다",
+    },
+    offers: [{ label: "1개 100ml (무료배송 · 옥션)", price: 15850, size: 100, primary: true }],
+    shops: [
+      {
+        shop: "옥션",
+        price: 15850,
+        shipping: "무료배송",
+        note: "배송비 포함 최저",
+        url: "https://prod.danawa.com/info/?pcode=48924914",
+      },
+      {
+        shop: "G마켓",
+        price: 15870,
+        shipping: "무료배송",
+        note: "20원 차이",
+        url: "https://prod.danawa.com/info/?pcode=48924914",
+      },
+      {
+        shop: "롯데홈쇼핑",
+        price: 16030,
+        shipping: "무료배송",
+        note: "180원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=48924914",
+      },
+      {
+        shop: "11번가",
+        price: 16400,
+        shipping: "무료배송",
+        note: "550원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=48924914",
+      },
+    ],
+    bundleNote:
+      "옥션 15,850원(무료배송)이 가장 싸고 G마켓 15,870원, 롯데홈쇼핑 16,030원, 11번가 16,400원 순입니다. ‘7종 택1’ 상품이라 오리지널·리치·에어리실크·로즈 등 구성에 따라 전성분과 가격이 조금씩 다르니 담기 전에 종류를 확인하세요.",
+    note:
+      "해외에서 ‘엘세브 엑스트라오디네리 오일’로 알려진 제품입니다. 사이클로펜타실록세인·변성알코올·페닐트라이메티콘·다이메티콘올이 앞에 오고, 코코넛야자오일·해바라기씨오일·돌콩오일이 7~9번째에 있습니다. 변성알코올이 2번째라 실리콘 세럼 중에서도 가장 가볍고 빨리 마릅니다. 향료가 들어 있고 열보호 표기는 없습니다.",
+    tags: ["silicone"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=48924914",
+    hair: {
+      firstIngredient: "사이클로펜타실록세인",
+      plantTier: 2,
+      plantPercent: null,
+      plantOils: ["코코넛", "해바라기", "돌콩"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로펜타실록세인·페닐트라이메티콘·다이메티콘올 1~4번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘·변성알코올 베이스 + 코코넛·해바라기·돌콩 오일",
+      source:
+        "에누리 가격비교 카탈로그 24904054·글로우픽 전성분(2026-12-19, 오리지널 기준) — 사이클로펜타실록세인, 변성알코올, 페닐트라이메티콘, 다이메티콘올, C12-15알킬벤조에이트, 캐모마일꽃추출물, 코코넛야자오일, 해바라기씨오일, 돌콩오일, 연꽃꽃추출물, 향료…",
+    },
+  },
+  {
+    id: "now-argan-oil-118",
+    category: "hair-oil",
+    name: "Solutions 유기농 100% 퓨어 아르간 오일 118ml",
+    maker: "나우푸드 (NOW Foods)",
+    claims: ["아르간커넬오일 100%", "USDA 유기농", "무향", "118ml"],
+    ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "%",
+      activeTotal: 118,
+      source:
+        "2026-12-19 확인 · 아이허브(kr.iherb.com) 28,890원(₩244/ml) · 4만 원 이상 무료배송이라 1통은 배송비 약 6,000원이 붙어 34,890원, 2통 57,780원은 무료배송(28,890원/통) · 전성분: Organic argania spinosa (argan) kernel oil (Moroccan) (100% pure)",
+    },
+    offers: [
+      { label: "1통 118ml (배송비 약 6,000원 포함 · 아이허브)", price: 34890, size: 118, primary: true },
+      { label: "2통 236ml (4만 원 이상 무료배송 · 아이허브)", price: 57780, size: 236 },
+    ],
+    bundleNote:
+      "아이허브 1통 28,890원에 배송비 약 6,000원이 붙어 34,890원이고, 2통 57,780원부터 4만 원 이상 무료배송이 적용돼 통당 28,890원(100ml당 24,483원)까지 내려갑니다. 아르간 오일 1통으로 4만 원을 채우기 어려우면 2통을 사거나 다른 제품과 함께 담으세요.",
+    note:
+      "이번 비교에서 성분·스펙 점수가 가장 높은 100% 단일 오일입니다(9점). 전성분이 아르간커넬오일 하나뿐이라 향료·실리콘·보존제가 없습니다. USDA 유기농 인증을 받은 모로코산 아르간 오일이고, 118ml라 100ml당 29,569원입니다. 무향이라 취향을 타지 않지만, 오일 자체의 고소한 냄새가 약간 납니다.",
+    tags: ["pure", "nofragrance"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-solutions-certified-organic-100-pure-argan-oil-4-fl-oz-118-ml/47761"),
+    hair: {
+      firstIngredient: "아르간커넬오일",
+      plantTier: 4,
+      plantPercent: 100,
+      plantOils: ["아르간"],
+      siliconeBase: false,
+      siliconeFree: true,
+      siliconeNote: null,
+      disclosure: "full",
+      fragranceFree: true,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "아르간커넬오일 100% · 무향",
+      source:
+        "아이허브 상품 페이지(2026-12-19) — Organic argania spinosa (argan) kernel oil (Moroccan) (100% pure), USDA Organic, Non GMO, Expeller-Pressed, Hexane-Free",
+    },
+  },
+  {
+    id: "tsubaki-oil-force-m",
+    category: "hair-oil",
+    name: "오일 포스 엠 60ml",
+    maker: "츠바키 (시세이도)",
+    claims: ["동백나무씨오일 3번째", "미네랄오일·에스터 베이스", "무실리콘", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 올리브영 19,500원(정가 30,000원 35% 할인, 무료배송) · 에누리 최저 21,870원 무료배송 · 마켓컬리 24,000원 + 배송비 3,000원 = 27,000원 · 전성분(모아영·글로셸 19종, 국내 판매 제품): 펜타에리스리틸테트라에틸헥사노에이트, 미네랄오일, 동백나무씨오일, 에틸헥실팔미테이트, C13-14아이소알케인, 향료, 에칠헥실메톡시신나메이트, 토코페롤, 스쿠알란, 비스-에칠헥실옥시페놀메톡시페닐트리아진, 피토스테릴/옥틸도데실라우로일글루타메이트, 피토스테릴마카다미에이트, BHT, 리모넨, 리날룰, 제라니올, 벤질벤조에이트, 시트로넬올, 시트랄",
+    },
+    offers: [{ label: "1개 60ml (무료배송 · 올리브영)", price: 19500, size: 60, primary: true }],
+    shops: [
+      {
+        shop: "올리브영",
+        price: 19500,
+        shipping: "무료배송",
+        note: "정가 30,000원에서 35% 할인 · 배송비 포함 최저",
+        url: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000234122",
+      },
+      {
+        shop: "에누리 최저가",
+        price: 21870,
+        shipping: "무료배송",
+        note: "현대Hmall 21,870원",
+        url: "https://price.enuri.com/catalog/138339142",
+      },
+      {
+        shop: "마켓컬리",
+        price: 27000,
+        shipping: "배송비 3,000원 포함",
+        note: "24,000원 + 배송비 3,000원(4만 원 이상 무료)",
+        url: "https://www.kurly.com/goods/1001633248",
+      },
+    ],
+    bundleNote:
+      "올리브영이 19,500원 무료배송으로 가장 싸고, 에누리 최저 21,870원, 마켓컬리는 24,000원에 배송비 3,000원이 붙어 27,000원입니다. 60ml라 100ml당으로 환산하면 32,500원입니다.",
+    note:
+      "실리콘이 아닌 에스터(펜타에리스리틸테트라에틸헥사노에이트)·미네랄오일 베이스에 동백나무씨오일을 3번째로 넣은 제품입니다. 글로셸의 전성분 순서 추정으로는 동백오일이 10% 안팎이지만 판매처에 함량 표기는 없습니다. 향료·BHT가 들어 있고 열보호 표기도 없습니다. 60ml라 100ml당 32,500원으로 100% 단일 오일보다 비쌉니다.",
+    tags: [],
+    buyUrl: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000234122",
+    hair: {
+      firstIngredient: "펜타에리스리틸테트라에틸헥사노에이트",
+      plantTier: 3,
+      plantPercent: null,
+      plantOils: ["동백"],
+      siliconeBase: false,
+      siliconeFree: true,
+      siliconeNote: null,
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "에스터·미네랄오일 베이스 + 동백나무씨오일 3번째",
+      source:
+        "모아영·글로셸 전성분(2026-09-25 확인, 19종) — 펜타에리스리틸테트라에틸헥사노에이트, 미네랄오일, 동백나무씨오일(3번), 에틸헥실팔미테이트, C13-14아이소알케인, 향료… 실리콘 성분 없음",
+    },
+  },
+  {
+    id: "amos-repair-cica-bonding-oil",
+    category: "hair-oil",
+    name: "리페어 시카 본딩 오일 100ml",
+    maker: "아모스 프로페셔널",
+    claims: ["실리콘 베이스", "아르간·마카다미아·호호바", "전성분 34종 공개", "향료 있음"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 아모레몰 34,000원(30,000원 이상 무료배송) · 글로우픽 표기 100ml 32,000원 · 전성분(아모스프로 공식): 사이클로펜타실록세인, 다이메티콘올, C12-15알킬벤조에이트, 카프릴릭/카프릭트라이글리세라이드, 다이카프릴릴카보네이트, 향료, 벤질살리실레이트, 리날룰, 하이드록시시트로넬알, 헥실신남알, 아르간커넬오일, 마카다미아씨오일…호호바씨오일… (34종)",
+    },
+    offers: [{ label: "1개 100ml (무료배송 · 아모레몰)", price: 34000, size: 100, primary: true }],
+    bundleNote:
+      "아모레몰이 34,000원으로 30,000원 이상 무료배송입니다. 글로우픽에는 32,000원으로 적혀 있고, G마켓·11번가 등 오픈마켓에서는 27,000~30,000원대 판매처도 확인되지만 재고·정품 여부를 확인하지 못해 대표가로 쓰지 않았습니다.",
+    note:
+      "‘시카 본딩’을 내세운 손상모용 오일로, 앞의 두 가지가 사이클로펜타실록세인·다이메티콘올인 실리콘 베이스입니다. 아르간커넬오일이 11번째, 마카다미아·호호바가 뒤에 이어지고 전성분이 34종으로 많습니다. 향료와 알레르기 향료 성분이 여러 개 들어 있고, 열보호 표기는 없습니다. 100ml당 34,000원입니다.",
+    tags: ["silicone"],
+    buyUrl: "https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=004051000016&onlineProdSn=64148",
+    hair: {
+      firstIngredient: "사이클로펜타실록세인",
+      plantTier: 2,
+      plantPercent: null,
+      plantOils: ["아르간", "마카다미아", "호호바"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로펜타실록세인·다이메티콘올 1~2번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘 베이스 + 아르간(11번째)·마카다미아·호호바",
+      source:
+        "아모스프로 공식·글로우픽 전성분(2026-12-19, 34종) — 사이클로펜타실록세인, 다이메티콘올, C12-15알킬벤조에이트, 카프릴릭/카프릭트라이글리세라이드, 다이카프릴릴카보네이트, 향료… 아르간커넬오일(11번), 마카다미아씨오일, 호호바씨오일…",
+    },
+  },
+  {
+    id: "moroccanoil-treatment-original",
+    category: "hair-oil",
+    name: "트리트먼트 오리지널 100ml",
+    maker: "모로칸오일",
+    claims: ["아르간커넬오일 3번째", "실리콘 베이스", "전성분 7종 공개", "향료·색소"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 다나와(pcode 1665571, 가격갱신 2026.12.18) — 11번가 41,900원 무료배송, 옥션 43,400원 + 5,000원 = 48,400원, G마켓 43,420원 + 5,000원 = 48,420원, SSG·이마트몰·신세계몰 47,900원 무료배송 · 2개 89,900원 무료배송(개당 44,950원) · 전성분(모로칸오일 공식): 사이클로메티콘, 다이메티콘, 아르간커넬오일, 향료, 아마씨추출물, 적색225호, 황색204호",
+    },
+    offers: [
+      { label: "1개 100ml (무료배송 · 11번가)", price: 41900, size: 100, primary: true },
+      { label: "2개 200ml (무료배송 · 11번가)", price: 89900, size: 200 },
+    ],
+    shops: [
+      {
+        shop: "11번가",
+        price: 41900,
+        shipping: "무료배송",
+        note: "배송비 포함 최저",
+        url: "https://prod.danawa.com/info/?pcode=1665571",
+      },
+      {
+        shop: "SSG·이마트몰",
+        price: 47900,
+        shipping: "무료배송",
+        note: "6,000원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=1665571",
+      },
+      {
+        shop: "옥션",
+        price: 48400,
+        shipping: "배송비 5,000원 포함",
+        note: "43,400원 + 배송비 5,000원",
+        url: "https://prod.danawa.com/info/?pcode=1665571",
+      },
+      {
+        shop: "G마켓",
+        price: 48420,
+        shipping: "배송비 5,000원 포함",
+        note: "43,420원 + 배송비 5,000원",
+        url: "https://prod.danawa.com/info/?pcode=1665571",
+      },
+    ],
+    bundleNote:
+      "11번가가 41,900원 무료배송으로 가장 싸고 SSG·이마트몰 47,900원, 옥션 48,400원, G마켓 48,420원 순입니다. 옥션·G마켓은 43,400원대지만 배송비 5,000원이 붙습니다. 2개 구성은 89,900원(개당 44,950원)으로 1개보다 비쌉니다.",
+    note:
+      "아르간 오일 열풍을 일으킨 제품이지만, 전성분은 사이클로메티콘·다이메티콘(실리콘)이 1~2번이고 아르간커넬오일은 3번째입니다. 전성분이 7개뿐으로 향료와 아마씨추출물, 적색225호·황색204호(색소)까지 공개되어 있습니다. 향이 강한 편이고 열보호 표기는 없습니다. 100ml당 41,900원으로 실리콘 베이스 중 가장 비쌉니다.",
+    tags: ["silicone"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=1665571",
+    hair: {
+      firstIngredient: "사이클로메티콘",
+      plantTier: 3,
+      plantPercent: null,
+      plantOils: ["아르간"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "사이클로메티콘·다이메티콘 1~2번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘 베이스 + 아르간커넬오일 3번째",
+      source:
+        "모로칸오일 공식·판매처 전성분(2026-12-19): 사이클로메티콘, 다이메티콘, 아르간커넬오일(3번), 향료, 아마씨추출물, 적색225호, 황색204호 (7종 전체)",
+    },
+  },
+  {
+    id: "hennaking-pure-argan",
+    category: "hair-oil",
+    name: "퓨어 아르간 오일 100ml",
+    maker: "헤나킹",
+    claims: ["아르간커넬오일 5.6%", "실리콘·에스터 베이스", "전성분 19종 공개", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 5.6,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 136019914 — 테이크 스토어 45,000원 + 배송비 2,500원 = 47,500원, 48,950원 + 2,500원 = 51,450원, 66,760원 무료배송 · 전성분(에누리): 다이메티콘올, 호호바씨오일, 포도씨오일, 아보카도오일, 아메리카헤이즐넛씨오일, 판테놀… 사이클로펜타실록세인, 향료, 다이실록세인, C12-15알킬벤조에이트, 아르간커넬오일(56000ppm), 다이메타콘, 올리브오일, 해바라기씨오일, 베타-카로틴, 리날룰, 리모넨, 시트로넬올, 제라니올, 쿠마린",
+    },
+    offers: [{ label: "1개 100ml (배송비 포함 · 테이크 스토어)", price: 47500, size: 100, primary: true }],
+    shops: [
+      {
+        shop: "테이크 스토어",
+        price: 47500,
+        shipping: "배송비 2,500원 포함",
+        note: "45,000원 + 배송비 2,500원 · 배송비 포함 최저",
+        url: "https://price.enuri.com/catalog/136019914",
+      },
+      {
+        shop: "오늘출발 판매처",
+        price: 51450,
+        shipping: "배송비 2,500원 포함",
+        note: "48,950원 + 배송비 2,500원",
+        url: "https://price.enuri.com/catalog/136019914",
+      },
+      {
+        shop: "무료배송 판매처",
+        price: 66760,
+        shipping: "무료배송",
+        note: "19,260원 비쌈",
+        url: "https://price.enuri.com/catalog/136019914",
+      },
+    ],
+    bundleNote:
+      "테이크 스토어 45,000원 + 배송비 2,500원 = 47,500원이 가장 싸고, 같은 상품을 무료배송으로 파는 곳은 66,760원까지 비쌉니다. 이름이 같은 ‘아르간 오일’이라도 판매처마다 값이 크게 달라 결제 전 판매처와 함량 표기를 확인하세요.",
+    note:
+      "이름은 ‘퓨어 아르간 오일’이지만 전성분에 아르간커넬오일이 56,000ppm(5.6%)으로 적혀 있습니다. 다이메티콘올·사이클로펜타실록세인·다이실록세인·C12-15알킬벤조에이트가 앞에 오는 실리콘·에스터 베이스이고, 호호바·포도씨·아보카도·헤이즐넛·올리브·해바라기 오일이 함께 들어 있습니다. 향료가 있고 열보호 표기는 없습니다.",
+    tags: ["silicone"],
+    buyUrl: "https://price.enuri.com/catalog/136019914",
+    hair: {
+      firstIngredient: "다이메티콘올",
+      plantTier: 1,
+      plantPercent: 5.6,
+      plantOils: ["호호바", "포도씨", "아보카도", "헤이즐넛", "아르간", "올리브", "해바라기"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "다이메티콘올·사이클로펜타실록세인·다이실록세인·다이메티콘",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: false,
+      heatLabel: null,
+      summary: "실리콘·에스터 베이스 + 아르간커넬오일 5.6%(56,000ppm)·식물성 오일 다수",
+      source:
+        "에누리 가격비교 전성분(2026-12-19, 19종) — 다이메티콘올, 호호바씨오일… 아르간커넬오일(56000ppm)… 향료 포함",
+    },
+  },
+  {
+    id: "kerastase-elixir-ultime-original-75",
+    category: "hair-oil",
+    name: "엘릭서 얼팀 오리지널 헤어 오일 75ml",
+    maker: "케라스타즈 (로레알)",
+    claims: ["최대 230℃ 열 보호", "동백·아르간·마룰라 등 오일", "아이소도데케인·실리콘 베이스", "향료 있음"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 올리브영 73,080원(정가 93,000원 21% 할인, 무료배송) · W컨셉 93,000원 + 배송비 2,500원(3만 원 미만) · SSG 본사직영 64,035원(쿠폰 적용가) · 구 100ml는 해외 판매처 78,480원 무료배송(에누리 카탈로그 14100899) · 전성분(케라스타즈 공식·W컨셉): 아이소도데케인, 카프릴릭/카프릭트라이글리세라이드, 다이메티콘, 다이카프릴릴에터, 다이메티콘올, 트라이메틸실록시실리케이트, 향료, 유차나무씨오일, 아르간커넬오일, 마룰라씨오일, 옥수수배아유, 프라칵시씨오일, 양구슬냉이씨오일, 리날룰, 알파-아이소메틸아이오논, 리모넨, 토코페롤, 쿠마린, 벤질알코올, 동백나무꽃추출물, 인디안구스베리열매추출물 · ‘최대 230℃ 열 보호’ 표기",
+    },
+    offers: [{ label: "1개 75ml (무료배송 · 올리브영)", price: 73080, size: 75, primary: true }],
+    shops: [
+      {
+        shop: "올리브영",
+        price: 73080,
+        shipping: "무료배송",
+        note: "정가 93,000원에서 21% 할인 · 배송비 포함 최저",
+        url: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000212049",
+      },
+      {
+        shop: "W컨셉",
+        price: 93000,
+        shipping: "무료배송",
+        note: "정가 · 3만 원 이상 무료배송",
+        url: "https://www.wconcept.co.kr/Product/306223782",
+      },
+      {
+        shop: "해외 판매처(구 100ml)",
+        price: 78480,
+        shipping: "무료배송",
+        note: "구 100ml 용량 · 에누리 최저 78,480원(해외)",
+        url: "https://price.enuri.com/catalog/14100899",
+      },
+    ],
+    bundleNote:
+      "국내 공식 용량은 75ml로 바뀌어 올리브영 73,080원(100ml당 97,440원)이 가장 싸고, W컨셉은 정가 93,000원입니다. 해외 판매처에는 구 100ml가 78,480원(100ml당 78,480원)까지 보이지만 해외 배송·정품 여부를 확인해야 합니다.",
+    note:
+      "이번 비교에서 유일하게 열보호를 숫자로 밝힌 제품입니다(‘최대 230℃ 열 보호’). 아이소도데케인·카프릴릭/카프릭트라이글리세라이드·다이메티콘 베이스에 동백나무씨오일(유차나무씨오일)이 8번째, 아르간커넬오일·마룰라씨오일이 뒤를 잇습니다. 향료가 들어 있고, 75ml라 100ml당 97,440원으로 이번 비교에서 가장 비쌉니다.",
+    tags: ["silicone", "heat"],
+    buyUrl: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000212049",
+    hair: {
+      firstIngredient: "아이소도데케인",
+      plantTier: 2,
+      plantPercent: null,
+      plantOils: ["동백(유차나무씨)", "아르간", "마룰라", "옥수수배아", "프라칵시", "양구슬냉이"],
+      siliconeBase: true,
+      siliconeFree: false,
+      siliconeNote: "다이메티콘·다이메티콘올·트라이메틸실록시실리케이트 3~6번",
+      disclosure: "full",
+      fragranceFree: false,
+      heatProtection: true,
+      heatLabel: "최대 230℃ 열 보호",
+      summary: "아이소도데케인·실리콘 베이스 + 동백·아르간·마룰라 오일 · 230℃ 열 보호",
+      source:
+        "케라스타즈 공식·W컨셉 전성분(2026-12-19) — 아이소도데케인, 카프릴릭/카프릭트라이글리세라이드, 다이메티콘, 다이카프릴릴에터, 다이메티콘올, 트라이메틸실록시실리케이트, 향료, 유차나무씨오일(8번), 아르간커넬오일, 마룰라씨오일… · 케라스타즈 공식 ‘최대 230도 열 보호’",
+    },
+  },
+
+  /* ── 헤어 오일 · 확인 필요(전성분 미공개·품절) — 모든 순위에서 빼고 번호 없이 따로 모은다 */
+  {
+    id: "amos-repair-cmc-oil",
+    category: "hair-oil",
+    name: "리페어 CMC 오일 100ml",
+    maker: "아모스 프로페셔널",
+    claims: ["열보호 기술 표기", "전성분 미공개", "27,550원 무료배송"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      priceNote: "전성분 미공개 — 성분·스펙 점수 산출 불가 · 순위 제외",
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 128339787 — 11번가 27,550원 무료배송(최저), 27,560원 무료배송, 27,560원 + 2,500원 = 30,060원, 29,790원 무료배송 · 제조사(아모스프로페셔널) 소개: SeraCMC Complex·연꽃씨추출물·로즈마리잎 추출물·씨드오일 콤플렉스, 열보호 기술 · 아모레몰·에누리·글로우픽에서 전성분 전체 확인 불가",
+    },
+    offers: [{ label: "1개 100ml (무료배송 · 11번가)", price: 27550, size: 100, primary: true }],
+    bundleNote:
+      "에누리 기준 11번가 27,550원 무료배송이 가장 싸고, 아모레몰 29,000원 + 배송비 2,500원(3만 원 이상 무료) = 31,500원입니다.",
+    note:
+      "아모스의 대표 헤어오일로 열보호 기술과 ‘SeraCMC Complex·연꽃씨추출물·로즈마리잎·씨드오일 콤플렉스’를 소개하지만, 아모레몰·에누리 어디에도 전성분 전체가 공개돼 있지 않습니다. 식물성 오일을 몇 번째에 얼마나 넣었는지, 실리콘 비중이 어떠한지 확인할 수 없어 성분·스펙 점수를 매기지 않고 순위에서 뺐습니다. 수치 대신 전성분을 공개하면 바로 순위에 올리겠습니다.",
+    caution:
+      "전성분 목록이 공개돼 있지 않습니다. 사기 전에 아모스 고객센터나 판매처에 전체 성분을 먼저 물어보세요.",
+    cautionLabel: "전성분 미확인",
+    holdReason: "확인 필요 — 전성분 미공개(식물성 오일 함량·실리콘 비중 확인 불가)",
+    tags: ["check"],
+    buyUrl: "https://price.enuri.com/catalog/128339787",
+  },
+  {
+    id: "headspa7-nourishing-dual-ampoule-oil",
+    category: "hair-oil",
+    name: "시그니처 H7 너리싱 듀얼 앰플 오일 100ml",
+    maker: "헤드스파7",
+    claims: ["정가 79,000원 · 판매가 63,000원", "공식몰 품절", "전성분 미확인"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      priceNote: "공식몰 품절 — 현재 실결제가·성분 미확인 · 순위 제외",
+      source:
+        "2026-12-19 확인 · 헤드스파7 공식몰(headspa7.com) — 소비자가 79,000원, 판매가 63,000원, 20,000원 이상 무료배송, SOLD OUT(품절) · h7official.com도 79,000원 품절 · 다른 판매처의 현재 실결제가와 전성분은 확인되지 않음",
+    },
+    offers: [{ label: "1개 100ml (공식몰 판매가 · 품절)", price: 63000, size: 100, primary: true }],
+    bundleNote:
+      "공식몰 판매가 63,000원(79,000원에서 할인)이라지만 2026-12-19 현재 품절(SOLD OUT)이고, 판매 중인 다른 판매처를 찾지 못했습니다. 재입고되면 가격이 달라질 수 있습니다.",
+    note:
+      "헤드스파7의 듀얼 앰플 오일이지만 공식몰에서 품절이고 다른 판매처의 실결제가와 전성분도 확인되지 않았습니다. 지금은 살 수 없는 상품이라 모든 순위에서 빼고 ‘제외(확인 필요)’에 적었습니다. 재고와 성분이 확인되면 순위에 올리겠습니다.",
+    caution:
+      "공식몰 품절 상품입니다. 재입고 알림을 받거나 다른 판매처의 재고를 확인한 뒤 구매하세요.",
+    cautionLabel: "품절",
+    holdReason: "확인 필요 — 공식몰 품절(현재 실결제가·성분 미확인)",
+    tags: ["check"],
+    buyUrl: "https://headspa7.com/product/7-%EC%B6%94%EA%B0%80%EC%A0%81%EB%A6%BD-%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98-h7-%EB%84%88%EB%A6%AC%EC%8B%B1-%EB%93%80%EC%96%BC-%EC%95%B0%ED%94%8C-%EC%98%A4%EC%9D%BC-100ml/579/category/1/display/38/",
+  },
+  {
+    id: "makdam-camellia-oil-100",
+    category: "hair-oil",
+    name: "프리미엄 동백오일 동백기름 100ml",
+    maker: "맑을담",
+    claims: ["동백오일(제품명)", "전성분 미공개", "배송비 2,800원"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      priceNote: "전성분 미공개 — 100% 동백오일인지 확인 불가 · 순위 제외",
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 104528753 — G마켓 6,510원 + 배송비 2,800원 = 9,310원(최저), 6,650원 + 2,800원, 6,950원 + 2,800원, 11번가 6,950원 + 2,800원 · 맑을담 공식몰 7,000원 + 배송비 2,800원 · 판매 페이지·공식몰에 전성분 표기 없음",
+    },
+    offers: [{ label: "1개 100ml (배송비 포함 · G마켓)", price: 9310, size: 100, primary: true }],
+    bundleNote:
+      "G마켓 6,510원에 배송비 2,800원이 붙어 9,310원이고, 11번가 6,950원 + 2,800원 = 9,750원, 맑을담 공식몰 7,000원 + 2,800원 = 9,800원입니다. 500ml는 27,000원(100ml당 5,400원)으로 더 쌉니다.",
+    note:
+      "제품명이 ‘동백오일’이고 값도 100ml당 9,310원으로 싸지만, 판매 페이지와 공식몰 어디에도 전성분이 적혀 있지 않아 100% 동백나무씨오일인지 다른 오일과 섞였는지 확인할 수 없습니다. 성분을 확인할 수 없는 제품은 순위에서 빼는 원칙에 따라 번호 없이 ‘제외(확인 필요)’에 두었습니다. 판매자에게 전성분을 확인하면 순위에 올리겠습니다.",
+    caution:
+      "전성분 표기가 없습니다. 사기 전에 판매자에게 ‘동백나무씨오일 100%인지’ 먼저 물어보세요.",
+    cautionLabel: "전성분 미확인",
+    holdReason: "확인 필요 — 전성분 미공개(100% 동백오일인지 확인 불가)",
+    tags: ["check"],
+    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=1827663115"),
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -5996,7 +6964,9 @@ export function activeUnitPrice(product: Product, category: Category): number {
       ? spineScore(product).score
       : category.id === "cryo-cooler"
         ? cryoScore(product).score
-        : product.active.activeTotal;
+        : category.id === "hair-oil"
+          ? hairOilScore(product).score
+          : product.active.activeTotal;
   // 원료 환산형처럼 나눗셈 자체가 의미 없는 제품(priceNote)은 숫자를 만들지 않는다
   if (!total || !offer.price || product.active.priceNote) return 0;
   return Math.round((offer.price / total) * category.activeBasis.basis);
@@ -6013,7 +6983,9 @@ export function offerUnit(offer: Offer, product: Product, category: Category): n
       ? spineScore(product).score
       : category.id === "cryo-cooler"
         ? cryoScore(product).score
-        : product.active.activeTotal;
+        : category.id === "hair-oil"
+          ? hairOilScore(product).score
+          : product.active.activeTotal;
   const total = score * (offer.size / primary.size);
   if (!total || product.active.priceNote) return 0;
   return Math.round((offer.price / total) * category.activeBasis.basis);
@@ -6241,6 +7213,16 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (category.id === "hair-oil") {
+    // 전성분 미공개·품절 등 확인이 필요한 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "성분·실결제가 확인 필요";
+    }
+    if (mode !== "price" && hairOilScore(product).score === 0) {
+      return "전성분 미공개 — 성분·스펙 점수 0점";
+    }
+    return null;
+  }
   return null;
 }
 
@@ -6297,6 +7279,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   // 크라이오 쿨러는 스펙 점수를 먼저 보고, 같으면 더 낮은 온도를 밝힌 제품을 위로
   if (category.id === "cryo-cooler") {
     return [-cryoScore(product).score, product.cryo?.minTempC ?? 999];
+  }
+  // 헤어 오일은 성분·스펙 점수를 먼저 보고, 같으면 핵심 오일 함량이 높은 제품을 위로
+  if (category.id === "hair-oil") {
+    return [-hairOilScore(product).score, -(product.hair?.plantPercent ?? 0)];
   }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
@@ -6367,6 +7353,9 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "cryo-cooler") {
     return `결제금액 ÷ 스펙 점수 ${formatAmount(cryoScore(product).score)}점 × ${category.activeBasis.basis}점`;
+  }
+  if (category.id === "hair-oil") {
+    return `결제금액 ÷ 성분·스펙 점수 ${formatAmount(hairOilScore(product).score)}점 × ${category.activeBasis.basis}점`;
   }
   if (category.unit === "length") {
     return `판매가 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -6509,6 +7498,11 @@ export function contentDisplay(
   if (category.id === "cryo-cooler") {
     const { score } = cryoScore(product);
     return { value: String(score), unit: "/10점", label: "스펙 점수" };
+  }
+  // 헤어 오일의 고스펙 칸은 식물성 오일 배합 위치·함량·전성분 공개·무향·열보호를 점수화한 성분·스펙 점수
+  if (category.id === "hair-oil") {
+    const { score } = hairOilScore(product);
+    return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
   }
   if (product.active.contentValue > 0) {
     return {

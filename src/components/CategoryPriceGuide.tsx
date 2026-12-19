@@ -20,6 +20,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isMts = category.id === "mts-roller";
   const isSpine = category.id === "spine-corrector";
   const isCryo = category.id === "cryo-cooler";
+  const isHairOil = category.id === "hair-oil";
 
   return (
     <section
@@ -50,7 +51,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -58,7 +59,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 ? "냉각 방식·도달 온도 공개·이온토(갈바닉·EMS) 유무·제조국·A/S 표기를 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 온열 모드는 점수에 넣지 않습니다."
                 : isSpine
                   ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
-                  : category.content.note}
+                  : isHairOil
+                    ? "식물성 오일 배합 위치(4점)·핵심 오일 함량 표기(2점)·전성분 전체 공개(2점)·무향(1점)·열보호 표기(1점)를 더한 성분·스펙 점수(최대 10점)로 점수 1점을 얻는 데 드는 결제금액을 계산합니다."
+                    : category.content.note}
             </dd>
           </div>
           {rankModes.map((item) => (
@@ -113,6 +116,17 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 공개(영하 3 · 0~5℃ 2 · 6~10℃ 1점 · 피부 온도 감소폭만 공개 1점) · 이온토(갈바닉·EMS) 2점 ·
                 제조국 공개 1점 · A/S 공개 1점을 더한 값(최대 10점)입니다. 온열 모드는 점수에 넣지 않았습니다.
                 제품 표기·정보 공개 충실도 기준이며 실제 냉각 성능이나 피부 효과를 보증하지 않습니다.
+              </dd>
+            </div>
+          )}
+          {isHairOil && (
+            <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+              <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+              <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                성분·스펙 점수는 식물성 오일 중심도(전성분 1번 식물성 오일 4점 · 2~5번 3점 · 6~15번 2점 · 그 뒤 또는
+                함량만 1점) · 핵심 오일 함량 표기(100% 단일 또는 10% 이상 2점 · 미표기 또는 10% 미만 1점) · 전성분
+                공개(전체 2점 · 주요 성분만 1점) · 무향 1점 · 열보호 표기 1점을 더한 값(최대 10점)입니다. 제품
+                표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않습니다.
               </dd>
             </div>
           )}

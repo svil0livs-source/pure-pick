@@ -129,6 +129,21 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "jaekin-cooling": "2026-12-19",
   "uiq-cryo-cooling": "2026-12-19",
   "fillimilli-cooling": "2026-12-19",
+  "haraz-argan-serum": "2026-12-19",
+  "kundal-macadamia-serum": "2026-12-19",
+  "mise-en-scene-perfect-original": "2026-12-19",
+  "atomy-hair-essential-oil": "2026-12-19",
+  "mataba-jojoba-100": "2026-12-19",
+  "loreal-extraordinary-oil": "2026-12-19",
+  "now-argan-oil-118": "2026-12-19",
+  "tsubaki-oil-force-m": "2026-12-19",
+  "amos-repair-cica-bonding-oil": "2026-12-19",
+  "moroccanoil-treatment-original": "2026-12-19",
+  "hennaking-pure-argan": "2026-12-19",
+  "kerastase-elixir-ultime-original-75": "2026-12-19",
+  "amos-repair-cmc-oil": "2026-12-19",
+  "headspa7-nourishing-dual-ampoule-oil": "2026-12-19",
+  "makdam-camellia-oil-100": "2026-12-19",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

@@ -134,6 +134,12 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "펠티어 반도체·거치형 크라이오셀·냉매형 구분 · 배송비 포함 1개 값 · 냉각 방식·도달 온도·이온토 점수",
         status: "ready",
       },
+      {
+        name: "헤어 오일",
+        categoryId: "hair-oil",
+        detail: "100% 식물성 오일·실리콘 베이스 구분 · 배송비 포함 100ml당 비교 · 성분·스펙 점수(식물성 오일·전성분·무향·열보호)",
+        status: "ready",
+      },
     ],
   },
   {
