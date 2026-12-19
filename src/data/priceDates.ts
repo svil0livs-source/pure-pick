@@ -113,6 +113,22 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "wadu-baro-spine-premium": "2026-12-17",
   "iwanner-epp-spine": "2026-12-17",
   "allthehere-spine": "2026-12-17",
+  "elrosell-ircpm100": "2026-12-19",
+  "mayhope-ma0100": "2026-12-19",
+  "icha-istick-1000": "2026-12-19",
+  "vanav-hotcool-skinfit": "2026-12-19",
+  "clo-beaulorang-cx8070": "2026-12-19",
+  "cellmini-5in1": "2026-12-19",
+  "dalba-allthera-double-shot": "2026-12-19",
+  "smartcool-cryocell": "2026-12-19",
+  "medicool-cryo-station": "2026-12-19",
+  "vanav-supercool-spc1000": "2026-12-19",
+  "dailyogu-ionic-cryo-stick": "2026-12-19",
+  "icelinker-elathera": "2026-12-19",
+  "cojima-iomax": "2026-12-19",
+  "jaekin-cooling": "2026-12-19",
+  "uiq-cryo-cooling": "2026-12-19",
+  "fillimilli-cooling": "2026-12-19",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

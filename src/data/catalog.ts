@@ -128,6 +128,12 @@ export const catalogGroups: CatalogGroup[] = [
         detail: "마이크로니들 · 0.25·0.3mm 규격별 · 스펙·정보 공개 6항목 점수",
         status: "ready",
       },
+      {
+        name: "크라이오 쿨링 마사지기",
+        categoryId: "cryo-cooler",
+        detail: "펠티어 반도체·거치형 크라이오셀·냉매형 구분 · 배송비 포함 1개 값 · 냉각 방식·도달 온도·이온토 점수",
+        status: "ready",
+      },
     ],
   },
   {

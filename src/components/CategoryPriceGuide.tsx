@@ -19,6 +19,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const range = priceCheckedRange(category.id);
   const isMts = category.id === "mts-roller";
   const isSpine = category.id === "spine-corrector";
+  const isCryo = category.id === "cryo-cooler";
 
   return (
     <section
@@ -49,13 +50,15 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
-              {isSpine
-                ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
-                : category.content.note}
+              {isCryo
+                ? "냉각 방식·도달 온도 공개·이온토(갈바닉·EMS) 유무·제조국·A/S 표기를 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 온열 모드는 점수에 넣지 않습니다."
+                : isSpine
+                  ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
+                  : category.content.note}
             </dd>
           </div>
           {rankModes.map((item) => (
@@ -99,6 +102,17 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 스펙 점수는 재질(EPP 3 · 원목·바이오폼 2 · PVC·폼 1점) · 내하중 표기 2점 · 원산지(국내 2 · 해외 1점) ·
                 규격 표기 1점 · 무게 표기 1점 · 구성·구조 표기 1점을 더한 값(최대 10점)입니다. 제품 표기·정보 공개
                 충실도 기준이며, 내구성·안전성이나 ‘척추 교정’ 효과를 보증하지 않습니다.
+              </dd>
+            </div>
+          )}
+          {isCryo && (
+            <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+              <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+              <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                스펙 점수는 냉각 방식(펠티어 반도체 3 · 거치형 크라이오셀 2 · 수냉식 등 전동 냉각 1점) · 도달 온도
+                공개(영하 3 · 0~5℃ 2 · 6~10℃ 1점 · 피부 온도 감소폭만 공개 1점) · 이온토(갈바닉·EMS) 2점 ·
+                제조국 공개 1점 · A/S 공개 1점을 더한 값(최대 10점)입니다. 온열 모드는 점수에 넣지 않았습니다.
+                제품 표기·정보 공개 충실도 기준이며 실제 냉각 성능이나 피부 효과를 보증하지 않습니다.
               </dd>
             </div>
           )}

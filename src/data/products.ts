@@ -66,7 +66,8 @@ export type CategoryId =
   | "mts-roller"
   | "toilet-paper"
   | "ethanol"
-  | "spine-corrector";
+  | "spine-corrector"
+  | "cryo-cooler";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -155,7 +156,7 @@ export interface ActiveContent {
    * 화장지처럼 도톰함(단위면적당 무게)을 재는 품목은 "g/㎡",
    * 스파인코렉터처럼 견디는 무게를 재는 품목은 "kg"
    */
-  contentUnit: "%" | "mg" | "g" | "핀" | "g/㎡" | "kg";
+  contentUnit: "%" | "mg" | "g" | "핀" | "g/㎡" | "kg" | "℃";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -228,6 +229,10 @@ export interface Product {
   mts?: MtsSpec;
   /** 스파인코렉터 전용 스펙 — 재질·규격·무게·내하중·원산지 표기를 확인한 값만 적는다 */
   spine?: SpineSpec;
+  /** 크라이오 쿨링 마사지기 전용 스펙 — 냉각 방식·도달 온도·이온토·제조국·A/S 표기를 확인한 값만 적는다 */
+  cryo?: CryoSpec;
+  /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
+  holdReason?: string;
 }
 
 /**
@@ -254,6 +259,41 @@ export interface SpineSpec {
   /** 제조국 (예: "대한민국", "중국") */
   origin: string | null;
   /** 그 밖에 확인한 구성·구조 표기 (예: "아크 바렐 구조", "투웨이 높이 조절") */
+  extras: string[];
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 크라이오 쿨링 마사지기 스펙 — 판매 페이지·가격비교·제조사 안내에서 **확인한 값만** 적고,
+ * 확인하지 못한 항목은 null로 둔다(추정으로 채우지 않는다).
+ * 이 값들로 스펙 점수(cryoScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ * 온열 모드는 참고 표기(heat)일 뿐 점수에는 넣지 않는다.
+ */
+export interface CryoSpec {
+  /** 냉각 방식 표기 (예: "펠티어 반도체", "거치형 크라이오셀", "수냉식") — 미표기면 null */
+  method: string | null;
+  /** 냉각 방식 점수 — 펠티어 반도체 3 · 거치형·크라이오셀 2 · 그 밖의 전동 냉각·수냉식 1 · 미표기 0 */
+  methodTier: number;
+  /** 기기 냉각면의 최저 도달 온도(℃). 영하는 음수. 밝히지 않았으면 null */
+  minTempC: number | null;
+  /** 도달 온도를 공개한 정도 — 영하 3 · 0~5℃ 2 · 6~10℃ 1 · 감소폭만 공개 1 · 미공개 0 */
+  tempTier: number;
+  /** 온도 표기 한 줄 (예: "80초 만에 -10℃", "피부 온도 -7.8℃ 냉각 효과") */
+  tempLabel: string | null;
+  /** 이온토(갈바닉·EMS·미세전류·이온토포레시스) 유무 */
+  ionto: boolean;
+  /** 이온토 기능 표기 (예: "갈바닉 · EMS") */
+  iontoLabel: string | null;
+  /** 온열 모드 유무 — 참고 표기만 하고 점수에는 넣지 않는다 */
+  heat: boolean;
+  /** 무선(충전식) 사용 가능 여부 */
+  wireless: boolean;
+  /** 제조국 (예: "대한민국", "중국") — 미표기면 null */
+  origin: string | null;
+  /** A/S 정보 (예: "구입일로부터 1년 무상 A/S") — 미표기면 null */
+  service: string | null;
+  /** 그 밖에 확인한 기능 표기 (예: "고주파(RF)", "LED 16개") */
   extras: string[];
   /** 스펙을 확인한 근거 */
   source: string;
@@ -846,6 +886,91 @@ export function spineScore(product: Product): {
   if (!spec.weightKg) missing.push("무게");
   if (!spec.origin) missing.push("원산지");
   if (spec.extras.length === 0) missing.push("구성");
+
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8 ? "A" : score >= 6 ? "B" : score >= 4 ? "C" : "D";
+  return { score, grade, missing };
+}
+
+/* ──────────────────────────────────────────
+   크라이오 쿨링 마사지기: 같은 이름으로 냉매 스틱·펠티어 쿨러·거치형이 섞여 팔린다.
+   전원이 있는지, 도달 온도를 밝혔는지부터 가름한다. 온열은 점수에 넣지 않는다.
+   ────────────────────────────────────────── */
+
+const CRYO_GUIDE: FormGuide = {
+  title: "펠티어 반도체 · 거치형 크라이오셀 · 냉매형, 뭐가 다른가요?",
+  summary:
+    "‘크라이오 쿨링 마사지기’라는 이름으로 전원 없이 얼려 쓰는 냉매 스틱, 펠티어 소자를 쓴 전동 쿨러, 뷰티샵용 거치형이 모두 섞여 팔립니다. 먼저 전원이 있는지, 도달 온도를 밝혔는지를 보세요.",
+  forms: [
+    {
+      name: "펠티어 반도체 쿨러",
+      tag: "전동 · 버튼으로 바로 냉각",
+      points: [
+        "전류를 흘리면 한쪽은 차가워지고 반대쪽은 뜨거워지는 열전소자(펠티어)로, 냉동실에 넣지 않아도 몇 초~1분 안에 차가워집니다.",
+        "도달 온도를 -10℃~0℃로 밝힌 제품이 많고, 무선(충전식)으로 들고 다니며 쓰는 모델이 대부분입니다.",
+        "냉각만 하는 제품이 많고, 갈바닉·EMS(이온토)나 고주파·온열은 별도 기능입니다. 이 표는 온열 모드 유무를 점수에 넣지 않았습니다.",
+      ],
+      fit: "아침 붓기·열감을 그때그때 식히고, 냉동실 보관 없이 매일 쓰고 싶은 분.",
+    },
+    {
+      name: "거치형 크라이오셀",
+      tag: "전원 연결 · 뷰티샵·관리실용",
+      points: [
+        "전원을 꽂아 책상·관리대 위에 두고 쓰는 거치형(예: 메디쿨 31×26×13cm)입니다.",
+        "영하 15℃ 안팎의 가장 낮은 온도와 이온토·일렉트로를 함께 갖춘 제품이 많아, 스펙 점수는 높게 나옵니다.",
+        "값이 100만 원을 훌쩍 넘고 부피·소음이 있어 가정용으로는 과합니다. 헤드·프로브가 소모품인 경우가 있습니다.",
+      ],
+      fit: "피부샵·관리실에서 냉각과 이온토를 함께 쓰려는 분.",
+    },
+    {
+      name: "냉매형 (냉동 보관) 쿨링 스틱",
+      tag: "전원 없음 · 냉동실 보관",
+      points: [
+        "내부 냉매를 냉동·냉장 보관해 두고 꺼내 쓰는 수동 스틱으로, 1~3만 원대입니다.",
+        "꺼낸 직후에는 차갑지만 금방 미지근해지고 다시 얼려야 합니다. 얼마나 차가운지는 냉동실 온도에 따라 달라 공식 스펙이 없는 경우가 많습니다.",
+        "전동 쿨러와 냉각 방식·온도·지속 시간이 모두 달라 순위에 넣지 않고 맨 아래 참고로만 두었습니다.",
+      ],
+      fit: "가끔 얼려 두고 짧게 쓰거나, 예산이 2만 원 안팎일 때.",
+    },
+  ],
+  pick:
+    "매일 쓰는 전동 쿨러라면 아이차 ISTICK-1000(89,500원·펠티어·5초 만에 0℃)이 스펙과 가격의 균형이 가장 좋고, 기능을 많이 원하면 메이홉 MA-0100(59,800원·8℃·갈바닉·EMS)이 가장 쌉니다. 영하 10℃가 꼭 필요하면 엘라테라(제조사 소비자가 20만 원)가 스펙 8점으로 가장 높지만 현재 판매가를 확인하지 못해 따로 두었습니다. 가끔만 쓰면 유이크(16,000원) 냉매형이 가장 싸지만, 냉동 보관이 필요하고 냉기가 오래가지 않습니다.",
+  note:
+    "‘도달 온도’는 판매 페이지에 적힌 냉각면 기준 값만 적었고, 밝히지 않은 제품은 ‘미공개’로 두었습니다. ‘피부 온도 -7.8℃’, ‘3.05℃ 감소’처럼 피부 온도 변화만 밝힌 표기는 냉각면 온도가 아니라 시험 결과이므로 구분해 적었습니다. 얼음물을 넣어야 나오는 온도(바나브 슈퍼쿨)나 이름만 다른 모델(이오닉 크라이오 스틱 vs Ultra)이 섞여 있으니 구매 전 모델명과 측정 조건을 확인하세요. 온열과 상관없이 쿨링 성능만 보고 고르실 분을 위해 온열 모드는 점수에 넣지 않았습니다.",
+};
+
+/**
+ * 크라이오 쿨링 마사지기 스펙 점수 — 냉각 방식·도달 온도 공개·이온토·제조국·A/S 표기를 점수로 바꾼다.
+ * 최대 10점(냉각 방식 3 · 도달 온도 3 · 이온토 2 · 제조국 공개 1 · A/S 공개 1).
+ * 온열 모드는 참고 표기일 뿐 점수에 넣지 않는다. 제품 표기·정보 공개 충실도 기준이며
+ * 실제 냉각 성능이나 피부 효과를 보증하지 않는다.
+ */
+export function cryoScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.cryo;
+  if (!spec) {
+    return {
+      score: 0,
+      grade: "D",
+      missing: ["냉각 방식", "도달 온도", "이온토", "제조국", "A/S"],
+    };
+  }
+  let score = 0;
+  score += Math.min(Math.max(spec.methodTier, 0), 3);
+  score += Math.min(Math.max(spec.tempTier, 0), 3);
+  if (spec.ionto) score += 2;
+  if (spec.origin) score += 1;
+  if (spec.service) score += 1;
+
+  const missing: string[] = [];
+  if (!spec.method) missing.push("냉각 방식");
+  if (spec.minTempC === null && spec.tempTier === 0) missing.push("도달 온도");
+  if (!spec.ionto) missing.push("이온토");
+  if (!spec.origin) missing.push("제조국");
+  if (!spec.service) missing.push("A/S");
 
   const grade: "A" | "B" | "C" | "D" =
     score >= 8 ? "A" : score >= 6 ? "B" : score >= 4 ? "C" : "D";
@@ -1533,6 +1658,79 @@ export const categories: Category[] = [
     excludedNote:
       "재질·규격·무게가 어디에도 적혀 있지 않아 스펙 점수를 매길 수 없는 제품입니다. 고스펙·진짜가성비 번호는 주지 않았지만 확인한 값은 그대로 적었으니, 값만 보고 고르실 때는 최저가 순위에서 보세요. 사기 전에 판매자에게 재질(EPP 여부)·규격을 물어보는 편이 안전합니다.",
     formGuide: SPINE_GUIDE,
+  },
+  {
+    id: "cryo-cooler",
+    index: "17",
+    kicker: "홈케어 · 펠티어 냉각·크라이오",
+    title: "크라이오 쿨링 마사지기 (펠티어 냉각·냉매 비교)",
+    shortTitle: "크라이오 쿨러",
+    unit: "count",
+    selling: { basis: 1, measure: "개", divisor: "size", label: "1개당" },
+    activeBasis: { basis: 1, measure: "점", label: "1점당", short: "스펙" },
+    activeLabel: "스펙 점수 1점당 결제금액",
+    content: {
+      label: "냉각 방식",
+      short: "냉각",
+      note: "펠티어 반도체(열전소자)인지, 거치형 크라이오셀인지, 얼려 쓰는 냉매형인지 구분한 값입니다. 판매 페이지에 쓰지 않은 제품은 ‘미공개’로 두고 점수를 낮게 계산했습니다.",
+    },
+    intro:
+      "‘크라이오 쿨링 마사지기’는 성분표가 없고, 이름도 제각각입니다. ① 전류로 바로 차가워지는 펠티어 반도체 쿨러 ② 전원을 꽂아 쓰는 거치형 크라이오셀 ③ 냉동실에 넣어 쓰는 냉매형 스틱이 같은 이름으로 팔립니다. 그래서 ① 배송비 포함 1개 값 ② 냉각 방식·도달 온도 공개·이온토(갈바닉·EMS) 유무·제조국·A/S 표기를 점수로 바꾼 스펙 점수(최대 10점) ③ 스펙 점수 1점당 결제금액을 나란히 뒀습니다. 온열 모드는 상관없다는 기준에 따라 점수에 넣지 않고 참고 표기만 했습니다. 도달 온도를 밝히지 않은 제품은 ‘미공개’로 두고 점수만 낮췄고, 얼음물을 넣어야 나오는 온도·피부 온도 감소폭만 밝힌 제품·재고나 실결제가를 확인하지 못한 제품은 하단 ‘제외(확인 필요)’로 뺐습니다. 가격은 2026년 12월 19일 다나와·에누리·오픈마켓·제조사 판매 페이지에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘-13℃’ ‘-7.8℃’ 숫자부터 의심하세요 — 냉각면 온도인지 먼저 보세요",
+      body: "바나브 슈퍼쿨의 -13℃는 ‘차가운 얼음물을 넣으면’ 나오는 최대치이고, 달바·클로의 -7.8℃·3.05℃는 냉각면 온도가 아니라 피부 온도 변화를 잰 시험 결과입니다. 펠티어 반도체 제품 중 도달 온도를 숫자로 밝힌 것은 엘라테라(-10℃)·아이차(0℃)·셀미니(-3℃) 등 상대적으로 적습니다. 같은 값이면 냉각 방식과 온도를 밝힌 쪽을 보세요.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "temp", label: "도달 온도 공개 제품만" },
+      { id: "ionto", label: "이온토 있는 제품만" },
+      { id: "under100", label: "10만 원 이하만" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "전동 펠티어·냉각 마사지기를 배송비 포함 1개 값이 낮은 순으로 정렬했습니다. 냉매형 스틱과 확인이 필요한 제품은 아래에 따로 모았습니다.",
+      temp: "냉각면의 도달 온도를 숫자로 밝힌 제품만 남겼습니다. 피부 온도 감소폭이나 조건부 온도만 밝힌 제품은 뺐습니다.",
+      ionto: "갈바닉·EMS·이온토포레시스 같은 이온토 기능이 있는 제품만 모았습니다. 쿨링만 원하면 전체 비교에서 고르세요.",
+      under100: "배송비 포함 10만 원 이하 제품만 남겼습니다. 입문용은 6만 원 안팎부터 시작합니다.",
+    },
+    valueNote:
+      "스펙 점수 1점을 얻는 데 드는 결제금액입니다. 냉각 방식(펠티어 3점)·도달 온도 공개(영하 3점)·이온토(2점)·제조국 공개(1점)·A/S 공개(1점)를 표기한 제품일수록 점수가 높아, 정보를 많이 밝힌 제품이 유리해집니다. 이 점수는 표기·정보 공개 충실도 기준이며 실제 냉각 성능이나 피부 효과를 보증하지 않습니다. 확인이 필요한 제품은 이 순위에서 빼고 번호 없이 아래에 따로 모았습니다.",
+    contentSortNote:
+      "냉각 방식(펠티어 반도체 3점 · 거치형 크라이오셀 2점 · 수냉식 등 전동 냉각 1점) → 도달 온도 공개(영하 3점 · 0~5℃ 2점 · 6~10℃ 1점) → 이온토(갈바닉·EMS) 2점 → 제조국 공개 1점 → A/S 공개 1점을 더해 최대 10점으로 매기고, 높은 점수 순입니다. 점수가 같으면 더 낮은 온도를 밝힌 제품, 그것도 같으면 1개 값이 낮은 순입니다. 온열 모드는 점수에 넣지 않았습니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 1개 값이 낮은 순",
+      content: "냉각 방식·도달 온도·이온토·제조국·A/S 표기를 점수화한 스펙 점수 순 (최대 10점)",
+      value: "스펙 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    safetyLegend: [
+      {
+        label: "비교 가능",
+        desc: "전동 냉각 제품으로, 냉각 방식과 온도·이온토·제조국·A/S 중 확인된 값을 점수에 반영했습니다.",
+        tone: "ok",
+      },
+      {
+        label: "정보 부족",
+        desc: "냉각 방식이나 도달 온도를 밝히지 않아 스펙 점수가 낮게 계산됩니다. 순위에는 올립니다.",
+        tone: "warn",
+      },
+      {
+        label: "순위 제외",
+        desc: "얼음물 조건의 온도·피부 온도 감소폭만 밝힌 제품, 재고·실결제가를 확인할 수 없는 제품, 눈 전용 제품은 ‘확인 필요’로 뺐습니다.",
+        tone: "out",
+      },
+    ],
+    cautionTitle: "참고 · 냉매형(냉동 보관) 쿨링 스틱 — 전동 쿨러와 저울이 다릅니다",
+    cautionNote:
+      "전원 없이 냉동·냉장 보관해 쓰는 냉매형입니다. 1~2만 원대로 가장 싸지만 꺼낸 뒤 금방 미지근해지고 다시 얼려야 해서, 펠티어·전동 쿨러 순위에는 넣지 않았습니다. 가끔 얼려 두고 짧게 쓰려는 분만 참고하세요.",
+    cautionRowHint: "순위에 넣지 않은 냉매형 참고 상품입니다 ↓",
+    cautionRankLabel: "참고",
+    excludedTitle: "제외(확인 필요) · 스펙·가격·재고가 확인되지 않은 5종 (모든 순위에서 뺐습니다)",
+    excludedNote:
+      "얼음물을 넣었을 때만 나오는 온도(-13℃), 피부 온도 감소폭만 밝힌 제품, 판매처 재고·실결제가를 확인할 수 없는 제품, 눈 전용 제품, 냉각 방식을 알 수 없는 저가 제품입니다. 번호는 매기지 않았지만 확인한 값과 이유는 그대로 적었으니, 구매 전 판매자에게 조건을 확인하세요.",
+    formGuide: CRYO_GUIDE,
   },
 ];
 
@@ -5010,6 +5208,747 @@ export const products: Product[] = [
       source: "다나와 상품 스펙(2026-12-17): 제조사 ‘확인중’, 재질·크기·무게·최대하중·원산지 모두 표기 없음",
     },
   },
+
+  /* ── 크라이오 쿨링 마사지기
+     대표 가격은 배송비를 더한 실결제액. 냉각 방식·도달 온도·이온토·제조국·A/S는 확인한 값만 적고,
+     스펙 점수(cryoScore)를 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다. 온열은 점수에 넣지 않는다.
+     2026-12-19 다나와·에누리·오픈마켓·제조사 판매 페이지에서 확인한 값만 적었다. */
+  {
+    id: "elrosell-ircpm100",
+    category: "cryo-cooler",
+    name: "이로셀 HOT & COOL 냉온 갈바닉 마사지기 IRC-PM100",
+    maker: "이로셀",
+    claims: ["갈바닉·EMS", "온열 42℃ · 쿨링", "무선(충전식)", "냉각 방식·온도 미공개"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 95543578(가격 갱신 2026.12.19) — G마켓 58,900원 무료배송(최저) · 같은 상품 58,900원 무료배송 판매처와 127,670원 판매처 별도 · 주요방식 갈바닉·미세전류·LED광선(16개)·온열·쿨링, 충전 3시간·사용 40분, 진동 8,000회/분 · 냉각 방식·도달 온도·제조국·A/S 기간은 표기 확인 안 됨",
+    },
+    offers: [{ label: "1개 (배송비 포함 · G마켓)", price: 58900, size: 1, primary: true }],
+    bundleNote:
+      "같은 상품이 58,900원(무료배송)부터 127,670원까지 팔립니다. 모델명 IRC-PM100인지 확인하고 58,900원 판매처에서 고르세요.",
+    note:
+      "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다(58,900원). 갈바닉·EMS·LED 16개·온열 42℃·쿨링을 모두 담은 복합기이고, 리뷰 500건 안팎에 평점 4.8입니다. 다만 냉각 방식(펠티어 여부)과 도달 온도를 밝히지 않아 스펙 점수는 2점입니다.",
+    tags: ["ionto", "under100"],
+    buyUrl: "https://price.enuri.com/catalog/95543578",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: null,
+      tempTier: 0,
+      tempLabel: null,
+      ionto: true,
+      iontoLabel: "갈바닉 · EMS 미세전류",
+      heat: true,
+      wireless: true,
+      origin: null,
+      service: null,
+      extras: ["LED 16개", "고주파", "진동 8,000회/분", "충전 3시간 · 사용 40분"],
+      source:
+        "에누리 가격비교(2026-12-19)·GQ Korea 홈 에스테틱 24선(2025-07) — 주요방식 갈바닉·미세전류·LED광선·온열·쿨링, 온열 42℃. 냉각 방식·도달 온도·제조국·A/S 기간 미표기",
+    },
+  },
+  {
+    id: "mayhope-ma0100",
+    category: "cryo-cooler",
+    name: "메이홉 5in1 쿨링 갈바닉 고주파 마사지기 MA-0100",
+    maker: "메이홉 (리브로컴퍼니)",
+    claims: ["쿨링 8℃", "갈바닉·EMS", "온열 스페셜 모드", "중국 ODM · 1년 무상 A/S"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 29CM·W컨셉 59,800원(30,000원 이상 무료배송) · G마켓 63,800원 무료배송(2026 크리스마스 특가, ~12.25) · 상품 고시(G마켓·W컨셉·29CM): 원산지 중국, 제조자·수입자 리브로컴퍼니 협력사·리브로컴퍼니, 크기 30×160mm·196g, KC R-R-may-MA-0100, 품질보증 1년 무상 A/S · 쿨링 8℃(제조사·사용기 표기), 갈바닉·EMS·클리닝·흡수·아이케어·온열(스페셜 모드) · 냉각 방식(펠티어 여부)·냉각면 도달 온도 표기 없음",
+    },
+    offers: [{ label: "1개 (배송비 포함 · W컨셉)", price: 59800, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "W컨셉",
+        price: 59800,
+        shipping: "무료배송",
+        note: "정가 79,800원 25% 할인 · 10,000원 미만 배송비 3,000원",
+        url: "https://www.wconcept.co.kr/Product/307631100",
+      },
+      {
+        shop: "29CM",
+        price: 59800,
+        shipping: "무료배송",
+        note: "정가 79,800원 25% 할인 · 30,000원 이상 무료배송",
+        url: "https://www.29cm.co.kr/products/2850949",
+      },
+      {
+        shop: "G마켓",
+        price: 63800,
+        shipping: "무료배송",
+        note: "2026 크리스마스 특가(~12/25)",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=3028769347"),
+      },
+    ],
+    bundleNote:
+      "W컨셉·29CM이 59,800원으로 같고 G마켓은 63,800원으로 4,000원 비쌉니다. 쿠팡 판매자 배송은 59,700원(2026-11-29 기준)이었으니 결제 전에 다시 확인하세요.",
+    note:
+      "가격 대비 기능이 많은 입문용 5in1입니다. 8℃ 쿨링과 갈바닉·EMS·클리닝·흡수·아이케어, 스페셜 모드의 온열까지 들어 있습니다. 다만 냉각 방식(펠티어 여부)과 냉각면 도달 온도는 표기하지 않았고, 후기에서 ‘쿨링이 약하다’는 의견도 있습니다. 중국 ODM 제조이고 KC 인증번호와 1년 무상 A/S가 고시되어 있습니다.",
+    tags: ["temp", "ionto", "under100"],
+    buyUrl: "https://www.wconcept.co.kr/Product/307631100",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: 8,
+      tempTier: 1,
+      tempLabel: "8℃ 쿨링 모드",
+      ionto: true,
+      iontoLabel: "갈바닉 · EMS",
+      heat: true,
+      wireless: true,
+      origin: "중국",
+      service: "구입일로부터 1년 무상 A/S",
+      extras: ["클리닝(화장솜) 모드", "아이케어(스페셜) 모드", "LED", "30×160mm · 196g"],
+      source:
+        "29CM·W컨셉·G마켓 상품 고시(2026-12-19): 원산지 중국, KC R-R-may-MA-0100, 품질보증 1년 무상 A/S · 제조사·사용기 표기 쿨링 8℃. 냉각 방식·냉각면 도달 온도 미표기",
+    },
+  },
+  {
+    id: "icha-istick-1000",
+    category: "cryo-cooler",
+    name: "아이차 페이스 쿨링 마사지기 ISTICK-1000",
+    maker: "클라우드팩토리",
+    claims: ["펠티어 반도체", "5초 만에 0℃", "국내 생산", "1년 무상보증"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: -10,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 다나와 가격비교(pcode 10590327, 가격갱신 2026.11.27) 최저 89,500원 무료배송 · 에누리 가격비교(가격 갱신 2026.12.19): G마켓 101,720원 + 배송비 3,000원 = 104,720원, 113,580원 무료배송 · 스펙: 충전 6시간·사용 60분·무게 136g·46×143×45mm, KC R-REM-C9F-istick-1000 · 펠티어 소자로 5초 만에 0℃(제조사), 국내 생산·1년 무상보증(제조사 안내·사용기)",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 다나와 최저가)", price: 89500, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "다나와 최저가",
+        price: 89500,
+        shipping: "무료배송",
+        note: "가격갱신 2026-11-27 · 오픈마켓 최저",
+        url: "https://prod.danawa.com/info/?pcode=10590327",
+      },
+      {
+        shop: "G마켓",
+        price: 104720,
+        shipping: "배송비 3,000원 포함",
+        note: "상품가 101,720원 + 배송비 3,000원",
+        url: "https://price.enuri.com/catalog/118058291",
+      },
+    ],
+    bundleNote:
+      "판매처를 바꾸면 1만 5천 원 넘게 차이납니다 — 다나와 기준 최저 89,500원(무료배송)과 G마켓 101,720원+3,000원(104,720원)은 15,220원 차이입니다. 다나와 최저가는 2026-11-27 갱신 값이라 결제 전에 다시 확인하세요.",
+    note:
+      "펠티어 소자로 5초 만에 0℃까지 내려가는 휴대용 쿨링 스틱입니다. 136g으로 가볍고 충전 6시간에 60분 사용, 국내 생산에 1년 무상보증 안내가 있습니다. 갈바닉·EMS 같은 이온토 기능이 없고 진동만 있어, 쿨링만 원하는 분에게 맞습니다. 등록이 2020년이라 온도 조절은 없습니다.",
+    tags: ["temp", "under100"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=10590327",
+    cryo: {
+      method: "펠티어 반도체",
+      methodTier: 3,
+      minTempC: 0,
+      tempTier: 3,
+      tempLabel: "5초 만에 0℃",
+      ionto: false,
+      iontoLabel: null,
+      heat: false,
+      wireless: true,
+      origin: "대한민국",
+      service: "1년 무상보증 A/S (제조사 안내)",
+      extras: ["미세 음파진동", "안전 타이머 15분", "배터리 2,500mAh", "136g"],
+      source:
+        "클라우드팩토리 공식 안내(2026-12-19)·다나와 스펙 — 펠티어 소자로 5초 만에 0℃, 국내 생산·1년 무상보증, 충전 6시간·사용 60분·136g·KC R-REM-C9F-istick-1000",
+    },
+  },
+  {
+    id: "vanav-hotcool-skinfit",
+    category: "cryo-cooler",
+    name: "바나브 핫앤쿨 스킨핏 HCS-1000",
+    maker: "닥터스텍",
+    claims: ["쿨링 5℃·13℃", "온열·진동", "티타늄 헤드", "냉각 방식·A/S 미표기"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 118073940(가격 갱신 2026.12.19) — 99,000원 무료배송(하나카드 94,050원), 198,000원 무료배송 판매처 별도 · 주요방식 온열·마사지·진동 · 2019~2020 기사: 13℃ 쿨링 모드·5℃ 타이트닝 모드, 티타늄 헤드 · 냉각 방식·제조국·A/S 표기 확인 안 됨",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 최저가 판매처)", price: 99000, size: 1, primary: true }],
+    bundleNote:
+      "같은 상품이 99,000원(무료배송)과 198,000원(무료배송)으로 두 배 차이 납니다. 구매 전에 판매처와 구성을 확인하세요.",
+    note:
+      "2017년에 등록된 핫앤쿨 기기이지만 지금도 99,000원에 팔립니다. 쿨링 13℃·타이트닝 5℃와 온열을 오가는 모델이고 티타늄 헤드를 씁니다. 냉각 방식(펠티어 여부)과 제조국·A/S 정보는 판매 페이지에서 확인되지 않았습니다.",
+    tags: ["temp", "under100"],
+    buyUrl: "https://price.enuri.com/catalog/118073940",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: 5,
+      tempTier: 2,
+      tempLabel: "타이트닝 5℃ · 쿨링 13℃",
+      ionto: false,
+      iontoLabel: null,
+      heat: true,
+      wireless: true,
+      origin: null,
+      service: null,
+      extras: ["티타늄 헤드", "진동"],
+      source:
+        "에누리 가격비교(2026-12-19)·디지틀조선일보(2020-08) — 13℃ 쿨링 모드·5℃ 타이트닝 모드, 티타늄 헤드. 냉각 방식·제조국·A/S 미표기",
+    },
+  },
+  {
+    id: "clo-beaulorang-cx8070",
+    category: "cryo-cooler",
+    name: "클로 뷰로랑 냉온 갈바닉 고주파 마사지기 CX-8070",
+    maker: "클로(CLO)",
+    claims: ["RF 고주파·EMS", "냉온(COOL) 모드", "갈바닉", "공식몰 품절 · 쿠팡 128,000원"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 클로 공식몰(clostore.co.kr) 판매가 128,000원 무료배송(품절 표시) · 쿠팡 ‘뷰로랑 고주파마사지기 CX-8070’ 128,000원(2026-12 최저가 추적, 115개 평점 5.0) · GQ Korea 2025: 저온 테라피로 피부 온도 3.05℃ 감소, LED, EMS·고주파 3분 내외·쿨링 2분 내외 · RF 1,000,000Hz · 제조국·A/S·냉각 방식 표기 확인 안 됨",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 쿠팡)", price: 128000, size: 1, primary: true }],
+    bundleNote:
+      "공식몰은 품절이고 쿠팡에서 128,000원에 팔립니다. 정가 336,000원에서 내려온 값이라 판매처별 가격을 한 번 더 확인하세요.",
+    note:
+      "고주파(RF)·EMS·갈바닉·LED·냉온을 한 기기에 담은 복합기입니다. 쿨링은 ‘피부 온도 3.05℃ 감소’로 소개되지만 냉각면의 도달 온도와 냉각 방식은 밝히지 않았습니다. 공식몰은 품절이고 쿠팡에서 128,000원에 팔립니다(2026-12 추적). 무선 충전은 안 되고 USB-C로 충전합니다.",
+    tags: ["ionto"],
+    buyUrl: "https://clostore.co.kr/product/%ED%81%B4%EB%A1%9C-%EB%B7%B0%EB%A1%9C%EB%9E%91-%EB%83%89%EC%98%A8-%EA%B0%88%EB%B0%94%EB%8B%89-%EA%B3%A0%EC%A3%BC%ED%8C%8C%EB%A7%88%EC%82%AC%EC%A7%80%EA%B8%B0-%EC%96%BC%EA%B5%B4-%ED%94%BC%EB%B6%80-%EA%B4%80%EB%A6%AC%EA%B8%B0/23/",
+    buyLabel: "클로 공식몰에서 보기",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: null,
+      tempTier: 1,
+      tempLabel: "피부 온도 3.05℃ 감소(제조사 표기)",
+      ionto: true,
+      iontoLabel: "갈바닉 · EMS · RF 고주파",
+      heat: true,
+      wireless: true,
+      origin: null,
+      service: null,
+      extras: ["RF 고주파 1,000,000Hz", "LED", "초음파"],
+      source:
+        "클로 공식몰(2026-12-19)·GQ Korea 홈 에스테틱 24선(2025-07)·사용기 — RF 고주파·EMS·갈바닉·LED·COOL 모드, 피부 온도 3.05℃ 감소. 냉각면 도달 온도·냉각 방식·제조국·A/S 미표기",
+    },
+  },
+  {
+    id: "cellmini-5in1",
+    category: "cryo-cooler",
+    name: "셀미니 5 in 1 홈케어기기 (냉·온·이온토·LED)",
+    maker: "메디포유",
+    claims: ["최저 -3℃ · 최고 43℃", "이온토포레시스", "Red·Blue LED", "230,000원대 · 리뷰 없음"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: -3,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 메디포유몰(상품코드 P00000BP) 판매가 270,000원, 100,000원 이상 무료배송 · 스펙: 최저 온도 -3℃ / 최고 온도 43℃, 이온토포레시스, Red·Blue LED, 초당 3만 회 미세진동, USB 충전 · 냉각 방식·제조국·A/S 기간은 표기 확인 안 됨(문의 02-912-7748)",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 메디포유몰)", price: 270000, size: 1, primary: true }],
+    bundleNote:
+      "270,000원 한 곳에서만 확인됐습니다. 10만 원 이상 구매 시 배송비 4,000원이 무료가 됩니다.",
+    note:
+      "온도(-3℃·43℃)와 이온토포레시스, LED, 진동을 모두 공개한 몇 안 되는 제품입니다. 다만 냉각 방식(펠티어 여부)과 제조국·A/S 기간이 적혀 있지 않고, 리뷰가 없는 소규모 판매처 상품이라 구매 전 문의가 필요합니다.",
+    tags: ["temp", "ionto"],
+    buyUrl: "https://medifoyou.com/product/%EC%85%80%EB%AF%B8%EB%8B%88-5-in-1-%ED%99%88%EC%BC%80%EC%96%B4%EA%B8%B0%EA%B8%B0%EA%B8%B0%EB%83%89%EC%98%A8%EC%9D%B4%EC%98%A8%ED%86%A0led%EB%B0%94%EC%9D%B4%EB%B8%8C%EB%A0%88%EC%9D%B4%EC%85%98/41/",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: -3,
+      tempTier: 3,
+      tempLabel: "최저 -3℃ / 최고 43℃",
+      ionto: true,
+      iontoLabel: "이온토포레시스",
+      heat: true,
+      wireless: true,
+      origin: null,
+      service: "판매처 고객센터 02-912-7748 (A/S 기간 미표기)",
+      extras: ["Red·Blue LED", "초당 3만 회 미세진동", "USB 충전"],
+      source:
+        "메디포유몰 상품 상세(2026-12-19) — 최저 온도 -3℃ / 최고 온도 43℃, 이온토포레시스, Red·Blue LED, 초당 3만 회 미세진동. 냉각 방식·제조국·A/S 기간 미표기",
+    },
+  },
+  {
+    id: "dalba-allthera-double-shot",
+    category: "cryo-cooler",
+    name: "달바 시그니처 올쎄라 더블샷",
+    maker: "달바 (제조 (주)이지템)",
+    claims: ["쿨링 -7.8℃ 효과", "고주파·초음파", "대한민국 제조", "1년 보증"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 130612096(가격 갱신 2026.12.19) — 현대백화점 299,000원 무료배송(현대백화점카드 278,070원) · 다나와(pcode 72972941) 299,000원 · 상품 고시: 제조 (주)이지템, 원산지 대한민국, KC R-R-EYM-D-Signature01 · 쿨링 케어 모드 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’(P&K 피부임상연구센타 22명 시험), 고주파 3MHz·초음파 5MHz, 배터리 3,500mAh · 냉각면 도달 온도·냉각 방식·이온토 유무 표기 없음",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 현대백화점)", price: 299000, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "현대백화점",
+        price: 299000,
+        shipping: "무료배송",
+        note: "H.Point Pay 현대백화점카드 7% 즉시할인 시 278,070원(~12/20)",
+        url: "https://price.enuri.com/catalog/130612096",
+      },
+      {
+        shop: "다나와 최저가",
+        price: 299000,
+        shipping: "무료배송",
+        note: "오픈마켓 299,000원(무료배송)",
+        url: "https://prod.danawa.com/info/?pcode=72972941",
+      },
+    ],
+    bundleNote:
+      "현대백화점·다나와 모두 299,000원(무료배송)이고, 크림 증정 구성은 384,200원부터입니다. 카드 즉시할인(현대백화점카드 7%)을 쓰면 278,070원까지 내려갑니다.",
+    note:
+      "고주파 3MHz·듀얼 초음파 5MHz와 쿨링을 함께 담은 프리미엄 홈케어 기기입니다. 쿨링은 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’라는 임상 시험 결과로 소개되지만, 냉각면의 도달 온도와 냉각 방식(펠티어 여부), 이온토 유무는 밝히지 않았습니다. 무게는 3,500mAh 내장 배터리로 충전식입니다.",
+    tags: [],
+    buyUrl: "https://price.enuri.com/catalog/130612096",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: null,
+      tempTier: 1,
+      tempLabel: "피부 온도 -7.8℃ 냉각 효과(임상 시험)",
+      ionto: false,
+      iontoLabel: null,
+      heat: false,
+      wireless: true,
+      origin: "대한민국",
+      service: "보증기간 1년 (달바 고객센터)",
+      extras: ["접촉 고주파 3MHz", "듀얼 초음파 5MHz", "음성 안내", "충전 거치대", "배터리 3,500mAh"],
+      source:
+        "에누리 가격비교(2026-12-19)·상품 고시·제조사 임상 소개 — 제조 (주)이지템, 원산지 대한민국, KC R-R-EYM-D-Signature01, 보증 1년 · 쿨링 케어 모드 -7.8℃는 피부 온도 냉각 효과(임상 22명), 냉각면 도달 온도·냉각 방식 미표기",
+    },
+  },
+  {
+    id: "smartcool-cryocell",
+    category: "cryo-cooler",
+    name: "스마트쿨 개인용 크라이오셀 (냉·온 이온토 마사지기)",
+    maker: "에스제이글로벌",
+    claims: ["크라이오셀 냉온", "이온토(갈바닉)", "260g · 타이머", "다나와 품절 · 620,000원"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 종로메디(jongromedi.com) 판매가 620,000원 무료배송(제주·도서산간 3,000원 추가) · 다나와(pcode 17022440, 등록 2022.05): 주요방식 쿨링·갈바닉·온열, 무게 260g, 타이머 — 일시 품절 · 2013년 출시 기사: 냉동이온영동요법, 피부를 16~20℃로 냉각, 온열 겸용 · 냉각 방식·제조국·A/S 기간 표기 확인 안 됨",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 종로메디)", price: 620000, size: 1, primary: true }],
+    bundleNote:
+      "다나와에서는 품절이고 의료기기 쇼핑몰(종로메디)에서 620,000원(무료배송)에 팔립니다. 판매처가 사실상 한 곳뿐입니다.",
+    note:
+      "병원·관리실에서 쓰던 냉동이온영동요법(크라이오셀)을 개인용으로 줄인 기기입니다. 갈바닉·온열·쿨링이 들어가고 무게 260g입니다. 온도는 피부를 16~20℃로 내리는 것을 목표로 한다고 소개되며, 냉각 방식과 제조국·A/S 정보는 확인되지 않았습니다.",
+    tags: ["ionto", "cryocell"],
+    buyUrl: "https://jongromedi.com/product/%EC%8A%A4%EB%A7%88%ED%8A%B8%EC%BF%A8-%EA%B0%9C%EC%9D%B8%EC%9A%A9-%ED%81%AC%EB%9D%BC%EC%9D%B4%EC%98%A4%EC%85%80-%EC%9D%B4%EC%98%A8%ED%86%A0-%EB%83%89%EC%98%A8%EB%A7%88%EC%82%AC%EC%A7%80-%ED%81%AC%EB%9D%BC%EC%9D%B4%EC%98%A4%ED%85%8C%EB%9D%BC%ED%94%BC-%ED%94%BC%EB%B6%80%EA%B4%80%EB%A6%AC%EA%B8%B0/1902/",
+    cryo: {
+      method: "크라이오셀(이온토 냉온)",
+      methodTier: 2,
+      minTempC: null,
+      tempTier: 1,
+      tempLabel: "피부 온도 16~20℃ 목표(냉동이온영동요법)",
+      ionto: true,
+      iontoLabel: "갈바닉(이온토)",
+      heat: true,
+      wireless: true,
+      origin: null,
+      service: null,
+      extras: ["타이머", "무게 260g"],
+      source:
+        "종로메디·다나와(pcode 17022440)·2013년 출시 기사 — 냉동이온영동요법으로 피부를 16~20℃로 냉각, 갈바닉·온열 겸용, 260g. 냉각 방식·제조국·A/S 미표기",
+    },
+  },
+  {
+    id: "medicool-cryo-station",
+    category: "cryo-cooler",
+    name: "메디쿨 피부미용 냉온관리기기 (거치형 크라이오)",
+    maker: "씨라인메디랩",
+    claims: ["영하 15℃ · 온열 50℃", "일렉트로·이온토", "거치형(31×26×13cm)", "국내 제조 · 1년 무상"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: -15,
+      contentUnit: "℃",
+      activeTotal: 1,
+      source:
+        "2026-12-19 확인 · 씨라인메디랩(c-line7.com)·올스킨뷰티(skinnbeauty.co.kr) 판매가 1,800,000원, 60,000원 이상 무료배송 · 상품 고시: 제조국 한국, 사이즈 31×26×13cm, KC 인증 완료 · 일렉트로/이온토/쿨링 영하 15℃ + 히팅 50℃ · A/S: 구매일로부터 1년 무상(이후 유상, 핸드피스 제외) · 냉각 방식(펠티어 여부) 표기 확인 안 됨",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 씨라인메디랩)", price: 1800000, size: 1, primary: true }],
+    bundleNote:
+      "씨라인메디랩·올스킨뷰티 모두 1,800,000원(무료배송)입니다. 뷰티샵·관리실용이라 가정에서 쓰기엔 값과 크기가 큽니다.",
+    note:
+      "뷰티샵·관리실용 거치형 냉온 관리기기입니다. 영하 15℃~50℃로 온도를 조절하고 이온토·일렉트로를 함께 냅니다. 제조국 한국, 1년 무상 A/S를 표기합니다. 가정용으로 쓰기엔 180만 원으로 비싸고, 냉각 방식(펠티어 여부)이 표기되어 있지 않습니다.",
+    tags: ["temp", "ionto", "station"],
+    buyUrl: "https://www.c-line7.com/goods/goods_view.php?goodsNo=9536",
+    cryo: {
+      method: "거치형 크라이오셀(전원 거치형)",
+      methodTier: 2,
+      minTempC: -15,
+      tempTier: 3,
+      tempLabel: "쿨링 영하 15℃ · 히팅 50℃",
+      ionto: true,
+      iontoLabel: "이온토 · 일렉트로",
+      heat: true,
+      wireless: false,
+      origin: "대한민국",
+      service: "구매일로부터 1년 무상 (핸드피스 제외)",
+      extras: ["사이즈 31×26×13cm", "KC 인증"],
+      source:
+        "씨라인메디랩·올스킨뷰티 상품 고시(2026-12-19) — 제조국 한국, 31×26×13cm, 영하 15℃~50℃, 일렉트로·이온토, 구매일로부터 1년 무상 A/S",
+    },
+  },
+
+  /* ── 크라이오 쿨링 마사지기 · 제외(확인 필요) — 번호를 매기지 않고 모든 순위에서 뺀다 */
+  {
+    id: "vanav-supercool-spc1000",
+    category: "cryo-cooler",
+    name: "닥터스텍 바나브 슈퍼쿨 SPC-1000",
+    maker: "닥터스텍 (바나브)",
+    claims: ["수냉식 쿨링", "최대 -13℃(얼음물 조건)", "무선 3,000mAh", "도달 온도 미공개"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "얼음물 조건의 온도만 표기 — 스펙 점수·순위 제외",
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 134749936(가격 갱신 2026.12.19) — GS SHOP 110,000원 무료배송(하나카드 104,500원) · 다나와(pcode 90502781) 최저 110,000원 · 바나브 공식몰 게시 109,000원 · 금융경제신문 2025-05: 수냉식 쿨링, 3,000mAh 배터리 1시간 이상, 4.4cm 알루미늄 헤드 · 바나브 공식 채널: ‘차가운 얼음물을 넣으면 최대 -13℃’ — 얼음물을 넣지 않았을 때의 도달 온도는 미공개",
+    },
+    offers: [{ label: "1개 (배송비 포함 · GS SHOP)", price: 110000, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "GS SHOP",
+        price: 110000,
+        shipping: "무료배송",
+        note: "하나카드 104,500원 · 최저가",
+        url: "https://price.enuri.com/catalog/134749936",
+      },
+      {
+        shop: "다나와 최저가",
+        price: 110000,
+        shipping: "무료배송",
+        note: "가격갱신 2026-04-23",
+        url: "https://prod.danawa.com/info/?pcode=90502781",
+      },
+    ],
+    bundleNote:
+      "GS SHOP과 다나와 모두 110,000원(무료배송)입니다. 바나브 공식몰은 109,000원으로 안내되지만 배송비 조건은 확인되지 않았습니다.",
+    note:
+      "국내 뷰티디바이스 중 처음으로 수냉식 쿨링을 내세운 제품입니다. 무선 3,000mAh로 1시간 넘게 쓰고 헤드가 4.4cm로 넓습니다. 다만 ‘-13℃’는 공식 안내상 ‘차가운 얼음물을 넣으면’ 나오는 최대치이고, 얼음물 없이 쓰는 상온 상태의 도달 온도는 밝히지 않아 스펙 점수·순위에서 뺐습니다. 물을 넣는 구조가 확인되면 순위에 다시 올릴 수 있습니다.",
+    caution:
+      "최대 -13℃는 얼음물을 넣었을 때 기준이고, 얼음물 없이 쓰는 도달 온도는 밝히지 않았습니다. 구매 전 판매자에게 얼음물 없이 도달하는 온도를 문의하세요.",
+    cautionLabel: "확인 필요",
+    holdReason: "확인 필요 — -13℃는 얼음물을 넣었을 때 조건, 상온 도달 온도 미공개",
+    tags: ["check"],
+    buyUrl: "https://price.enuri.com/catalog/134749936",
+    cryo: {
+      method: "수냉식 쿨링",
+      methodTier: 1,
+      minTempC: null,
+      tempTier: 1,
+      tempLabel: "얼음물 투입 시 최대 -13℃",
+      ionto: false,
+      iontoLabel: null,
+      heat: false,
+      wireless: true,
+      origin: "대한민국",
+      service: null,
+      extras: ["3,000mAh 배터리(1시간 이상)", "알루미늄 헤드 4.4cm", "원버튼"],
+      source:
+        "금융경제신문(2025-05)·바나브 공식 채널 — 수냉식 쿨링, 3,000mAh, 4.4cm 알루미늄 헤드 · -13℃는 차가운 얼음물을 넣었을 때 최대치, 상온 도달 온도 미공개",
+    },
+  },
+  {
+    id: "dailyogu-ionic-cryo-stick",
+    category: "cryo-cooler",
+    name: "일일오구 이오닉 크라이오 스틱",
+    maker: "아몬드앤코",
+    claims: ["갈바닉·미세전류", "목표 온도 7℃", "20초 도달", "다나와 품절"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 7,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "다나와 품절 · 쿠팡 178,000원(2026-08 기준) — 실결제가 확인 필요",
+      source:
+        "2026-12-19 확인 · 다나와(pcode 49641938, 등록 2024.04) 일시 품절 — 주요방식 쿨링·갈바닉·미세전류·마사지 · GQ Korea 2025: 목표 7℃, 최저 온도 도달 20초, 최저 온도까지 20초 · 아몬드앤코(쿠팡) 178,000원(2026-08-26 확인) · ‘이오닉 크라이오 스틱 Ultra’는 와디즈 펀딩 235,900~290,000원, 목표 -2℃ · 아몬드앤코는 중국 칭다오 자사 공장 생산",
+    },
+    offers: [{ label: "1개 (쿠팡 178,000원 · 2026-08 기준)", price: 178000, size: 1, primary: true }],
+    bundleNote:
+      "다나와에는 품절로 찍히고, 확인된 마지막 판매가는 쿠팡 178,000원(2026-08-26)입니다. 지금 살 수 있는 곳과 실결제가는 판매처에서 다시 확인하세요.",
+    note:
+      "국내에서 4만 대 넘게 팔린 ‘가성비 쿨링 스틱’입니다. 갈바닉·미세전류와 7℃ 쿨링이 들어가고 최저 온도까지 20초 걸린다고 합니다. 다만 다나와에는 품절로 찍히고 쿠팡 가격은 2026-08 기준 178,000원뿐이라, 오늘의 실결제가를 확인할 수 없어 ‘확인 필요’로 뺐습니다. 같은 회사의 ‘Ultra’ 모델은 목표 온도가 -2℃로 달라 이름을 구분해야 합니다.",
+    caution:
+      "품절·재고에 따라 가격이 178,000원 안팎으로 오르내리고, ‘이오닉 크라이오 스틱’(7℃)과 ‘Ultra’(-2℃)가 다른 제품입니다. 구매 전 모델명과 실결제가를 확인하세요.",
+    cautionLabel: "확인 필요",
+    holdReason: "확인 필요 — 다나와 품절, 판매가 178,000원(2026-08 기준)만 확인",
+    tags: ["check"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=49641938",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: 7,
+      tempTier: 1,
+      tempLabel: "목표 7℃ (최저 온도까지 20초)",
+      ionto: true,
+      iontoLabel: "갈바닉 · 미세전류",
+      heat: false,
+      wireless: true,
+      origin: "중국",
+      service: "평생 A/S (브랜드 안내)",
+      extras: ["디스플레이창", "거치대"],
+      source:
+        "다나와(pcode 49641938)·GQ Korea(2025-07)·와디즈 안내 — 목표 7℃·20초, 갈바닉·미세전류, 중국 칭다오 자사 공장 생산. 냉각 방식(펠티어 여부) 미표기",
+    },
+  },
+  {
+    id: "icelinker-elathera",
+    category: "cryo-cooler",
+    name: "아이스링커 엘라테라 ELATA2024 (냉·온 2in1)",
+    maker: "아이스링커",
+    claims: ["펠티어 반도체", "80초 만에 -10℃", "온열 38·45·55℃", "무선 6,000mAh"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: -10,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "제조사 소비자가 200,000원 — 판매처 실결제가 미확인",
+      source:
+        "2026-12-19 확인 · 아이스링커 공식(icelinker.com): ELATA2024, 80초 만에 -10℃, 핫 모드 38/45/55℃, 무게 380g, 배터리 6,000mAh, 제조국 대한민국, 고객센터 070-5067-4240, KC R-R-icE-ELATA2024 · 디일렉 2026-04 인터뷰: 의료기기 소자 펠티어, 소비자가 20만원 · 현재 판매처 실결제가는 확인하지 못함(2026-01 론칭 33% 할인 공지 존재)",
+    },
+    offers: [{ label: "1개 (제조사 소비자가 · 판매처 실결제가 미확인)", price: 200000, size: 1, primary: true }],
+    bundleNote:
+      "제조사가 밝힌 소비자가는 20만 원입니다. 2026-01 스마트스토어 론칭 때 33% 할인 공지가 있었지만, 2026-12-19 현재 판매 페이지와 배송비 포함 실결제가는 확인하지 못했습니다.",
+    note:
+      "이번 조사에서 공개 스펙이 가장 좋은 제품입니다. 펠티어 소자로 80초 만에 -10℃까지 내려가고 온열 38/45/55℃, 무선 6,000mAh입니다. 다만 지금 판매 페이지의 실결제가를 확인하지 못해(제조사 소비자가 20만 원, 대표 인터뷰 기준) 순위에서 빼고 ‘확인 필요’로 두었습니다. 스펙만 보면 8점으로 아이차와 함께 최고점입니다.",
+    caution:
+      "제조사가 밝힌 소비자가는 20만 원이지만 현재 판매처의 배송비 포함 실결제가를 확인하지 못했습니다. 판매 중인 링크를 확인하면 순위에 올리겠습니다.",
+    cautionLabel: "가격 확인 필요",
+    holdReason: "확인 필요 — 판매처 실결제가 미확인(제조사 소비자가 200,000원)",
+    tags: ["check"],
+    buyUrl: "http://icelinker.com/page/business01",
+    buyLabel: "제조사 안내 보기",
+    cryo: {
+      method: "펠티어 반도체",
+      methodTier: 3,
+      minTempC: -10,
+      tempTier: 3,
+      tempLabel: "80초 만에 -10℃",
+      ionto: false,
+      iontoLabel: null,
+      heat: true,
+      wireless: true,
+      origin: "대한민국",
+      service: "고객센터 070-5067-4240",
+      extras: ["핫 모드 38/45/55℃", "배터리 6,000mAh", "380g", "KC R-R-icE-ELATA2024"],
+      source:
+        "아이스링커 공식 제품 페이지(2026-12-19) — 펠티어, 80초 만에 -10℃, 핫 모드 38/45/55℃, 6,000mAh, 제조국 대한민국, KC R-R-icE-ELATA2024",
+    },
+  },
+  {
+    id: "cojima-iomax",
+    category: "cryo-cooler",
+    name: "코지마 아이오맥스 냉온열 눈마사지기 CME-630WL",
+    maker: "코지마",
+    claims: ["펠티어 냉온열", "눈 전용", "무선 90분", "중국 OEM"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "눈 전용 — 얼굴용 쿨링 마사지기와 쓰임이 달라 순위 제외",
+      source:
+        "2026-12-19 확인 · 코지마 공식몰(cozyma.com, 상품 490) 혜택가 128,000원(판매가 198,000원) · G마켓 코지마공식스토어 129,720원(쿠폰가, 무료배송) · 롯데하이마트 최대혜택가 140,600원 · 상품 고시: CME-630WL, 제조자 복정제형(주) 중국 OEM, 제조국 중국, 310g, 출시 2026.02, KC B742R029-25001 · 금속 패드에 반도체 열전소자(펠티어), 냉온열·쿨링·온열·지압 4모드, 공기압 3단계, 무선 최대 90분 · 도달 온도 표기 없음",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 코지마 공식몰)", price: 128000, size: 1, primary: true }],
+    bundleNote:
+      "코지마 공식몰 혜택가 128,000원이 가장 낮고, G마켓 코지마공식스토어 쿠폰가 129,720원(무료배송), 롯데하이마트 최대혜택가 140,600원 순입니다.",
+    note:
+      "펠티어 열전소자로 눈 주변을 냉각·온열하는 눈 전용 마사지기입니다. 얼굴 전체에 쓰는 크라이오 마사지기와 쓰임이 달라 순위에서 뺐습니다. 공식몰 혜택가 128,000원입니다.",
+    caution:
+      " 눈 주위 전용 눈 마사지기라 얼굴 전체용 쿨링 마사지기와 같은 저울에 올릴 수 없습니다.",
+    cautionLabel: "눈 전용",
+    holdReason: "눈 전용 — 얼굴용 크라이오 마사지기와 쓰임이 다름",
+    tags: ["check"],
+    buyUrl: "https://cozyma.com/product/detail/490",
+    cryo: {
+      method: "펠티어 반도체",
+      methodTier: 3,
+      minTempC: null,
+      tempTier: 0,
+      tempLabel: null,
+      ionto: false,
+      iontoLabel: null,
+      heat: true,
+      wireless: true,
+      origin: "중국",
+      service: "A/S 031-884-6948 (소형안마기)",
+      extras: ["공기압 3단계", "지압", "음성 안내", "힐링 음악", "무선 최대 90분"],
+      source:
+        "코지마 공식몰·G마켓 상품 고시(2026-12-19)·ZDNet(2026-02) — 반도체 열전소자(펠티어) 냉온열, 4모드, 중국 OEM, 310g, KC B742R029-25001. 도달 온도 미표기",
+    },
+  },
+  {
+    id: "jaekin-cooling",
+    category: "cryo-cooler",
+    name: "제이킨 쿨링 마사지기",
+    maker: "제이킨",
+    claims: ["쿨링 마사지기", "20,000원 + 배송비 3,000원", "냉각 방식 미확인"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "냉각 방식·온도 미표기 — 스펙 점수·순위 제외",
+      source:
+        "2026-12-19 확인 · 에누리 가격비교 카탈로그 141530448(가격 갱신 2026.12.19) — 오늘의집 20,000원 + 배송비 3,000원 = 23,000원 · 품목 피부마사지기, 주요방식 쿨링 · 냉각 방식(펠티어·냉매)과 온도 표기 없음",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 오늘의집)", price: 23000, size: 1, primary: true }],
+    bundleNote:
+      "오늘의집 20,000원에 배송비 3,000원이 붙어 23,000원입니다. 판매처가 한 곳뿐입니다.",
+    note:
+      "오늘의집에서 20,000원(+배송비 3,000원)에 파는 저가 쿨링 마사지기입니다. 판매 페이지에 냉각 방식(펠티어인지 냉매인지)과 온도 표기가 없어 같은 저울에 올릴 수 없어 순위에서 뺐습니다.",
+    caution:
+      "냉각 방식(펠티어·냉매)과 온도 표기가 없습니다. 사기 전에 판매자에게 전동인지 냉동 보관형인지 물어보세요.",
+    cautionLabel: "방식 미확인",
+    holdReason: "확인 필요 — 냉각 방식(펠티어·냉매)과 온도 미표기",
+    tags: ["check"],
+    buyUrl: "https://price.enuri.com/catalog/141530448",
+    cryo: {
+      method: null,
+      methodTier: 0,
+      minTempC: null,
+      tempTier: 0,
+      tempLabel: null,
+      ionto: false,
+      iontoLabel: null,
+      heat: false,
+      wireless: false,
+      origin: null,
+      service: null,
+      extras: [],
+      source: "에누리 가격비교(2026-12-19) — 주요방식 쿨링. 냉각 방식·온도·제조국·A/S 표기 없음",
+    },
+  },
+
+  /* ── 크라이오 쿨링 마사지기 · 참고(냉매형) — 냉동 보관해 쓰는 수동 스틱, 순위 밖 */
+  {
+    id: "uiq-cryo-cooling",
+    category: "cryo-cooler",
+    name: "유이크 크라이오 쿨링 마사저",
+    maker: "유이크 (지놈앤컴퍼니)",
+    claims: ["냉매형(냉동·냉장 보관)", "61.5g", "국내 제조", "올리브영 16,000원"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "냉매형 — 전동 쿨러와 저울이 달라 순위 제외",
+      source:
+        "2026-12-19 확인 · 올리브영(상품 A000000264565) 20,000원 → 16,000원 무료배송 · 무신사 17,000원 · 상품 고시: 61.5g, 제조자 (주)지놈앤컴퍼니, 제조소 (주)파우코, 제조국 대한민국 · 사용법: 냉동 또는 냉장실에 10분 이상 보관 후 사용 · 전원 없는 냉매형",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 올리브영)", price: 16000, size: 1, primary: true }],
+    bundleNote:
+      "올리브영 16,000원(무료배송)이 가장 싸고, 무신사 17,000원, 화해쇼핑 19,000원+배송비 3,000원 순입니다. 자사몰은 1+1 23,500원 구성도 있습니다.",
+    note:
+      "전원 없이 냉동·냉장 보관해 쓰는 냉매형입니다. 16,000원으로 가장 싸지만 냉기가 오래가지 않아 얼려 두고 짧게 쓰는 용도입니다.",
+    cautionLabel: "냉매형",
+    tags: ["refrigerant"],
+    tone: "caution",
+    buyUrl: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000264565",
+    cryo: {
+      method: "냉매형(냉동·냉장 보관)",
+      methodTier: 1,
+      minTempC: null,
+      tempTier: 0,
+      tempLabel: null,
+      ionto: false,
+      iontoLabel: null,
+      heat: false,
+      wireless: false,
+      origin: "대한민국",
+      service: null,
+      extras: ["61.5g", "냉동·냉장 10분 이상 보관"],
+      source: "올리브영·유이크 공식 상품 고시(2026-12-19) — 61.5g, 제조국 대한민국, 냉동·냉장 10분 이상 보관 후 사용",
+    },
+  },
+  {
+    id: "fillimilli-cooling",
+    category: "cryo-cooler",
+    name: "필리밀리 쿨링 냉매 마사저",
+    maker: "필리밀리",
+    claims: ["냉매형", "쿠팡 22,900원+배송비 3,000원", "11번가 25,000원 무료배송"],
+    ingredients: { waterFree: false },
+    active: {
+      contentValue: 0,
+      contentUnit: "℃",
+      activeTotal: 1,
+      priceNote: "냉매형 — 전동 쿨러와 저울이 달라 순위 제외",
+      source:
+        "2026-12-19 확인 · 다나와(pcode 101629667, 가격갱신 2026.12.18): 쿠팡 22,900원 + 배송비 3,000원 = 25,900원, 11번가 25,000원 무료배송, G마켓 27,640원, 옥션 28,110원, 롯데ON 28,490원 · 주요방식 마사지·쿨링, 품목 괄사, 등록 2025.12 · 전원 없는 냉매형",
+    },
+    offers: [{ label: "1개 (배송비 포함 · 11번가)", price: 25000, size: 1, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 25000,
+        shipping: "무료배송",
+        note: "배송비 포함 최저",
+        url: "https://prod.danawa.com/info/?pcode=101629667",
+      },
+      {
+        shop: "쿠팡",
+        price: 25900,
+        shipping: "배송비 3,000원 포함",
+        note: "상품가 22,900원 + 배송비 3,000원",
+        url: "https://prod.danawa.com/info/?pcode=101629667",
+      },
+      {
+        shop: "G마켓",
+        price: 27640,
+        shipping: "무료배송",
+        note: "11번가보다 2,640원 비쌈",
+        url: "https://prod.danawa.com/info/?pcode=101629667",
+      },
+    ],
+    bundleNote:
+      "11번가가 25,000원(무료배송)으로 가장 싸고, 쿠팡은 22,900원에 배송비 3,000원이 붙어 25,900원입니다. 2개 구성은 45,500원부터입니다.",
+    note:
+      "냉매형이라 전원이 필요 없고 냉동실 보관이 기본입니다. 11번가가 25,000원 무료배송으로 가장 쌉니다.",
+    cautionLabel: "냉매형",
+    tags: ["refrigerant"],
+    tone: "caution",
+    buyUrl: "https://prod.danawa.com/info/?pcode=101629667",
+    cryo: {
+      method: "냉매형",
+      methodTier: 1,
+      minTempC: null,
+      tempTier: 0,
+      tempLabel: null,
+      ionto: false,
+      iontoLabel: null,
+      heat: false,
+      wireless: false,
+      origin: null,
+      service: null,
+      extras: [],
+      source: "다나와(pcode 101629667, 2026-12-18)·판매 페이지 — 주요방식 마사지·쿨링, 품목 괄사. 냉동 보관형 냉매 스틱",
+    },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -5051,9 +5990,13 @@ export function sellingUnit(product: Product, category: Category): number {
  */
 export function activeUnitPrice(product: Product, category: Category): number {
   const offer = primaryOffer(product);
-  // 스파인코렉터는 성분이 없어 ‘스펙 점수 1점당 결제금액’을 유효성분 단가 자리에 쓴다
+  // 스파인코렉터·크라이오 쿨러는 성분이 없어 ‘스펙 점수 1점당 결제금액’을 유효성분 단가 자리에 쓴다
   const total =
-    category.id === "spine-corrector" ? spineScore(product).score : product.active.activeTotal;
+    category.id === "spine-corrector"
+      ? spineScore(product).score
+      : category.id === "cryo-cooler"
+        ? cryoScore(product).score
+        : product.active.activeTotal;
   // 원료 환산형처럼 나눗셈 자체가 의미 없는 제품(priceNote)은 숫자를 만들지 않는다
   if (!total || !offer.price || product.active.priceNote) return 0;
   return Math.round((offer.price / total) * category.activeBasis.basis);
@@ -5066,7 +6009,11 @@ export function offerUnit(offer: Offer, product: Product, category: Category): n
   }
   const primary = primaryOffer(product);
   const score =
-    category.id === "spine-corrector" ? spineScore(product).score : product.active.activeTotal;
+    category.id === "spine-corrector"
+      ? spineScore(product).score
+      : category.id === "cryo-cooler"
+        ? cryoScore(product).score
+        : product.active.activeTotal;
   const total = score * (offer.size / primary.size);
   if (!total || product.active.priceNote) return 0;
   return Math.round((offer.price / total) * category.activeBasis.basis);
@@ -5287,6 +6234,13 @@ export function rankExclusionReason(
     if (spineScore(product).score === 0) return "재질·규격 표기 없음 — 스펙 점수 0점";
     return null;
   }
+  if (category.id === "cryo-cooler") {
+    // 확인이 필요한 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "스펙·가격 확인 필요";
+    }
+    return null;
+  }
   return null;
 }
 
@@ -5339,6 +6293,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   // 스파인코렉터는 재질·스펙을 표기한 정도(스펙 점수)를 먼저 보고, 같으면 내하중을 본다
   if (category.id === "spine-corrector") {
     return [-spineScore(product).score, -product.active.contentValue];
+  }
+  // 크라이오 쿨러는 스펙 점수를 먼저 보고, 같으면 더 낮은 온도를 밝힌 제품을 위로
+  if (category.id === "cryo-cooler") {
+    return [-cryoScore(product).score, product.cryo?.minTempC ?? 999];
   }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
@@ -5406,6 +6364,9 @@ export function activePriceFormula(category: Category, product: Product): string
   if (active.priceNote) return active.priceNote;
   if (category.id === "spine-corrector") {
     return `결제금액 ÷ 스펙 점수 ${formatAmount(spineScore(product).score)}점 × ${category.activeBasis.basis}점`;
+  }
+  if (category.id === "cryo-cooler") {
+    return `결제금액 ÷ 스펙 점수 ${formatAmount(cryoScore(product).score)}점 × ${category.activeBasis.basis}점`;
   }
   if (category.unit === "length") {
     return `판매가 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -5542,6 +6503,11 @@ export function contentDisplay(
   // 스파인코렉터의 고스펙 칸은 재질·규격·무게 표기를 점수화한 스펙 점수를 보여 준다
   if (category.id === "spine-corrector") {
     const { score } = spineScore(product);
+    return { value: String(score), unit: "/10점", label: "스펙 점수" };
+  }
+  // 크라이오 쿨러의 고스펙 칸은 냉각 방식·도달 온도·이온토·제조국·A/S 표기를 점수화한 스펙 점수
+  if (category.id === "cryo-cooler") {
+    const { score } = cryoScore(product);
     return { value: String(score), unit: "/10점", label: "스펙 점수" };
   }
   if (product.active.contentValue > 0) {
