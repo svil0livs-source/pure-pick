@@ -1942,22 +1942,47 @@ function creapurePure(monoGrams: number): number {
 
 export const products: Product[] = [
   /* ── 알로에 ─────────────────────────────────────────────── */
-  {
-    id: "aromatica-aloe",
-    category: "aloe",
-    name: "수딩 알로에 베라 젤",
-    maker: "아로마티카",
-    claims: ["정제수 0%", "무향료", "무에탄올"],
-    ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
-    active: { contentValue: 96, contentUnit: "%", activeTotal: 960, source: "브랜드 공식 전성분 — 알로에베라잎즙 96%" },
-    offers: [
-      { label: "리필 500ml × 2개", price: 19800, size: 1000, primary: true },
-      { label: "본품 500ml", price: 10700, size: 500 },
-    ],
-    note: "정제수 없이 만든 젤 타입. 리필 2개 구성이 단가를 가장 낮게 만듭니다.",
-    tags: ["water-free", "clean"],
-    buyUrl: "https://link.coupang.com/a/jhnSldX3IG",
-  },
+      {
+      id: "aromatica-aloe",
+      category: "aloe",
+      name: "수딩 알로에 베라 젤",
+      maker: "아로마티카",
+      claims: [
+        "정제수 0%",
+        "무향료",
+        "무에탄올"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true,
+        ethanolFree: true
+      },
+      active: {
+        contentValue: 96,
+        contentUnit: "%",
+        activeTotal: 960,
+        source: "브랜드 공식 전성분 — 알로에베라잎즙 96%"
+      },
+      offers: [
+        {
+          label: "리필 500ml × 2개",
+          price: 13860,
+          size: 1000,
+          primary: true
+        },
+        {
+          label: "본품 500ml",
+          price: 10700,
+          size: 500
+        }
+      ],
+      note: "정제수 없이 만든 젤 타입. 리필 2개 구성이 단가를 가장 낮게 만듭니다.",
+      tags: [
+        "water-free",
+        "clean"
+      ],
+      buyUrl: "https://link.coupang.com/a/jhnSldX3IG"
+    },
   {
     id: "sidmool-aloe-96",
     category: "aloe",
@@ -1994,27 +2019,44 @@ export const products: Product[] = [
     tags: ["with-water", "clean"],
     buyUrl: "https://link.coupang.com/a/jhn0Iy99zM",
   },
-  {
-    id: "bringgreen-97",
-    category: "aloe",
-    name: "알로에 97% 수딩젤 300ml × 2",
-    maker: "브링그린",
-    claims: ["잎수 87% + 잎즙 9.9%", "정제수는 7번째 소량", "무향료"],
-    // 전성분(14개): 알로에베라잎수(87.1266%), 알로에베라잎즙(9.9007%), 1,2-헥산다이올, 카보머, 알지닌,
-    // 글리세린, 정제수(7번째), 부틸렌글라이콜, 자주개자리·양배추·브로콜리·밀싹·유채·무씨추출물. 향료 없음.
-    ingredients: { waterFree: false, waterFirst: false, fragranceFree: true, ethanolFree: true },
-    active: {
-      contentValue: 97,
-      contentUnit: "%",
-      activeTotal: 582,
-      source: "브랜드 전성분 — 알로에베라잎수 87%(1번) + 알로에베라잎즙 9.9%(2번), 정제수는 7번째 소량",
-      caveatShort: "잎수·잎즙 베이스 · 정제수 7번째",
+      {
+      id: "bringgreen-97",
+      category: "aloe",
+      name: "알로에 97% 수딩젤 300ml × 2",
+      maker: "브링그린",
+      claims: [
+        "잎수 87% + 잎즙 9.9%",
+        "정제수는 7번째 소량",
+        "무향료"
+      ],
+      ingredients: {
+        waterFree: false,
+        waterFirst: false,
+        fragranceFree: true,
+        ethanolFree: true
+      },
+      active: {
+        contentValue: 97,
+        contentUnit: "%",
+        activeTotal: 582,
+        source: "브랜드 전성분 — 알로에베라잎수 87%(1번) + 알로에베라잎즙 9.9%(2번), 정제수는 7번째 소량",
+        caveatShort: "잎수·잎즙 베이스 · 정제수 7번째"
+      },
+      offers: [
+        {
+          label: "300ml × 2개",
+          price: 8690,
+          size: 600,
+          primary: true
+        }
+      ],
+      note: "전성분 1번이 알로에베라잎수 87%, 2번이 알로에베라잎즙 9.9%로 알로에 두 원료가 베이스이고 정제수는 7번째 소량입니다. 1번 잎수는 알로에 잎을 물로 우려낸 원료라 잎즙 99% 제품과 같은 97%로 단순 비교하기는 어렵지만, 정제수를 거의 넣지 않은 알로에 베이스 제품입니다. 2개 묶음이라 100ml당 판매 단가가 가장 낮습니다.",
+      tags: [
+        "with-water",
+        "clean"
+      ],
+      buyUrl: "https://link.coupang.com/a/jhn2cqW7Cm"
     },
-    offers: [{ label: "300ml × 2개", price: 8850, size: 600, primary: true }],
-    note: "전성분 1번이 알로에베라잎수 87%, 2번이 알로에베라잎즙 9.9%로 알로에 두 원료가 베이스이고 정제수는 7번째 소량입니다. 1번 잎수는 알로에 잎을 물로 우려낸 원료라 잎즙 99% 제품과 같은 97%로 단순 비교하기는 어렵지만, 정제수를 거의 넣지 않은 알로에 베이스 제품입니다. 2개 묶음이라 100ml당 판매 단가가 가장 낮습니다.",
-    tags: ["with-water", "clean"],
-    buyUrl: "https://link.coupang.com/a/jhn2cqW7Cm",
-  },
   {
     id: "holika-holika-99",
     category: "aloe",
@@ -2070,72 +2112,116 @@ export const products: Product[] = [
   },
 
   /* ── 비타민C ────────────────────────────────────────────── */
-  {
-    id: "koriwon-vitc",
-    category: "vitamin-c",
-    name: "비타민C 분말 1kg",
-    maker: "코리원",
-    claims: ["100% 아스코르빈산", "분말"],
-    ingredients: { waterFree: true },
-    active: { contentValue: 100, contentUnit: "%", activeTotal: 1000, source: "100% 아스코르빈산" },
-    offers: [{ label: "1kg (배송비 포함)", price: 13800, size: 1000, primary: true }],
-    shops: [
       {
-        shop: "코리원 공식몰",
-        price: 13800,
-        shipping: "배송비 3,000원 포함",
-        note: "10,800원 + 배송비 3,000원",
-        url: "https://coreonemall.com/product/%EB%B9%84%ED%83%80%EB%AF%BCc-1kg%EC%95%84%EC%8A%A4%EC%BD%94%EB%A5%B4%EB%B9%88%EC%82%B0-%EC%A2%85%ED%95%A9-%EB%B9%84%ED%83%80%EB%AF%BC%EC%94%A8-%EC%8B%9D%ED%92%88-%EB%B6%84%EB%A7%90/1432/",
+      id: "koriwon-vitc",
+      category: "vitamin-c",
+      name: "비타민C 분말 1kg",
+      maker: "코리원",
+      claims: [
+        "100% 아스코르빈산",
+        "분말"
+      ],
+      ingredients: {
+        waterFree: true
       },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 1000,
+        source: "100% 아스코르빈산"
+      },
+      offers: [
+        {
+          label: "1kg (배송비 포함)",
+          price: 13310,
+          size: 1000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "11번가",
+          price: 13310,
+          shipping: "배송비 3,000원 포함",
+          note: "10,310원 + 배송비 3,000원 · 100g당 133원",
+          url: "https://price.enuri.com/catalog/69999149"
+        },
+        {
+          shop: "G마켓",
+          price: 13320,
+          shipping: "배송비 3,000원 포함",
+          note: "10,320원 + 배송비 3,000원 · 판매자 코리원",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D2577189312"
+        },
+        {
+          shop: "옥션",
+          price: 13440,
+          shipping: "배송비 3,000원 포함",
+          note: "10,440원 + 배송비 3,000원 · 판매자 코리원",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DC736201988"
+        },
+        {
+          shop: "코리원 공식몰",
+          price: 13800,
+          shipping: "배송비 3,000원 포함",
+          note: "10,800원 + 배송비 3,000원",
+          url: "https://coreonemall.com/product/%EB%B9%84%ED%83%80%EB%AF%BCc-1kg%EC%95%84%EC%8A%A4%EC%BD%94%EB%A5%B4%EB%B9%88%EC%82%B0-%EC%A2%85%ED%95%A9-%EB%B9%84%ED%83%80%EB%AF%BC%EC%94%A8-%EC%8B%9D%ED%92%88-%EB%B6%84%EB%A7%90/1432/"
+        }
+      ],
+      note: "10g당 133원(배송비 포함). 1kg 대용량이라 오래 쓰지만, 습기를 피해 밀폐 보관이 필요합니다. 쿠팡 파트너스에는 없고 코리원 공식몰·G마켓·옥션은 상품가 10,800원 + 배송비 3,000원 = 13,800원이고, 11번가가 10,310원 + 배송비 3,000원 = 13,310원으로 가장 쌉니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/69999149"
+    },
       {
-        shop: "G마켓",
-        price: 13800,
-        shipping: "배송비 3,000원 포함",
-        note: "10,800원 + 배송비 3,000원 · 판매자 코리원",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=2577189312"),
+      id: "nowfoods-vitc",
+      category: "vitamin-c",
+      name: "순수 비타민C 파우더 1,361g",
+      maker: "나우푸드",
+      claims: [
+        "100% 아스코르빈산",
+        "분말"
+      ],
+      ingredients: {
+        waterFree: true
       },
-      {
-        shop: "옥션",
-        price: 13800,
-        shipping: "배송비 3,000원 포함",
-        note: "10,800원 + 배송비 3,000원 · 판매자 코리원",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=C736201988"),
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 1361,
+        source: "100% 아스코르빈산"
       },
-    ],
-    note: "10g당 138원(배송비 포함). 1kg 대용량이라 오래 쓰지만, 습기를 피해 밀폐 보관이 필요합니다. 쿠팡 파트너스에는 없고 코리원 공식몰·G마켓·옥션 모두 상품가 10,800원에 배송비 3,000원이 붙어 결제 금액은 13,800원으로 같습니다.",
-    tags: ["powder"],
-    buyUrl:
-      "https://coreonemall.com/product/%EB%B9%84%ED%83%80%EB%AF%BCc-1kg%EC%95%84%EC%8A%A4%EC%BD%94%EB%A5%B4%EB%B9%88%EC%82%B0-%EC%A2%85%ED%95%A9-%EB%B9%84%ED%83%80%EB%AF%BC%EC%94%A8-%EC%8B%9D%ED%92%88-%EB%B6%84%EB%A7%90/1432/",
-  },
-  {
-    id: "nowfoods-vitc",
-    category: "vitamin-c",
-    name: "순수 비타민C 파우더 1,361g",
-    maker: "나우푸드",
-    claims: ["100% 아스코르빈산", "분말"],
-    ingredients: { waterFree: true },
-    active: { contentValue: 100, contentUnit: "%", activeTotal: 1361, source: "100% 아스코르빈산" },
-    offers: [{ label: "1,361g", price: 56184, size: 1361, primary: true }],
-    shops: [
-      {
-        shop: "아이허브",
-        price: 56184,
-        shipping: "4만원 이상 무료배송",
-        note: "직구 판매가",
-        url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390"),
-      },
-      {
-        shop: "옥션",
-        price: 58900,
-        shipping: "무료배송",
-        note: "판매자 아이허브iHerb · 해외직구",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D303755418"),
-      },
-    ],
-    note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 413원으로 코리원의 세 배 수준입니다. 아이허브에서 4만 원이 넘어 배송비 없이 받습니다. 지금 확인한 판매처는 아이허브 56,184원과 옥션 58,900원(무료배송)입니다.",
-    tags: ["powder"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390"),
-  },
+      offers: [
+        {
+          label: "1,361g",
+          price: 48062,
+          size: 1361,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "아이허브",
+          price: 48062,
+          shipping: "4만원 이상 무료배송",
+          note: "직구 판매가 · 2026-12-20",
+          url: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-vitamin-c-crystals-3-lbs-1-361-g%2F390"
+        },
+        {
+          shop: "옥션",
+          price: 53900,
+          shipping: "무료배송",
+          note: "판매자 아이허브iHerb · 해외직구",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DD303755418"
+        }
+      ],
+      note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 353원으로 코리원의 세 배 수준입니다. 아이허브에서 4만 원이 넘어 배송비 없이 받습니다. 2026-12-20 확인 판매처는 아이허브 48,062원(정가 56,543원)과 옥션 53,900원(무료배송)입니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-vitamin-c-crystals-3-lbs-1-361-g%2F390"
+    },
   {
     id: "puresfood-vitc-stick",
     category: "vitamin-c",
@@ -2150,194 +2236,363 @@ export const products: Product[] = [
     buyUrl:
       "https://link.coupang.com/re/AFFSDP?lptag=AF6163657&pageKey=2297957714&itemId=3958683153&vendorItemId=92089477630",
   },
-  {
-    id: "dsm-vitc",
-    category: "vitamin-c",
-    name: "영국 DSM 비타민C 분말 500g",
-    maker: "DSM",
-    claims: ["100% 아스코르빈산", "영국산 원료"],
-    ingredients: { waterFree: true },
-    active: { contentValue: 100, contentUnit: "%", activeTotal: 500, source: "100% 아스코르빈산" },
-    offers: [{ label: "500g", price: 42000, size: 500, primary: true }],
-    note: "영국산 원료를 내세운 제품. 원료 이력을 중시하면 선택지가 되지만 단가는 가장 높습니다.",
-    tags: ["powder"],
-    buyUrl: "https://link.coupang.com/a/jhn9IO2d8C",
-  },
+      {
+      id: "dsm-vitc",
+      category: "vitamin-c",
+      name: "영국 DSM 비타민C 분말 500g",
+      maker: "DSM",
+      claims: [
+        "100% 아스코르빈산",
+        "영국산 원료"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 500,
+        source: "100% 아스코르빈산"
+      },
+      offers: [
+        {
+          label: "500g",
+          price: 31600,
+          size: 500,
+          primary: true
+        }
+      ],
+      note: "영국산 원료를 내세운 제품. 원료 이력을 중시하면 선택지가 되지만 단가는 가장 높습니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://link.coupang.com/a/jhn9IO2d8C"
+    },
 
   /* ── NMN 알약(캡슐·정) ─────────────────────────────────── */
-  {
-    id: "nutricost-nmn-capsule",
-    category: "nmn-pill",
-    name: "NMN 500mg 60캡슐",
-    maker: "뉴트리코스트",
-    claims: ["캡슐", "총 NMN 15g", "30일분"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 500,
-      contentUnit: "mg",
-      activeTotal: 15000,
-      source: "라벨 — β-NMN 500mg/2캡슐 · GMP·3자 검사(순도 % 미표기)",
-      caveatShort: "500mg은 2캡슐 합계",
-    },
-    offers: [{ label: "250mg × 60캡슐 (총 NMN 15g)", price: 26700, size: 15, primary: true }],
-    shops: [
       {
-        shop: "아이허브",
-        price: 26700,
-        shipping: "4만원 이상 무료배송",
-        note: "직구 판매가",
-        url: linkprice("iherb", "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577"),
+      id: "nutricost-nmn-capsule",
+      category: "nmn-pill",
+      name: "NMN 500mg 60캡슐",
+      maker: "뉴트리코스트",
+      claims: [
+        "캡슐",
+        "총 NMN 15g",
+        "30일분"
+      ],
+      ingredients: {
+        waterFree: true
       },
+      active: {
+        contentValue: 500,
+        contentUnit: "mg",
+        activeTotal: 15000,
+        source: "라벨 — β-NMN 500mg/2캡슐 · GMP·3자 검사(순도 % 미표기)",
+        caveatShort: "500mg은 2캡슐 합계"
+      },
+      offers: [
+        {
+          label: "250mg × 60캡슐 (총 NMN 15g)",
+          price: 25862,
+          size: 15,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "아이허브",
+          price: 25862,
+          shipping: "4만원 이상 무료배송",
+          note: "직구 판매가 · 2026-12-20",
+          url: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.iherb.com%2Fpr%2Fnutricost-nmn-60-capsules-250-mg-per-capsule%2F145577"
+        },
+        {
+          shop: "G마켓",
+          price: 27250,
+          shipping: "배송비 4,500원 포함",
+          note: "22,750원 + 배송비 4,500원 · 아이허브 판매",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4804746088"
+        },
+        {
+          shop: "옥션",
+          price: 31770,
+          shipping: "무료배송",
+          note: "쿠폰 적용가 · 판매자 비타짐글로벌",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DE843313317"
+        }
+      ],
+      note: "1일 2캡슐에 NMN 500mg. 60캡슐은 60일분이 아니라 30일분이고, 앞면 500mg도 2캡슐 합계입니다. 순도는 표기하지 않았습니다. 2026-12-20 확인 판매처는 아이허브 25,862원, G마켓 27,250원(22,750원+배송비 4,500원), 옥션 31,770원 순입니다.",
+      tags: [
+        "capsule"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.iherb.com%2Fpr%2Fnutricost-nmn-60-capsules-250-mg-per-capsule%2F145577"
+    },
       {
-        shop: "G마켓",
-        price: 27250,
-        shipping: "배송비 4,500원 포함",
-        note: "22,750원 + 배송비 4,500원 · 아이허브 판매",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4804746088"),
+      id: "cgn-nmn-capsule",
+      category: "nmn-pill",
+      name: "NMN 175mg 60베지캡슐",
+      maker: "캘리포니아골드뉴트리션",
+      claims: [
+        "베지캡슐",
+        "순도 98% 표기",
+        "60일분"
+      ],
+      ingredients: {
+        waterFree: true
       },
+      active: {
+        contentValue: 175,
+        contentUnit: "mg",
+        activeTotal: 10500,
+        source: "라벨 — β-NMN 175mg/캡슐 · GRAS 98% (효소 생산)"
+      },
+      offers: [
+        {
+          label: "175mg × 60캡슐 (총 NMN 10.5g)",
+          price: 21540,
+          size: 10.5,
+          primary: true
+        }
+      ],
+      note: "캡슐 하나가 1일분(175mg)이라 한 통이 60일분입니다. 순도를 98%로 밝힌 몇 안 되는 제품이지만, 인체시험에서 쓰인 250mg/일보다는 낮은 용량입니다.",
+      tags: [
+        "capsule"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-nmn-175-mg-60-veggie-capsules%2F104104"
+    },
       {
-        shop: "옥션",
-        price: 31770,
-        shipping: "무료배송",
-        note: "쿠폰 적용가 · 판매자 비타짐글로벌",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E843313317"),
+      id: "prohealth-nmn-1000",
+      category: "nmn-pill",
+      name: "NMN Pro 1000, 60캡슐",
+      maker: "프로헬스",
+      claims: [
+        "캡슐",
+        "Uthever 99%+",
+        "총 NMN 30g"
+      ],
+      ingredients: {
+        waterFree: true
       },
-    ],
-    note: "1일 2캡슐에 NMN 500mg. 60캡슐은 60일분이 아니라 30일분이고, 앞면 500mg도 2캡슐 합계입니다. 순도는 표기하지 않았습니다. 지금 확인한 판매처는 아이허브 26,700원, G마켓 27,250원(22,750원+배송비 4,500원), 옥션 31,770원 순입니다.",
-    tags: ["capsule"],
-    buyUrl: linkprice("iherb", "https://www.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577"),
-  },
-  {
-    id: "cgn-nmn-capsule",
-    category: "nmn-pill",
-    name: "NMN 175mg 60베지캡슐",
-    maker: "캘리포니아골드뉴트리션",
-    claims: ["베지캡슐", "순도 98% 표기", "60일분"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 175,
-      contentUnit: "mg",
-      activeTotal: 10500,
-      source: "라벨 — β-NMN 175mg/캡슐 · GRAS 98% (효소 생산)",
+      active: {
+        contentValue: 1000,
+        contentUnit: "mg",
+        activeTotal: 30000,
+        source: "라벨 — Uthever β-NMN 1,000mg/2캡슐 · 3자 검사·중금속 검사"
+      },
+      offers: [
+        {
+          label: "500mg × 60캡슐 (총 NMN 30g)",
+          price: 88827,
+          size: 30,
+          primary: true
+        }
+      ],
+      note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(100mg당 114원)보다 2.6배 비쌉니다.",
+      tags: [
+        "capsule"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fprohealth-longevity-nmn-pro-1000-60-capsules-500-mg-per-capsule%2F114167"
     },
-    offers: [{ label: "175mg × 60캡슐 (총 NMN 10.5g)", price: 21403, size: 10.5, primary: true }],
-    note: "캡슐 하나가 1일분(175mg)이라 한 통이 60일분입니다. 순도를 98%로 밝힌 몇 안 되는 제품이지만, 인체시험에서 쓰인 250mg/일보다는 낮은 용량입니다.",
-    tags: ["capsule"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-nmn-175-mg-60-veggie-capsules/104104"),
-  },
-  {
-    id: "prohealth-nmn-1000",
-    category: "nmn-pill",
-    name: "NMN Pro 1000, 60캡슐",
-    maker: "프로헬스",
-    claims: ["캡슐", "Uthever 99%+", "총 NMN 30g"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 1000,
-      contentUnit: "mg",
-      activeTotal: 30000,
-      source: "라벨 — Uthever β-NMN 1,000mg/2캡슐 · 3자 검사·중금속 검사",
+      {
+      id: "rokit-nmn-ptero",
+      category: "nmn-pill",
+      name: "NMN 프테로스틸벤 60캡슐",
+      maker: "로킷아메리카",
+      claims: [
+        "캡슐",
+        "NMN 99.9% 원료",
+        "프테로스틸벤 배합"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 250,
+        contentUnit: "mg",
+        activeTotal: 7500,
+        claimNote: "500mg = NMN 250 + 프테로 250",
+        source: "라벨 — NMN 250mg + 프테로스틸벤 250mg/2캡슐 · NMN 원료 99.9%(KOPTRI)",
+        caveatShort: "앞면 500mg은 합계"
+      },
+      offers: [
+        {
+          label: "250mg × 60캡슐 (총 NMN 7.5g)",
+          price: 62620,
+          size: 7.5,
+          primary: true
+        }
+      ],
+      note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 100mg당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다.",
+      tags: [
+        "capsule"
+      ],
+      buyUrl: "https://www.coupang.com/vp/products/7830558357"
     },
-    offers: [{ label: "500mg × 60캡슐 (총 NMN 30g)", price: 88263, size: 30, primary: true }],
-    note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(100mg당 114원)보다 2.6배 비쌉니다.",
-    tags: ["capsule"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-1000-60-capsules-500-mg-per-capsule/114167"),
-  },
-  {
-    id: "rokit-nmn-ptero",
-    category: "nmn-pill",
-    name: "NMN 프테로스틸벤 60캡슐",
-    maker: "로킷아메리카",
-    claims: ["캡슐", "NMN 99.9% 원료", "프테로스틸벤 배합"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 250,
-      contentUnit: "mg",
-      activeTotal: 7500,
-      claimNote: "500mg = NMN 250 + 프테로 250",
-      source: "라벨 — NMN 250mg + 프테로스틸벤 250mg/2캡슐 · NMN 원료 99.9%(KOPTRI)",
-      caveatShort: "앞면 500mg은 합계",
+      {
+      id: "denps-nmn-250",
+      category: "nmn-pill",
+      name: "엔엠엔 NMN 250, 700mg × 60정",
+      maker: "덴프스",
+      claims: [
+        "정제",
+        "총 NMN 7.5g",
+        "브로콜리농축분말"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 250,
+        contentUnit: "mg",
+        activeTotal: 7500,
+        source: "라벨 — 1일 2정(1,400mg)에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기",
+        caveatShort: "700mg은 정제 총중량"
+      },
+      offers: [
+        {
+          label: "700mg × 60정 (총 NMN 7.5g)",
+          price: 33320,
+          size: 7.5,
+          primary: true
+        }
+      ],
+      note: "정제 700mg은 총중량이고 NMN은 2정에 250mg입니다. 첫 원재료가 브로콜리농축분말 35.72%이고 식품유형은 과채가공품입니다.",
+      tags: [
+        "capsule"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/134865048",
+      shops: [
+        {
+          shop: "11번가",
+          price: 33320,
+          shipping: "배송비 3,500원 포함",
+          note: "29,820원 + 배송비 3,500원 · 당일 배송",
+          url: "https://price.enuri.com/catalog/134865048"
+        },
+        {
+          shop: "옥션",
+          price: 33330,
+          shipping: "배송비 3,500원 포함",
+          note: "29,830원 + 배송비 3,500원",
+          url: "https://price.enuri.com/catalog/134865048"
+        },
+        {
+          shop: "G마켓",
+          price: 33340,
+          shipping: "배송비 3,500원 포함",
+          note: "29,840원 + 배송비 3,500원",
+          url: "https://price.enuri.com/catalog/134865048"
+        },
+        {
+          shop: "코스트코",
+          price: 35990,
+          shipping: "배송비 포함",
+          note: "35,990원 배송비 포함 · 매장가와 다를 수 있음",
+          url: "https://www.costco.co.kr/HealthSupplement/Other-Health-Supplement/Other-Health-Supplements/Denps-NMN-250-700mg-x-60-ea/p/680575"
+        }
+      ]
     },
-    offers: [{ label: "250mg × 60캡슐 (총 NMN 7.5g)", price: 53640, size: 7.5, primary: true }],
-    note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 100mg당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다.",
-    tags: ["capsule"],
-    buyUrl: "https://www.coupang.com/vp/products/7830558357",
-  },
-  {
-    id: "denps-nmn-250",
-    category: "nmn-pill",
-    name: "엔엠엔 NMN 250, 700mg × 60정",
-    maker: "덴프스",
-    claims: ["정제", "총 NMN 7.5g", "브로콜리농축분말"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 250,
-      contentUnit: "mg",
-      activeTotal: 7500,
-      source: "라벨 — 1일 2정(1,400mg)에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기",
-      caveatShort: "700mg은 정제 총중량",
-    },
-    offers: [{ label: "700mg × 60정 (총 NMN 7.5g)", price: 33970, size: 7.5, primary: true }],
-    note: "정제 700mg은 총중량이고 NMN은 2정에 250mg입니다. 첫 원재료가 브로콜리농축분말 35.72%이고 식품유형은 과채가공품입니다.",
-    tags: ["capsule"],
-    buyUrl: "https://www.costco.co.kr/HealthSupplement/Other-Health-Supplement/Other-Health-Supplements/Denps-NMN-250-700mg-x-60-ea/p/680575",
-  },
 
   /* ── NMN 가루(파우더) ──────────────────────────────────── */
-  {
-    id: "neurogan-nmn-powder",
-    category: "nmn-powder",
-    name: "NMN 파우더 60g",
-    maker: "뉴로간헬스",
-    claims: ["가루", "99.9% 순도", "60일분"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 1000,
-      contentUnit: "mg",
-      activeTotal: 60000,
-      source: "라벨 — 99.9% 순수 NMN 분말, 2스쿱(1g)에 1,000mg · 미국 cGMP",
+      {
+      id: "neurogan-nmn-powder",
+      category: "nmn-powder",
+      name: "NMN 파우더 60g",
+      maker: "뉴로간헬스",
+      claims: [
+        "가루",
+        "99.9% 순도",
+        "60일분"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 1000,
+        contentUnit: "mg",
+        activeTotal: 60000,
+        source: "라벨 — 99.9% 순수 NMN 분말, 2스쿱(1g)에 1,000mg · 미국 cGMP"
+      },
+      offers: [
+        {
+          label: "60g (1g × 60회)",
+          price: 44861,
+          size: 60,
+          primary: true
+        }
+      ],
+      note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 한 통이 1g/일 기준 60일분이고, 조사한 제품 중 100mg당 단가가 가장 낮습니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fneurogan-health-nmn-powder-2-1-oz-60-g%2F160750"
     },
-    offers: [{ label: "60g (1g × 60회)", price: 44576, size: 60, primary: true }],
-    note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 한 통이 1g/일 기준 60일분이고, 조사한 제품 중 100mg당 단가가 가장 낮습니다.",
-    tags: ["powder"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-nmn-powder-2-1-oz-60-g/160750"),
-  },
-  {
-    id: "cgn-nmn-powder",
-    category: "nmn-powder",
-    name: "NMN 파우더 90g",
-    maker: "캘리포니아골드뉴트리션",
-    claims: ["가루", "순도 98% 표기", "300회분"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 300,
-      contentUnit: "mg",
-      activeTotal: 90000,
-      source: "라벨 — 1스쿱 0.3g에 NMN 300mg · GRAS 98% (효소 생산)",
+      {
+      id: "cgn-nmn-powder",
+      category: "nmn-powder",
+      name: "NMN 파우더 90g",
+      maker: "캘리포니아골드뉴트리션",
+      claims: [
+        "가루",
+        "순도 98% 표기",
+        "300회분"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 300,
+        contentUnit: "mg",
+        activeTotal: 90000,
+        source: "라벨 — 1스쿱 0.3g에 NMN 300mg · GRAS 98% (효소 생산)"
+      },
+      offers: [
+        {
+          label: "90g (0.3g × 300회)",
+          price: 96814,
+          size: 90,
+          primary: true
+        }
+      ],
+      note: "1스쿱이 0.3g(300mg)이라 90g이 300회분입니다. 1g씩 먹는 것으로 오해하면 90일분으로 잘못 계산합니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-nmn-powder-3-18-oz-90-g%2F137255"
     },
-    offers: [{ label: "90g (0.3g × 300회)", price: 96199, size: 90, primary: true }],
-    note: "1스쿱이 0.3g(300mg)이라 90g이 300회분입니다. 1g씩 먹는 것으로 오해하면 90일분으로 잘못 계산합니다.",
-    tags: ["powder"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-nmn-powder-3-18-oz-90-g/137255"),
-  },
-  {
-    id: "prohealth-nmn-powder",
-    category: "nmn-powder",
-    name: "NMN Pro Pure 파우더 100g",
-    maker: "프로헬스",
-    claims: ["가루", "Uthever 99%+", "100일분"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 1000,
-      contentUnit: "mg",
-      activeTotal: 100000,
-      source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사·중금속 검사",
+      {
+      id: "prohealth-nmn-powder",
+      category: "nmn-powder",
+      name: "NMN Pro Pure 파우더 100g",
+      maker: "프로헬스",
+      claims: [
+        "가루",
+        "Uthever 99%+",
+        "100일분"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 1000,
+        contentUnit: "mg",
+        activeTotal: 100000,
+        source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사·중금속 검사"
+      },
+      offers: [
+        {
+          label: "100g (1g × 100회)",
+          price: 135327,
+          size: 100,
+          primary: true
+        }
+      ],
+      note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(100mg당 294원)보다 2.6배 쌉니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fprohealth-longevity-nmn-pro-pure-nmn-powder-100-g%2F114173"
     },
-    offers: [{ label: "100g (1g × 100회)", price: 114297, size: 100, primary: true }],
-    note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(100mg당 294원)보다 2.6배 쌉니다.",
-    tags: ["powder"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-nmn-pro-pure-nmn-powder-100-g/114173"),
-  },
   {
     id: "justglow-nmn-powder",
     category: "nmn-powder",
@@ -2408,103 +2663,177 @@ export const products: Product[] = [
   },
 
   /* ── 크레아틴 알약(캡슐·정) ────────────────────────────── */
-  {
-    id: "nutricost-creatine-capsule",
-    category: "creatine-pill",
-    name: "크레아틴 모노하이드레이트 500캡슐",
-    maker: "뉴트리코스트",
-    claims: ["캡슐", "375g", "모노 100%"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: creatinePure(375),
-      source: "라벨 — 크레아틴 모노하이드레이트 750mg × 500캡슐 · GMP·3자 검사",
+      {
+      id: "nutricost-creatine-capsule",
+      category: "creatine-pill",
+      name: "크레아틴 모노하이드레이트 500캡슐",
+      maker: "뉴트리코스트",
+      claims: [
+        "캡슐",
+        "375g",
+        "모노 100%"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 329.63,
+        source: "라벨 — 크레아틴 모노하이드레이트 750mg × 500캡슐 · GMP·3자 검사"
+      },
+      offers: [
+        {
+          label: "750mg × 500캡슐 (375g)",
+          price: 34530,
+          size: 375,
+          primary: true
+        }
+      ],
+      note: "500캡슐은 125일분(3g/일)입니다. 375g에 34,530원으로 알약 중 단가가 압도적으로 낮고, 하루 3g이 276원으로 크레아퓨어 가루와 비슷합니다.",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/43758784"
     },
-    offers: [{ label: "750mg × 500캡슐 (375g)", price: 34280, size: 375, primary: true }],
-    note: "500캡슐은 125일분(3g/일)입니다. 375g에 34,280원으로 알약 중 단가가 압도적으로 낮고, 하루 3g이 274원으로 크레아퓨어 가루와 비슷합니다.",
-    tags: ["pill"],
-    buyUrl: "https://price.enuri.com/catalog/43758784",
-  },
-  {
-    id: "samdae500-creatine-tablet",
-    category: "creatine-pill",
-    name: "크레아틴 모노하이드레이트 정제 120정",
-    maker: "삼대오백",
-    claims: ["정제 1,200mg", "모노 62.5%", "144g"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 62.5,
-      contentUnit: "%",
-      activeTotal: creatinePure(90),
-      claimNote: "표기 ‘100% 순수’ · 정제 중 모노 62.5%",
-      source: "식약처 공시 — 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg",
-      caveatShort: "정제 무게의 62.5%만 주원료",
+      {
+      id: "samdae500-creatine-tablet",
+      category: "creatine-pill",
+      name: "크레아틴 모노하이드레이트 정제 120정",
+      maker: "삼대오백",
+      claims: [
+        "정제 1,200mg",
+        "모노 62.5%",
+        "144g"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 62.5,
+        contentUnit: "%",
+        activeTotal: 79.11,
+        claimNote: "표기 ‘100% 순수’ · 정제 중 모노 62.5%",
+        source: "식약처 공시 — 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg",
+        caveatShort: "정제 무게의 62.5%만 주원료"
+      },
+      offers: [
+        {
+          label: "1,200mg × 120정 (144g)",
+          price: 15600,
+          size: 144,
+          primary: true
+        }
+      ],
+      note: "4정 4,800mg 중 모노하이드레이트가 3,000mg(62.5%)이고 나머지는 부형제입니다. 판매 단가로는 2위지만 순수 크레아틴으로 계산하면 10g당 2,263원으로 내려갑니다.",
+      caution: "공식 문구는 ‘첨가물 없는 100% 순수 크레아틴’이지만, 식약처 공시 원재료는 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg(62.5%)입니다. 나머지 37.5%는 결정셀룰로스·카복시메틸셀룰로스칼슘·스테아린산·이산화규소·HPMC입니다. 144g 120정도 크레아틴 144g이 아니라 모노 90g, 순수 크레아틴 79.1g입니다.",
+      cautionLabel: "성분 확인",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://www.coupang.com/vp/products/9034477374"
     },
-    offers: [{ label: "1,200mg × 120정 (144g)", price: 17900, size: 144, primary: true }],
-    note: "4정 4,800mg 중 모노하이드레이트가 3,000mg(62.5%)이고 나머지는 부형제입니다. 판매 단가로는 2위지만 순수 크레아틴으로 계산하면 10g당 2,263원으로 내려갑니다.",
-    caution:
-      "공식 문구는 ‘첨가물 없는 100% 순수 크레아틴’이지만, 식약처 공시 원재료는 1일 4정(4,800mg) 중 크레아틴 모노하이드레이트 3,000mg(62.5%)입니다. 나머지 37.5%는 결정셀룰로스·카복시메틸셀룰로스칼슘·스테아린산·이산화규소·HPMC입니다. 144g 120정도 크레아틴 144g이 아니라 모노 90g, 순수 크레아틴 79.1g입니다.",
-    cautionLabel: "성분 확인",
-    tags: ["pill"],
-    buyUrl: "https://www.coupang.com/vp/products/9034477374",
-  },
-  {
-    id: "optimum-creatine-200",
-    category: "creatine-pill",
-    name: "크레아틴 2500mg 캡슐 200정",
-    maker: "옵티멈뉴트리션",
-    claims: ["캡슐", "250g", "모노 100%"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: creatinePure(250),
-      source: "라벨 — 크레아틴 모노하이드레이트 1.25g × 200캡슐 · 미분화 원료",
+      {
+      id: "optimum-creatine-200",
+      category: "creatine-pill",
+      name: "크레아틴 2500mg 캡슐 200정",
+      maker: "옵티멈뉴트리션",
+      claims: [
+        "캡슐",
+        "250g",
+        "모노 100%"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 219.75,
+        source: "라벨 — 크레아틴 모노하이드레이트 1.25g × 200캡슐 · 미분화 원료"
+      },
+      offers: [
+        {
+          label: "1.25g × 200캡슐 (250g)",
+          price: 56800,
+          size: 250,
+          primary: true
+        }
+      ],
+      note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(32,690원·125g)보다 200정이 10g당 33% 쌉니다.",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://www.coupang.com/np/best100/bestseller/306717"
     },
-    offers: [{ label: "1.25g × 200캡슐 (250g)", price: 43580, size: 250, primary: true }],
-    note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(32,690원·125g)보다 200정이 10g당 33% 쌉니다.",
-    tags: ["pill"],
-    buyUrl: "https://www.coupang.com/np/best100/bestseller/306717",
-  },
-  {
-    id: "musclekingkong-creatine",
-    category: "creatine-pill",
-    name: "크레아틴 500mg × 180캡슐",
-    maker: "머슬킹콩",
-    claims: ["식물성 캡슐", "90g", "모노 100%"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: creatinePure(90),
-      source: "라벨 — 크레아틴 모노하이드레이트 500mg × 180캡슐",
+      {
+      id: "musclekingkong-creatine",
+      category: "creatine-pill",
+      name: "크레아틴 500mg × 180캡슐",
+      maker: "머슬킹콩",
+      claims: [
+        "식물성 캡슐",
+        "90g",
+        "모노 100%"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 79.11,
+        source: "라벨 — 크레아틴 모노하이드레이트 500mg × 180캡슐"
+      },
+      offers: [
+        {
+          label: "500mg × 180캡슐 (90g)",
+          price: 22900,
+          size: 90,
+          primary: true
+        }
+      ],
+      note: "500mg 캡슐이라 3g을 채우려면 6캡슐, 180캡슐이 한 달치입니다. 알약 4종 중 10g당 단가가 가장 높습니다.",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://kingkong-factory.com/product/detail.html?cate_no=12&display_group=1&product_no=323"
     },
-    offers: [{ label: "500mg × 180캡슐 (90g)", price: 21800, size: 90, primary: true }],
-    note: "500mg 캡슐이라 3g을 채우려면 6캡슐, 180캡슐이 한 달치입니다. 알약 4종 중 10g당 단가가 가장 높습니다.",
-    tags: ["pill"],
-    buyUrl: "https://kingkong-factory.com/product/detail.html?cate_no=12&display_group=1&product_no=323",
-  },
 
   /* ── 크레아틴 가루(파우더) ─────────────────────────────── */
-  {
-    id: "jambaekee-creatine-1200",
-    category: "creatine-powder",
-    name: "저스트 크레아틴 모노하이드레이트 1.2kg",
-    maker: "잠백이",
-    claims: ["가루", "1,200g", "모노 100%"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: creatinePure(1200),
-      source: "라벨 — 크레아틴 모노하이드레이트 100% · 원산지 미표기",
+      {
+      id: "jambaekee-creatine-1200",
+      category: "creatine-powder",
+      name: "저스트 크레아틴 모노하이드레이트 1.2kg",
+      maker: "잠백이",
+      claims: [
+        "가루",
+        "1,200g",
+        "모노 100%"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 1054.8,
+        source: "라벨 — 크레아틴 모노하이드레이트 100% · 원산지 미표기"
+      },
+      offers: [
+        {
+          label: "1.2kg (3g × 400회)",
+          price: 24990,
+          size: 1200,
+          primary: true
+        }
+      ],
+      note: "3g씩 400일분, 5g씩 240일분입니다. 하루 3g이 60~67원으로 조사한 9종 가운데 가장 쌉니다. ‘99.9% 고순도’는 원료 불순물 기준이고 크레아퓨어는 아닙니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://www.coupang.com/vp/products/9223309694"
     },
-    offers: [{ label: "1.2kg (3g × 400회)", price: 26900, size: 1200, primary: true }],
-    note: "3g씩 400일분, 5g씩 240일분입니다. 하루 3g이 60~67원으로 조사한 9종 가운데 가장 쌉니다. ‘99.9% 고순도’는 원료 불순물 기준이고 크레아퓨어는 아닙니다.",
-    tags: ["powder"],
-    buyUrl: "https://www.coupang.com/vp/products/9223309694",
-  },
   {
     id: "forcefactor-creatine-1000",
     category: "creatine-powder",
@@ -2523,43 +2852,74 @@ export const products: Product[] = [
     tags: ["powder"],
     buyUrl: "https://www.couspi.com/products/8785085914?itemId=95364358646",
   },
-  {
-    id: "nowfoods-creatine-1000",
-    category: "creatine-powder",
-    name: "크레아틴 모노하이드레이트 퓨어 파우더 1kg",
-    maker: "나우푸드",
-    claims: ["가루", "1,000g", "모노 100%"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: creatinePure(1000),
-      source: "라벨 — 1½작은술(약 5g)에 모노하이드레이트 5g, 기타 원료 없음",
+      {
+      id: "nowfoods-creatine-1000",
+      category: "creatine-powder",
+      name: "크레아틴 모노하이드레이트 퓨어 파우더 1kg",
+      maker: "나우푸드",
+      claims: [
+        "가루",
+        "1,000g",
+        "모노 100%"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 879,
+        source: "라벨 — 1½작은술(약 5g)에 모노하이드레이트 5g, 기타 원료 없음"
+      },
+      offers: [
+        {
+          label: "1kg (5g × 200회)",
+          price: 51824,
+          size: 1000,
+          primary: true
+        }
+      ],
+      note: "수입 대용량의 기준선입니다. 스쿱이 들어 있지 않고, 하루 3g이 116원입니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg%2F140145"
     },
-    offers: [{ label: "1kg (5g × 200회)", price: 38730, size: 1000, primary: true }],
-    note: "수입 대용량의 기준선입니다. 스쿱이 들어 있지 않고, 하루 3g이 116원입니다.",
-    tags: ["powder"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg/140145"),
-  },
-  {
-    id: "healthorigins-creatine-creapure-600",
-    category: "creatine-powder",
-    name: "수프림 크레아틴 600g",
-    maker: "헬시오리진스",
-    claims: ["가루", "크레아퓨어 100%", "600g"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: creapurePure(600),
-      claimNote: "크레아퓨어(독일 AlzChem)",
-      source: "라벨 — 크레아퓨어 크레아틴 모노하이드레이트 100% · 5g × 120회",
+      {
+      id: "healthorigins-creatine-creapure-600",
+      category: "creatine-powder",
+      name: "수프림 크레아틴 600g",
+      maker: "헬시오리진스",
+      claims: [
+        "가루",
+        "크레아퓨어 100%",
+        "600g"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 526.8,
+        claimNote: "크레아퓨어(독일 AlzChem)",
+        source: "라벨 — 크레아퓨어 크레아틴 모노하이드레이트 100% · 5g × 120회"
+      },
+      offers: [
+        {
+          label: "600g (5g × 120회)",
+          price: 41400,
+          size: 600,
+          primary: true
+        }
+      ],
+      note: "크레아퓨어 100% 제품 중 가장 쌉니다. 가격이 한 달 새 30,960~41,800원을 오갔으니 결제 전에 확인하세요. 하루 3g이 182~208원입니다.",
+      tags: [
+        "powder",
+        "creapure"
+      ],
+      buyUrl: "https://www.coupang.com/vp/products/8186148778"
     },
-    offers: [{ label: "600g (5g × 120회)", price: 36340, size: 600, primary: true }],
-    note: "크레아퓨어 100% 제품 중 가장 쌉니다. 가격이 한 달 새 30,960~41,800원을 오갔으니 결제 전에 확인하세요. 하루 3g이 182~208원입니다.",
-    tags: ["powder", "creapure"],
-    buyUrl: "https://www.coupang.com/vp/products/8186148778",
-  },
   {
     id: "jambaekee-creatine-creapure-300",
     category: "creatine-powder",
@@ -2581,63 +2941,108 @@ export const products: Product[] = [
   },
 
   /* ── 콜라겐 가루·스틱 ───────────────────────────────────── */
-  {
-    id: "evercollagen-time-biotin",
-    category: "collagen-powder",
-    name: "타임 비오틴 3g × 30포",
-    maker: "에버콜라겐(뉴트리)",
-    claims: ["3g 스틱", "1포 콜라겐 1,000mg", "건강기능식품"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 1000,
-      contentUnit: "mg",
-      activeTotal: 30,
-      source: "제품 고시 — 저분자콜라겐펩타이드 1,000mg/포(3g의 33.3%) · 30포 총 콜라겐 30g",
-      caveatShort: "포 3g 중 콜라겐 1g",
+      {
+      id: "evercollagen-time-biotin",
+      category: "collagen-powder",
+      name: "타임 비오틴 3g × 30포",
+      maker: "에버콜라겐(뉴트리)",
+      claims: [
+        "3g 스틱",
+        "1포 콜라겐 1,000mg",
+        "건강기능식품"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 1000,
+        contentUnit: "mg",
+        activeTotal: 30,
+        source: "제품 고시 — 저분자콜라겐펩타이드 1,000mg/포(3g의 33.3%) · 30포 총 콜라겐 30g",
+        caveatShort: "포 3g 중 콜라겐 1g"
+      },
+      offers: [
+        {
+          label: "3g × 30포 (90g)",
+          price: 25080,
+          size: 90,
+          primary: true
+        }
+      ],
+      note: "3g 한 포 가운데 콜라겐은 1g(33%)이고, 나머지 2g은 포도당·트레할로스·향·산미료입니다. 상품가 22,580원 + 배송비 2,500원 = 25,080원입니다(옥션·G마켓). 같은 브랜드의 ‘타임 제로’(2g)·‘업’(3g)도 콜라겐은 1,000mg으로 같습니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/49271425"
     },
-    offers: [{ label: "3g × 30포 (90g)", price: 24750, size: 90, primary: true }],
-    note: "3g 한 포 가운데 콜라겐은 1g(33%)이고, 나머지 2g은 포도당·트레할로스·향·산미료입니다. 상품가 22,250원 + 배송비 2,500원입니다. 같은 브랜드의 ‘타임 제로’(2g)·‘업’(3g)도 콜라겐은 1,000mg으로 같습니다.",
-    tags: ["powder"],
-    buyUrl: "https://price.enuri.com/catalog/49271425",
-  },
-  {
-    id: "bblab-collagen-s",
-    category: "collagen-powder",
-    name: "저분자 콜라겐 S 2g × 30포",
-    maker: "비비랩(뉴트리원)",
-    claims: ["2g 스틱", "1포 콜라겐 1,200mg", "기타가공품"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 1200,
-      contentUnit: "mg",
-      activeTotal: 36,
-      source: "공식 FAQ — 1포 2g 중 저분자피쉬콜라겐 1,200mg(60%) · 30포 총 콜라겐 36g",
-      caveatShort: "포 2g 중 콜라겐 1.2g",
+      {
+      id: "bblab-collagen-s",
+      category: "collagen-powder",
+      name: "저분자 콜라겐 S 2g × 30포",
+      maker: "비비랩(뉴트리원)",
+      claims: [
+        "2g 스틱",
+        "1포 콜라겐 1,200mg",
+        "기타가공품"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 1200,
+        contentUnit: "mg",
+        activeTotal: 36,
+        source: "공식 FAQ — 1포 2g 중 저분자피쉬콜라겐 1,200mg(60%) · 30포 총 콜라겐 36g",
+        caveatShort: "포 2g 중 콜라겐 1.2g"
+      },
+      offers: [
+        {
+          label: "2g × 30포 (60g)",
+          price: 18500,
+          size: 60,
+          primary: true
+        }
+      ],
+      note: "2g 한 포 중 콜라겐이 1.2g이고, 0.8g은 이소말트·포도당·향·색소·유산균입니다. 공식몰 1통 18,500원(25% 할인, 무료배송) 기준입니다. 이름이 비슷한 ‘S 인텐시브’는 1포 1,000mg으로 콜라겐이 200mg 적습니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://www.nutrione.co.kr/item/dtl/1000217741"
     },
-    offers: [{ label: "2g × 30포 (60g)", price: 27800, size: 60, primary: true }],
-    note: "2g 한 포 중 콜라겐이 1.2g이고, 0.8g은 이소말트·포도당·향·색소·유산균입니다. 공식몰 24,800원 + 배송비 3,000원 기준이고, G마켓 쿠폰가 22,270원(배송비 미확인)이 더 쌀 수 있습니다. 이름이 비슷한 ‘S 인텐시브’는 1포 1,000mg으로 콜라겐이 200mg 적습니다.",
-    tags: ["powder"],
-    buyUrl: "https://www.nutrione.co.kr/item/dtl/1000217741",
-  },
-  {
-    id: "ckd-allatme-collagen-3270",
-    category: "collagen-powder",
-    name: "올앳미 콜라겐3270 3g × 60포 × 2박스",
-    maker: "종근당건강",
-    claims: ["3g 스틱", "2포 합계 3,270mg", "건강기능식품"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 3270,
-      contentUnit: "mg",
-      activeTotal: 196.2,
-      source: "제품 고시 — 피쉬콜라겐펩타이드 1,635mg/포(3g의 54.5%) · 2포 3,270mg · 2박스 총 콜라겐 196.2g",
-      caveatShort: "제품명 3270은 2포 합계",
+      {
+      id: "ckd-allatme-collagen-3270",
+      category: "collagen-powder",
+      name: "올앳미 콜라겐3270 3g × 60포 × 2박스",
+      maker: "종근당건강",
+      claims: [
+        "3g 스틱",
+        "2포 합계 3,270mg",
+        "건강기능식품"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 3270,
+        contentUnit: "mg",
+        activeTotal: 196.2,
+        source: "제품 고시 — 피쉬콜라겐펩타이드 1,635mg/포(3g의 54.5%) · 2포 3,270mg · 2박스 총 콜라겐 196.2g",
+        caveatShort: "제품명 3270은 2포 합계"
+      },
+      offers: [
+        {
+          label: "3g × 60포 × 2박스 (360g)",
+          price: 38540,
+          size: 360,
+          primary: true
+        }
+      ],
+      note: "제품명 ‘3270’은 2포 합계입니다. 1포는 1,635mg이고, 3g 중 나머지 1.365g은 자일리톨·에리스리톨·포도당·향·색소입니다. 2박스 36,040원 + 배송비 2,500원 = 38,540원(11번가)으로, 국내 스틱 중 콜라겐 1g당 가격이 가장 낮습니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/72242222"
     },
-    offers: [{ label: "3g × 60포 × 2박스 (360g)", price: 36560, size: 360, primary: true }],
-    note: "제품명 ‘3270’은 2포 합계입니다. 1포는 1,635mg이고, 3g 중 나머지 1.365g은 자일리톨·에리스리톨·포도당·향·색소입니다. 2박스 34,060원 + 배송비 2,500원으로, 국내 스틱 중 콜라겐 1g당 가격이 가장 낮습니다.",
-    tags: ["powder"],
-    buyUrl: "https://price.enuri.com/catalog/72242222",
-  },
   {
     id: "gnm-collagen-300da",
     category: "collagen-powder",
@@ -2657,24 +3062,39 @@ export const products: Product[] = [
     tags: ["powder"],
     buyUrl: "https://gnmart.co.kr/product/300%EB%8B%AC%ED%86%A4-%EC%A0%80%EB%B6%84%EC%9E%90-%EC%BD%9C%EB%9D%BC%EA%B2%90-%EB%B9%84%ED%83%80%EB%AF%BCc-%EB%B9%84%EC%98%A4%ED%8B%B4-2%EB%B0%95%EC%8A%A4-%EC%B4%9D-60%ED%8F%AC/955/",
   },
-  {
-    id: "cgn-collagenup-464",
-    category: "collagen-powder",
-    name: "CollagenUP 가수분해 마린 콜라겐 464g",
-    maker: "California Gold Nutrition",
-    claims: ["무맛 파우더", "1스쿱 5,000mg", "사실상 100% 콜라겐"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 5000,
-      contentUnit: "mg",
-      activeTotal: 465,
-      source: "라벨 — 가수분해 해양 콜라겐 펩타이드 5,000mg/스쿱(5g) · 93회분 · 총 콜라겐 약 465g",
+      {
+      id: "cgn-collagenup-464",
+      category: "collagen-powder",
+      name: "CollagenUP 가수분해 마린 콜라겐 464g",
+      maker: "California Gold Nutrition",
+      claims: [
+        "무맛 파우더",
+        "1스쿱 5,000mg",
+        "사실상 100% 콜라겐"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 5000,
+        contentUnit: "mg",
+        activeTotal: 465,
+        source: "라벨 — 가수분해 해양 콜라겐 펩타이드 5,000mg/스쿱(5g) · 93회분 · 총 콜라겐 약 465g"
+      },
+      offers: [
+        {
+          label: "464g (5g 스쿱 × 93회)",
+          price: 53310,
+          size: 464,
+          primary: true
+        }
+      ],
+      note: "스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다. 464g 53,310원으로 4만 원 이상이라 무료배송이고, 콜라겐 1g당 115원으로 국내 스틱보다 3~7배 쌉니다. 다만 대용량이라 휴대가 불편하고 스쿱 계량 오차가 있습니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g%2F64902"
     },
-    offers: [{ label: "464g (5g 스쿱 × 93회)", price: 52971, size: 464, primary: true }],
-    note: "스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다. 464g 52,971원으로 4만 원 이상이라 무료배송이고, 콜라겐 1g당 114원으로 국내 스틱보다 3~7배 쌉니다. 다만 대용량이라 휴대가 불편하고 스쿱 계량 오차가 있습니다.",
-    tags: ["powder"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g/64902"),
-  },
 
   /* ── 콜라겐 알약·캡슐 ──────────────────────────────────── */
   {
@@ -2715,44 +3135,74 @@ export const products: Product[] = [
     tags: ["pill"],
     buyUrl: "https://paleo.co.kr/product/%ED%8C%94%EB%A0%88%EC%98%A4-%EC%A0%80%EB%B6%84%EC%9E%90-%EC%BD%9C%EB%9D%BC%EA%B2%90-%EB%B9%84%EC%98%A4%ED%8B%B4-%EC%97%98%EB%9D%BC%EC%8A%A4%ED%8B%B4-1%EB%B0%95%EC%8A%A4-1%EA%B0%9C%EC%9B%94%EB%B6%84/2916/",
   },
-  {
-    id: "nutridday-signature-collagen",
-    category: "collagen-pill",
-    name: "시그니처 콜라겐 비오틴 800mg × 60정",
-    maker: "뉴트리디데이",
-    claims: ["씹는 정 800mg", "1정 콜라겐 400mg", "60일분"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 400,
-      contentUnit: "mg",
-      activeTotal: 24,
-      source: "제품 고시 — 1정 800mg 중 피쉬콜라겐 400mg(50%) · 60정 총 콜라겐 24g",
-      caveatShort: "정 800mg 중 콜라겐 400mg",
+      {
+      id: "nutridday-signature-collagen",
+      category: "collagen-pill",
+      name: "시그니처 콜라겐 비오틴 800mg × 60정",
+      maker: "뉴트리디데이",
+      claims: [
+        "씹는 정 800mg",
+        "1정 콜라겐 400mg",
+        "60일분"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 400,
+        contentUnit: "mg",
+        activeTotal: 24,
+        source: "제품 고시 — 1정 800mg 중 피쉬콜라겐 400mg(50%) · 60정 총 콜라겐 24g",
+        caveatShort: "정 800mg 중 콜라겐 400mg"
+      },
+      offers: [
+        {
+          label: "800mg × 60정 (48g)",
+          price: 10820,
+          size: 48,
+          primary: true
+        }
+      ],
+      note: "800mg은 정제 총중량이고 콜라겐은 400mg입니다. 나머지 절반은 포도당·향·색소·부형제입니다. 60일분이라 하루 176원으로 가장 싸 보이지만 하루 콜라겐은 400mg뿐입니다. 상품가 7,820원 + 배송비 3,000원 = 10,820원(11번가, 2026-12-20)입니다.",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/101738285"
     },
-    offers: [{ label: "800mg × 60정 (48g)", price: 10540, size: 48, primary: true }],
-    note: "800mg은 정제 총중량이고 콜라겐은 400mg입니다. 나머지 절반은 포도당·향·색소·부형제입니다. 60일분이라 하루 176원으로 가장 싸 보이지만 하루 콜라겐은 400mg뿐입니다. 상품가 7,540원 + 배송비 3,000원(카드가 9,630원 무료배송)입니다.",
-    tags: ["pill"],
-    buyUrl: "https://price.enuri.com/catalog/101738285",
-  },
-  {
-    id: "doctors-best-collagen-1-3",
-    category: "collagen-pill",
-    name: "Collagen Types 1&3 비타민C 240캡슐",
-    maker: "Doctor's Best",
-    claims: ["캡슐 240정", "4캡슐 2,000mg", "Peptan 원료"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 2000,
-      contentUnit: "mg",
-      activeTotal: 120,
-      source: "라벨 — 가수분해 우피 콜라겐 타입1·3 2,000mg/4캡슐 · 240캡슐 총 콜라겐 120g",
-      claimNote: "캡슐 총중량 미표기 — 순수 콜라겐 120g 기준",
+      {
+      id: "doctors-best-collagen-1-3",
+      category: "collagen-pill",
+      name: "Collagen Types 1&3 비타민C 240캡슐",
+      maker: "Doctor's Best",
+      claims: [
+        "캡슐 240정",
+        "4캡슐 2,000mg",
+        "Peptan 원료"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 2000,
+        contentUnit: "mg",
+        activeTotal: 120,
+        source: "라벨 — 가수분해 우피 콜라겐 타입1·3 2,000mg/4캡슐 · 240캡슐 총 콜라겐 120g",
+        claimNote: "캡슐 총중량 미표기 — 순수 콜라겐 120g 기준"
+      },
+      offers: [
+        {
+          label: "240캡슐 (콜라겐 120g)",
+          price: 20283,
+          size: 120,
+          primary: true
+        }
+      ],
+      note: "2,000mg은 캡슐 4정 합계이고, 캡슐 총중량은 표기하지 않아 콜라겐 양으로만 계산했습니다. 라벨 권장량인 4캡슐 1일 2회를 따르면 한 통이 30일분입니다. 20,283원으로 4만 원 미만이라 배송비가 붙을 수 있습니다(아이허브 2026-12-20).",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fdoctor-s-best-collagen-types-1-3-vitamin-c-240-capsules%2F38474"
     },
-    offers: [{ label: "240캡슐 (콜라겐 120g)", price: 20154, size: 120, primary: true }],
-    note: "2,000mg은 캡슐 4정 합계이고, 캡슐 총중량은 표기하지 않아 콜라겐 양으로만 계산했습니다. 라벨 권장량인 4캡슐 1일 2회를 따르면 한 통이 30일분입니다. 20,154원으로 4만 원 미만이라 배송비 약 5,000원이 붙습니다.",
-    tags: ["pill"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-collagen-types-1-3-vitamin-c-240-capsules/38474"),
-  },
 
   /* ── 한스킨 블레미쉬 커버 컨실러 12g ─────────────────── */
   {
@@ -2834,42 +3284,70 @@ export const products: Product[] = [
     tags: ["onepack"],
     buyUrl: "https://www.ssfshop.com/HANSKIN/GQBY26070943000/good",
   },
-  {
-    id: "lotteon-1plus1",
-    category: "blemish-cover",
-    name: "블레미쉬 커버 컨실러 12g 1+1",
-    maker: "롯데ON (에바다)",
-    claims: ["1+1", "무료배송"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 24,
-      contentUnit: "g",
-      activeTotal: 24,
-      source: "롯데ON 상품 페이지 — 1개 12g · 1+1 22,500원 · 무료배송",
+      {
+      id: "lotteon-1plus1",
+      category: "blemish-cover",
+      name: "블레미쉬 커버 컨실러 12g 1+1",
+      maker: "롯데ON (에바다)",
+      claims: [
+        "1+1",
+        "무료배송"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 24,
+        contentUnit: "g",
+        activeTotal: 24,
+        source: "롯데ON 상품 페이지 — 1개 12g · 1+1 19,550원 · 무료배송(2026-12-20)"
+      },
+      offers: [
+        {
+          label: "12g × 2개 (배송비 포함)",
+          price: 19550,
+          size: 24,
+          primary: true
+        }
+      ],
+      note: "롯데ON 개인 판매자(에바다)의 1+1 구성입니다. 무료배송이지만 셀트리온 공식 1+1(17,800원)보다 1,750원 비쉽니다.",
+      tags: [
+        "bundle"
+      ],
+      buyUrl: "https://lpweb.kr/click.php?m=lotteon&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fm%2Fproduct%2FLO2714210210"
     },
-    offers: [{ label: "12g × 2개 (배송비 포함)", price: 22500, size: 24, primary: true }],
-    note: "롯데ON 개인 판매자(에바다)의 1+1 구성입니다. 무료배송이지만 셀트리온 공식 1+1(17,800원)보다 4,700원 비쉽니다.",
-    tags: ["bundle"],
-    buyUrl: "https://www.lotteon.com/m/product/LO2714210210",
-  },
-  {
-    id: "gmarket-2pack",
-    category: "blemish-cover",
-    name: "블레미쉬 커버 컨실러 12g 2개",
-    maker: "G마켓 (딜라이트)",
-    claims: ["1+1", "무료배송"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 24,
-      contentUnit: "g",
-      activeTotal: 24,
-      source: "G마켓 상품 페이지 — 1개 12g · 2개 26,210원 · 무료배송",
+      {
+      id: "gmarket-2pack",
+      category: "blemish-cover",
+      name: "블레미쉬 커버 컨실러 12g 2개",
+      maker: "G마켓 (딜라이트)",
+      claims: [
+        "1+1",
+        "무료배송"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 24,
+        contentUnit: "g",
+        activeTotal: 24,
+        source: "G마켓 상품 페이지 — 1개 12g · 2개 25,500원 · 무료배송"
+      },
+      offers: [
+        {
+          label: "12g × 2개 (배송비 포함)",
+          price: 25500,
+          size: 24,
+          primary: true
+        }
+      ],
+      note: "G마켓 개인 판매자의 2개 구성입니다. 무료배송이지만 같은 2개를 쿠팡·11번가에서는 17,800원에 팔아 10g당 값이 47% 더 높습니다.",
+      tags: [
+        "bundle"
+      ],
+      buyUrl: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4252856943"
     },
-    offers: [{ label: "12g × 2개 (배송비 포함)", price: 26210, size: 24, primary: true }],
-    note: "G마켓 개인 판매자의 2개 구성입니다. 무료배송이지만 같은 2개를 쿠팡·11번가에서는 17,800원에 팔아 10g당 값이 47% 더 높습니다.",
-    tags: ["bundle"],
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4252856943"),
-  },
   {
     id: "lotteimall-single",
     category: "blemish-cover",
@@ -2891,27 +3369,43 @@ export const products: Product[] = [
     tags: ["onepack"],
     buyUrl: "https://m.lotteimall.com/goods/viewGoodsDetail.lotte?goods_no=2357498859",
   },
-  {
-    id: "kurly-single",
-    category: "blemish-cover",
-    name: "블레미쉬 커버 12g 1개",
-    maker: "마켓컬리",
-    claims: ["낱개", "배송비 3,000원"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 12,
-      contentUnit: "g",
-      activeTotal: 12,
-      source: "마켓컬리 상품 페이지 — 11,800원 · 배송비 3,000원(4만원 이상 무료)",
+      {
+      id: "kurly-single",
+      category: "blemish-cover",
+      name: "블레미쉬 커버 12g 1개",
+      maker: "마켓컬리",
+      claims: [
+        "낱개",
+        "배송비 3,000원"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 12,
+        contentUnit: "g",
+        activeTotal: 12,
+        source: "마켓컬리 상품 페이지 — 9,800원 + 배송비 3,000원 = 12,800원(4만원 이상 무료배송)"
+      },
+      offers: [
+        {
+          label: "12g × 1개 (배송비 3,000원 포함)",
+          price: 12800,
+          size: 12,
+          primary: true
+        },
+        {
+          label: "12g × 4개 (4만원 이상 무료배송)",
+          price: 47200,
+          size: 48
+        }
+      ],
+      note: "9,800원에 배송비 3,000원이 붙어 12,800원(10g당 10,667원)입니다. 4개를 채워 4만원을 넘기면 무료배송이라 10g당 9,833원까지 내려갑니다.",
+      tags: [
+        "onepack"
+      ],
+      buyUrl: "https://www.kurly.com/goods/5127481"
     },
-    offers: [
-      { label: "12g × 1개 (배송비 3,000원 포함)", price: 14800, size: 12, primary: true },
-      { label: "12g × 4개 (4만원 이상 무료배송)", price: 47200, size: 48 },
-    ],
-    note: "11,800원에 배송비 3,000원이 붙어 10g당 12,333원으로 조사한 판매처 중 가장 비쉽니다. 4개를 채워 4만원을 넘기면 무료배송이라 10g당 9,833원까지 내려갑니다.",
-    tags: ["onepack"],
-    buyUrl: "https://www.kurly.com/goods/5127481",
-  },
 
   /* ── 로열젤리 프레시(생로얄젤리) ──────────────── */
   {
@@ -3033,7 +3527,7 @@ export const products: Product[] = [
         price: 95000,
         shipping: "무료배송",
         note: "판매자 호아비 · 내일ON다",
-        url: "https://www.lotteon.com/p/product/LO2464022109",
+        url: "https://lpweb.kr/click.php?m=lotteon&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2464022109",
       },
       {
         shop: "호아비 공식몰",
@@ -3072,47 +3566,131 @@ export const products: Product[] = [
     tags: ["powder"],
     buyUrl: "https://smartstore.naver.com/agblue/products/2377724947",
   },
-  {
-    id: "duson-royal-jelly-powder",
-    category: "royal-jelly-powder",
-    name: "동결건조 로얄젤리 분말 100g (호주산)",
-    maker: "두손애약초",
-    claims: ["호주산", "100% 분말", "실온보관"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "g",
-      activeTotal: 100,
-      source:
-        "네이버 가격비교 — 호주산 동결건조 로얄젤리 분말 100g 43,900원 + 배송비 3,000원 · 1일 1스푼",
+      {
+      id: "duson-royal-jelly-powder",
+      category: "royal-jelly-powder",
+      name: "동결건조 로얄젤리 분말 100g (호주산)",
+      maker: "두손애약초",
+      claims: [
+        "호주산",
+        "100% 분말",
+        "실온보관"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 100,
+        contentUnit: "g",
+        activeTotal: 100,
+        source: "2026-12-20 확인 · 에누리 카탈로그 42670657 — G마켓 32,760원 + 배송비 4,000원 = 36,760원(최저) · 이마트몰·SSG 38,320원 무료배송 · 1일 1스푼"
+      },
+      offers: [
+        {
+          label: "100g × 1통 (배송비 포함)",
+          price: 36760,
+          size: 100,
+          primary: true
+        },
+        {
+          label: "100g × 5통 (배송비 포함)",
+          price: 211520,
+          size: 500
+        }
+      ],
+      note: "에누리 최저 G마켓 32,760원 + 배송비 4,000원 = 36,760원(10g당 3,676원)입니다. 5통(500g)은 211,520원으로 10g당 4,230원까지 내려갑니다. 10-HDA 함량은 표기하지 않았습니다. 리뷰 94건에 평점 4.91입니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/42670657",
+      shops: [
+        {
+          shop: "G마켓",
+          price: 36760,
+          shipping: "배송비 4,000원 포함",
+          note: "32,760원 + 배송비 4,000원 · 2026-12-20",
+          url: "https://price.enuri.com/catalog/42670657"
+        },
+        {
+          shop: "이마트몰",
+          price: 38320,
+          shipping: "무료배송",
+          note: "38,320원 무료배송",
+          url: "https://price.enuri.com/catalog/42670657"
+        },
+        {
+          shop: "SSG.COM",
+          price: 38320,
+          shipping: "무료배송",
+          note: "38,320원 무료배송",
+          url: "https://price.enuri.com/catalog/42670657"
+        },
+        {
+          shop: "롯데ON",
+          price: 42330,
+          shipping: "배송비 3,000원 포함",
+          note: "39,330원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/42670657"
+        }
+      ]
     },
-    offers: [
-      { label: "100g × 1통 (배송비 포함)", price: 46900, size: 100, primary: true },
-      { label: "100g × 5통 (배송비 포함)", price: 211520, size: 500 },
-    ],
-    note: "43,900원에 배송비 3,000원이 붙어 46,900원(10g당 4,690원)입니다. 5통(500g)은 211,520원으로 10g당 4,230원까지 내려갑니다. 10-HDA 함량은 표기하지 않았습니다. 리뷰 94건에 평점 4.91입니다.",
-    tags: ["powder"],
-    buyUrl: "https://search.shopping.naver.com/catalog/57840372885",
-  },
-  {
-    id: "envital-royal-jelly-30",
-    category: "royal-jelly-powder",
-    name: "퀸 로얄젤리 100 1g × 30포",
-    maker: "엔바이탈",
-    claims: ["호주산", "동결건조", "1일 1포", "로열젤리제품(첨가물 포함)"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 30,
-      contentUnit: "g",
-      activeTotal: 30,
-      source:
-        "네이버 가격비교 — 퀸 로얄젤리 100 1g×30포 22,900원 · 식품 유형 ‘로열젤리제품’ · 1일 1포 · 실온보관",
+      {
+      id: "envital-royal-jelly-30",
+      category: "royal-jelly-powder",
+      name: "퀸 로얄젤리 100 1g × 30포",
+      maker: "엔바이탈",
+      claims: [
+        "호주산",
+        "동결건조",
+        "1일 1포",
+        "로열젤리제품(첨가물 포함)"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 30,
+        contentUnit: "g",
+        activeTotal: 30,
+        source: "2026-12-20 확인 · 에누리 카탈로그 109381886 — SSG.COM·신세계몰·이마트몰 39,900원 무료배송 · 현대Hmall 38,220원(49,000원의 22% 할인) · 식품 유형 ‘로열젤리제품’ · 1일 1포 · 실온보관"
+      },
+      offers: [
+        {
+          label: "1g × 30포 (배송비 포함 · 현대Hmall)",
+          price: 38220,
+          size: 30,
+          primary: true
+        }
+      ],
+      note: "1g 스틱 30포로 하루 1포면 30일분입니다. 39,900원(10g당 13,300원) 무료배송(SSG.COM)이며 현대Hmall은 38,220원(22% 할인)입니다. 식품 유형이 ‘로열젤리제품’이라 로열젤리 외에 부형제가 들어가고, 이 경우 10-HDA는 0.56% 이상이 기준입니다. 제품이 10-HDA 수치는 표기하지 않았습니다. 리뷰 600건에 평점 4.82입니다.",
+      tags: [
+        "powder"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/109381886",
+      shops: [
+        {
+          shop: "SSG.COM",
+          price: 39900,
+          shipping: "무료배송",
+          note: "39,900원 무료배송 · 2026-12-20",
+          url: "https://price.enuri.com/catalog/109381886"
+        },
+        {
+          shop: "신세계몰",
+          price: 39900,
+          shipping: "무료배송",
+          note: "39,900원 무료배송",
+          url: "https://price.enuri.com/catalog/109381886"
+        },
+        {
+          shop: "현대Hmall",
+          price: 38220,
+          shipping: "무료배송",
+          note: "정상가 49,000원 22% 할인 · 38,220원",
+          url: "https://lpweb.kr/click.php?m=hmall&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.hmall.com%2Fmd%2Fpda%2FitemPtc%3FslitmCd%3D2249592789"
+        }
+      ]
     },
-    offers: [{ label: "1g × 30포 (30g)", price: 22900, size: 30, primary: true }],
-    note: "1g 스틱 30포로 하루 1포면 30일분입니다. 22,900원(10g당 7,633원)에 무료배송입니다. 식품 유형이 ‘로열젤리제품’이라 로열젤리 외에 부형제가 들어가고, 이 경우 10-HDA는 0.56% 이상이 기준입니다. 제품이 10-HDA 수치는 표기하지 않았습니다. 리뷰 600건에 평점 4.82입니다.",
-    tags: ["powder"],
-    buyUrl: "https://search.shopping.naver.com/catalog/81935733728",
-  },
 
   /* ── 로열젤리 캡슐·정 ──────────────────────── */
   {
@@ -3153,25 +3731,40 @@ export const products: Product[] = [
     tags: ["pill"],
     buyUrl: "https://smartstore.naver.com/agblue/products/6041609103",
   },
-  {
-    id: "now-royal-jelly-500",
-    category: "royal-jelly-pill",
-    name: "Royal Jelly 500mg 60캡슐",
-    maker: "나우푸드(NOW Foods)",
-    claims: ["동결건조", "10-HDA 6%", "생 로열젤리 1,500mg 환산", "1일 1캡슐"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 30,
-      contentUnit: "g",
-      activeTotal: 30,
-      source:
-        "아이허브 — 로열젤리 500mg(동결건조, 10-HDA 6%) 60캡슐 · 1일 1캡슐 · 생 로열젤리 1,500mg 환산",
+      {
+      id: "now-royal-jelly-500",
+      category: "royal-jelly-pill",
+      name: "Royal Jelly 500mg 60캡슐",
+      maker: "나우푸드(NOW Foods)",
+      claims: [
+        "동결건조",
+        "10-HDA 6%",
+        "생 로열젤리 1,500mg 환산",
+        "1일 1캡슐"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 30,
+        contentUnit: "g",
+        activeTotal: 30,
+        source: "아이허브 — 로열젤리 500mg(동결건조, 10-HDA 6%) 60캡슐 · 1일 1캡슐 · 생 로열젤리 1,500mg 환산"
+      },
+      offers: [
+        {
+          label: "500mg × 60캡슐 (30g)",
+          price: 23530,
+          size: 30,
+          primary: true
+        }
+      ],
+      note: "캡슐 한 정이 동결건조 분말 500mg이고 생 로열젤리 1,500mg에 해당한다고 표기합니다. 하루 1캡슐이면 2개월분입니다. 23,530원(10g당 7,843원)이고, 아이허브는 4만 원 이상이 무료배송이라 1개만 사면 배송비가 붙습니다 — 결제 화면에서 확인하세요. 10-HDA 6%(30mg)를 숫자로 표기한 몇 안 되는 제품입니다.",
+      tags: [
+        "pill"
+      ],
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-royal-jelly-60-capsules-500-mg-per-capsule%2F811"
     },
-    offers: [{ label: "500mg × 60캡슐 (30g)", price: 22890, size: 30, primary: true }],
-    note: "캡슐 한 정이 동결건조 분말 500mg이고 생 로열젤리 1,500mg에 해당한다고 표기합니다. 하루 1캡슐이면 2개월분입니다. 22,890원(10g당 7,630원)이고, 아이허브는 4만 원 이상이 무료배송이라 1개만 사면 배송비가 붙습니다 — 결제 화면에서 확인하세요. 10-HDA 6%(30mg)를 숫자로 표기한 몇 안 되는 제품입니다.",
-    tags: ["pill"],
-    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-royal-jelly-60-capsules-500-mg-per-capsule/811"),
-  },
   {
     id: "vitatree-royal-jelly-1600",
     category: "royal-jelly-pill",
@@ -3237,7 +3830,7 @@ export const products: Product[] = [
       packaging: null,
       headReplaceable: null,
       specCheckedOn: "2026-12-14",
-      priceCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-20",
       specSource:
         "G마켓 상품정보 고시(브로키·다온무역) — 원산지·제조국·제조자 모두 ‘상세페이지 참조’로만 적혀 있고, 페이지 본문에도 재질·멸균 표기가 없습니다",
     },
@@ -3278,108 +3871,110 @@ export const products: Product[] = [
       packaging: null,
       headReplaceable: null,
       specCheckedOn: "2026-12-14",
-      priceCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-20",
       specSource:
         "G마켓 상품정보 고시(에스티케이) — 품명 ‘티타늄 더마 롤러’, 제조국 ‘중국 OEM’ / 바늘 수·멸균·포장 단위는 표기 없음",
     },
     buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3776827274"),
   },
-  {
-    id: "neria-face-mts-025",
-    category: "mts-roller",
-    name: "페이스 MTS롤러 0.25mm 티타늄 니들",
-    maker: "네리아",
-    claims: ["티타늄 니들", "0.25mm", "1+1 · 3개 묶음"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "핀",
-      activeTotal: 0,
-      priceNote: "바늘 수 미표기",
-      source:
-        "2026-12-14 확인 · 에누리 catalog 112956597·다나와 pcode 19065227(갱신 2026.12.14) — 옥션 10,770원 + 배송비 3,000원 = 13,770원 · G마켓 13,240원 · SSG.COM 14,153원 · 신세계몰·이마트몰 14,590원 · 11번가 16,020원 · 롯데ON 16,540원(모두 + 배송비 3,000원) / 다나와 pcode 19065227(갱신 2026.12.10) 판매처 목록에 같은 상품의 3개 묶음 41,400원·45,600원 무료배송과 1+1 27,800원·32,300원이 함께 올라와 있음",
+      {
+      id: "neria-face-mts-025",
+      category: "mts-roller",
+      name: "페이스 MTS롤러 0.25mm 티타늄 니들",
+      maker: "네리아",
+      claims: [
+        "티타늄 니들",
+        "0.25mm",
+        "1+1 · 3개 묶음"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "핀",
+        activeTotal: 0,
+        priceNote: "바늘 수 미표기",
+        source: "2026-12-20 확인 · 에누리 catalog 112956597(갱신 2026.12.20) — 옥션 10,140원 + 배송비 3,000원 = 13,140원(최저) · G마켓 13,680원 + 3,000원 = 16,680원 · 신세계몰·SSG.COM·이마트몰 14,380원 + 3,000원 = 17,380원"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 옥션)",
+          price: 13140,
+          size: 1,
+          primary: true
+        },
+        {
+          label: "3개 묶음 (무료배송 · G마켓)",
+          price: 41400,
+          size: 3
+        },
+        {
+          label: "1+1 (2개, 배송비 포함 · G마켓)",
+          price: 30800,
+          size: 2
+        }
+      ],
+      bundleNote: "1개 13,140원이 가장 쌉니다(3개 묶음 41,400원은 개당 13,800원). 이 제품은 묶어도 개당 이득이 거의 없으니 낱개로 사도 되고, 1+1은 개당 15,400원이라 오히려 비쌉니다. G마켓 3개 묶음은 45,600원짜리도 있어(개당 15,200원) 담을 때 가격을 확인하세요.",
+      shops: [
+        {
+          shop: "옥션",
+          price: 13140,
+          shipping: "배송비 3,000원 포함",
+          note: "10,140원 + 배송비 3,000원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/112956597"
+        },
+        {
+          shop: "G마켓",
+          price: 16680,
+          shipping: "배송비 3,000원 포함",
+          note: "13,680원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/112956597"
+        },
+        {
+          shop: "신세계몰",
+          price: 17380,
+          shipping: "배송비 3,000원 포함",
+          note: "14,380원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/112956597"
+        },
+        {
+          shop: "SSG.COM",
+          price: 17380,
+          shipping: "배송비 3,000원 포함",
+          note: "14,380원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/112956597"
+        },
+        {
+          shop: "이마트몰",
+          price: 17380,
+          shipping: "배송비 3,000원 포함",
+          note: "14,380원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/112956597"
+        }
+      ],
+      note: "같은 제품이 옥션에 10,140원(배송비 3,000원)으로 올라와 1개 13,140원으로 더 내려갔습니다. 2026-12-20 에누리 기준으로 G마켓 16,680원, 신세계몰·SSG·이마트몰 17,380원입니다. — 개당 13,800원으로 1개 값과 30원 차이밖에 나지 않습니다. 신세계몰 2개 묶음(26,630원 + 배송비 3,000원)은 12.10 다나와 목록에서 빠졌습니다. 0.25mm 티타늄 니들이라고만 적었고 바늘 수와 멸균 여부는 표기하지 않았습니다. 같은 판매자가 0.5mm도 함께 팔고 있으니 길이를 확인하고 담으세요.",
+      tags: [
+        "titanium"
+      ],
+      mts: {
+        lengths: [
+          0.25
+        ],
+        lengthLabel: "0.25mm",
+        lengthSource: "상품명·에누리 catalog 112956597 — ‘페이스 MTS롤러 0.25mm’",
+        needles: null,
+        material: "티타늄",
+        sterilization: null,
+        origin: null,
+        packaging: null,
+        headReplaceable: null,
+        specCheckedOn: "2026-12-14",
+        priceCheckedOn: "2026-12-20",
+        specSource: "에누리 카탈로그·G마켓 상품명 ‘티타늄 니들 0.25mm’ / G마켓 상품정보 고시는 원산지·제조국 ‘상세설명 참조’, 바늘 수·멸균 표기 없음"
+      },
+      buyUrl: "https://price.enuri.com/catalog/112956597"
     },
-    offers: [
-      { label: "1개 (배송비 포함 · 옥션)", price: 13770, size: 1, primary: true },
-      { label: "3개 묶음 (무료배송 · G마켓)", price: 41400, size: 3 },
-      { label: "1+1 (2개, 배송비 포함 · G마켓)", price: 30800, size: 2 },
-      { label: "3개 묶음 (무료배송 · 에누리)", price: 42240, size: 3 },
-    ],
-    bundleNote:
-      "1개 13,770원이 3개 묶음(개당 13,800원)보다 개당 30원 쌉니다. 이 제품은 묶어도 개당 이득이 거의 없으니 낱개로 사도 되고, 1+1은 개당 15,400원이라 오히려 비쌉니다. G마켓 3개 묶음은 45,600원짜리도 있어(개당 15,200원) 담을 때 가격을 확인하세요.",
-    shops: [
-      {
-        shop: "옥션",
-        price: 13770,
-        shipping: "배송비 3,000원 포함",
-        note: "10,770원 → 13,770원 · 에누리 최저 · 오늘출발 11시 · 에누리 경유",
-        url: "https://price.enuri.com/catalog/112956597",
-      },
-      {
-        shop: "G마켓 · 3개 묶음",
-        price: 41400,
-        shipping: "무료배송",
-        note: "3개 41,400원 → 1개 13,800원 · 다나와 경유",
-        url: "https://prod.danawa.com/info/?pcode=19065227",
-        size: 3,
-      },
-      {
-        shop: "G마켓 · 1+1",
-        price: 30800,
-        shipping: "배송비 3,000원 포함",
-        note: "2개 30,800원 → 1개 15,400원 · 다나와 경유",
-        url: "https://prod.danawa.com/info/?pcode=19065227",
-        size: 2,
-      },
-      {
-        shop: "G마켓",
-        price: 16240,
-        shipping: "배송비 3,000원 포함",
-        note: "13,240원 → 16,240원 · 오늘출발 14시",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3613232684"),
-      },
-      {
-        shop: "SSG.COM",
-        price: 17153,
-        shipping: "배송비 3,000원 포함",
-        note: "14,153원 → 17,153원 · 다나와 경유",
-        url: "https://prod.danawa.com/info/?pcode=19065227",
-      },
-      {
-        shop: "신세계몰·이마트몰",
-        price: 17590,
-        shipping: "배송비 3,000원 포함",
-        note: "14,590원 → 17,590원 · 다나와 경유",
-        url: "https://prod.danawa.com/info/?pcode=19065227",
-      },
-      {
-        shop: "11번가",
-        price: 19020,
-        shipping: "배송비 3,000원 포함",
-        note: "16,020원 → 19,020원(다나와 12.10 기준)",
-        url: "https://www.11st.co.kr/products/4224639524",
-      },
-    ],
-    note:
-      "같은 제품이 옥션에 10,770원(배송비 3,000원)으로 올라와 1개 13,770원으로 내려갔습니다. 이전에 적었던 11번가 15,300원보다 1,500원 넘게 싸고, 11번가는 12.10 다나와 목록에서 16,020원으로 올라 19,020원이 됐습니다. 두 개를 살 거면 G마켓 1+1(30,800원)이 아니라 3개 묶음(41,400원 무료배송)을 보세요 — 개당 13,800원으로 1개 값과 30원 차이밖에 나지 않습니다. 신세계몰 2개 묶음(26,630원 + 배송비 3,000원)은 12.10 다나와 목록에서 빠졌습니다. 0.25mm 티타늄 니들이라고만 적었고 바늘 수와 멸균 여부는 표기하지 않았습니다. 같은 판매자가 0.5mm도 함께 팔고 있으니 길이를 확인하고 담으세요.",
-    tags: ["titanium"],
-    mts: {
-      lengths: [0.25],
-      lengthLabel: "0.25mm",
-      lengthSource: "상품명·에누리 catalog 112956597 — ‘페이스 MTS롤러 0.25mm’",
-      needles: null,
-      material: "티타늄",
-      sterilization: null,
-      origin: null,
-      packaging: null,
-      headReplaceable: null,
-      specCheckedOn: "2026-12-14",
-      priceCheckedOn: "2026-12-14",
-      specSource:
-        "에누리 카탈로그·G마켓 상품명 ‘티타늄 니들 0.25mm’ / G마켓 상품정보 고시는 원산지·제조국 ‘상세설명 참조’, 바늘 수·멸균 표기 없음",
-    },
-    buyUrl: "https://price.enuri.com/catalog/112956597",
-  },
   {
     id: "bellrose-mts-4set",
     category: "mts-roller",
@@ -3448,7 +4043,7 @@ export const products: Product[] = [
       packaging: null,
       headReplaceable: true,
       specCheckedOn: "2026-12-14",
-      priceCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-20",
       specSource:
         "네이버 브랜드스토어 상품명 ‘헤드교체형 티타늄 MTS 롤러 4종세트’ · 리필 헤드 별매 3,000원 / 판매처는 쓰리에이치비(중국) / 바늘 수·멸균·포장 단위 표기 없음",
     },
@@ -3493,7 +4088,7 @@ export const products: Product[] = [
       packaging: null,
       headReplaceable: true,
       specCheckedOn: "2026-12-14",
-      priceCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-20",
       specSource:
         "TRAMICELL 자사몰 product_no=23 — ‘티타늄 600니들’만 적고 바늘 길이(mm)·멸균·제조국 표기 없음 / 2026-12-14 기준 자사몰 SOLD OUT(재입고 알림만 가능)",
     },
@@ -3547,7 +4142,7 @@ export const products: Product[] = [
       packaging: null,
       headReplaceable: null,
       specCheckedOn: "2026-12-14",
-      priceCheckedOn: "2026-12-14",
+      priceCheckedOn: "2026-12-20",
       specSource:
         "G마켓 상품정보 고시(공감만렙) — 제조국 대한민국·제조자 (주)앰티에스 / 다나와 pcode 18855893 ‘600니들·감마멸균·360회전헤드’ / EM스토어 모델명 CMR025 — 바늘 길이·소재 표기 없음",
     },
@@ -3557,174 +4152,186 @@ export const products: Product[] = [
   /* ── 두루마리 화장지 (3겹) ────────────────────────
      총 길이(m) = 롤 수 × 1롤 길이. 단가는 10m당으로 환산한다.
      평량(g/㎡)은 한국소비자원 2026.10 시험값과 실측값을 구분해 적었다. */
-  {
-    id: "kleenex-deco-white-38",
-    category: "toilet-paper",
-    name: "데코앤소프트 화이트 3겹 38m × 24롤",
-    maker: "크리넥스 (유한킴벌리)",
-    claims: [
-      "3겹",
-      "천연펄프 100%(코튼 0.1%)",
-      "무형광",
-      "무향",
-      "무색(무잉크)",
-      "물만으로 합지",
-      "더마테스트",
-    ],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 48.2,
-      contentUnit: "g/㎡",
-      activeTotal: 1824,
-      source:
-        "올리브영 상품 B000000249739 — 3겹 38m×24롤·폭 102mm·원료 ‘펄프 99%(천연펄프 100%-코튼펄프 0.1% 함유), 합지용풀’·무형광·무향·무색·더마테스트 표기 · 평량은 38m 제품 1롤 187g(심 제외)을 폭 102mm×38m=3.876㎡로 나눈 실측 48.2g/㎡(2025.03 블로그 실측) · 가격은 에누리 가격비교 카탈로그 71651156(2팩 48롤 53,140원·1팩 24롤 31,820원, 2026.12.11 갱신분)",
+      {
+      id: "kleenex-deco-white-38",
+      category: "toilet-paper",
+      name: "데코앤소프트 화이트 3겹 38m × 24롤",
+      maker: "크리넥스 (유한킴벌리)",
+      claims: [
+        "3겹",
+        "천연펄프 100%(코튼 0.1%)",
+        "무형광",
+        "무향",
+        "무색(무잉크)",
+        "물만으로 합지",
+        "더마테스트"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
+      },
+      active: {
+        contentValue: 48.2,
+        contentUnit: "g/㎡",
+        activeTotal: 1824,
+        source: "올리브영 상품 B000000249739 — 3겹 38m×24롤·폭 102mm·원료 ‘펄프 99%(천연펄프 100%-코튼펄프 0.1% 함유), 합지용풀’·무형광·무향·무색·더마테스트 표기 · 평량은 38m 제품 1롤 187g(심 제외)을 폭 102mm×38m=3.876㎡로 나눈 실측 48.2g/㎡(2025.03 블로그 실측) · 가격은 에누리 가격비교 카탈로그 71651156(2팩 48롤 51,740원·1팩 24롤 30,080원, 2026.12.20 갱신분)"
+      },
+      offers: [
+        {
+          label: "2팩 48롤 (배송비 포함)",
+          price: 51740,
+          size: 1824,
+          primary: true
+        },
+        {
+          label: "1팩 24롤 (배송비 포함)",
+          price: 30080,
+          size: 912
+        }
+      ],
+      shops: [
+        {
+          shop: "에누리 최저가",
+          price: 51740,
+          shipping: "무료배송",
+          note: "옥션 최저가(2팩 48롤) · 10m당 284원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/71651156"
+        }
+      ],
+      caution: "1롤 38m는 지름이 커서 덮개가 있는 휴지걸이에는 들어가지 않을 수 있습니다(38m 실측 후기). 걸이 안쪽 지름을 먼저 재 보세요.",
+      cautionLabel: "걸이 확인",
+      note: "24롤이지만 1롤이 38m라 1팩이 912m, 2팩이면 1,824m로 30롤 30m(900m) 두 팩과 비슷한 양입니다. 폭도 102mm로 98mm 제품보다 4mm 넓습니다. 겹을 붙일 때 합지용 풀 대신 물만 쓰는 아쿠아프레시 방식이고, 향을 심에 분사하지 않은 화이트(무향) 버전입니다. 평량은 실측 48.2g/㎡로 이번 비교에서 가장 도톰합니다. 값은 2팩 51,740원(무료배송)이면 10m당 284원이고, 1팩만 사면 30,080원(330원)입니다(2026.12.20 확인). 올리브영 1팩 32,900원(361원)보다 2팩 구성이 20%가량 쌉니다. 쿠팡 와우회원가 17,640원(10m당 193원)에 팔린 기록도 있습니다(2026.08). 같은 이름의 27m·30롤 제품은 부케향과 색소가 들어간 다른 제품이고, 에누리에서 1팩으로 잡히는 ‘데코 앤 소프트 38m 24롤’(카탈로그 117632616)도 색소·유향 제품이니 상자의 ‘화이트’ 표기를 확인하세요. 최근 후기는 갈립니다 — 2025~2026년 1~3점 후기 146건 가운데 68건이 ‘전보다 얇아졌다·폭이 좁다·마트 제품과 다르다’, 36건이 ‘젖으면 풀린다·잘 찢어진다’, 32건이 ‘향이 강하다’, 26건이 ‘먼지·가루가 난다’를 꼽았습니다(alpool 2026.10 정리). 같은 상품명에 27m·28m·33m·37m 옵션이 섞여 있어, 38m·102mm인지 상자 표기를 확인해야 합니다.",
+      tags: [
+        "clean",
+        "thick"
+      ],
+      specTier: 5,
+      ply: 3,
+      widthMm: 102,
+      buyUrl: "https://price.enuri.com/catalog/71651156"
     },
-    offers: [
-      { label: "2팩 48롤 (배송비 포함)", price: 53140, size: 1824, primary: true },
-      { label: "1팩 24롤 (배송비 포함)", price: 31820, size: 912 },
-    ],
-    shops: [
       {
-        shop: "에누리 최저가",
-        price: 53140,
-        shipping: "무료배송",
-        note: "G마켓·옥션 중 최저가(2팩 48롤) · NH카드 51,640원",
-        url: "https://price.enuri.com/catalog/71651156",
+      id: "kleenex-deco-white-25",
+      category: "toilet-paper",
+      name: "데코앤소프트 화이트 3겹 25m × 30롤",
+      maker: "크리넥스 (유한킴벌리)",
+      claims: [
+        "3겹",
+        "천연펄프",
+        "무형광",
+        "무향",
+        "무색",
+        "폭 98mm",
+        "1롤 25m",
+        "더마테스트"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
       },
-      {
-        shop: "옥션 · 케이쇼핑KShopping",
-        price: 55860,
-        shipping: "무료배송",
-        note: "정가 58,800원 → 5% 쿠폰적용가",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F580543783"),
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 1500,
+        source: "에누리 가격비교 카탈로그 129806098 — 3겹·천연펄프·폭 98mm·무형광 O·무색·무향·더마테스트(유한킴벌리 제공 정보), 에누리 2팩 60롤 28,900원 무료배송(10m당 193원) · 11번가 상품 7774272289 — 28,900원 무료배송(배송비 포함 최저가) · 가격 갱신일 2026.12.20 · 평량은 이 25m·98mm 규격의 시험값·실측값이 확인되지 않아 적지 않음(38m·102mm 제품의 실측 48.2g/㎡는 다른 규격이라 옮길 수 없음)"
       },
-      {
-        shop: "11번가 · 케이쇼핑KShopping",
-        price: 58800,
-        shipping: "무료배송",
-        note: "쿠폰 없이 판매가",
-        url: "https://www.11st.co.kr/products/9405396785",
-      },
-    ],
-    caution:
-      "1롤 38m는 지름이 커서 덮개가 있는 휴지걸이에는 들어가지 않을 수 있습니다(38m 실측 후기). 걸이 안쪽 지름을 먼저 재 보세요.",
-    cautionLabel: "걸이 확인",
-    note:
-      "24롤이지만 1롤이 38m라 1팩이 912m, 2팩이면 1,824m로 30롤 30m(900m) 두 팩과 비슷한 양입니다. 폭도 102mm로 98mm 제품보다 4mm 넓습니다. 겹을 붙일 때 합지용 풀 대신 물만 쓰는 아쿠아프레시 방식이고, 향을 심에 분사하지 않은 화이트(무향) 버전입니다. 평량은 실측 48.2g/㎡로 이번 비교에서 가장 도톰합니다. 값은 2팩 53,140원(무료배송)이면 10m당 291원이고, 1팩만 사면 31,820원(349원)입니다(2026.12.11 확인). 올리브영 1팩 32,900원(361원)보다 2팩 구성이 20%가량 쌉니다. 쿠팡 와우회원가 17,640원(10m당 193원)에 팔린 기록도 있습니다(2026.08). 같은 이름의 27m·30롤 제품은 부케향과 색소가 들어간 다른 제품이고, 에누리에서 1팩으로 잡히는 ‘데코 앤 소프트 38m 24롤’(카탈로그 117632616)도 색소·유향 제품이니 상자의 ‘화이트’ 표기를 확인하세요. 최근 후기는 갈립니다 — 2025~2026년 1~3점 후기 146건 가운데 68건이 ‘전보다 얇아졌다·폭이 좁다·마트 제품과 다르다’, 36건이 ‘젖으면 풀린다·잘 찢어진다’, 32건이 ‘향이 강하다’, 26건이 ‘먼지·가루가 난다’를 꼽았습니다(alpool 2026.10 정리). 같은 상품명에 27m·28m·33m·37m 옵션이 섞여 있어, 38m·102mm인지 상자 표기를 확인해야 합니다.",
-    tags: ["clean", "thick"],
-    specTier: 5,
-    ply: 3,
-    widthMm: 102,
-    buyUrl: "https://price.enuri.com/catalog/71651156",
-  },
-  {
-    id: "kleenex-deco-white-25",
-    category: "toilet-paper",
-    name: "데코앤소프트 화이트 3겹 25m × 30롤",
-    maker: "크리넥스 (유한킴벌리)",
-    claims: ["3겹", "천연펄프", "무형광", "무향", "무색", "폭 98mm", "1롤 25m", "더마테스트"],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 1500,
-      source:
-        "에누리 가격비교 카탈로그 129806098 — 3겹·천연펄프·폭 98mm·무형광 O·무색·무향·더마테스트(유한킴벌리 제공 정보), 상품가 28,280원 + 배송비 3,000원 · 11번가 상품 7774272289 — 28,900원 무료배송(배송비 포함 최저가, 10m당 193원) · 옥션 F708113842 — 31,410원 무료배송 · 가격 갱신일 2026.12.11 · 평량은 이 25m·98mm 규격의 시험값·실측값이 확인되지 않아 적지 않음(38m·102mm 제품의 실측 48.2g/㎡는 다른 규격이라 옮길 수 없음)",
+      offers: [
+        {
+          label: "2팩 60롤 (배송비 포함)",
+          price: 28900,
+          size: 1500,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "11번가",
+          price: 28900,
+          shipping: "무료배송",
+          note: "배송비 포함 최저가 · 내일 도착보장",
+          url: "https://www.11st.co.kr/products/7774272289"
+        },
+        {
+          shop: "에누리 최저가",
+          price: 28900,
+          shipping: "무료배송",
+          note: "2팩 60롤 최저가 · 10m당 193원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/129806098"
+        }
+      ],
+      note: "1롤이 25m라 2팩 60롤이면 1,500m로, 30m×30롤 두 팩(1,800m)보다 종이가 300m 적습니다. 폭은 98mm이고 무향·무색 화이트에 무형광·천연펄프, 더마테스트까지 표기된 제품입니다. 11번가 28,900원 무료배송이 배송비 포함 최저가로 10m당 193원이고, 에누리가 잡은 최저 상품가는 G마켓 28,280원이지만 배송비 3,000원이 붙어 31,280원(209원), 옥션은 31,410원(209원)입니다(2026.12.11 확인). 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다. 30롤 1팩만 파는 상품은 대개 색소와 은은한 부케향이 들어간 다른 제품(에누리 카탈로그 101823738)이라 상자의 ‘화이트’ 표기를 확인해야 하고, 에누리가 잡은 4팩(120롤)은 83,980원으로 10m당 280원이라 2팩이 낫습니다.",
+      tags: [
+        "clean"
+      ],
+      specTier: 5,
+      ply: 3,
+      widthMm: 98,
+      buyUrl: "https://www.11st.co.kr/products/7774272289"
     },
-    offers: [{ label: "2팩 60롤 (배송비 포함)", price: 28900, size: 1500, primary: true }],
-    shops: [
       {
-        shop: "11번가",
-        price: 28900,
-        shipping: "무료배송",
-        note: "배송비 포함 최저가 · 내일 도착보장",
-        url: "https://www.11st.co.kr/products/7774272289",
+      id: "kleenex-deco-soothing-25",
+      category: "toilet-paper",
+      name: "데코앤소프트 수딩플러스 3겹 25m × 30롤",
+      maker: "크리넥스 (유한킴벌리)",
+      claims: [
+        "3겹",
+        "천연펄프 100%(코튼 0.1%)",
+        "무형광",
+        "부케향(유향)",
+        "색소 사용",
+        "로션 0.8%",
+        "더마테스트",
+        "폭 98mm",
+        "1롤 25m"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: false
       },
-      {
-        shop: "에누리 최저가",
-        price: 31280,
-        shipping: "배송비 포함",
-        note: "G마켓 상품가 28,280원 + 배송비 3,000원",
-        url: "https://price.enuri.com/catalog/129806098",
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 1500,
+        source: "에누리 가격비교 카탈로그 129817835 — 3겹·천연펄프·폭 98mm·무형광 O·색소사용·유향(부케향)·더마테스트·로션성분함유(유한킴벌리 제공 정보), 2팩 60롤 33,120원 무료배송·3팩 90롤 48,860원 무료배송·1팩 15,120원+배송비 3,000원·가격 갱신일 2026.12.20 · 원료 표기는 노써치 스펙의 같은 수딩플러스 라인(27m 24롤) ‘펄프 98%(천연펄프 100%-코튼펄프 0.1% 함유), 합지용풀, 로션함량 0.8%(보습로션 중 알로에추출물 0.5ppm 함유), 색소’ · 평량은 이 25m·98mm 규격의 시험값·실측값이 확인되지 않아 적지 않음"
       },
-      {
-        shop: "옥션 · 엘리트스토어",
-        price: 31410,
-        shipping: "무료배송",
-        note: "정가 34,900원 → 10% 할인가",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F708113842"),
-      },
-    ],
-    note:
-      "1롤이 25m라 2팩 60롤이면 1,500m로, 30m×30롤 두 팩(1,800m)보다 종이가 300m 적습니다. 폭은 98mm이고 무향·무색 화이트에 무형광·천연펄프, 더마테스트까지 표기된 제품입니다. 11번가 28,900원 무료배송이 배송비 포함 최저가로 10m당 193원이고, 에누리가 잡은 최저 상품가는 G마켓 28,280원이지만 배송비 3,000원이 붙어 31,280원(209원), 옥션은 31,410원(209원)입니다(2026.12.11 확인). 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다. 30롤 1팩만 파는 상품은 대개 색소와 은은한 부케향이 들어간 다른 제품(에누리 카탈로그 101823738)이라 상자의 ‘화이트’ 표기를 확인해야 하고, 에누리가 잡은 4팩(120롤)은 83,980원으로 10m당 280원이라 2팩이 낫습니다.",
-    tags: ["clean"],
-    specTier: 5,
-    ply: 3,
-    widthMm: 98,
-    buyUrl: "https://www.11st.co.kr/products/7774272289",
-  },
-  {
-    id: "kleenex-deco-soothing-25",
-    category: "toilet-paper",
-    name: "데코앤소프트 수딩플러스 3겹 25m × 30롤",
-    maker: "크리넥스 (유한킴벌리)",
-    claims: [
-      "3겹",
-      "천연펄프 100%(코튼 0.1%)",
-      "무형광",
-      "부케향(유향)",
-      "색소 사용",
-      "로션 0.8%",
-      "더마테스트",
-      "폭 98mm",
-      "1롤 25m",
-    ],
-    ingredients: { waterFree: true, fragranceFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 1500,
-      source:
-        "에누리 가격비교 카탈로그 129817835 — 3겹·천연펄프·폭 98mm·무형광 O·색소사용·유향(부케향)·더마테스트·로션성분함유(유한킴벌리 제공 정보), 2팩 60롤 32,460원 무료배송·3팩 90롤 48,330원 무료배송·가격 갱신일 2026.12.11 · 원료 표기는 노써치 스펙의 같은 수딩플러스 라인(27m 24롤) ‘펄프 98%(천연펄프 100%-코튼펄프 0.1% 함유), 합지용풀, 로션함량 0.8%(보습로션 중 알로에추출물 0.5ppm 함유), 색소’ · 평량은 이 25m·98mm 규격의 시험값·실측값이 확인되지 않아 적지 않음",
+      offers: [
+        {
+          label: "2팩 60롤 (배송비 포함)",
+          price: 33120,
+          size: 1500,
+          primary: true
+        },
+        {
+          label: "3팩 90롤 (배송비 포함)",
+          price: 48860,
+          size: 2250
+        }
+      ],
+      shops: [
+        {
+          shop: "에누리 최저가",
+          price: 33120,
+          shipping: "무료배송",
+          note: "롯데ON·2팩 60롤 최저가 · 10m당 221원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/129817835"
+        },
+        {
+          shop: "11번가 · 모두다팔아2",
+          price: 36200,
+          shipping: "무료배송",
+          note: "같은 구성 (24+6)롤 × 2팩 판매가",
+          url: "https://www.11st.co.kr/products/5079897030"
+        }
+      ],
+      note: "1롤이 25m라 2팩 60롤이면 1,500m입니다. 3겹·천연펄프 100%·무형광에 더마테스트까지 받았지만, 은은한 부케향과 색소를 넣은 라인이라 무향·무색인 ‘데코앤소프트 화이트 25m’와 다른 제품입니다(화이트 2팩 28,900원). 향과 색 대신 부드러움을 고른 쪽으로, 보습로션 0.8%에 알로에추출물 0.5ppm이 들어 있습니다. 에누리가 잡은 최저가는 롯데ON 33,120원 무료배송으로 10m당 221원이고, 3팩은 48,860원으로 217원입니다(2026.12.20 확인). 같은 구성이 롯데ON 32,570원, G마켓·옥션 32,580원(오늘출발), 티슈랜드(네이버페이) 33,900원에도 올라 있고, 모두다팔아2 셀러의 11번가·G마켓 상품은 36,200원입니다. 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다.",
+      caution: "같은 25m·30롤이라도 라인이 다릅니다. 이 제품은 부케향·색소를 넣은 ‘수딩플러스’이고, 무향·무색인 ‘화이트’는 2팩 28,900원으로 더 쌉니다. 상자 앞면의 ‘수딩플러스’ 표기를 확인하세요. 최근 1~3점 후기에서 ‘향이 강하다’가 146건 중 32건이었던 것도 같은 이름의 향 제품군 이야기입니다.",
+      cautionLabel: "라인 구분",
+      tags: [],
+      specTier: 3,
+      ply: 3,
+      widthMm: 98,
+      buyUrl: "https://price.enuri.com/catalog/129817835"
     },
-    offers: [
-      { label: "2팩 60롤 (배송비 포함)", price: 32460, size: 1500, primary: true },
-      { label: "3팩 90롤 (배송비 포함)", price: 48330, size: 2250 },
-    ],
-    shops: [
-      {
-        shop: "에누리 최저가",
-        price: 32460,
-        shipping: "무료배송",
-        note: "11번가 최저가 상품(2팩 60롤) · 10m당 216원",
-        url: "https://price.enuri.com/catalog/129817835",
-      },
-      {
-        shop: "11번가 · 모두다팔아2",
-        price: 36200,
-        shipping: "무료배송",
-        note: "같은 구성 (24+6)롤 × 2팩 판매가",
-        url: "https://www.11st.co.kr/products/5079897030",
-      },
-      {
-        shop: "G마켓 · 모두다팔어2",
-        price: 36200,
-        shipping: "무료배송",
-        note: "오늘출발 · 평일 13시 전 주문",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4207253976"),
-      },
-    ],
-    note:
-      "1롤이 25m라 2팩 60롤이면 1,500m입니다. 3겹·천연펄프 100%·무형광에 더마테스트까지 받았지만, 은은한 부케향과 색소를 넣은 라인이라 무향·무색인 ‘데코앤소프트 화이트 25m’와 다른 제품입니다(화이트 2팩 28,900원). 향과 색 대신 부드러움을 고른 쪽으로, 보습로션 0.8%에 알로에추출물 0.5ppm이 들어 있습니다. 에누리가 잡은 최저가는 11번가 32,460원 무료배송으로 10m당 216원이고, 3팩은 48,330원으로 215원까지 내려갑니다(2026.12.11 확인). 같은 구성이 롯데ON 32,570원, G마켓·옥션 32,580원(오늘출발), 티슈랜드(네이버페이) 33,900원에도 올라 있고, 모두다팔아2 셀러의 11번가·G마켓 상품은 36,200원입니다. 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다.",
-    caution:
-      "같은 25m·30롤이라도 라인이 다릅니다. 이 제품은 부케향·색소를 넣은 ‘수딩플러스’이고, 무향·무색인 ‘화이트’는 2팩 28,900원으로 더 쌉니다. 상자 앞면의 ‘수딩플러스’ 표기를 확인하세요. 최근 1~3점 후기에서 ‘향이 강하다’가 146건 중 32건이었던 것도 같은 이름의 향 제품군 이야기입니다.",
-    cautionLabel: "라인 구분",
-    tags: [],
-    specTier: 3,
-    ply: 3,
-    widthMm: 98,
-    buyUrl: "https://price.enuri.com/catalog/129817835",
-  },
   {
     id: "kirkland-premium-40",
     category: "toilet-paper",
@@ -3772,32 +4379,61 @@ export const products: Product[] = [
     buyUrl:
       "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kirkland-Signature-Premium-Bath-Tissue-40m-x-30/p/701285",
   },
-  {
-    id: "kleenex-cleancare-25",
-    category: "toilet-paper",
-    name: "클린케어 3겹 25m × 30롤",
-    maker: "크리넥스 (유한킴벌리)",
-    claims: ["3겹", "천연펄프 100%", "무형광", "무색·무향", "더마테스트", "1롤 25m"],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 44.5,
-      contentUnit: "g/㎡",
-      activeTotal: 1500,
-      source:
-        "G마켓 상품 4488253543 — 3겹 25m×30롤 2팩·31,100원 무료배송(10m당 207원)·‘무색무향’ 표기 · 롯데ON 공식브랜드 1팩 18,800원 무료배송(10m당 251원) · 평량 44.5g/㎡은 한국소비자원 2026.10 시험값(25m×98mm·30롤)",
+      {
+      id: "kleenex-cleancare-25",
+      category: "toilet-paper",
+      name: "클린케어 3겹 25m × 30롤",
+      maker: "크리넥스 (유한킴벌리)",
+      claims: [
+        "3겹",
+        "천연펄프 100%",
+        "무형광",
+        "무색·무향",
+        "더마테스트",
+        "1롤 25m"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
+      },
+      active: {
+        contentValue: 44.5,
+        contentUnit: "g/㎡",
+        activeTotal: 1500,
+        source: "에누리 catalog 33600704(갱신 2026.12.20) — 3겹 25m×30롤 2팩 27,280원 무료배송(10m당 182원)·1팩 16,120원 무료배송(215원) · ‘무색무향’ 표기 · 평량 44.5g/㎡은 한국소비자원 2026.10 시험값(25m×98mm·30롤)"
+      },
+      offers: [
+        {
+          label: "2팩 60롤 (배송비 포함)",
+          price: 27280,
+          size: 1500,
+          primary: true
+        },
+        {
+          label: "1팩 30롤 (배송비 포함)",
+          price: 16120,
+          size: 750
+        }
+      ],
+      note: "1롤이 25m로 짧아 30롤이면 750m뿐입니다. 같은 값이면 30m·40m 제품보다 종이 양이 적으니 10m당으로 봐야 합니다. 소비자원 2026년 시험에서 평량 44.5g/㎡로 커클랜드 다음으로 도톰했고, 무색·무향·무형광에 더마테스트를 받았습니다. 다만 같은 시험에서 10m당 가격이 11개 중 가장 비쌌고(2026.06 공식몰 2팩 기준 226원), 지금은 에누리 최저 2팩 27,280원(182원)이 가장 쌉니다. 1팩만 사면 16,120원(215원)이라 2팩 구성이 낫습니다.",
+      tags: [
+        "clean",
+        "thick"
+      ],
+      specTier: 5,
+      ply: 3,
+      widthMm: 98,
+      buyUrl: "https://price.enuri.com/catalog/33600704",
+      shops: [
+        {
+          shop: "에누리 최저가",
+          price: 27280,
+          shipping: "무료배송",
+          note: "2팩 60롤 최저가 · 10m당 182원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/33600704"
+        }
+      ]
     },
-    offers: [
-      { label: "2팩 60롤 (G마켓, 배송비 포함)", price: 31100, size: 1500, primary: true },
-      { label: "1팩 30롤 (롯데ON, 배송비 포함)", price: 18800, size: 750 },
-    ],
-    note:
-      "1롤이 25m로 짧아 30롤이면 750m뿐입니다. 같은 값이면 30m·40m 제품보다 종이 양이 적으니 10m당으로 봐야 합니다. 소비자원 2026년 시험에서 평량 44.5g/㎡로 커클랜드 다음으로 도톰했고, 무색·무향·무형광에 더마테스트를 받았습니다. 다만 같은 시험에서 10m당 가격이 11개 중 가장 비쌌고(2026.06 공식몰 2팩 기준 226원), 지금은 G마켓 2팩 31,100원(207원)이 가장 쌉니다. 1팩만 사면 251원이라 2팩 구성이 낫습니다.",
-    tags: ["clean", "thick"],
-    specTier: 5,
-    ply: 3,
-    widthMm: 98,
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4488253543"),
-  },
   {
     id: "zalzip-natural-30",
     category: "toilet-paper",
@@ -3863,36 +4499,51 @@ export const products: Product[] = [
     widthMm: 98,
     buyUrl: "https://price.enuri.com/catalog/39185650",
   },
-  {
-    id: "soom-premium-black-30",
-    category: "toilet-paper",
-    name: "프리미엄 블랙 3겹 30m × 30롤",
-    maker: "숨 (광진산업)",
-    claims: ["3겹", "천연펄프 100%", "무형광", "비데겸용", "폭 95mm", "무향 미표기"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 1800,
-      priceNote: "무향·무색소 표기 미확인",
-      source:
-        "마켓컬리 상품 1001533332 — 3겹 30m×30롤 2팩 20,500원 무료배송(컬리 표기 10m당 114원)·‘100% 천연펄프·무형광’ 표기 · 롯데ON 1팩 13,900원 무료배송(10m당 154원)",
+      {
+      id: "soom-premium-black-30",
+      category: "toilet-paper",
+      name: "프리미엄 블랙 3겹 30m × 30롤",
+      maker: "숨 (광진산업)",
+      claims: [
+        "3겹",
+        "천연펄프 100%",
+        "무형광",
+        "비데겸용",
+        "폭 95mm",
+        "무향 미표기"
+      ],
+      ingredients: {
+        waterFree: true
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 1800,
+        priceNote: "무향·무색소 표기 미확인",
+        source: "마켓컬리 상품 1001533332 — 3겹 30m×30롤 2팩 20,900원 무료배송(컬리 표기 10m당 116원)·‘100% 천연펄프·무형광’ 표기 · 롯데ON 1팩 13,900원 무료배송(10m당 154원)"
+      },
+      offers: [
+        {
+          label: "2팩 60롤 (컬리, 배송비 포함)",
+          price: 20900,
+          size: 1800,
+          primary: true
+        },
+        {
+          label: "1팩 30롤 (롯데ON, 배송비 포함)",
+          price: 13900,
+          size: 900
+        }
+      ],
+      note: "1롤 30m·폭 95mm로 98mm 제품보다 3mm 좁지만 총 길이는 같습니다. 2팩 20,900원이면 10m당 116원이고, 1팩(13,900원)도 154원입니다. 다만 제품 페이지에는 ‘100% 천연펄프·무형광·비데겸용’만 적혀 있고 무향·무색소 표기는 확인되지 않았습니다. 노써치 분석 글은 향과 색소를 넣지 않았다고 소개하지만, 표기로 확인되지 않아 성분 확인 순위(진짜가성비)에서는 맨 뒤에 두었습니다.",
+      caution: "무향·무색소 표기가 제품 페이지에서 확인되지 않았습니다. 표기를 확인한 제품만 모은 ‘무향·무형광·천연펄프’ 필터와 진짜가성비 순위에서는 빠지고, 가격만 보는 최저가 순위에서는 1위입니다.",
+      cautionLabel: "표기 확인",
+      tags: [],
+      specTier: 3,
+      ply: 3,
+      widthMm: 95,
+      buyUrl: "https://www.kurly.com/goods/1001533332"
     },
-    offers: [
-      { label: "2팩 60롤 (컬리, 배송비 포함)", price: 20500, size: 1800, primary: true },
-      { label: "1팩 30롤 (롯데ON, 배송비 포함)", price: 13900, size: 900 },
-    ],
-    note:
-      "1롤 30m·폭 95mm로 98mm 제품보다 3mm 좁지만 총 길이는 같습니다. 2팩 20,500원이면 10m당 114원으로 이번 비교에서 가장 싸고, 1팩(13,900원)도 154원입니다. 다만 제품 페이지에는 ‘100% 천연펄프·무형광·비데겸용’만 적혀 있고 무향·무색소 표기는 확인되지 않았습니다. 노써치 분석 글은 향과 색소를 넣지 않았다고 소개하지만, 표기로 확인되지 않아 성분 확인 순위(진짜가성비)에서는 맨 뒤에 두었습니다.",
-    caution:
-      "무향·무색소 표기가 제품 페이지에서 확인되지 않았습니다. 표기를 확인한 제품만 모은 ‘무향·무형광·천연펄프’ 필터와 진짜가성비 순위에서는 빠지고, 가격만 보는 최저가 순위에서는 1위입니다.",
-    cautionLabel: "표기 확인",
-    tags: [],
-    specTier: 3,
-    ply: 3,
-    widthMm: 95,
-    buyUrl: "https://www.kurly.com/goods/1001533332",
-  },
   {
     id: "nobrand-3ply-33",
     category: "toilet-paper",
@@ -3922,277 +4573,404 @@ export const products: Product[] = [
 
   /* ── 크리넥스 대안으로 추가한 프리미엄 라인 (2026-12-12 조사) ──
      4겹은 평량을 공개하지 않아 겹수로 비교하고, 3겹은 평량이 확인된 제품만 평량을 적었다. */
-  {
-    id: "paseo-4ply-wide-107",
-    category: "toilet-paper",
-    name: "파세오 4겹 프리미엄 디럭스 와이드 25m × 30롤 (107mm)",
-    maker: "모나리자 (파세오)",
-    claims: [
-      "4겹",
-      "천연펄프 100%",
-      "무형광·형광증백제 무첨가",
-      "무색·무향",
-      "피부저자극 테스트",
-      "마이크로필로우 엠보싱",
-      "폭 107mm",
-      "1롤 25m",
-    ],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 750,
-      source:
-        "마켓컬리 상품 1001868605 — 4겹 25m×30롤·폭 107mm·22,865원 + 배송비 3,000원(상품가 기준 10m당 305원) · 2026.12.11 갱신 · 다나와 DPG 2026.07.07 모나리자·APP그룹 파세오 론칭 기사 — 4겹, 100% 천연펄프, 무색·무향, 형광증백제 무첨가, 피부저자극 테스트, 와이드 107mm · 평량은 공개되지 않아 적지 않음",
+      {
+      id: "paseo-4ply-wide-107",
+      category: "toilet-paper",
+      name: "파세오 4겹 프리미엄 디럭스 와이드 25m × 30롤 (107mm)",
+      maker: "모나리자 (파세오)",
+      claims: [
+        "4겹",
+        "천연펄프 100%",
+        "무형광·형광증백제 무첨가",
+        "무색·무향",
+        "피부저자극 테스트",
+        "마이크로필로우 엠보싱",
+        "폭 107mm",
+        "1롤 25m"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 750,
+        source: "마켓컬리 상품 1001868605 — 4겹 25m×30롤·폭 107mm·24,210원 + 배송비 3,000원(상품가 기준 10m당 323원) · 2026.12.20 갱신 · 다나와 DPG 2026.07.07 모나리자·APP그룹 파세오 론칭 기사 — 4겹, 100% 천연펄프, 무색·무향, 형광증백제 무첨가, 피부저자극 테스트, 와이드 107mm · 평량은 공개되지 않아 적지 않음"
+      },
+      offers: [
+        {
+          label: "1팩 30롤 (배송비 포함)",
+          price: 27210,
+          size: 750,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "마켓컬리",
+          price: 27210,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 24,210원 + 배송비(4만 원 미만) · 10m당 323원(상품가 기준)",
+          url: "https://www.kurly.com/goods/1001868605"
+        }
+      ],
+      note: "이번 비교에서 폭이 가장 넓은 4겹입니다. 파세오는 뉴질랜드에서 1위를 차지한 APP그룹의 럭셔리 위생용품 브랜드로, 모나리자가 2026년 7월 4겹 두루마리 2종을 들여왔습니다. 4겹에 마이크로필로우 엠보싱, 100% 천연펄프·무색·무향·형광증백제 무첨가, 피부저자극 테스트까지 갖췄습니다. 다만 25m×30롤이 750m뿐이라 10m당 358원(배송비 포함)으로, 크리넥스 데코앤소프트 화이트(102mm·38m·291원)보다 54원 비쌉니다. 값이 아니라 겹과 폭을 사는 제품입니다.",
+      tags: [
+        "clean",
+        "ply4"
+      ],
+      specTier: 5,
+      ply: 4,
+      widthMm: 107,
+      buyUrl: "https://www.kurly.com/goods/1001868605"
     },
-    offers: [{ label: "1팩 30롤 (배송비 포함)", price: 25865, size: 750, primary: true }],
-    shops: [
       {
-        shop: "마켓컬리",
-        price: 25865,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 22,865원 + 배송비(4만 원 미만) · 10m당 305원(상품가 기준)",
-        url: "https://www.kurly.com/goods/1001868605",
+      id: "paseo-4ply-98",
+      category: "toilet-paper",
+      name: "파세오 4겹 프리미엄 디럭스 25m × 30롤 (98mm)",
+      maker: "모나리자 (파세오)",
+      claims: [
+        "4겹",
+        "천연펄프 100%",
+        "무형광·형광증백제 무첨가",
+        "무색·무향",
+        "피부저자극 테스트",
+        "마이크로필로우 엠보싱",
+        "폭 98mm",
+        "1롤 25m"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
       },
-    ],
-    note:
-      "이번 비교에서 폭이 가장 넓은 4겹입니다. 파세오는 뉴질랜드에서 1위를 차지한 APP그룹의 럭셔리 위생용품 브랜드로, 모나리자가 2026년 7월 4겹 두루마리 2종을 들여왔습니다. 4겹에 마이크로필로우 엠보싱, 100% 천연펄프·무색·무향·형광증백제 무첨가, 피부저자극 테스트까지 갖췄습니다. 다만 25m×30롤이 750m뿐이라 10m당 345원으로, 크리넥스 데코앤소프트 화이트(102mm·38m·291원)보다 54원 비쌉니다. 값이 아니라 겹과 폭을 사는 제품입니다.",
-    tags: ["clean", "ply4"],
-    specTier: 5,
-    ply: 4,
-    widthMm: 107,
-    buyUrl: "https://www.kurly.com/goods/1001868605",
-  },
-  {
-    id: "paseo-4ply-98",
-    category: "toilet-paper",
-    name: "파세오 4겹 프리미엄 디럭스 25m × 30롤 (98mm)",
-    maker: "모나리자 (파세오)",
-    claims: [
-      "4겹",
-      "천연펄프 100%",
-      "무형광·형광증백제 무첨가",
-      "무색·무향",
-      "피부저자극 테스트",
-      "마이크로필로우 엠보싱",
-      "폭 98mm",
-      "1롤 25m",
-    ],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 750,
-      source:
-        "마켓컬리 상품 1001868596 — 4겹 25m×30롤·폭 98mm·21,165원 + 배송비 3,000원(상품가 기준 10m당 282원) · 2026.12.11 갱신 · 쿠팡 로켓배송 21,160원(10m당 282원)은 타이밍 가격추적 2026.12.12 값 · 다나와 DPG 2026.07.07 — 4겹, 100% 천연펄프, 무색·무향, 형광증백제 무첨가, 피부저자극 테스트 · 평량은 공개되지 않아 적지 않음",
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 750,
+        source: "마켓컬리 상품 1001868596 — 4겹 25m×30롤·폭 98mm·24,900원 + 배송비 3,000원(상품가 기준 10m당 332원) · 2026.12.20 갱신 · 쿠팡 로켓배송 21,160원(10m당 282원)은 타이밍 가격추적 2026.12.12 값 · 다나와 DPG 2026.07.07 — 4겹, 100% 천연펄프, 무색·무향, 형광증백제 무첨가, 피부저자극 테스트 · 평량은 공개되지 않아 적지 않음"
+      },
+      offers: [
+        {
+          label: "1팩 30롤 (배송비 포함)",
+          price: 27900,
+          size: 750,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "마켓컬리",
+          price: 27900,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 24,900원 + 배송비(4만 원 미만) · 10m당 332원(상품가 기준)",
+          url: "https://www.kurly.com/goods/1001868596"
+        },
+        {
+          shop: "오피스디포",
+          price: 29900,
+          shipping: "배송비 3,000원 포함",
+          note: "회원가 26,900원 + 배송비(3만 원 미만)",
+          url: "https://www.officedepot.co.kr/item/itemView.do?itemId=10030025708440"
+        }
+      ],
+      note: "와이드(107mm)의 98mm 버전입니다. 4겹·천연펄프 100%·무색·무향·형광증백제 무첨가·피부저자극 테스트는 같고 폭만 9mm 좁습니다. 컬리에서 배송비를 더하면 27,900원(10m당 372원)이고, 쿠팡 로켓배송에서는 21,160원(282원)에 팔린 기록이 있습니다(2026.12.12 가격추적). 25m라 30롤이 750m뿐인 점은 같아, 30m 30롤(900m)보다 150m 적어 같은 기간에 더 자주 갈게 됩니다.",
+      tags: [
+        "clean",
+        "ply4"
+      ],
+      specTier: 5,
+      ply: 4,
+      widthMm: 98,
+      buyUrl: "https://www.kurly.com/goods/1001868596"
     },
-    offers: [{ label: "1팩 30롤 (배송비 포함)", price: 24165, size: 750, primary: true }],
-    shops: [
       {
-        shop: "마켓컬리",
-        price: 24165,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 21,165원 + 배송비(4만 원 미만) · 10m당 282원(상품가 기준)",
-        url: "https://www.kurly.com/goods/1001868596",
+      id: "kleannara-4ply-first-25",
+      category: "toilet-paper",
+      name: "4겹 순수 프리미엄 더퍼스트 25m × 30롤",
+      maker: "깨끗한나라",
+      claims: [
+        "4겹",
+        "천연펄프",
+        "무형광",
+        "무색·무향",
+        "폭 98mm",
+        "더마테스트",
+        "피부자극테스트"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
       },
-      {
-        shop: "오피스디포",
-        price: 29900,
-        shipping: "배송비 3,000원 포함",
-        note: "회원가 26,900원 + 배송비(3만 원 미만)",
-        url: "https://www.officedepot.co.kr/item/itemView.do?itemId=10030025708440",
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 1500,
+        source: "다나와 상품 92154620 — 4겹 25m×30롤·폭 98mm·천연펄프·무형광 O·무색·무향·더마테스트·피부자극테스트, 2팩 40,800원 무료배송(10m당 272원)·1팩 21,520원(287원) · 2026.12.20 가격갱신 · 깨끗한나라몰 3팩 73,900원 무료배송(2,250m·10m당 328원) · 쿠팡 1팩 23,190원(10m당 309원)은 로우차트 2026.12.12 값 · 평량은 공개되지 않아 적지 않음"
       },
-    ],
-    note:
-      "와이드(107mm)의 98mm 버전입니다. 4겹·천연펄프 100%·무색·무향·형광증백제 무첨가·피부저자극 테스트는 같고 폭만 9mm 좁습니다. 컬리에서 배송비를 더하면 24,165원(10m당 322원)이고, 쿠팡 로켓배송에서는 21,160원(282원)에 팔린 기록이 있습니다(2026.12.12 가격추적). 25m라 30롤이 750m뿐인 점은 같아, 30m 30롤(900m)보다 150m 적어 같은 기간에 더 자주 갈게 됩니다.",
-    tags: ["clean", "ply4"],
-    specTier: 5,
-    ply: 4,
-    widthMm: 98,
-    buyUrl: "https://www.kurly.com/goods/1001868596",
-  },
-  {
-    id: "kleannara-4ply-first-25",
-    category: "toilet-paper",
-    name: "4겹 순수 프리미엄 더퍼스트 25m × 30롤",
-    maker: "깨끗한나라",
-    claims: ["4겹", "천연펄프", "무형광", "무색·무향", "폭 98mm", "더마테스트", "피부자극테스트"],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 1500,
-      source:
-        "다나와 상품 92154620 — 4겹 25m×30롤·폭 98mm·천연펄프·무형광 O·무색·무향·더마테스트·피부자극테스트, 2팩 48,490원 무료배송(10m당 323원) · 2026.12.11 가격갱신 · 깨끗한나라몰 3팩 73,900원 무료배송(2,250m·10m당 328원) · 쿠팡 1팩 23,190원(10m당 309원)은 로우차트 2026.12.12 값 · 평량은 공개되지 않아 적지 않음",
+      offers: [
+        {
+          label: "2팩 60롤 (배송비 포함)",
+          price: 40800,
+          size: 1500,
+          primary: true
+        },
+        {
+          label: "1팩 30롤 (배송비 포함)",
+          price: 21520,
+          size: 750
+        }
+      ],
+      shops: [
+        {
+          shop: "G마켓",
+          price: 40800,
+          shipping: "무료배송",
+          note: "2팩 60롤 · 10m당 272원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/135514328"
+        },
+        {
+          shop: "옥션",
+          price: 40800,
+          shipping: "무료배송",
+          note: "2팩 60롤 · 10m당 272원",
+          url: "https://price.enuri.com/catalog/135514328"
+        },
+        {
+          shop: "11번가",
+          price: 42690,
+          shipping: "무료배송",
+          note: "2팩 60롤",
+          url: "https://price.enuri.com/catalog/135514328"
+        },
+        {
+          shop: "깨끗한나라몰",
+          price: 73900,
+          shipping: "무료배송",
+          size: 2250,
+          note: "3팩 90롤 구성 · 10m당 328원",
+          url: "https://www.kleannaramall.com/goods/goods_view.php?goodsNo=1000001066"
+        }
+      ],
+      note: "다나와에 2025년 6월 등록된 깨끗한나라 4겹 라인으로, 4겹에 더마테스트와 피부자극 테스트를 함께 받았습니다. 25m라 30롤이 750m뿐이어서 10m당 323원으로 3겹 30m 제품(171~229원)보다 100원가량 비쌉니다. 2팩(40,800원)이 10m당 272원, 1팩(21,520원)이 287원입니다지 않습니다. 4겹 중에서는 파세오와 함께 무향·무색·무형광·천연펄프를 모두 표기한 제품입니다.",
+      tags: [
+        "clean",
+        "ply4"
+      ],
+      specTier: 5,
+      ply: 4,
+      widthMm: 98,
+      buyUrl: "https://price.enuri.com/catalog/135514328"
     },
-    offers: [
-      { label: "2팩 60롤 (배송비 포함)", price: 48490, size: 1500, primary: true },
-      { label: "3팩 90롤 (배송비 포함)", price: 73900, size: 2250 },
-    ],
-    shops: [
       {
-        shop: "다나와 최저가",
-        price: 48490,
-        shipping: "무료배송",
-        note: "eTV 등 최저가(2팩 60롤) · 10m당 323원",
-        url: "https://prod.danawa.com/info/?cate=1723788&pcode=92154620",
+      id: "soom-signature-4ply-30",
+      category: "toilet-paper",
+      name: "시그니처 4겹 30m × 30롤",
+      maker: "숨 (광진산업)",
+      claims: [
+        "4겹",
+        "천연펄프 100%",
+        "무형광",
+        "450℃ 고온스팀",
+        "피부저자극 테스트",
+        "폭 95mm",
+        "1롤 30m",
+        "무향 표기 미확인"
+      ],
+      ingredients: {
+        waterFree: true
       },
-      {
-        shop: "깨끗한나라몰",
-        price: 73900,
-        shipping: "무료배송",
-        size: 2250,
-        note: "3팩 90롤 구성 · 10m당 328원",
-        url: "https://www.kleannaramall.com/goods/goods_view.php?goodsNo=1000001066",
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 1800,
+        source: "에누리 카탈로그 100887210 — 4겹 30m×30롤·폭 95mm·천연펄프·무형광 O·피부자극테스트, 2팩 21,350원 무료배송(10m당 119원) · 2026.12.20 갱신 · 다나와 14951912 — 4겹·95mm·천연펄프·무형광 · 광진산업 상품 정보에 향 표기가 없어 무향은 확인하지 못함 · 마켓컬리 1팩 15,500원 무료배송(10m당 172원)"
       },
-    ],
-    note:
-      "다나와에 2025년 6월 등록된 깨끗한나라 4겹 라인으로, 4겹에 더마테스트와 피부자극 테스트를 함께 받았습니다. 25m라 30롤이 750m뿐이어서 10m당 323원으로 3겹 30m 제품(171~229원)보다 100원가량 비쌉니다. 2팩(48,490원)이 323원, 3팩(73,900원)이 328원, 1팩(쿠팡 23,190원)이 309원이라 많이 살수록 싸지지 않습니다. 4겹 중에서는 파세오와 함께 무향·무색·무형광·천연펄프를 모두 표기한 제품입니다.",
-    tags: ["clean", "ply4"],
-    specTier: 5,
-    ply: 4,
-    widthMm: 98,
-    buyUrl: "https://prod.danawa.com/info/?cate=1723788&pcode=92154620",
-  },
-  {
-    id: "soom-signature-4ply-30",
-    category: "toilet-paper",
-    name: "시그니처 4겹 30m × 30롤",
-    maker: "숨 (광진산업)",
-    claims: [
-      "4겹",
-      "천연펄프 100%",
-      "무형광",
-      "450℃ 고온스팀",
-      "피부저자극 테스트",
-      "폭 95mm",
-      "1롤 30m",
-      "무향 표기 미확인",
-    ],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 1800,
-      source:
-        "에누리 카탈로그 100887210 — 4겹 30m×30롤·폭 95mm·천연펄프·무형광 O·피부자극테스트, 2팩 24,920원 무료배송(10m당 138원) · 2026.12.12 갱신 · 다나와 14951912 — 4겹·95mm·천연펄프·무형광 · 광진산업 상품 정보에 향 표기가 없어 무향은 확인하지 못함 · 마켓컬리 1팩 15,500원 무료배송(10m당 172원)",
+      offers: [
+        {
+          label: "2팩 60롤 (배송비 포함)",
+          price: 21350,
+          size: 1800,
+          primary: true
+        },
+        {
+          label: "1팩 30롤 (마켓컬리, 배송비 포함)",
+          price: 15500,
+          size: 900
+        }
+      ],
+      shops: [
+        {
+          shop: "에누리 최저가",
+          price: 21350,
+          shipping: "무료배송",
+          note: "G마켓 · 2팩 60롤 · 10m당 119원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/100887210"
+        },
+        {
+          shop: "마켓컬리",
+          price: 15500,
+          shipping: "무료배송",
+          size: 900,
+          note: "1팩 30롤 · 10m당 172원",
+          url: "https://www.kurly.com/goods/1001931093"
+        },
+        {
+          shop: "11번가 · 한진페이퍼",
+          price: 28990,
+          shipping: "무료배송",
+          note: "2팩 60롤 판매가",
+          url: "https://www.11st.co.kr/products/686872034"
+        }
+      ],
+      note: "이번 비교에서 10m당이 가장 낮은 4겹입니다. 30m×60롤이 1,800m로 21,350원, 10m당 119원이라 3겹 코디 순수(148원)보다 쌉니다. 4겹·천연펄프 100%·무형광·피부저자극 테스트는 확인되지만, 상품 정보에 무향·무색 표기가 없습니다. 후기 3,254건 평점 4.7로 ‘도톰하고 먼지가 적다’가 많지만, ‘보들보들하진 않고 단단하다’, ‘싼 만큼 양이 적다’는 평도 섞여 있습니다. 95mm로 98mm 제품보다 3mm 좁습니다.",
+      caution: "무향·무색 표기가 상품 정보에서 확인되지 않았습니다. ‘무향·무형광·천연펄프’ 필터와 진짜가성비 순위에서는 빠지고, 최저가 순위에서만 보입니다.",
+      cautionLabel: "표기 확인",
+      tags: [
+        "ply4"
+      ],
+      specTier: 3,
+      ply: 4,
+      widthMm: 95,
+      buyUrl: "https://price.enuri.com/catalog/100887210"
     },
-    offers: [
-      { label: "2팩 60롤 (배송비 포함)", price: 24920, size: 1800, primary: true },
-      { label: "1팩 30롤 (마켓컬리, 배송비 포함)", price: 15500, size: 900 },
-    ],
-    shops: [
       {
-        shop: "에누리 최저가",
-        price: 24920,
-        shipping: "무료배송",
-        note: "오늘출발 · 2팩 60롤 · 10m당 138원",
-        url: "https://price.enuri.com/catalog/100887210",
+      id: "monalisa-botanic-prestige-40",
+      category: "toilet-paper",
+      name: "보타닉포레 프레스티지 3겹 40m × 30롤 (106mm)",
+      maker: "모나리자",
+      claims: [
+        "3겹",
+        "천연펄프",
+        "무형광",
+        "무색·무향",
+        "폭 106mm",
+        "1롤 40m",
+        "데코 엠보싱"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
       },
-      {
-        shop: "마켓컬리",
-        price: 15500,
-        size: 900,
-        shipping: "무료배송",
-        note: "1팩 30롤 · 10m당 172원",
-        url: "https://www.kurly.com/goods/1001931093",
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 2400,
+        source: "에누리 카탈로그 53355856 — 3겹 40m×30롤·폭 106mm·천연펄프·무형광 O·무색·무향, 2팩 35,360원 무료배송(10m당 147원) · 62574375 — 1팩 21,790원 + 배송비 3,000원 = 24,790원 · 2026.12.20 갱신 · 포장 표기 ‘100% 천연펄프·무형광 순수원단·106mm 와이드·무색 무향·3겹 데코’(colaydle 2026.10 후기) · 다나와 후기 1,312건 평균 4.77 — 도톰 115건·먼지 적음 100건·폭 넓다 80건, 보풀·먼지 불만 17건 · 평량은 시험·실측값이 확인되지 않아 적지 않음"
       },
-      {
-        shop: "11번가 · 한진페이퍼",
-        price: 28990,
-        shipping: "무료배송",
-        note: "2팩 60롤 판매가",
-        url: "https://www.11st.co.kr/products/686872034",
-      },
-    ],
-    note:
-      "이번 비교에서 10m당이 가장 낮은 4겹입니다. 30m×60롤이 1,800m로 24,920원, 10m당 138원이라 3겹 코디 순수(148원)보다 쌉니다. 4겹·천연펄프 100%·무형광·피부저자극 테스트는 확인되지만, 상품 정보에 무향·무색 표기가 없습니다. 후기 3,254건 평점 4.7로 ‘도톰하고 먼지가 적다’가 많지만, ‘보들보들하진 않고 단단하다’, ‘싼 만큼 양이 적다’는 평도 섞여 있습니다. 95mm로 98mm 제품보다 3mm 좁습니다.",
-    caution:
-      "무향·무색 표기가 상품 정보에서 확인되지 않았습니다. ‘무향·무형광·천연펄프’ 필터와 진짜가성비 순위에서는 빠지고, 최저가 순위에서만 보입니다.",
-    cautionLabel: "표기 확인",
-    tags: ["ply4"],
-    specTier: 3,
-    ply: 4,
-    widthMm: 95,
-    buyUrl: "https://price.enuri.com/catalog/100887210",
-  },
-  {
-    id: "monalisa-botanic-prestige-40",
-    category: "toilet-paper",
-    name: "보타닉포레 프레스티지 3겹 40m × 30롤 (106mm)",
-    maker: "모나리자",
-    claims: ["3겹", "천연펄프", "무형광", "무색·무향", "폭 106mm", "1롤 40m", "데코 엠보싱"],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 2400,
-      source:
-        "에누리 카탈로그 53355856 — 3겹 40m×30롤·폭 106mm·천연펄프·무형광 O·무색·무향, 2팩 35,360원 무료배송(10m당 147원) · 62574375 — 1팩 21,780원 + 배송비 3,000원 · 2026.12.12 갱신 · 포장 표기 ‘100% 천연펄프·무형광 순수원단·106mm 와이드·무색 무향·3겹 데코’(colaydle 2026.10 후기) · 다나와 후기 1,312건 평균 4.77 — 도톰 115건·먼지 적음 100건·폭 넓다 80건, 보풀·먼지 불만 17건 · 평량은 시험·실측값이 확인되지 않아 적지 않음",
+      offers: [
+        {
+          label: "2팩 60롤 (배송비 포함)",
+          price: 35360,
+          size: 2400,
+          primary: true
+        },
+        {
+          label: "1팩 30롤 (마켓컬리, 배송비 포함)",
+          price: 24330,
+          size: 1200
+        }
+      ],
+      shops: [
+        {
+          shop: "에누리 최저가",
+          price: 35360,
+          shipping: "무료배송",
+          note: "옥션 · 2팩 60롤 · 10m당 147원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/53355856"
+        },
+        {
+          shop: "마켓컬리",
+          price: 24330,
+          shipping: "배송비 3,000원 포함",
+          size: 1200,
+          note: "1팩 30롤 · 상품가 21,330원 + 배송비(4만 원 미만) · 10m당 203원",
+          url: "https://www.kurly.com/goods/1002177920"
+        },
+        {
+          shop: "에누리 · 1팩",
+          price: 24790,
+          shipping: "배송비 3,000원 포함",
+          size: 1200,
+          note: "11번가 21,790원 + 배송비 3,000원 · 10m당 207원",
+          url: "https://price.enuri.com/catalog/62574375"
+        }
+      ],
+      note: "1롤 40m·폭 106mm로 이번 비교에서 커클랜드(40m·108mm) 다음으로 넓고 깁니다. 2팩이면 2,400m, 10m당 147원으로 4겹 프리미엄(309~345원)의 절반도 안 됩니다. 후기 1,312건에서 ‘길어서 오래 간다’가 250건가량, ‘도톰하다’ 115건가량, ‘먼지 적다’ 100건가량, ‘폭이 넓다’ 80건가량이고, 보풀·먼지 불만은 17건가량이었습니다. 다만 휴지걸이가 좁으면 106mm 폭이 들어가지 않을 수 있고, 1팩만 사면 10m당 193~207원으로 올라갑니다.",
+      caution: "폭 106mm·1롤 40m라 덮개형 휴지걸이에는 들어가지 않을 수 있습니다. 사기 전에 걸이 안쪽 폭을 재 보세요.",
+      cautionLabel: "폭 확인",
+      tags: [
+        "clean"
+      ],
+      specTier: 5,
+      ply: 3,
+      widthMm: 106,
+      buyUrl: "https://price.enuri.com/catalog/53355856"
     },
-    offers: [
-      { label: "2팩 60롤 (배송비 포함)", price: 35360, size: 2400, primary: true },
-      { label: "1팩 30롤 (마켓컬리, 배송비 포함)", price: 23145, size: 1200 },
-    ],
-    shops: [
       {
-        shop: "에누리 최저가",
-        price: 35360,
-        shipping: "무료배송",
-        note: "여러 판매처 중 배송비 포함 최저가(2팩 60롤) · 10m당 147원",
-        url: "https://price.enuri.com/catalog/53355856",
+      id: "kleannara-first-3ply-30-wide",
+      category: "toilet-paper",
+      name: "순수 프리미엄 더퍼스트 3겹 30m × 30롤 (107mm)",
+      maker: "깨끗한나라",
+      claims: [
+        "3겹",
+        "천연펄프",
+        "무형광",
+        "무색·무향",
+        "폭 107mm",
+        "1롤 30m",
+        "피부자극테스트"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true
       },
-      {
-        shop: "마켓컬리",
-        price: 23145,
-        size: 1200,
-        shipping: "배송비 3,000원 포함",
-        note: "1팩 30롤 · 상품가 20,145원 + 배송비(4만 원 미만) · 10m당 193원",
-        url: "https://www.kurly.com/goods/1002177920",
+      active: {
+        contentValue: 0,
+        contentUnit: "g/㎡",
+        activeTotal: 2700,
+        source: "깨끗한나라몰 상품 1000000096 — 3겹 30m×30롤×3팩·폭 107mm·옥션 59,020원 무료배송(10m당 219원) · 깨끗한나라몰 회원가 61,900원(229원) · 2026.12.20 확인 · 다나와 31268528 — 3겹·107mm·천연펄프·무형광 O·무색·무향·피부자극테스트, 3팩 59,030원(219원)·2팩 41,490원(231원)·1팩 21,290원(237원) · 평량은 공개되지 않아 적지 않음"
       },
-      {
-        shop: "에누리 · 1팩",
-        price: 24780,
-        size: 1200,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 21,780원 + 배송비 3,000원 · 10m당 207원",
-        url: "https://price.enuri.com/catalog/62574375",
-      },
-    ],
-    note:
-      "1롤 40m·폭 106mm로 이번 비교에서 커클랜드(40m·108mm) 다음으로 넓고 깁니다. 2팩이면 2,400m, 10m당 147원으로 4겹 프리미엄(309~345원)의 절반도 안 됩니다. 후기 1,312건에서 ‘길어서 오래 간다’가 250건가량, ‘도톰하다’ 115건가량, ‘먼지 적다’ 100건가량, ‘폭이 넓다’ 80건가량이고, 보풀·먼지 불만은 17건가량이었습니다. 다만 휴지걸이가 좁으면 106mm 폭이 들어가지 않을 수 있고, 1팩만 사면 10m당 193~207원으로 올라갑니다.",
-    caution:
-      "폭 106mm·1롤 40m라 덮개형 휴지걸이에는 들어가지 않을 수 있습니다. 사기 전에 걸이 안쪽 폭을 재 보세요.",
-    cautionLabel: "폭 확인",
-    tags: ["clean"],
-    specTier: 5,
-    ply: 3,
-    widthMm: 106,
-    buyUrl: "https://price.enuri.com/catalog/53355856",
-  },
-  {
-    id: "kleannara-first-3ply-30-wide",
-    category: "toilet-paper",
-    name: "순수 프리미엄 더퍼스트 3겹 30m × 30롤 (107mm)",
-    maker: "깨끗한나라",
-    claims: ["3겹", "천연펄프", "무형광", "무색·무향", "폭 107mm", "1롤 30m", "피부자극테스트"],
-    ingredients: { waterFree: true, fragranceFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "g/㎡",
-      activeTotal: 2700,
-      source:
-        "깨끗한나라몰 상품 1000000096 — 3겹 30m×30롤×3팩·폭 107mm·회원가 61,900원 무료배송(10m당 229원) · 2026.12.12 확인 · 다나와 31268528 — 3겹·107mm·천연펄프·무형광 O·무색·무향·피부자극테스트, 3팩 59,030원(219원)·2팩 41,490원(231원)·1팩 21,290원(237원) · 평량은 공개되지 않아 적지 않음",
+      offers: [
+        {
+          label: "3팩 90롤 (배송비 포함)",
+          price: 59020,
+          size: 2700,
+          primary: true
+        }
+      ],
+      note: "폭 107mm에 1롤 30m로, 크리넥스 데코앤소프트 화이트(102mm·38m)보다 폭이 5mm 넓고 10m당은 229원으로 62원 쌉니다. 다만 4겹이 아니라 3겹입니다. 무색·무향·무형광·천연펄프에 피부자극 테스트까지 갖췄고, 3팩이 2,700m로 에누리 최저 59,020원(옥션)이면 10m당 219원입니다. 1팩만 사면 237원으로 올라가 3팩 구성이 낫습니다. 깨끗한나라 순수 프리미엄 라인은 같은 이름에 25m·27m·30m·107mm 구성이 많아 상자의 길이·폭 표기를 확인하세요.",
+      tags: [
+        "clean"
+      ],
+      specTier: 5,
+      ply: 3,
+      widthMm: 107,
+      buyUrl: "https://price.enuri.com/catalog/13002687",
+      shops: [
+        {
+          shop: "옥션",
+          price: 59020,
+          shipping: "무료배송",
+          note: "3팩 90롤 · 10m당 219원 · 2026-12-20 갱신",
+          url: "https://price.enuri.com/catalog/13002687"
+        },
+        {
+          shop: "G마켓",
+          price: 59030,
+          shipping: "무료배송",
+          note: "3팩 90롤 · 10m당 219원",
+          url: "https://price.enuri.com/catalog/13002687"
+        },
+        {
+          shop: "깨끗한나라몰",
+          price: 61900,
+          shipping: "무료배송",
+          note: "회원가 61,900원 무료배송(10m당 229원)",
+          url: "https://www.kleannaramall.com/goods/goods_view.php?goodsNo=1000000096"
+        }
+      ]
     },
-    offers: [{ label: "3팩 90롤 (배송비 포함)", price: 61900, size: 2700, primary: true }],
-    note:
-      "폭 107mm에 1롤 30m로, 크리넥스 데코앤소프트 화이트(102mm·38m)보다 폭이 5mm 넓고 10m당은 229원으로 62원 쌉니다. 다만 4겹이 아니라 3겹입니다. 무색·무향·무형광·천연펄프에 피부자극 테스트까지 갖췄고, 3팩이 2,700m로 10m당 229원(다나와 최저 59,030원이면 219원)입니다. 1팩만 사면 237원으로 올라가 3팩 구성이 낫습니다. 깨끗한나라 순수 프리미엄 라인은 같은 이름에 25m·27m·30m·107mm 구성이 많아 상자의 길이·폭 표기를 확인하세요.",
-    tags: ["clean"],
-    specTier: 5,
-    ply: 3,
-    widthMm: 107,
-    buyUrl: "https://www.kleannaramall.com/goods/goods_view.php?goodsNo=1000000096",
-  },
   {
     id: "renova-blacklabel-6",
     category: "toilet-paper",
@@ -4246,309 +5024,408 @@ export const products: Product[] = [
   /* ── 소독용 에탄올 (83% 의약외품)
      대표 가격은 배송비를 더한 실결제액. 단가는 그 값을 총 용량으로 나눠 100ml당으로 환산한다.
      2026-12-16 에누리닷컴·다나와에서 확인한 값만 적었다. */
-  {
-    id: "dana-ethanol-18",
-    category: "ethanol",
-    name: "다나 소독용 에탄올(83%) 18L",
-    maker: "다나제약 (조은팜)",
-    claims: ["의약외품 83%", "18L 말통", "정제수 희석 원액", "피부·의료용구용 미표기"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 18000,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 47286035(갱신 2026.12.16) — 롯데ON 35,130원 + 배송비 3,000원 = 38,130원(100ml당 212원) / 옥션 34,080원·G마켓 34,320원·11번가 35,520원은 배송비 5,000원 별도(39,080~40,520원) · 롯데카드 결제 시 32,680원 + 3,000원 = 35,680원",
-      claimNote: "의약외품",
+      {
+      id: "dana-ethanol-18",
+      category: "ethanol",
+      name: "다나 소독용 에탄올(83%) 18L",
+      maker: "다나제약 (조은팜)",
+      claims: [
+        "의약외품 83%",
+        "18L 말통",
+        "정제수 희석 원액",
+        "피부·의료용구용 미표기"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
+      },
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 18000,
+        source: "2026-12-20 확인 · 에누리 catalog 47286035(갱신 2026.12.20) — 롯데ON 33,630원 + 배송비 5,000원 = 38,630원(100ml당 215원) / 옥션 34,870원·G마켓 35,100원·11번가 35,520원은 배송비 5,000원 별도(39,870~40,520원) · 롯데카드 결제 시 32,680원 + 3,000원 = 35,680원",
+        claimNote: "의약외품"
+      },
+      offers: [
+        {
+          label: "1통 18L (배송비 포함 · 롯데ON)",
+          price: 38630,
+          size: 18000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "롯데ON",
+          price: 38630,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 33,630원 + 배송비 5,000원 · 100ml당 215원",
+          url: "https://price.enuri.com/catalog/47286035"
+        },
+        {
+          shop: "옥션",
+          price: 39870,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 34,870원 + 배송비 5,000원 · 100ml당 222원",
+          url: "https://price.enuri.com/catalog/47286035"
+        },
+        {
+          shop: "G마켓",
+          price: 40100,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 35,100원 + 배송비 5,000원 · 100ml당 223원",
+          url: "https://price.enuri.com/catalog/47286035"
+        },
+        {
+          shop: "11번가",
+          price: 40520,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 35,520원 + 배송비 5,000원 · 100ml당 225원",
+          url: "https://price.enuri.com/catalog/47286035"
+        }
+      ],
+      bundleNote: "18L보다 큰 구성은 없습니다. 말통은 무게 때문에 배송비가 3,000~5,000원으로 갈리니, 같은 상품가라도 배송비가 싼 판매처를 골라야 100ml당이 5원 이상 내려갑니다. 개봉 후 6개월 안에 다 쓰기 어려우니 1L·4L 용기에 나눠 담고 개봉일을 적어 두는 편이 좋습니다.",
+      note: "이번 비교에서 100ml당이 가장 낮습니다(두원 18L 212원과 거의 같습니다). 다만 18L 말통은 한 번 열면 6개월 안에 다 쓰기 어려운 업소·학교용 크기라, 집에서 MTS 롤러나 상처 소독용으로 쓰기에는 4L·1L가 현실적입니다. 에탄올 83%·정제수만 든 원액이고, ‘피부·의료용구용’ 표기는 상품 페이지에서 확인되지 않았습니다. 같은 제품 1L(100ml당 530원)보다 318원, 4L(250원)보다 38원 쌉니다.",
+      tags: [
+        "bottle"
+      ],
+      specTier: 3,
+      buyUrl: "https://price.enuri.com/catalog/47286035"
     },
-    offers: [
-      { label: "1통 18L (배송비 포함 · 롯데ON)", price: 38130, size: 18000, primary: true },
-    ],
-    shops: [
       {
-        shop: "롯데ON",
-        price: 38130,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 35,130원 + 배송비 3,000원 · 100ml당 212원",
-        url: "https://price.enuri.com/catalog/47286035",
+      id: "duwon-ethanol-18",
+      category: "ethanol",
+      name: "두원 소독용 에탄올(83%) 18L",
+      maker: "두원사이언스",
+      claims: [
+        "의약외품 83%",
+        "18L 말통",
+        "피부·의료용구용",
+        "정제수 희석 원액"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
       },
-      {
-        shop: "옥션",
-        price: 39080,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 34,080원 + 배송비 5,000원 · 100ml당 217원",
-        url: "https://price.enuri.com/catalog/47286035",
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 18000,
+        source: "2026-12-20 확인 · 에누리 catalog 19205690(갱신 2026.12.20) — 옥션 33,210원 + 배송비 5,000원 = 38,210원(100ml당 212원) · G마켓 33,580원 + 배송비 5,000원 = 38,580원 · 다나와 pcode 88139366에서도 판매처가 옥션·G마켓 2곳뿐이고 상품가가 같음 · 품목 표기 ‘소독용품(에탄올) / 용기형 / 피부, 의료용구용’",
+        claimNote: "의약외품"
       },
-      {
-        shop: "G마켓",
-        price: 39320,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 34,320원 + 배송비 5,000원 · 100ml당 218원",
-        url: "https://price.enuri.com/catalog/47286035",
-      },
-      {
-        shop: "11번가",
-        price: 40520,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 35,520원 + 배송비 5,000원 · 100ml당 225원",
-        url: "https://price.enuri.com/catalog/47286035",
-      },
-    ],
-    bundleNote:
-      "18L보다 큰 구성은 없습니다. 말통은 무게 때문에 배송비가 3,000~5,000원으로 갈리니, 같은 상품가라도 배송비가 싼 판매처를 골라야 100ml당이 5원 이상 내려갑니다. 개봉 후 6개월 안에 다 쓰기 어려우니 1L·4L 용기에 나눠 담고 개봉일을 적어 두는 편이 좋습니다.",
-    note:
-      "이번 비교에서 100ml당이 가장 낮습니다(두원 18L과 같은 212원). 다만 18L 말통은 한 번 열면 6개월 안에 다 쓰기 어려운 업소·학교용 크기라, 집에서 MTS 롤러나 상처 소독용으로 쓰기에는 4L·1L가 현실적입니다. 에탄올 83%·정제수만 든 원액이고, ‘피부·의료용구용’ 표기는 상품 페이지에서 확인되지 않았습니다. 같은 제품 1L(100ml당 530원)보다 318원, 4L(250원)보다 38원 쌉니다.",
-    tags: ["bottle"],
-    specTier: 3,
-    buyUrl: "https://price.enuri.com/catalog/47286035",
-  },
-  {
-    id: "duwon-ethanol-18",
-    category: "ethanol",
-    name: "두원 소독용 에탄올(83%) 18L",
-    maker: "두원사이언스",
-    claims: ["의약외품 83%", "18L 말통", "피부·의료용구용", "정제수 희석 원액"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 18000,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 19205690(갱신 2026.12.16) — 옥션 33,210원 + 배송비 5,000원 = 38,210원(100ml당 212원) · G마켓 33,220원 + 배송비 5,000원 = 38,220원 · 다나와 pcode 88139366에서도 판매처가 옥션·G마켓 2곳뿐이고 상품가가 같음 · 품목 표기 ‘소독용품(에탄올) / 용기형 / 피부, 의료용구용’",
-      claimNote: "의약외품",
+      offers: [
+        {
+          label: "1통 18L (배송비 포함 · 옥션)",
+          price: 38210,
+          size: 18000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 38210,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 33,210원 + 배송비 5,000원 · 100ml당 212원",
+          url: "https://price.enuri.com/catalog/19205690"
+        },
+        {
+          shop: "G마켓",
+          price: 38580,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 33,580원 + 배송비 5,000원 · 100ml당 214원",
+          url: "https://price.enuri.com/catalog/19205690"
+        }
+      ],
+      bundleNote: "묶음 구성이 없고 판매처도 옥션·G마켓 두 곳뿐입니다. 두 곳 모두 배송비가 5,000원이라, 무료배송에 가까운 다나 18L(롯데ON 38,130원)보다 80원 비쌀 뿐 사실상 같은 값입니다.",
+      note: "‘피부, 의료용구용’ 표기가 있는 83% 18L 중에서는 가장 쌉니다. 배송비를 더하면 38,210원으로 다나(38,630원)보다 420원 쌉니다., 손·피부와 의료용구 소독 용도를 함께 표기한 제품이라면 이쪽을 고를 이유가 충분합니다. 판매처가 옥션·G마켓 두 곳뿐이라 품절이 나면 바로 값이 오를 수 있습니다.",
+      tags: [
+        "bottle"
+      ],
+      specTier: 4,
+      buyUrl: "https://price.enuri.com/catalog/19205690"
     },
-    offers: [
-      { label: "1통 18L (배송비 포함 · 옥션)", price: 38210, size: 18000, primary: true },
-    ],
-    shops: [
       {
-        shop: "옥션",
-        price: 38210,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 33,210원 + 배송비 5,000원 · 100ml당 212원",
-        url: "https://price.enuri.com/catalog/19205690",
+      id: "green-ethanol-4",
+      category: "ethanol",
+      name: "그린 소독용 에탄올(83%) 4L",
+      maker: "그린제약",
+      claims: [
+        "의약외품 83%",
+        "4L",
+        "피부·의료용구용",
+        "반창고닷컴 무료배송"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
       },
-      {
-        shop: "G마켓",
-        price: 38220,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 33,220원 + 배송비 5,000원 · 100ml당 212원",
-        url: "https://price.enuri.com/catalog/19205690",
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 4000,
+        source: "2026-12-20 확인 · 에누리 catalog 10620464(갱신 2026.12.20) — 반창고닷컴 10,000원 무료배송(100ml당 250원, 멤버십 최대 적립 시 9,500원) · 11번가 9,460원·롯데ON 9,470원·G마켓 10,080원은 배송비 3,000원 별도(12,460~13,240원) · 품목 표기 ‘소독용품(에탄올) / 용기형 / 피부, 의료용구용 / 에탄올 83%’ · 에누리 옵션의 3통 29,830원·4통 39,610원은 옵션 상품가로 배송비 별도",
+        claimNote: "의약외품"
       },
-    ],
-    bundleNote:
-      "묶음 구성이 없고 판매처도 옥션·G마켓 두 곳뿐입니다. 두 곳 모두 배송비가 5,000원이라, 무료배송에 가까운 다나 18L(롯데ON 38,130원)보다 80원 비쌀 뿐 사실상 같은 값입니다.",
-    note:
-      "‘피부, 의료용구용’ 표기가 있는 83% 18L 중에서는 가장 쌉니다. 배송비를 더하면 38,210원으로 다나(38,130원)와 80원 차이라, 손·피부와 의료용구 소독 용도를 함께 표기한 제품이라면 이쪽을 고를 이유가 충분합니다. 판매처가 옥션·G마켓 두 곳뿐이라 품절이 나면 바로 값이 오를 수 있습니다.",
-    tags: ["bottle"],
-    specTier: 4,
-    buyUrl: "https://price.enuri.com/catalog/19205690",
-  },
-  {
-    id: "green-ethanol-4",
-    category: "ethanol",
-    name: "그린 소독용 에탄올(83%) 4L",
-    maker: "그린제약",
-    claims: ["의약외품 83%", "4L", "피부·의료용구용", "반창고닷컴 무료배송"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 4000,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 10620464(갱신 2026.12.16) — 반창고닷컴 10,000원 무료배송(100ml당 250원, 멤버십 최대 적립 시 9,500원) · 11번가 9,460원·롯데ON 9,470원·G마켓 10,080원은 배송비 3,000원 별도(12,460~13,240원) · 품목 표기 ‘소독용품(에탄올) / 용기형 / 피부, 의료용구용 / 에탄올 83%’ · 에누리 옵션의 3통 29,830원·4통 39,610원은 옵션 상품가로 배송비 별도",
-      claimNote: "의약외품",
+      offers: [
+        {
+          label: "1통 4L (배송비 포함 · 반창고닷컴)",
+          price: 10000,
+          size: 4000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "반창고닷컴",
+          price: 10000,
+          shipping: "무료배송",
+          note: "10,000원 무료배송 → 100ml당 250원 · 최저가",
+          url: "https://price.enuri.com/catalog/10620464"
+        },
+        {
+          shop: "11번가",
+          price: 12460,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 9,460원 + 배송비 3,000원 → 100ml당 312원",
+          url: "https://price.enuri.com/catalog/10620464"
+        },
+        {
+          shop: "롯데ON",
+          price: 12470,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 9,470원 + 배송비 3,000원 → 100ml당 312원",
+          url: "https://price.enuri.com/catalog/10620464"
+        },
+        {
+          shop: "G마켓",
+          price: 13410,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 10,410원 + 배송비 3,000원 → 100ml당 335원",
+          url: "https://price.enuri.com/catalog/10620464"
+        }
+      ],
+      bundleNote: "상품가만 보면 11번가 9,460원이 가장 싸지만 배송비 3,000원이 붙어 12,460원이 되고, 무료배송인 반창고닷컴 10,000원이 실제 결제액으로 2,460원 쌉니다. 여러 통이 필요하면 에누리 옵션에 3통 29,830원(통당 9,943원)·4통 39,610원 구성이 올라 있지만 배송비가 별도로 붙어 1통 무료배송(250원)보다 싸지는지는 판매처에서 확인해야 합니다.",
+      note: "배송비를 포함하면 4L 중 가장 쌉니다. 상품가가 낮은 11번가·롯데ON보다 무료배송인 반창고닷컴이 2,400원 넘게 싸서 100ml당이 312원에서 250원으로 내려갑니다. ‘피부·의료용구용’ 표기가 있고 판매처가 130곳 넘어 재고가 끊길 위험이 적습니다. 집에서 6개월 안에 쓰기 좋은 크기입니다.",
+      tags: [
+        "bottle",
+        "home"
+      ],
+      specTier: 4,
+      buyUrl: "https://price.enuri.com/catalog/10620464"
     },
-    offers: [
-      { label: "1통 4L (배송비 포함 · 반창고닷컴)", price: 10000, size: 4000, primary: true },
-    ],
-    shops: [
       {
-        shop: "반창고닷컴",
-        price: 10000,
-        shipping: "무료배송",
-        note: "10,000원 무료배송 → 100ml당 250원 · 최저가",
-        url: "https://price.enuri.com/catalog/10620464",
+      id: "duwon-ethanol-4",
+      category: "ethanol",
+      name: "두원 소독용 에탄올(83%) 4L",
+      maker: "두원사이언스",
+      claims: [
+        "의약외품 83%",
+        "4L",
+        "피부·의료용구용",
+        "옥션·G마켓 오늘출발"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
       },
-      {
-        shop: "11번가",
-        price: 12460,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 9,460원 + 배송비 3,000원 → 100ml당 312원",
-        url: "https://price.enuri.com/catalog/10620464",
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 4000,
+        source: "2026-12-20 확인 · 에누리 catalog 11540962(갱신 2026.12.20) — 옥션 7,740원 + 배송비 3,000원 = 10,740원(100ml당 269원) · G마켓 8,650원 + 배송비 3,000원 = 11,650원 · 다나와 pcode 88143044에서도 최저가가 옥션 7,740원·G마켓 8,650원 2곳이고, 같은 페이지의 11번가 10,330원·롯데ON 12,870원·CJ온스타일 13,030원은 ‘메디탑’ 상품이라 이 제품 가격이 아님 · 품목 표기 ‘소독용품(에탄올) / 용기형 / 피부, 의료용구용’",
+        claimNote: "의약외품"
       },
-      {
-        shop: "롯데ON",
-        price: 12470,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 9,470원 + 배송비 3,000원 → 100ml당 312원",
-        url: "https://price.enuri.com/catalog/10620464",
-      },
-      {
-        shop: "G마켓",
-        price: 13080,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 10,080원 + 배송비 3,000원 → 100ml당 327원",
-        url: "https://price.enuri.com/catalog/10620464",
-      },
-    ],
-    bundleNote:
-      "상품가만 보면 11번가 9,460원이 가장 싸지만 배송비 3,000원이 붙어 12,460원이 되고, 무료배송인 반창고닷컴 10,000원이 실제 결제액으로 2,460원 쌉니다. 여러 통이 필요하면 에누리 옵션에 3통 29,830원(통당 9,943원)·4통 39,610원 구성이 올라 있지만 배송비가 별도로 붙어 1통 무료배송(250원)보다 싸지는지는 판매처에서 확인해야 합니다.",
-    note:
-      "배송비를 포함하면 4L 중 가장 쌉니다. 상품가가 낮은 11번가·롯데ON보다 무료배송인 반창고닷컴이 2,400원 넘게 싸서 100ml당이 312원에서 250원으로 내려갑니다. ‘피부·의료용구용’ 표기가 있고 판매처가 130곳 넘어 재고가 끊길 위험이 적습니다. 집에서 6개월 안에 쓰기 좋은 크기입니다.",
-    tags: ["bottle", "home"],
-    specTier: 4,
-    buyUrl: "https://price.enuri.com/catalog/10620464",
-  },
-  {
-    id: "duwon-ethanol-4",
-    category: "ethanol",
-    name: "두원 소독용 에탄올(83%) 4L",
-    maker: "두원사이언스",
-    claims: ["의약외품 83%", "4L", "피부·의료용구용", "옥션·G마켓 오늘출발"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 4000,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 11540962(갱신 2026.12.16) — 옥션 7,740원 + 배송비 3,000원 = 10,740원(100ml당 269원) · G마켓 8,650원 + 배송비 3,000원 = 11,650원 · 다나와 pcode 88143044에서도 최저가가 옥션 7,740원·G마켓 8,650원 2곳이고, 같은 페이지의 11번가 10,330원·롯데ON 12,870원·CJ온스타일 13,030원은 ‘메디탑’ 상품이라 이 제품 가격이 아님 · 품목 표기 ‘소독용품(에탄올) / 용기형 / 피부, 의료용구용’",
-      claimNote: "의약외품",
+      offers: [
+        {
+          label: "1통 4L (배송비 포함 · 옥션)",
+          price: 10740,
+          size: 4000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 10740,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 7,740원 + 배송비 3,000원 → 100ml당 269원 · 최저가",
+          url: "https://price.enuri.com/catalog/11540962"
+        },
+        {
+          shop: "G마켓",
+          price: 11650,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 8,650원 + 배송비 3,000원 → 100ml당 291원",
+          url: "https://price.enuri.com/catalog/11540962"
+        }
+      ],
+      bundleNote: "묶음 구성이 없습니다. 상품가가 7,740원으로 그린제약(9,460원)보다 1,720원 싸지만, 그린은 무료배송 판매처가 있어 배송비를 더하면 그린(10,000원)이 740원 더 쌉니다.",
+      note: "상품가만 보면 4L 중 가장 싸고(옥션 7,740원), 배송비 3,000원을 더해도 10,740원(100ml당 269원)으로 4L에서 두 번째입니다. 그린제약 무료배송(10,000원)보다는 740원 비싸지만, ‘피부·의료용구용’ 표기가 있는 4L 가운데서는 값이 낮은 편이고 다나와에 판매처가 23곳 올라 있어 품절 위험은 낮습니다. 에누리 목록에는 같은 이름의 다른 제품(메디탑)이 섞여 나오니, 담을 때 용량과 제조사를 확인하세요.",
+      tags: [
+        "bottle",
+        "home"
+      ],
+      specTier: 4,
+      buyUrl: "https://price.enuri.com/catalog/11540962"
     },
-    offers: [
-      { label: "1통 4L (배송비 포함 · 옥션)", price: 10740, size: 4000, primary: true },
-    ],
-    shops: [
       {
-        shop: "옥션",
-        price: 10740,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 7,740원 + 배송비 3,000원 → 100ml당 269원 · 최저가",
-        url: "https://price.enuri.com/catalog/11540962",
+      id: "dana-ethanol-4",
+      category: "ethanol",
+      name: "다나 소독용 에탄올(83%) 4L",
+      maker: "다나제약 (조은팜)",
+      claims: [
+        "의약외품 83%",
+        "4L",
+        "롯데ON 무료배송",
+        "피부·의료용구용 미표기"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
       },
-      {
-        shop: "G마켓",
-        price: 11650,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 8,650원 + 배송비 3,000원 → 100ml당 291원",
-        url: "https://price.enuri.com/catalog/11540962",
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 4000,
+        source: "2026-12-20 확인 · 에누리 catalog 102426977(갱신 2026.12.20) — 옥션 8,900원 + 배송비 3,000원 = 11,900원(100ml당 297원) · G마켓 8,910원 + 3,000원 = 11,910원 · 롯데ON 9,130원 + 3,000원 = 12,130원 · 11번가 9,710원 + 3,000원 = 12,710원 · 2통 20,420원(롯데ON 무료배송) · 4통 36,050원(11번가 무료배송) · 품목 표기 ‘소독용품(에탄올) / 용기형 / 에탄올83%’, 용도 표기 없음",
+        claimNote: "의약외품"
       },
-    ],
-    bundleNote:
-      "묶음 구성이 없습니다. 상품가가 7,740원으로 그린제약(9,460원)보다 1,720원 싸지만, 그린은 무료배송 판매처가 있어 배송비를 더하면 그린(10,000원)이 740원 더 쌉니다.",
-    note:
-      "상품가만 보면 4L 중 가장 싸고(옥션 7,740원), 배송비 3,000원을 더해도 10,740원(100ml당 269원)으로 4L에서 두 번째입니다. 그린제약 무료배송(10,000원)보다는 740원 비싸지만, ‘피부·의료용구용’ 표기가 있는 4L 가운데서는 값이 낮은 편이고 다나와에 판매처가 23곳 올라 있어 품절 위험은 낮습니다. 에누리 목록에는 같은 이름의 다른 제품(메디탑)이 섞여 나오니, 담을 때 용량과 제조사를 확인하세요.",
-    tags: ["bottle", "home"],
-    specTier: 4,
-    buyUrl: "https://price.enuri.com/catalog/11540962",
-  },
-  {
-    id: "dana-ethanol-4",
-    category: "ethanol",
-    name: "다나 소독용 에탄올(83%) 4L",
-    maker: "다나제약 (조은팜)",
-    claims: ["의약외품 83%", "4L", "롯데ON 무료배송", "피부·의료용구용 미표기"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 4000,
-      source:
-        "2026-12-16 확인 · 롯데ON 세븐메디컬 11,120원 무료배송(정상가 12,800원 10% 할인, 100ml당 278원) · 11번가 11,200원 무료배송 · G마켓 선한의료기 9,900원 + 배송비 3,000원 = 12,900원 · 옥션 착한의료기 9,610원(5% 쿠폰가, 정가 10,120원) + 배송비 5,000원 = 14,610원 · 에누리 catalog 102426977(갱신 2026.12.16) 최저 상품가 8,600원(롯데ON)+3,000원 · 품목 표기 ‘소독용품(에탄올) / 용기형 / 에탄올83%’, 용도 표기 없음",
-      claimNote: "의약외품",
+      offers: [
+        {
+          label: "1통 4L (배송비 포함 · 옥션)",
+          price: 11900,
+          size: 4000,
+          primary: true
+        },
+        {
+          label: "2통 8L (배송비 포함 · 롯데ON)",
+          price: 20420,
+          size: 8000
+        },
+        {
+          label: "4통 16L (무료배송 · 11번가)",
+          price: 36050,
+          size: 16000
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 11900,
+          shipping: "배송비 3,000원 포함",
+          note: "8,900원 + 배송비 3,000원 → 100ml당 297원 · 2026-12-20",
+          url: "https://price.enuri.com/catalog/102426977"
+        },
+        {
+          shop: "G마켓",
+          price: 11910,
+          shipping: "배송비 3,000원 포함",
+          note: "8,910원 + 배송비 3,000원 → 100ml당 298원",
+          url: "https://price.enuri.com/catalog/102426977"
+        },
+        {
+          shop: "롯데ON",
+          price: 12130,
+          shipping: "배송비 3,000원 포함",
+          note: "9,130원 + 배송비 3,000원 → 100ml당 303원",
+          url: "https://price.enuri.com/catalog/102426977"
+        },
+        {
+          shop: "11번가",
+          price: 12710,
+          shipping: "배송비 3,000원 포함",
+          note: "9,710원 + 배송비 3,000원 → 100ml당 318원",
+          url: "https://price.enuri.com/catalog/102426977"
+        },
+        {
+          shop: "옥션 · 4통",
+          price: 36050,
+          shipping: "무료배송",
+          size: 16000,
+          note: "4통 16L 100ml당 225원 (11번가 최저)",
+          url: "https://price.enuri.com/catalog/102434257"
+        }
+      ],
+      bundleNote: "1통 11,900원(100ml당 297원) → 2통 20,420원 무료배송(롯데ON, 255원) → 4통 36,050원 무료배송(11번가, 225원)입니다. 4통은 16L라 18L 말통과 비슷한 양이지만, 뚜껑이 닫힌 4L 통 4개라 나눠 두고 오래 쓰기에는 18L보다 낫습니다.",
+      note: "1통으로는 그린 4L(10,000원·100ml당 250원)과 두원 4L(10,740원·269원)보다 비쌉니다(11,900원·297원). 2통은 롯데ON 무료배송 20,420원(255원), 4통은 11번가 36,050원(225원)으로 내려갑니다. 4L 통은 개봉 후 6개월 안에 쓰기 좋은 크기이고, ‘피부·의료용구용’ 표기는 상품 페이지에서 확인되지 않았습니다.",
+      tags: [
+        "bottle",
+        "home"
+      ],
+      specTier: 3,
+      buyUrl: "https://price.enuri.com/catalog/102426977"
     },
-    offers: [
-      { label: "1통 4L (배송비 포함 · 롯데ON)", price: 11120, size: 4000, primary: true },
-      { label: "2통 8L (무료배송 · G마켓)", price: 20750, size: 8000 },
-      { label: "4통 16L (무료배송 · 11번가)", price: 34370, size: 16000 },
-    ],
-    shops: [
       {
-        shop: "롯데ON",
-        price: 11120,
-        shipping: "무료배송",
-        note: "11,120원 무료배송(정상가 12,800원) → 100ml당 278원 · 최저가",
-        url: "https://www.lotteon.com/p/product/LO2026521120",
+      id: "dana-ethanol-1",
+      category: "ethanol",
+      name: "다나 소독용 에탄올(83%) 1L",
+      maker: "다나제약 (조은팜)",
+      claims: [
+        "의약외품 83%",
+        "1L",
+        "롯데ON 무료배송",
+        "소분 리필용"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
       },
-      {
-        shop: "G마켓",
-        price: 12900,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 9,900원 + 배송비 3,000원 → 100ml당 323원",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=4247374449"),
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 1000,
+        source: "2026-12-20 확인 · 에누리 catalog 102434158(갱신 2026.12.20) — 11번가 2,960원 + 배송비 3,000원 = 5,960원(100ml당 596원) · 롯데ON 2,970원 + 3,000원 = 5,970원 · 옥션 3,030원 + 3,000원 = 6,030원 · G마켓 3,360원 + 3,000원 = 6,360원 · 다나와 pcode 88138820 상품가 2,860원대·판매처 11곳 · 에누리 옵션의 2개 8,100원은 옵션 상품가로 배송비 별도",
+        claimNote: "의약외품"
       },
-      {
-        shop: "옥션",
-        price: 14610,
-        shipping: "배송비 5,000원 포함",
-        note: "쿠폰가 9,610원 + 배송비 5,000원 → 100ml당 365원",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F516371483"),
-      },
-    ],
-    bundleNote:
-      "1통 11,120원(100ml당 278원) → 2통 20,750원 무료배송(G마켓 선한의료기 쿠폰가, 259원) → 4통 34,370원 무료배송(11번가 조은팜, 215원)입니다. 3통 28,250원 무료배송(롯데ON, 235원)도 에누리에 올라 있습니다. 4통은 16L라 18L 말통과 비슷한 양이지만, 뚜껑이 닫힌 4L 통 4개라 나눠 두고 오래 쓰기에는 18L보다 낫습니다.",
-    note:
-      "1통으로는 그린 4L(10,000원·100ml당 250원)과 두원 4L(10,740원·269원)보다 비쌉니다(11,120원·278원). 대신 무료배송인 롯데ON이 있어 상품가만 낮은 11번가와 차이가 없고, 2통·4통 묶음이 모두 무료배송이라 4통이면 100ml당 215원으로 이번 비교에서 18L(212원) 다음으로 낮아집니다. 4L 통은 개봉 후 6개월 안에 쓰기 좋은 크기이고, ‘피부·의료용구용’ 표기는 상품 페이지에서 확인되지 않았습니다.",
-    tags: ["bottle", "home"],
-    specTier: 3,
-    buyUrl: "https://www.lotteon.com/p/product/LO2026521120",
-  },
-  {
-    id: "dana-ethanol-1",
-    category: "ethanol",
-    name: "다나 소독용 에탄올(83%) 1L",
-    maker: "다나제약 (조은팜)",
-    claims: ["의약외품 83%", "1L", "롯데ON 무료배송", "소분 리필용"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 1000,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 102434158(갱신 2026.12.16) — 롯데ON 5,300원 무료배송(100ml당 530원) · 11번가 2,950원·옥션 2,960원·롯데ON 2,970원·G마켓 3,360원은 배송비 3,000원 별도(5,950~6,360원) · 다나와 pcode 88138820 상품가 2,860원대·판매처 11곳 · 에누리 옵션의 2개 8,100원은 옵션 상품가로 배송비 별도",
-      claimNote: "의약외품",
+      offers: [
+        {
+          label: "1병 1L (배송비 포함 · 11번가)",
+          price: 5960,
+          size: 1000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "11번가",
+          price: 5960,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 2,960원 + 배송비 3,000원 → 100ml당 596원 · 최저가",
+          url: "https://price.enuri.com/catalog/102434158"
+        },
+        {
+          shop: "롯데ON",
+          price: 5970,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 2,970원 + 배송비 3,000원 → 100ml당 597원",
+          url: "https://price.enuri.com/catalog/102434158"
+        },
+        {
+          shop: "옥션",
+          price: 6030,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 3,030원 + 배송비 3,000원 → 100ml당 603원",
+          url: "https://price.enuri.com/catalog/102434158"
+        },
+        {
+          shop: "G마켓",
+          price: 6360,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 3,360원 + 배송비 3,000원 → 100ml당 636원",
+          url: "https://price.enuri.com/catalog/102434158"
+        }
+      ],
+      bundleNote: "1병만 사면 배송비 3,000원이 상품가(2,960원)보다 큽니다. 11번가 5,960원이 최저이고, 롯데ON·옥션은 10~70원 차이입니다.",
+      note: "1L는 배송비 비중이 가장 큰 크기입니다. 2,960원짜리가 배송비 3,000원 때문에 5,960원(100ml당 596원)이 되어, 4L(250원)의 2.4배가 됩니다. 무료배송 판매처가 사라져 지금은 한 병만 사도 5,960원입니다.",
+      tags: [
+        "bottle",
+        "home"
+      ],
+      specTier: 3,
+      buyUrl: "https://price.enuri.com/catalog/102434158"
     },
-    offers: [
-      { label: "1병 1L (배송비 포함 · 롯데ON)", price: 5300, size: 1000, primary: true },
-    ],
-    shops: [
-      {
-        shop: "롯데ON",
-        price: 5300,
-        shipping: "무료배송",
-        note: "5,300원 무료배송 → 100ml당 530원 · 최저가",
-        url: "https://price.enuri.com/catalog/102434158",
-      },
-      {
-        shop: "11번가",
-        price: 5950,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 2,950원 + 배송비 3,000원 → 100ml당 595원",
-        url: "https://price.enuri.com/catalog/102434158",
-      },
-      {
-        shop: "옥션",
-        price: 5960,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 2,960원 + 배송비 3,000원 → 100ml당 596원",
-        url: "https://price.enuri.com/catalog/102434158",
-      },
-      {
-        shop: "G마켓",
-        price: 6360,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 3,360원 + 배송비 3,000원 → 100ml당 636원",
-        url: "https://price.enuri.com/catalog/102434158",
-      },
-    ],
-    bundleNote:
-      "1병만 사면 배송비 3,000원이 상품가(2,950원)보다 큽니다. 무료배송인 롯데ON 5,300원과 11번가 2,950원 + 배송비 3,000원(5,950원)의 차이가 650원입니다. 2병 구성은 상품가 8,100원대(100ml당 405원)로 올라 있지만 배송비가 붙는 판매처가 많아, 무료배송 1병을 두 번 사는 10,600원보다 확실히 싸지는 않습니다.",
-    note:
-      "1L는 배송비 비중이 가장 큰 크기입니다. 2,950원짜리가 배송비 3,000원 때문에 5,950원(100ml당 595원)이 되어, 4L(250원)의 2.4배가 됩니다. 스프레이에 리필해서 쓰거나 MTS 롤러 소독용으로 한 병만 필요할 때는 무료배송인 롯데ON 5,300원이 가장 쌉니다.",
-    tags: ["bottle", "home"],
-    specTier: 3,
-    buyUrl: "https://price.enuri.com/catalog/102434158",
-  },
   {
     id: "duwon-ethanol-1",
     category: "ethanol",
@@ -4594,559 +5471,670 @@ export const products: Product[] = [
     specTier: 3,
     buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=3486439562"),
   },
-  {
-    id: "joeun-ethanol-spray-500",
-    category: "ethanol",
-    name: "소독용 에탄올 스프레이형 500ml",
-    maker: "조은 (다나제약)",
-    claims: ["의약외품 83%", "스프레이형 500ml", "분무기 일체형", "기구소독 표기"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 83,
-      contentUnit: "%",
-      activeTotal: 500,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 102423567(갱신 2026.12.16) — 11번가 2,670원 + 배송비 3,000원 = 5,670원(100ml당 1,134원) · 옥션 2,680원 + 3,000원 = 5,680원 · 롯데ON 2,700원 + 3,000원 = 5,700원 · G마켓 3,360원 + 3,000원 = 6,360원 · 묶음은 2개 8,690원·3개 11,500원·10개 31,390원 모두 무료배송 · 품목 표기 ‘소독용품 / 스프레이형 / 에탄올 83%’",
+      {
+      id: "joeun-ethanol-spray-500",
+      category: "ethanol",
+      name: "소독용 에탄올 스프레이형 500ml",
+      maker: "조은 (다나제약)",
+      claims: [
+        "의약외품 83%",
+        "스프레이형 500ml",
+        "분무기 일체형",
+        "기구소독 표기"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
+      },
+      active: {
+        contentValue: 83,
+        contentUnit: "%",
+        activeTotal: 500,
+        source: "2026-12-20 확인 · 에누리 catalog 102423567(갱신 2026.12.20) — 11번가 2,670원 + 배송비 3,000원 = 5,670원(100ml당 1,134원) · 옥션 2,680원 + 3,000원 = 5,680원 · 롯데ON 2,700원 + 3,000원 = 5,700원 · G마켓 3,360원 + 3,000원 = 6,360원 · 묶음은 2개 8,690원·3개 11,500원·10개 31,390원 모두 무료배송 · 품목 표기 ‘소독용품 / 스프레이형 / 에탄올 83%’"
+      },
+      offers: [
+        {
+          label: "1개 500ml (배송비 포함 · 11번가)",
+          price: 5670,
+          size: 500,
+          primary: true
+        },
+        {
+          label: "2개 1L (무료배송)",
+          price: 8690,
+          size: 1000
+        },
+        {
+          label: "3개 1.5L (무료배송)",
+          price: 11500,
+          size: 1500
+        }
+      ],
+      shops: [
+        {
+          shop: "11번가",
+          price: 5670,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 2,670원 + 배송비 3,000원 → 100ml당 1,134원 · 최저가",
+          url: "https://price.enuri.com/catalog/102423567"
+        },
+        {
+          shop: "옥션",
+          price: 5680,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 2,680원 + 배송비 3,000원 → 100ml당 1,136원",
+          url: "https://price.enuri.com/catalog/102423567"
+        },
+        {
+          shop: "롯데ON",
+          price: 5700,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 2,700원 + 배송비 3,000원 → 100ml당 1,140원",
+          url: "https://price.enuri.com/catalog/102423567"
+        },
+        {
+          shop: "옥션 · 2개",
+          price: 8690,
+          shipping: "무료배송",
+          note: "2개 8,690원 → 개당 4,345원 · 100ml당 869원",
+          url: "https://price.enuri.com/catalog/102423567",
+          size: 1000
+        },
+        {
+          shop: "G마켓",
+          price: 6360,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 3,360원 + 배송비 3,000원 → 100ml당 1,272원",
+          url: "https://price.enuri.com/catalog/102423567"
+        }
+      ],
+      bundleNote: "1개 5,670원(100ml당 1,134원) → 2개 8,690원(개당 4,345원·869원) → 3개 11,500원(개당 3,833원·767원)입니다. 묶음은 무료배송이라 개수를 늘릴수록 개당 값이 꾸준히 내려갑니다. 10개(5L) 31,390원이면 100ml당 628원까지 내려가지만 개봉 후 6개월 안에 다 쓰기 어려운 양입니다.",
+      note: "분무기 일체형이라 따로 용기를 살 필요가 없습니다. 대신 분무기값이 붙어 100ml당 1,134원으로 4L 원액(250원)의 4.5배입니다. MTS 롤러처럼 좁은 곳에 뿌려 쓰기보다는, 컵에 담가 소독하는 쪽이 값도 위생도 낫습니다. 여러 개를 살 거면 3개 묶음(개당 3,833원)이 가장 쌉니다.",
+      tags: [
+        "spray",
+        "home"
+      ],
+      specTier: 2,
+      buyUrl: "https://price.enuri.com/catalog/102423567"
     },
-    offers: [
-      { label: "1개 500ml (배송비 포함 · 11번가)", price: 5670, size: 500, primary: true },
-      { label: "2개 1L (무료배송)", price: 8690, size: 1000 },
-      { label: "3개 1.5L (무료배송)", price: 11500, size: 1500 },
-    ],
-    shops: [
       {
-        shop: "11번가",
-        price: 5670,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 2,670원 + 배송비 3,000원 → 100ml당 1,134원 · 최저가",
-        url: "https://price.enuri.com/catalog/102423567",
+      id: "ethanol-70-450",
+      category: "ethanol",
+      name: "소독용알콜 에탄올(70%) 450ml",
+      maker: "제조사 미표기 (G마켓 판매자 상품)",
+      claims: [
+        "70%",
+        "450ml",
+        "제조사 미표기",
+        "G마켓 단독"
+      ],
+      ingredients: {
+        waterFree: false,
+        fragranceFree: true
       },
-      {
-        shop: "옥션",
-        price: 5680,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 2,680원 + 배송비 3,000원 → 100ml당 1,136원",
-        url: "https://price.enuri.com/catalog/102423567",
+      active: {
+        contentValue: 70,
+        contentUnit: "%",
+        activeTotal: 450,
+        source: "2026-12-20 확인 · 에누리 catalog 47999062(갱신 2026.12.20) — G마켓 6,480원 + 배송비 3,300원 = 9,780원(100ml당 2,173원) · 같은 상품 7,200원 + 배송비 3,000원 = 10,200원 · 판매처 2곳 모두 G마켓 · 품목 표기 ‘소독용품(에탄올) / 용기형’",
+        claimNote: "용량 450ml"
       },
-      {
-        shop: "롯데ON",
-        price: 5700,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 2,700원 + 배송비 3,000원 → 100ml당 1,140원",
-        url: "https://price.enuri.com/catalog/102423567",
-      },
-      {
-        shop: "옥션 · 2개",
-        price: 8690,
-        shipping: "무료배송",
-        note: "2개 8,690원 → 개당 4,345원 · 100ml당 869원",
-        url: "https://price.enuri.com/catalog/102423567",
-        size: 1000,
-      },
-      {
-        shop: "G마켓",
-        price: 6360,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 3,360원 + 배송비 3,000원 → 100ml당 1,272원",
-        url: "https://price.enuri.com/catalog/102423567",
-      },
-    ],
-    bundleNote:
-      "1개 5,670원(100ml당 1,134원) → 2개 8,690원(개당 4,345원·869원) → 3개 11,500원(개당 3,833원·767원)입니다. 묶음은 무료배송이라 개수를 늘릴수록 개당 값이 꾸준히 내려갑니다. 10개(5L) 31,390원이면 100ml당 628원까지 내려가지만 개봉 후 6개월 안에 다 쓰기 어려운 양입니다.",
-    note:
-      "분무기 일체형이라 따로 용기를 살 필요가 없습니다. 대신 분무기값이 붙어 100ml당 1,134원으로 4L 원액(250원)의 4.5배입니다. MTS 롤러처럼 좁은 곳에 뿌려 쓰기보다는, 컵에 담가 소독하는 쪽이 값도 위생도 낫습니다. 여러 개를 살 거면 3개 묶음(개당 3,833원)이 가장 쌉니다.",
-    tags: ["spray", "home"],
-    specTier: 2,
-    buyUrl: "https://price.enuri.com/catalog/102423567",
-  },
-  {
-    id: "ethanol-70-450",
-    category: "ethanol",
-    name: "소독용알콜 에탄올(70%) 450ml",
-    maker: "제조사 미표기 (G마켓 판매자 상품)",
-    claims: ["70%", "450ml", "제조사 미표기", "G마켓 단독"],
-    ingredients: { waterFree: false, fragranceFree: true },
-    active: {
-      contentValue: 70,
-      contentUnit: "%",
-      activeTotal: 450,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 47999062(갱신 2026.12.16) — G마켓 6,480원 + 배송비 3,300원 = 9,780원(100ml당 2,173원) · 같은 상품 7,200원 + 배송비 3,000원 = 10,200원 · 판매처 2곳 모두 G마켓 · 품목 표기 ‘소독용품(에탄올) / 용기형’",
-      claimNote: "용량 450ml",
+      offers: [
+        {
+          label: "1병 450ml (배송비 포함 · G마켓)",
+          price: 9780,
+          size: 450,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "G마켓",
+          price: 9780,
+          shipping: "배송비 3,300원 포함",
+          note: "상품가 6,480원 + 배송비 3,300원 → 100ml당 2,173원 · 최저가",
+          url: "https://price.enuri.com/catalog/47999062"
+        },
+        {
+          shop: "G마켓",
+          price: 10200,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 7,200원 + 배송비 3,000원 → 100ml당 2,267원",
+          url: "https://price.enuri.com/catalog/47999062"
+        }
+      ],
+      bundleNote: "묶음 구성이 없습니다. 450ml 한 병에 배송비 3,300원이 붙어 100ml당이 2,173원까지 올라갑니다.",
+      note: "70%도 소독은 되지만(살균력이 좋은 60~80% 구간), 450ml 소량이라 100ml당 2,173원으로 83% 4L(250원)의 8.7배입니다. 제조사가 표기되지 않았고 판매처도 G마켓 두 곳뿐이라, 굳이 70%를 고를 이유가 없습니다. 70%가 필요한 상황(희석이 어려운 용도)이 아니라면 83%를 고르세요.",
+      caution: "제조사·의약외품 표기가 페이지에서 확인되지 않고, 100ml당 2,173원으로 이번 비교에서 가장 비쌉니다. 소량 한 병이 급할 때 고, 평소에는 83% 4L·1L을 쓰는 편이 낫습니다.",
+      cautionLabel: "가격·표기 확인",
+      tags: [
+        "bottle",
+        "home"
+      ],
+      specTier: 1,
+      buyUrl: "https://price.enuri.com/catalog/47999062"
     },
-    offers: [
-      { label: "1병 450ml (배송비 포함 · G마켓)", price: 9780, size: 450, primary: true },
-    ],
-    shops: [
       {
-        shop: "G마켓",
-        price: 9780,
-        shipping: "배송비 3,300원 포함",
-        note: "상품가 6,480원 + 배송비 3,300원 → 100ml당 2,173원 · 최저가",
-        url: "https://price.enuri.com/catalog/47999062",
+      id: "crova-anhydrous-19",
+      category: "ethanol",
+      name: "무수 에탄올 99.5% 19L",
+      maker: "크로바케미칼",
+      claims: [
+        "무수 99.5%",
+        "19L",
+        "의약외품 아님",
+        "희석해서 사용"
+      ],
+      ingredients: {
+        waterFree: true
       },
-      {
-        shop: "G마켓",
-        price: 10200,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 7,200원 + 배송비 3,000원 → 100ml당 2,267원",
-        url: "https://price.enuri.com/catalog/47999062",
+      active: {
+        contentValue: 99.5,
+        contentUnit: "%",
+        activeTotal: 19000,
+        source: "2026-12-20 확인 · 에누리 catalog 104504239(갱신 2026.12.20) — 옥션 52,900원 무료배송(100ml당 278원) · G마켓 53,900원 무료배송 · 11번가 57,800원 · 품목 표기 ‘소독용품(에탄올) / 용기형’",
+        claimNote: "물 거의 없음"
       },
-    ],
-    bundleNote:
-      "묶음 구성이 없습니다. 450ml 한 병에 배송비 3,300원이 붙어 100ml당이 2,173원까지 올라갑니다.",
-    note:
-      "70%도 소독은 되지만(살균력이 좋은 60~80% 구간), 450ml 소량이라 100ml당 2,173원으로 83% 4L(250원)의 8.7배입니다. 제조사가 표기되지 않았고 판매처도 G마켓 두 곳뿐이라, 굳이 70%를 고를 이유가 없습니다. 70%가 필요한 상황(희석이 어려운 용도)이 아니라면 83%를 고르세요.",
-    caution:
-      "제조사·의약외품 표기가 페이지에서 확인되지 않고, 100ml당 2,173원으로 이번 비교에서 가장 비쌉니다. 소량 한 병이 급할 때 고, 평소에는 83% 4L·1L을 쓰는 편이 낫습니다.",
-    cautionLabel: "가격·표기 확인",
-    tags: ["bottle", "home"],
-    specTier: 1,
-    buyUrl: "https://price.enuri.com/catalog/47999062",
-  },
-  {
-    id: "crova-anhydrous-19",
-    category: "ethanol",
-    name: "무수 에탄올 99.5% 19L",
-    maker: "크로바케미칼",
-    claims: ["무수 99.5%", "19L", "의약외품 아님", "희석해서 사용"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 99.5,
-      contentUnit: "%",
-      activeTotal: 19000,
-      source:
-        "2026-12-16 확인 · 에누리 catalog 104504239(갱신 2026.12.16) — 옥션 47,430원 무료배송(100ml당 250원) · G마켓 47,440원 무료배송 · 11번가 57,800원 · 품목 표기 ‘소독용품(에탄올) / 용기형’",
-      claimNote: "물 거의 없음",
+      offers: [
+        {
+          label: "1통 19L (무료배송 · 옥션)",
+          price: 52900,
+          size: 19000,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 52900,
+          shipping: "무료배송",
+          note: "52,900원 무료배송 → 100ml당 278원 · 최저가",
+          url: "https://price.enuri.com/catalog/104504239"
+        },
+        {
+          shop: "G마켓",
+          price: 53900,
+          shipping: "무료배송",
+          note: "53,900원 무료배송 → 100ml당 284원",
+          url: "https://price.enuri.com/catalog/104504239"
+        },
+        {
+          shop: "11번가",
+          price: 57800,
+          shipping: "무료배송",
+          note: "57,800원 무료배송 → 100ml당 304원",
+          url: "https://price.enuri.com/catalog/104504239"
+        }
+      ],
+      bundleNote: "무료배송이라 여러 통을 담아도 100ml당 값이 그대로입니다. 같은 크로바 83% 4L를 옥션에서 사면 8,400원 + 배송비 3,000원 = 11,400원(100ml당 285원)이라, 19L가 12%가량 쌉니다.",
+      note: "물이 거의 없는 99.5% 원액입니다. 100ml당 278원으로 83% 4L(250~269원)보다 비싸고 소독용이 아닙니다 — 에탄올 농도가 95%를 넘으면 세균 표면의 단백질을 겉만 굳혀 살균력이 오히려 떨어지므로, 물로 70~80%까지 희석해야 합니다. 희석·계량이 필요하고 인화 위험도 더 큽니다. 세척·공업용으로만 쓰세요.",
+      caution: "의약외품 소독용이 아니라 공업·세척용 원액입니다. 그대로 쓰면 살균력이 오히려 떨어지고, 물로 희석해도 계량이 어긋나면 효과를 보장할 수 없습니다. 메탄올이 섞인 제품은 피부·기구에 쓰면 안 됩니다.",
+      cautionLabel: "용도 구분",
+      tags: [],
+      specTier: 0,
+      tone: "caution",
+      buyUrl: "https://price.enuri.com/catalog/104504239"
     },
-    offers: [{ label: "1통 19L (무료배송 · 옥션)", price: 47430, size: 19000, primary: true }],
-    shops: [
-      {
-        shop: "옥션",
-        price: 47430,
-        shipping: "무료배송",
-        note: "47,430원 무료배송 → 100ml당 250원 · 최저가",
-        url: "https://price.enuri.com/catalog/104504239",
-      },
-      {
-        shop: "G마켓",
-        price: 47440,
-        shipping: "무료배송",
-        note: "47,440원 무료배송 → 100ml당 250원",
-        url: "https://price.enuri.com/catalog/104504239",
-      },
-      {
-        shop: "11번가",
-        price: 57800,
-        shipping: "무료배송",
-        note: "57,800원 무료배송 → 100ml당 304원",
-        url: "https://price.enuri.com/catalog/104504239",
-      },
-    ],
-    bundleNote:
-      "무료배송이라 여러 통을 담아도 100ml당 값이 그대로입니다. 같은 크로바 83% 4L를 옥션에서 사면 8,400원 + 배송비 3,000원 = 11,400원(100ml당 285원)이라, 19L가 12%가량 쌉니다.",
-    note:
-      "물이 거의 없는 99.5% 원액입니다. 100ml당 250원으로 83% 4L(250원)와 값이 같아 보이지만 소독용이 아닙니다 — 에탄올 농도가 95%를 넘으면 세균 표면의 단백질을 겉만 굳혀 살균력이 오히려 떨어지므로, 물로 70~80%까지 희석해야 합니다. 희석·계량이 필요하고 인화 위험도 더 큽니다. 세척·공업용으로만 쓰세요.",
-    caution:
-      "의약외품 소독용이 아니라 공업·세척용 원액입니다. 그대로 쓰면 살균력이 오히려 떨어지고, 물로 희석해도 계량이 어긋나면 효과를 보장할 수 없습니다. 메탄올이 섞인 제품은 피부·기구에 쓰면 안 됩니다.",
-    cautionLabel: "용도 구분",
-    tags: [],
-    specTier: 0,
-    tone: "caution",
-    buyUrl: "https://price.enuri.com/catalog/104504239",
-  },
 
   /* ── 스파인코렉터 (필라테스 보드)
      대표 가격은 배송비를 더한 실결제액. 재질·규격·무게·내하중·원산지는 확인한 값만 적고,
      스펙 점수(spineScore)를 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
      2026-12-17 다나와 가격비교(쇼핑몰별 배송비 포함)에서 확인한 값만 적었다. */
-  {
-    id: "lanewave-spine",
-    category: "spine-corrector",
-    name: "런웨이브 스파인 코렉터",
-    maker: "런웨이브",
-    claims: ["EPP 재질", "98×37×27cm", "무게·내하중 미표기", "옥션 무료배송"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "kg",
-      activeTotal: 1,
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 14715500, 가격갱신일 2026.12.17) — 옥션 31,910원 무료배송(정가 39,900원 20% 할인) · G마켓 33,920원 무료배송 · 11번가 46,200원 · 롯데홈쇼핑 46,350원 · SSG.COM 46,940원 · 다나와 스펙: 재질 EPP, 크기 98x37x27cm, 무게·내하중·원산지 표기 없음",
+      {
+      id: "lanewave-spine",
+      category: "spine-corrector",
+      name: "런웨이브 스파인 코렉터",
+      maker: "런웨이브",
+      claims: [
+        "EPP 재질",
+        "98×37×27cm",
+        "무게·내하중 미표기",
+        "옥션 무료배송"
+      ],
+      ingredients: {
+        waterFree: false
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "kg",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 102302955(갱신 2026.12.20) — 옥션 31,910원 · G마켓 33,920원 · 로켓홈쇼핑 46,350원 — 옥션 31,910원 무료배송(정가 39,900원 20% 할인) · G마켓 33,920원 무료배송 · 11번가 46,200원 · 롯데홈쇼핑 46,350원 · SSG.COM 46,940원 · 다나와 스펙: 재질 EPP, 크기 98x37x27cm, 무게·내하중·원산지 표기 없음"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 옥션)",
+          price: 31910,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 31910,
+          shipping: "무료배송",
+          note: "정가 39,900원에서 20% 할인 · 1개 값",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DD326235644"
+        },
+        {
+          shop: "G마켓",
+          price: 33920,
+          shipping: "무료배송",
+          note: "쿠폰 적용가 · 1개 값",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D2922578621"
+        },
+        {
+          shop: "11번가",
+          price: 46200,
+          shipping: "무료배송",
+          note: "같은 상품이 46,200원",
+          url: "https://www.11st.co.kr/products/3494469268"
+        },
+        {
+          shop: "롯데홈쇼핑",
+          price: 46350,
+          shipping: "무료배송",
+          note: "최대 10개월 무이자",
+          url: "https://prod.danawa.com/info/?pcode=14715500"
+        }
+      ],
+      bundleNote: "배송비가 모두 무료라 판매처만 바꿔도 1개 값이 31,910~46,940원까지 1만 5천 원 넘게 차이납니다. 옥션·G마켓에서 사면 11번가·롯데홈쇼핑보다 1만 2천 원 이상 싸게 사는 셈입니다. 묶음 구성은 없습니다.",
+      note: "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다. 재질이 EPP로 적혀 있고 규격(98×37×27cm)도 확인됩니다. 다만 무게·내하중·원산지가 상품 페이지에 없어 스펙 점수는 4점입니다. 옥션 가격은 정가 39,900원에서 20% 할인된 값이고, 쿠폰·카드 조건에 따라 결제 금액이 달라질 수 있습니다.",
+      tags: [
+        "epp",
+        "long"
+      ],
+      buyUrl: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DD326235644",
+      spine: {
+        material: "EPP(발포 폴리프로필렌)",
+        materialTier: 3,
+        loadKg: null,
+        weightKg: null,
+        sizeText: "98 × 37 × 27cm",
+        foldable: null,
+        origin: null,
+        extras: [],
+        source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 크기 98x37x27cm. 무게·내하중·원산지·분리형 여부는 표기 없음"
+      }
     },
-    offers: [
-      { label: "1개 (배송비 포함 · 옥션)", price: 31910, size: 1, primary: true },
-    ],
-    shops: [
       {
-        shop: "옥션",
-        price: 31910,
-        shipping: "무료배송",
-        note: "정가 39,900원에서 20% 할인 · 1개 값",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D326235644"),
+      id: "mdbuddy-md1489",
+      category: "spine-corrector",
+      name: "엠디버디 스파인코렉터 MD-1489",
+      maker: "엠디버디",
+      claims: [
+        "EPP 재질",
+        "96×38×26cm",
+        "무게 1.6kg",
+        "11번가 무료배송"
+      ],
+      ingredients: {
+        waterFree: false
       },
-      {
-        shop: "G마켓",
-        price: 33920,
-        shipping: "무료배송",
-        note: "쿠폰 적용가 · 1개 값",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=2922578621"),
+      active: {
+        contentValue: 0,
+        contentUnit: "kg",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 102324241(갱신 2026.12.20) — 11번가 31,500원 무료배송 · 오늘의집 29,900원 + 배송비 5,000원 = 34,900원 · 옥션·G마켓 47,070원 · 다나와 스펙: 재질 EPP, 크기 96x38x26cm, 무게 1.6kg"
       },
-      {
-        shop: "11번가",
-        price: 46200,
-        shipping: "무료배송",
-        note: "같은 상품이 46,200원",
-        url: "https://www.11st.co.kr/products/3494469268",
-      },
-      {
-        shop: "롯데홈쇼핑",
-        price: 46350,
-        shipping: "무료배송",
-        note: "최대 10개월 무이자",
-        url: "https://prod.danawa.com/info/?pcode=14715500",
-      },
-    ],
-    bundleNote:
-      "배송비가 모두 무료라 판매처만 바꿔도 1개 값이 31,910~46,940원까지 1만 5천 원 넘게 차이납니다. 옥션·G마켓에서 사면 11번가·롯데홈쇼핑보다 1만 2천 원 이상 싸게 사는 셈입니다. 묶음 구성은 없습니다.",
-    note:
-      "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다. 재질이 EPP로 적혀 있고 규격(98×37×27cm)도 확인됩니다. 다만 무게·내하중·원산지가 상품 페이지에 없어 스펙 점수는 4점입니다. 옥션 가격은 정가 39,900원에서 20% 할인된 값이고, 쿠폰·카드 조건에 따라 결제 금액이 달라질 수 있습니다.",
-    tags: ["epp", "long"],
-    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D326235644"),
-    spine: {
-      material: "EPP(발포 폴리프로필렌)",
-      materialTier: 3,
-      loadKg: null,
-      weightKg: null,
-      sizeText: "98 × 37 × 27cm",
-      foldable: null,
-      origin: null,
-      extras: [],
-      source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 크기 98x37x27cm. 무게·내하중·원산지·분리형 여부는 표기 없음",
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 11번가)",
+          price: 31500,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "11번가",
+          price: 31500,
+          shipping: "무료배송",
+          note: "31,500원 무료배송 · 2026-12-20 최저",
+          url: "https://price.enuri.com/catalog/102324241"
+        },
+        {
+          shop: "오늘의집",
+          price: 34900,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 29,900원 + 배송비 5,000원",
+          url: "https://price.enuri.com/catalog/102324241"
+        },
+        {
+          shop: "G마켓",
+          price: 47070,
+          shipping: "무료배송",
+          note: "정가 52,300원에서 10% 할인",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4900625237"
+        },
+        {
+          shop: "옥션",
+          price: 47070,
+          shipping: "무료배송",
+          note: "G마켓과 같은 값",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF708665191"
+        }
+      ],
+      bundleNote: "무료배송인 11번가가 31,500원으로 가장 낮고, 오늘의집은 상품가 29,900원 + 배송비 5,000원 = 34,900원입니다. 옥션·G마켓은 47,070원으로 1만 2천 원 비쌉니다.",
+      note: "재질(EPP)·규격·무게를 모두 적은 제품 중 가장 쌉니다. 스펙 점수 5점으로 이번 비교에서 가장 높아, 표기만 놓고 보면 가장 정보가 많은 제품입니다. 2026-12-20 에누리 기준으로는 11번가 31,500원이 가장 낮고 오늘의집 34,900원입니다. 무게 1.6kg은 EPP 보드 가운데 무거운 편이라 고정해서 쓰기 좋고, 내하중·원산지는 표기가 없습니다.",
+      tags: [
+        "epp",
+        "long"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/102324241",
+      spine: {
+        material: "EPP(발포 폴리프로필렌)",
+        materialTier: 3,
+        loadKg: null,
+        weightKg: 1.6,
+        sizeText: "96 × 38 × 26cm",
+        foldable: null,
+        origin: null,
+        extras: [],
+        source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 크기 96x38x26cm · 무게 1.6kg. 내하중·원산지·분리형 여부는 표기 없음"
+      }
     },
-  },
-  {
-    id: "mdbuddy-md1489",
-    category: "spine-corrector",
-    name: "엠디버디 스파인코렉터 MD-1489",
-    maker: "엠디버디",
-    claims: ["EPP 재질", "96×38×26cm", "무게 1.6kg", "11번가 무료배송"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "kg",
-      activeTotal: 1,
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 16697375, 가격갱신일 2026.11.09) — 오늘의집 29,900원 + 배송비 5,000원 = 34,900원 · 11번가 35,000원 무료배송 · 옥션 47,070원 · G마켓 47,070원 · 다나와 스펙: 재질 EPP, 크기 96x38x26cm, 무게 1.6kg",
+      {
+      id: "spoholic-arc-barrel",
+      category: "spine-corrector",
+      name: "스포홀릭 아크바렐 스파인코렉터",
+      maker: "스포홀릭",
+      claims: [
+        "아크 바렐(아치 롤)",
+        "94×37×26cm",
+        "최대하중 150kg",
+        "재질 미표기"
+      ],
+      ingredients: {
+        waterFree: false
+      },
+      active: {
+        contentValue: 150,
+        contentUnit: "kg",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 147014375(갱신 2026.12.20) — 옥션 35,910원 무료배송(정가 37,410원 3% 할인) · G마켓 35,920원 · 11번가 43,620원 · 롯데ON 50,700원 · 다나와 스펙: 크기 37x26x94cm, 최대하중 150kg, 재질·무게 표기 없음"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 옥션)",
+          price: 35910,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 35910,
+          shipping: "무료배송",
+          note: "정가 37,410원에서 3% 할인",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF519962464"
+        },
+        {
+          shop: "G마켓",
+          price: 35920,
+          shipping: "무료배송",
+          note: "옥션과 10원 차이",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4713482109"
+        },
+        {
+          shop: "11번가",
+          price: 43620,
+          shipping: "무료배송",
+          note: "7,700원 비쌈",
+          url: "https://www.11st.co.kr/products/9621628671"
+        },
+        {
+          shop: "롯데ON",
+          price: 50700,
+          shipping: "무료배송",
+          note: "가장 비싼 판매처",
+          url: "https://prod.danawa.com/info/?pcode=122635541"
+        }
+      ],
+      bundleNote: "옥션과 G마켓이 35,910원·35,920원으로 사실상 같고, 11번가(43,620원)·롯데ON(50,700원)은 8천~1만 5천 원 비쌉니다. 아크 바렐은 길이가 94cm라 90cm 이상 보드와 같은 자세로 눕기 어렵습니다.",
+      note: "이번 비교에서 내하중(150kg)을 적은 유일한 제품입니다. 다만 아크 바렐형이라 길이가 94cm로 반원통 곡률이 강해, 등 전체를 걸치는 일반 보드와는 쓰는 자세가 다릅니다. 재질·무게 표기가 없어 스펙 점수는 3점입니다. 하중 150kg은 성인 1명 기준으로는 여유가 큰 값이라, 하중이 높다고 더 좋은 제품은 아닙니다.",
+      tags: [
+        "arc",
+        "long"
+      ],
+      buyUrl: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF519962464",
+      spine: {
+        material: null,
+        materialTier: 0,
+        loadKg: 150,
+        weightKg: null,
+        sizeText: "94 × 37 × 26cm",
+        foldable: null,
+        origin: null,
+        extras: [
+          "아크 바렐 구조"
+        ],
+        source: "다나와 상품 스펙(2026-12-17): 크기 37x26x94cm · 최대하중 150kg. 재질·무게·원산지 표기 없음"
+      }
     },
-    offers: [
-      { label: "1개 (배송비 포함 · 오늘의집)", price: 34900, size: 1, primary: true },
-    ],
-    shops: [
       {
-        shop: "오늘의집",
-        price: 34900,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 29,900원 + 배송비 5,000원 · 최저가",
-        url: "https://prod.danawa.com/info/?pcode=16697375",
+      id: "sportler-spt-rc2",
+      category: "spine-corrector",
+      name: "스포틀러 스파인 코렉터 SPT-RC2",
+      maker: "스포틀러",
+      claims: [
+        "97×37.5×26.5cm",
+        "무게 1.4kg",
+        "재질 미표기",
+        "11번가 배송비 5,000원"
+      ],
+      ingredients: {
+        waterFree: false
       },
-      {
-        shop: "11번가",
-        price: 35000,
-        shipping: "무료배송",
-        note: "무료배송이라 1개 값 그대로",
-        url: "https://www.11st.co.kr/products/4238729594",
+      active: {
+        contentValue: 0,
+        contentUnit: "kg",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 143534856(갱신 2026.12.20) — 11번가 33,820원 + 배송비 5,000원 = 38,820원 · SSG.COM·신세계몰·이마트몰 35,800원 + 배송비 5,000원 = 40,800원 · 다나와 스펙: 크기 97x37.5x26.5cm, 무게 1.4kg, 재질 표기 없음"
       },
-      {
-        shop: "옥션",
-        price: 47070,
-        shipping: "무료배송",
-        note: "정가 52,300원에서 10% 할인",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F708665191"),
-      },
-      {
-        shop: "G마켓",
-        price: 47070,
-        shipping: "무료배송",
-        note: "옥션과 같은 값",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4900625237"),
-      },
-    ],
-    bundleNote:
-      "오늘의집이 상품가 29,900원으로 가장 싸서 배송비 5,000원을 더해도 34,900원으로 가장 낮고, 무료배송인 11번가가 35,000원으로 100원 차이입니다. 옥션·G마켓은 47,070원으로 1만 2천 원 비쌉니다.",
-    note:
-      "재질(EPP)·규격·무게를 모두 적은 제품 중 가장 쌉니다. 스펙 점수 5점으로 이번 비교에서 가장 높아, 표기만 놓고 보면 가장 정보가 많은 제품입니다. 배송비를 더하면 오늘의집 34,900원이 가장 낮고 11번가가 35,000원입니다. 무게 1.6kg은 EPP 보드 가운데 무거운 편이라 고정해서 쓰기 좋고, 내하중·원산지는 표기가 없습니다.",
-    tags: ["epp", "long"],
-    buyUrl: "https://prod.danawa.com/info/?pcode=16697375",
-    spine: {
-      material: "EPP(발포 폴리프로필렌)",
-      materialTier: 3,
-      loadKg: null,
-      weightKg: 1.6,
-      sizeText: "96 × 38 × 26cm",
-      foldable: null,
-      origin: null,
-      extras: [],
-      source: "다나와 상품 스펙(2026-12-17): 재질 EPP · 크기 96x38x26cm · 무게 1.6kg. 내하중·원산지·분리형 여부는 표기 없음",
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 11번가)",
+          price: 38820,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "11번가",
+          price: 38820,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 33,820원(5% 할인) + 배송비 5,000원",
+          url: "https://www.11st.co.kr/products/9021068152"
+        },
+        {
+          shop: "신세계몰",
+          price: 40800,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 35,800원 + 배송비 5,000원",
+          url: "https://price.enuri.com/catalog/143534856"
+        },
+        {
+          shop: "SSG.COM",
+          price: 40800,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 35,800원 + 배송비 5,000원",
+          url: "https://price.enuri.com/catalog/143534856"
+        },
+        {
+          shop: "이마트몰",
+          price: 40800,
+          shipping: "배송비 5,000원 포함",
+          note: "상품가 35,800원 + 배송비 5,000원",
+          url: "https://price.enuri.com/catalog/143534856"
+        }
+      ],
+      bundleNote: "네 판매처 모두 배송비가 5,000원이라 상품가 차이가 그대로 결제 금액 차이가 됩니다. 11번가(38,820원)가 SSG·신세계몰·이마트몰(40,800원)보다 1,980원 쌉니다.",
+      note: "규격과 무게(1.4kg)가 적혀 있어 EPP 보드 가운데 가벼운 편에 속합니다. 다만 재질 표기가 없어 EPP인지 확인되지 않고, 내하중·원산지도 없습니다. 배송비 5,000원이 붙어 3만 원대 후반이 되므로, 배송비가 무료인 3만 원대 초반 제품과는 실제 결제액이 비슷해집니다.",
+      tags: [
+        "long"
+      ],
+      buyUrl: "https://www.11st.co.kr/products/9021068152",
+      spine: {
+        material: null,
+        materialTier: 0,
+        loadKg: null,
+        weightKg: 1.4,
+        sizeText: "97 × 37.5 × 26.5cm",
+        foldable: null,
+        origin: null,
+        extras: [],
+        source: "다나와 상품 스펙(2026-12-17): 크기 97x37.5x26.5cm · 무게 1.4kg. 재질·내하중·원산지 표기 없음"
+      }
     },
-  },
-  {
-    id: "spoholic-arc-barrel",
-    category: "spine-corrector",
-    name: "스포홀릭 아크바렐 스파인코렉터",
-    maker: "스포홀릭",
-    claims: ["아크 바렐(아치 롤)", "94×37×26cm", "최대하중 150kg", "재질 미표기"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 150,
-      contentUnit: "kg",
-      activeTotal: 1,
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 122635541, 가격갱신일 2026.09.17) — 옥션 35,910원 무료배송(정가 37,410원 3% 할인) · G마켓 35,920원 · 11번가 43,620원 · 롯데ON 50,700원 · 다나와 스펙: 크기 37x26x94cm, 최대하중 150kg, 재질·무게 표기 없음",
+      {
+      id: "bodymap-spine",
+      category: "spine-corrector",
+      name: "바디맵 스파인코렉터 일체형 단품",
+      maker: "바디맵",
+      claims: [
+        "일체형 단품",
+        "규격·재질 미표기",
+        "옥션 무료배송"
+      ],
+      ingredients: {
+        waterFree: false
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "kg",
+        activeTotal: 1,
+        priceNote: "규격·재질 미표기 — 스펙 점수 없음",
+        source: "2026-12-20 확인 · 에누리 카탈로그 110407351(갱신 2026.12.20) — 옥션 40,770원 무료배송(일체형 단품) · 롯데ON 41,190원 · SK스토아 42,050원 · 11번가 45,950원 · 쿠팡 51,100원 · G마켓 52,280원 · 다나와 스펙: 재질·크기·무게 표기 없음"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 옥션)",
+          price: 40770,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 40770,
+          shipping: "무료배송",
+          note: "일체형 단품 기준",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DE634218246"
+        },
+        {
+          shop: "롯데ON",
+          price: 41190,
+          shipping: "무료배송",
+          note: "옥션과 420원 차이",
+          url: "https://prod.danawa.com/info/?pcode=19562939"
+        },
+        {
+          shop: "11번가",
+          price: 45950,
+          shipping: "무료배송",
+          note: "5,180원 비쌈",
+          url: "https://www.11st.co.kr/products/8980397032"
+        },
+        {
+          shop: "쿠팡",
+          price: 51100,
+          shipping: "무료배송",
+          note: "스파인웨이브 97×37.5×27cm 기준",
+          url: "https://prod.danawa.com/info/?pcode=19562939"
+        }
+      ],
+      bundleNote: "같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔립니다. 다나와 최저가 40,770원은 일체형 단품 기준이고, 스파인웨이브(97×37.5×27cm)는 쿠팡 51,100원입니다. 사기 전에 어느 구성인지 확인하세요.",
+      note: "리뷰 수가 많은 대표 제품이지만, 다나와와 판매처 어디에도 재질·규격·무게가 적혀 있지 않아 스펙 점수를 매길 수 없습니다. 그래서 스펙 점수로 줄을 세우는 고스펙·진짜가성비 순위에서는 번호를 받지 못하고(스펙 순위 아래 ‘제외’ 목록), 1개 값만 보는 최저가 순위에서는 4위입니다. 사려면 판매자에게 재질(EPP 여부)과 규격을 먼저 문의하세요.",
+      tags: [],
+      caution: "재질·규격·무게가 어디에도 적혀 있지 않아 스펙 점수가 0점입니다. 같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔리니, 산다면 구성과 크기를 판매자에게 확인하세요.",
+      cautionLabel: "정보 부족",
+      buyUrl: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DE634218246",
+      spine: {
+        material: null,
+        materialTier: 0,
+        loadKg: null,
+        weightKg: null,
+        sizeText: null,
+        foldable: null,
+        origin: null,
+        extras: [],
+        source: "다나와 상품 스펙(2026-12-17): 재질·크기·무게·최대하중·원산지 모두 표기 없음"
+      }
     },
-    offers: [
-      { label: "1개 (배송비 포함 · 옥션)", price: 35910, size: 1, primary: true },
-    ],
-    shops: [
       {
-        shop: "옥션",
-        price: 35910,
-        shipping: "무료배송",
-        note: "정가 37,410원에서 3% 할인",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F519962464"),
+      id: "wsleports-arif-arc",
+      category: "spine-corrector",
+      name: "우성레포츠 아리프 스파인 코렉터 아크 바렐",
+      maker: "우성레포츠(아리프)",
+      claims: [
+        "아크 바렐",
+        "79.5×36×30cm",
+        "재질·무게·하중 미표기"
+      ],
+      ingredients: {
+        waterFree: false
       },
-      {
-        shop: "G마켓",
-        price: 35920,
-        shipping: "무료배송",
-        note: "옥션과 10원 차이",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4713482109"),
+      active: {
+        contentValue: 0,
+        contentUnit: "kg",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 108044696(갱신 2026.12.20) — 이마트몰·SSG.COM·신세계몰 46,910원 무료배송(SSG 44,565원 특가는 종료) · 다나와 스펙: 크기 36x79.5x30cm, 재질·무게·최대하중 표기 없음"
       },
-      {
-        shop: "11번가",
-        price: 43620,
-        shipping: "무료배송",
-        note: "7,700원 비쌈",
-        url: "https://www.11st.co.kr/products/9621628671",
-      },
-      {
-        shop: "롯데ON",
-        price: 50700,
-        shipping: "무료배송",
-        note: "가장 비싼 판매처",
-        url: "https://prod.danawa.com/info/?pcode=122635541",
-      },
-    ],
-    bundleNote:
-      "옥션과 G마켓이 35,910원·35,920원으로 사실상 같고, 11번가(43,620원)·롯데ON(50,700원)은 8천~1만 5천 원 비쌉니다. 아크 바렐은 길이가 94cm라 90cm 이상 보드와 같은 자세로 눕기 어렵습니다.",
-    note:
-      "이번 비교에서 내하중(150kg)을 적은 유일한 제품입니다. 다만 아크 바렐형이라 길이가 94cm로 반원통 곡률이 강해, 등 전체를 걸치는 일반 보드와는 쓰는 자세가 다릅니다. 재질·무게 표기가 없어 스펙 점수는 3점입니다. 하중 150kg은 성인 1명 기준으로는 여유가 큰 값이라, 하중이 높다고 더 좋은 제품은 아닙니다.",
-    tags: ["arc", "long"],
-    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F519962464"),
-    spine: {
-      material: null,
-      materialTier: 0,
-      loadKg: 150,
-      weightKg: null,
-      sizeText: "94 × 37 × 26cm",
-      foldable: null,
-      origin: null,
-      extras: ["아크 바렐 구조"],
-      source: "다나와 상품 스펙(2026-12-17): 크기 37x26x94cm · 최대하중 150kg. 재질·무게·원산지 표기 없음",
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 이마트몰·SSG)",
+          price: 46910,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "이마트몰",
+          price: 46910,
+          shipping: "무료배송",
+          note: "46,910원 무료배송 · 2026-12-20 갱신",
+          url: "https://prod.danawa.com/info/?pcode=20327309"
+        },
+        {
+          shop: "SSG.COM",
+          price: 46910,
+          shipping: "무료배송",
+          note: "이마트몰과 같은 값",
+          url: "https://prod.danawa.com/info/?pcode=20327309"
+        },
+        {
+          shop: "신세계몰",
+          price: 46910,
+          shipping: "무료배송",
+          note: "같은 값",
+          url: "https://prod.danawa.com/info/?pcode=20327309"
+        }
+      ],
+      bundleNote: "판매처가 SSG·신세계몰·이마트몰 세 곳뿐이고 모두 무료배송입니다. 세 판매처 모두 46,910원 무료배송입니다. 길이 79.5cm라 90cm 이상 보드보다 짧습니다.",
+      note: "아크 바렐형 가운데 등받이 지지대가 넓은 편(36×79.5×30cm)입니다. 규격만 적혀 있고 재질·무게·최대하중이 없어 스펙 점수는 2점으로 낮습니다. 판매처가 세 곳뿐이라 품절이 나면 값이 바로 오를 수 있습니다.",
+      tags: [
+        "arc"
+      ],
+      buyUrl: "https://prod.danawa.com/info/?pcode=20327309",
+      spine: {
+        material: null,
+        materialTier: 0,
+        loadKg: null,
+        weightKg: null,
+        sizeText: "79.5 × 36 × 30cm",
+        foldable: null,
+        origin: null,
+        extras: [
+          "아크 바렐 구조"
+        ],
+        source: "다나와 상품 스펙(2026-12-17): 크기 36x79.5x30cm. 재질·무게·최대하중·원산지 표기 없음"
+      }
     },
-  },
-  {
-    id: "sportler-spt-rc2",
-    category: "spine-corrector",
-    name: "스포틀러 스파인 코렉터 SPT-RC2",
-    maker: "스포틀러",
-    claims: ["97×37.5×26.5cm", "무게 1.4kg", "재질 미표기", "11번가 배송비 5,000원"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "kg",
-      activeTotal: 1,
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 16132379, 가격갱신일 2026.08.29) — 11번가 33,220원 + 배송비 5,000원 = 38,220원 · SSG.COM·신세계몰·이마트몰 35,800원 + 배송비 5,000원 = 40,800원 · 다나와 스펙: 크기 97x37.5x26.5cm, 무게 1.4kg, 재질 표기 없음",
-    },
-    offers: [
-      { label: "1개 (배송비 포함 · 11번가)", price: 38220, size: 1, primary: true },
-    ],
-    shops: [
-      {
-        shop: "11번가",
-        price: 38220,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 33,220원 + 배송비 5,000원",
-        url: "https://www.11st.co.kr/products/9021068152",
-      },
-      {
-        shop: "SSG.COM",
-        price: 40800,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 35,800원 + 배송비 5,000원",
-        url: "https://prod.danawa.com/info/?pcode=16132379",
-      },
-      {
-        shop: "신세계몰",
-        price: 40800,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 35,800원 + 배송비 5,000원",
-        url: "https://prod.danawa.com/info/?pcode=16132379",
-      },
-      {
-        shop: "이마트몰",
-        price: 40800,
-        shipping: "배송비 5,000원 포함",
-        note: "상품가 35,800원 + 배송비 5,000원",
-        url: "https://prod.danawa.com/info/?pcode=16132379",
-      },
-    ],
-    bundleNote:
-      "네 판매처 모두 배송비가 5,000원이라 상품가 차이가 그대로 결제 금액 차이가 됩니다. 11번가(38,220원)가 SSG·신세계몰·이마트몰(40,800원)보다 2,580원 쌉니다.",
-    note:
-      "규격과 무게(1.4kg)가 적혀 있어 EPP 보드 가운데 가벼운 편에 속합니다. 다만 재질 표기가 없어 EPP인지 확인되지 않고, 내하중·원산지도 없습니다. 배송비 5,000원이 붙어 3만 원대 후반이 되므로, 배송비가 무료인 3만 원대 초반 제품과는 실제 결제액이 비슷해집니다.",
-    tags: ["long"],
-    buyUrl: "https://www.11st.co.kr/products/9021068152",
-    spine: {
-      material: null,
-      materialTier: 0,
-      loadKg: null,
-      weightKg: 1.4,
-      sizeText: "97 × 37.5 × 26.5cm",
-      foldable: null,
-      origin: null,
-      extras: [],
-      source: "다나와 상품 스펙(2026-12-17): 크기 97x37.5x26.5cm · 무게 1.4kg. 재질·내하중·원산지 표기 없음",
-    },
-  },
-  {
-    id: "bodymap-spine",
-    category: "spine-corrector",
-    name: "바디맵 스파인코렉터 일체형 단품",
-    maker: "바디맵",
-    claims: ["일체형 단품", "규격·재질 미표기", "옥션 무료배송"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "kg",
-      activeTotal: 1,
-      priceNote: "규격·재질 미표기 — 스펙 점수 없음",
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 19562939, 가격갱신일 2026.12.13) — 옥션 40,770원 무료배송(일체형 단품) · 롯데ON 41,190원 · SK스토아 42,050원 · 11번가 45,950원 · 쿠팡 51,100원 · G마켓 52,280원 · 다나와 스펙: 재질·크기·무게 표기 없음",
-    },
-    offers: [
-      { label: "1개 (배송비 포함 · 옥션)", price: 40770, size: 1, primary: true },
-    ],
-    shops: [
-      {
-        shop: "옥션",
-        price: 40770,
-        shipping: "무료배송",
-        note: "일체형 단품 기준",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E634218246"),
-      },
-      {
-        shop: "롯데ON",
-        price: 41190,
-        shipping: "무료배송",
-        note: "옥션과 420원 차이",
-        url: "https://prod.danawa.com/info/?pcode=19562939",
-      },
-      {
-        shop: "11번가",
-        price: 45950,
-        shipping: "무료배송",
-        note: "5,180원 비쌈",
-        url: "https://www.11st.co.kr/products/8980397032",
-      },
-      {
-        shop: "쿠팡",
-        price: 51100,
-        shipping: "무료배송",
-        note: "스파인웨이브 97×37.5×27cm 기준",
-        url: "https://prod.danawa.com/info/?pcode=19562939",
-      },
-    ],
-    bundleNote:
-      "같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔립니다. 다나와 최저가 40,770원은 일체형 단품 기준이고, 스파인웨이브(97×37.5×27cm)는 쿠팡 51,100원입니다. 사기 전에 어느 구성인지 확인하세요.",
-    note:
-      "리뷰 수가 많은 대표 제품이지만, 다나와와 판매처 어디에도 재질·규격·무게가 적혀 있지 않아 스펙 점수를 매길 수 없습니다. 그래서 스펙 점수로 줄을 세우는 고스펙·진짜가성비 순위에서는 번호를 받지 못하고(스펙 순위 아래 ‘제외’ 목록), 1개 값만 보는 최저가 순위에서는 4위입니다. 사려면 판매자에게 재질(EPP 여부)과 규격을 먼저 문의하세요.",
-    tags: [],
-    caution:
-      "재질·규격·무게가 어디에도 적혀 있지 않아 스펙 점수가 0점입니다. 같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔리니, 산다면 구성과 크기를 판매자에게 확인하세요.",
-    cautionLabel: "정보 부족",
-    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E634218246"),
-    spine: {
-      material: null,
-      materialTier: 0,
-      loadKg: null,
-      weightKg: null,
-      sizeText: null,
-      foldable: null,
-      origin: null,
-      extras: [],
-      source: "다나와 상품 스펙(2026-12-17): 재질·크기·무게·최대하중·원산지 모두 표기 없음",
-    },
-  },
-  {
-    id: "wsleports-arif-arc",
-    category: "spine-corrector",
-    name: "우성레포츠 아리프 스파인 코렉터 아크 바렐",
-    maker: "우성레포츠(아리프)",
-    claims: ["아크 바렐", "79.5×36×30cm", "재질·무게·하중 미표기"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "kg",
-      activeTotal: 1,
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 20327309, 가격갱신일 2026.08.24) — SSG.COM 44,565원 무료배송 · 신세계몰·이마트몰 46,910원 무료배송 · 다나와 스펙: 크기 36x79.5x30cm, 재질·무게·최대하중 표기 없음",
-    },
-    offers: [
-      { label: "1개 (배송비 포함 · SSG.COM)", price: 44565, size: 1, primary: true },
-    ],
-    shops: [
-      {
-        shop: "SSG.COM",
-        price: 44565,
-        shipping: "무료배송",
-        note: "세 판매처 중 가장 낮음",
-        url: "https://prod.danawa.com/info/?pcode=20327309",
-      },
-      {
-        shop: "신세계몰",
-        price: 46910,
-        shipping: "무료배송",
-        note: "2,345원 비쌈",
-        url: "https://prod.danawa.com/info/?pcode=20327309",
-      },
-      {
-        shop: "이마트몰",
-        price: 46910,
-        shipping: "무료배송",
-        note: "신세계몰과 같은 값",
-        url: "https://prod.danawa.com/info/?pcode=20327309",
-      },
-    ],
-    bundleNote:
-      "판매처가 SSG·신세계몰·이마트몰 세 곳뿐이고 모두 무료배송입니다. SSG.COM(44,565원)이 나머지 두 곳보다 2,345원 쌉니다. 길이 79.5cm라 90cm 이상 보드보다 짧습니다.",
-    note:
-      "아크 바렐형 가운데 등받이 지지대가 넓은 편(36×79.5×30cm)입니다. 규격만 적혀 있고 재질·무게·최대하중이 없어 스펙 점수는 2점으로 낮습니다. 판매처가 세 곳뿐이라 품절이 나면 값이 바로 오를 수 있습니다.",
-    tags: ["arc"],
-    buyUrl: "https://prod.danawa.com/info/?pcode=20327309",
-    spine: {
-      material: null,
-      materialTier: 0,
-      loadKg: null,
-      weightKg: null,
-      sizeText: "79.5 × 36 × 30cm",
-      foldable: null,
-      origin: null,
-      extras: ["아크 바렐 구조"],
-      source: "다나와 상품 스펙(2026-12-17): 크기 36x79.5x30cm. 재질·무게·최대하중·원산지 표기 없음",
-    },
-  },
   {
     id: "motioncare-two-way-wood",
     category: "spine-corrector",
@@ -5198,71 +6186,82 @@ export const products: Product[] = [
       source: "다나와 상품 스펙(2026-12-17): 크기 50x73x28cm. 재질은 제품명의 ‘우드’ 표기만 확인, 무게·최대하중·원산지 표기 없음",
     },
   },
-  {
-    id: "wadu-baro-spine-premium",
-    category: "spine-corrector",
-    name: "휘니스포츠 와두 바로스파인 프리미엄 스파인코렉터",
-    maker: "휘니스포츠(와두)",
-    claims: ["96×38×26cm", "무게 4kg", "재질 미표기", "GS SHOP 무료배송"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "kg",
-      activeTotal: 1,
-      source:
-        "2026-12-17 확인 · 다나와 상품 가격비교(pcode 103599725, 가격갱신일 2026.10.15) — GS SHOP 175,120원 무료배송 · G마켓·옥션·11번가 189,000원 무료배송 · 다나와 스펙: 크기 38x96x26cm, 무게 4kg, 재질·최대하중 표기 없음",
+      {
+      id: "wadu-baro-spine-premium",
+      category: "spine-corrector",
+      name: "휘니스포츠 와두 바로스파인 프리미엄 스파인코렉터",
+      maker: "휘니스포츠(와두)",
+      claims: [
+        "96×38×26cm",
+        "무게 4kg",
+        "재질 미표기",
+        "GS SHOP 무료배송"
+      ],
+      ingredients: {
+        waterFree: false
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "kg",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 141530029(갱신 2026.12.20) — GS SHOP 175,120원(롯데카드 162,870원) · 옥션·G마켓·11번가 189,000원 — GS SHOP 175,120원 무료배송 · G마켓·옥션·11번가 189,000원 무료배송 · 다나와 스펙: 크기 38x96x26cm, 무게 4kg, 재질·최대하중 표기 없음"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · GS SHOP)",
+          price: 175120,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "GS SHOP",
+          price: 175120,
+          shipping: "무료배송",
+          note: "최대 16개월 무이자",
+          url: "https://prod.danawa.com/info/?pcode=103599725"
+        },
+        {
+          shop: "G마켓",
+          price: 189000,
+          shipping: "무료배송",
+          note: "최대 24개월 무이자",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4518378352"
+        },
+        {
+          shop: "옥션",
+          price: 189000,
+          shipping: "무료배송",
+          note: "최대 24개월 무이자",
+          url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF368988963"
+        },
+        {
+          shop: "11번가",
+          price: 189000,
+          shipping: "무료배송",
+          note: "최대 16개월 무이자",
+          url: "https://www.11st.co.kr/products/8608763559"
+        }
+      ],
+      bundleNote: "GS SHOP이 175,120원으로 G마켓·옥션·11번가(189,000원)보다 13,880원 쌉니다. 모두 무료배송이고 묶음 구성은 없습니다. 후불·무이자 조건은 판매처마다 다릅니다.",
+      note: "무게가 4kg으로 EPP 보드(1~1.6kg)의 세 배 가까이 됩니다. 원목에 가까운 무게지만 재질은 표기되지 않아 스펙 점수는 2점입니다. 브랜드 광고에 ‘국내생산’이 적혀 있지만 판매 페이지에서 제조국을 확인하지 못해 원산지 점수는 주지 않았습니다. EPP로 적응한 뒤 더 단단한 자극을 원할 때 보는 가격대입니다.",
+      tags: [
+        "long"
+      ],
+      buyUrl: "https://prod.danawa.com/info/?pcode=103599725",
+      spine: {
+        material: null,
+        materialTier: 0,
+        loadKg: null,
+        weightKg: 4,
+        sizeText: "96 × 38 × 26cm",
+        foldable: null,
+        origin: null,
+        extras: [],
+        source: "다나와 상품 스펙(2026-12-17): 크기 38x96x26cm · 무게 4kg. 재질·최대하중·제조국 표기 없음"
+      }
     },
-    offers: [
-      { label: "1개 (배송비 포함 · GS SHOP)", price: 175120, size: 1, primary: true },
-    ],
-    shops: [
-      {
-        shop: "GS SHOP",
-        price: 175120,
-        shipping: "무료배송",
-        note: "최대 16개월 무이자",
-        url: "https://prod.danawa.com/info/?pcode=103599725",
-      },
-      {
-        shop: "G마켓",
-        price: 189000,
-        shipping: "무료배송",
-        note: "최대 24개월 무이자",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4518378352"),
-      },
-      {
-        shop: "옥션",
-        price: 189000,
-        shipping: "무료배송",
-        note: "최대 24개월 무이자",
-        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F368988963"),
-      },
-      {
-        shop: "11번가",
-        price: 189000,
-        shipping: "무료배송",
-        note: "최대 16개월 무이자",
-        url: "https://www.11st.co.kr/products/8608763559",
-      },
-    ],
-    bundleNote:
-      "GS SHOP이 175,120원으로 G마켓·옥션·11번가(189,000원)보다 13,880원 쌉니다. 모두 무료배송이고 묶음 구성은 없습니다. 후불·무이자 조건은 판매처마다 다릅니다.",
-    note:
-      "무게가 4kg으로 EPP 보드(1~1.6kg)의 세 배 가까이 됩니다. 원목에 가까운 무게지만 재질은 표기되지 않아 스펙 점수는 2점입니다. 브랜드 광고에 ‘국내생산’이 적혀 있지만 판매 페이지에서 제조국을 확인하지 못해 원산지 점수는 주지 않았습니다. EPP로 적응한 뒤 더 단단한 자극을 원할 때 보는 가격대입니다.",
-    tags: ["long"],
-    buyUrl: "https://prod.danawa.com/info/?pcode=103599725",
-    spine: {
-      material: null,
-      materialTier: 0,
-      loadKg: null,
-      weightKg: 4,
-      sizeText: "96 × 38 × 26cm",
-      foldable: null,
-      origin: null,
-      extras: [],
-      source: "다나와 상품 스펙(2026-12-17): 크기 38x96x26cm · 무게 4kg. 재질·최대하중·제조국 표기 없음",
-    },
-  },
   {
     id: "iwanner-epp-spine",
     category: "spine-corrector",
@@ -5406,44 +6405,62 @@ export const products: Product[] = [
      대표 가격은 배송비를 더한 실결제액. 냉각 방식·도달 온도·이온토·제조국·A/S는 확인한 값만 적고,
      스펙 점수(cryoScore)를 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다. 온열은 점수에 넣지 않는다.
      2026-12-19 다나와·에누리·오픈마켓·제조사 판매 페이지에서 확인한 값만 적었다. */
-  {
-    id: "elrosell-ircpm100",
-    category: "cryo-cooler",
-    name: "이로셀 HOT & COOL 냉온 갈바닉 마사지기 IRC-PM100",
-    maker: "이로셀",
-    claims: ["갈바닉·EMS", "온열 42℃ · 쿨링", "무선(충전식)", "냉각 방식·온도 미공개"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "℃",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 에누리 가격비교 카탈로그 95543578(가격 갱신 2026.12.19) — G마켓 58,900원 무료배송(최저) · 같은 상품 58,900원 무료배송 판매처와 127,670원 판매처 별도 · 주요방식 갈바닉·미세전류·LED광선(16개)·온열·쿨링, 충전 3시간·사용 40분, 진동 8,000회/분 · 냉각 방식·도달 온도·제조국·A/S 기간은 표기 확인 안 됨",
+      {
+      id: "elrosell-ircpm100",
+      category: "cryo-cooler",
+      name: "이로셀 HOT & COOL 냉온 갈바닉 마사지기 IRC-PM100",
+      maker: "이로셀",
+      claims: [
+        "갈바닉·EMS",
+        "온열 42℃ · 쿨링",
+        "무선(충전식)",
+        "냉각 방식·온도 미공개"
+      ],
+      ingredients: {
+        waterFree: false
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "℃",
+        activeTotal: 1,
+        source: "2026-12-19 확인 · 에누리 가격비교 카탈로그 95543578(가격 갱신 2026.12.20) — G마켓 58,900원 무료배송(최저) · 같은 상품 58,900원 무료배송 판매처와 127,670원 판매처 별도 · 주요방식 갈바닉·미세전류·LED광선(16개)·온열·쿨링, 충전 3시간·사용 40분, 진동 8,000회/분 · 냉각 방식·도달 온도·제조국·A/S 기간은 표기 확인 안 됨"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · G마켓)",
+          price: 58900,
+          size: 1,
+          primary: true
+        }
+      ],
+      bundleNote: "같은 상품이 58,900원(무료배송)부터 127,670원까지 팔립니다. 모델명 IRC-PM100인지 확인하고 58,900원 판매처에서 고르세요.",
+      note: "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다(58,900원). 갈바닉·EMS·LED 16개·온열 42℃·쿨링을 모두 담은 복합기이고, 리뷰 500건 안팎에 평점 4.8입니다. 다만 냉각 방식(펠티어 여부)과 도달 온도를 밝히지 않아 스펙 점수는 2점입니다.",
+      tags: [
+        "ionto",
+        "under100"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/95543578",
+      cryo: {
+        method: null,
+        methodTier: 0,
+        minTempC: null,
+        tempTier: 0,
+        tempLabel: null,
+        ionto: true,
+        iontoLabel: "갈바닉 · EMS 미세전류",
+        heat: true,
+        wireless: true,
+        origin: null,
+        service: null,
+        extras: [
+          "LED 16개",
+          "고주파",
+          "진동 8,000회/분",
+          "충전 3시간 · 사용 40분"
+        ],
+        source: "에누리 가격비교(2026-12-19)·GQ Korea 홈 에스테틱 24선(2025-07) — 주요방식 갈바닉·미세전류·LED광선·온열·쿨링, 온열 42℃. 냉각 방식·도달 온도·제조국·A/S 기간 미표기"
+      }
     },
-    offers: [{ label: "1개 (배송비 포함 · G마켓)", price: 58900, size: 1, primary: true }],
-    bundleNote:
-      "같은 상품이 58,900원(무료배송)부터 127,670원까지 팔립니다. 모델명 IRC-PM100인지 확인하고 58,900원 판매처에서 고르세요.",
-    note:
-      "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다(58,900원). 갈바닉·EMS·LED 16개·온열 42℃·쿨링을 모두 담은 복합기이고, 리뷰 500건 안팎에 평점 4.8입니다. 다만 냉각 방식(펠티어 여부)과 도달 온도를 밝히지 않아 스펙 점수는 2점입니다.",
-    tags: ["ionto", "under100"],
-    buyUrl: "https://price.enuri.com/catalog/95543578",
-    cryo: {
-      method: null,
-      methodTier: 0,
-      minTempC: null,
-      tempTier: 0,
-      tempLabel: null,
-      ionto: true,
-      iontoLabel: "갈바닉 · EMS 미세전류",
-      heat: true,
-      wireless: true,
-      origin: null,
-      service: null,
-      extras: ["LED 16개", "고주파", "진동 8,000회/분", "충전 3시간 · 사용 40분"],
-      source:
-        "에누리 가격비교(2026-12-19)·GQ Korea 홈 에스테틱 24선(2025-07) — 주요방식 갈바닉·미세전류·LED광선·온열·쿨링, 온열 42℃. 냉각 방식·도달 온도·제조국·A/S 기간 미표기",
-    },
-  },
   {
     id: "mayhope-ma0100",
     category: "cryo-cooler",
@@ -5456,7 +6473,7 @@ export const products: Product[] = [
       contentUnit: "℃",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 29CM·W컨셉 59,800원(30,000원 이상 무료배송) · G마켓 63,800원 무료배송(2026 크리스마스 특가, ~12.25) · 상품 고시(G마켓·W컨셉·29CM): 원산지 중국, 제조자·수입자 리브로컴퍼니 협력사·리브로컴퍼니, 크기 30×160mm·196g, KC R-R-may-MA-0100, 품질보증 1년 무상 A/S · 쿨링 8℃(제조사·사용기 표기), 갈바닉·EMS·클리닝·흡수·아이케어·온열(스페셜 모드) · 냉각 방식(펠티어 여부)·냉각면 도달 온도 표기 없음",
+        "2026-12-20 확인 · 29CM·W컨셉 59,800원(30,000원 이상 무료배송) · G마켓 63,800원 무료배송(2026 크리스마스 특가, ~12.25) · 상품 고시(G마켓·W컨셉·29CM): 원산지 중국, 제조자·수입자 리브로컴퍼니 협력사·리브로컴퍼니, 크기 30×160mm·196g, KC R-R-may-MA-0100, 품질보증 1년 무상 A/S · 쿨링 8℃(제조사·사용기 표기), 갈바닉·EMS·클리닝·흡수·아이케어·온열(스페셜 모드) · 냉각 방식(펠티어 여부)·냉각면 도달 온도 표기 없음",
     },
     offers: [{ label: "1개 (배송비 포함 · W컨셉)", price: 59800, size: 1, primary: true }],
     shops: [
@@ -5505,98 +6522,132 @@ export const products: Product[] = [
         "29CM·W컨셉·G마켓 상품 고시(2026-12-19): 원산지 중국, KC R-R-may-MA-0100, 품질보증 1년 무상 A/S · 제조사·사용기 표기 쿨링 8℃. 냉각 방식·냉각면 도달 온도 미표기",
     },
   },
-  {
-    id: "icha-istick-1000",
-    category: "cryo-cooler",
-    name: "아이차 페이스 쿨링 마사지기 ISTICK-1000",
-    maker: "클라우드팩토리",
-    claims: ["펠티어 반도체", "5초 만에 0℃", "국내 생산", "1년 무상보증"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: -10,
-      contentUnit: "℃",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 다나와 가격비교(pcode 10590327, 가격갱신 2026.11.27) 최저 89,500원 무료배송 · 에누리 가격비교(가격 갱신 2026.12.19): G마켓 101,720원 + 배송비 3,000원 = 104,720원, 113,580원 무료배송 · 스펙: 충전 6시간·사용 60분·무게 136g·46×143×45mm, KC R-REM-C9F-istick-1000 · 펠티어 소자로 5초 만에 0℃(제조사), 국내 생산·1년 무상보증(제조사 안내·사용기)",
-    },
-    offers: [{ label: "1개 (배송비 포함 · 다나와 최저가)", price: 89500, size: 1, primary: true }],
-    shops: [
       {
-        shop: "다나와 최저가",
-        price: 89500,
-        shipping: "무료배송",
-        note: "가격갱신 2026-11-27 · 오픈마켓 최저",
-        url: "https://prod.danawa.com/info/?pcode=10590327",
+      id: "icha-istick-1000",
+      category: "cryo-cooler",
+      name: "아이차 페이스 쿨링 마사지기 ISTICK-1000",
+      maker: "클라우드팩토리",
+      claims: [
+        "펠티어 반도체",
+        "5초 만에 0℃",
+        "국내 생산",
+        "1년 무상보증"
+      ],
+      ingredients: {
+        waterFree: false
       },
+      active: {
+        contentValue: -10,
+        contentUnit: "℃",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 다나와 가격비교(pcode 10590327) 최저 89,500원 무료배송(쿠팡) · 옥션 101,720원+3,000원 · G마켓 113,580원 무료배송 · 에누리 가격비교(가격 갱신 2026.12.19): G마켓 101,720원 + 배송비 3,000원 = 104,720원, 113,580원 무료배송 · 스펙: 충전 6시간·사용 60분·무게 136g·46×143×45mm, KC R-REM-C9F-istick-1000 · 펠티어 소자로 5초 만에 0℃(제조사), 국내 생산·1년 무상보증(제조사 안내·사용기)"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 다나와 최저가)",
+          price: 89500,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "다나와 최저가",
+          price: 89500,
+          shipping: "무료배송",
+          note: "가격갱신 2026-11-27 · 오픈마켓 최저",
+          url: "https://prod.danawa.com/info/?pcode=10590327"
+        },
+        {
+          shop: "G마켓",
+          price: 104720,
+          shipping: "배송비 3,000원 포함",
+          note: "상품가 101,720원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/118058291"
+        }
+      ],
+      bundleNote: "판매처를 바꾸면 1만 5천 원 넘게 차이납니다 — 다나와 기준 최저 89,500원(무료배송)과 G마켓 101,720원+3,000원(104,720원)은 15,220원 차이입니다. 다나와 최저가는 2026-11-27 갱신 값이라 결제 전에 다시 확인하세요.",
+      note: "펠티어 소자로 5초 만에 0℃까지 내려가는 휴대용 쿨링 스틱입니다. 136g으로 가볍고 충전 6시간에 60분 사용, 국내 생산에 1년 무상보증 안내가 있습니다. 갈바닉·EMS 같은 이온토 기능이 없고 진동만 있어, 쿨링만 원하는 분에게 맞습니다. 등록이 2020년이라 온도 조절은 없습니다.",
+      tags: [
+        "temp",
+        "under100"
+      ],
+      buyUrl: "https://prod.danawa.com/info/?pcode=10590327",
+      cryo: {
+        method: "펠티어 반도체",
+        methodTier: 3,
+        minTempC: 0,
+        tempTier: 3,
+        tempLabel: "5초 만에 0℃",
+        ionto: false,
+        iontoLabel: null,
+        heat: false,
+        wireless: true,
+        origin: "대한민국",
+        service: "1년 무상보증 A/S (제조사 안내)",
+        extras: [
+          "미세 음파진동",
+          "안전 타이머 15분",
+          "배터리 2,500mAh",
+          "136g"
+        ],
+        source: "클라우드팩토리 공식 안내(2026-12-19)·다나와 스펙 — 펠티어 소자로 5초 만에 0℃, 국내 생산·1년 무상보증, 충전 6시간·사용 60분·136g·KC R-REM-C9F-istick-1000"
+      }
+    },
       {
-        shop: "G마켓",
-        price: 104720,
-        shipping: "배송비 3,000원 포함",
-        note: "상품가 101,720원 + 배송비 3,000원",
-        url: "https://price.enuri.com/catalog/118058291",
+      id: "vanav-hotcool-skinfit",
+      category: "cryo-cooler",
+      name: "바나브 핫앤쿨 스킨핏 HCS-1000",
+      maker: "닥터스텍",
+      claims: [
+        "쿨링 5℃·13℃",
+        "온열·진동",
+        "티타늄 헤드",
+        "냉각 방식·A/S 미표기"
+      ],
+      ingredients: {
+        waterFree: false
       },
-    ],
-    bundleNote:
-      "판매처를 바꾸면 1만 5천 원 넘게 차이납니다 — 다나와 기준 최저 89,500원(무료배송)과 G마켓 101,720원+3,000원(104,720원)은 15,220원 차이입니다. 다나와 최저가는 2026-11-27 갱신 값이라 결제 전에 다시 확인하세요.",
-    note:
-      "펠티어 소자로 5초 만에 0℃까지 내려가는 휴대용 쿨링 스틱입니다. 136g으로 가볍고 충전 6시간에 60분 사용, 국내 생산에 1년 무상보증 안내가 있습니다. 갈바닉·EMS 같은 이온토 기능이 없고 진동만 있어, 쿨링만 원하는 분에게 맞습니다. 등록이 2020년이라 온도 조절은 없습니다.",
-    tags: ["temp", "under100"],
-    buyUrl: "https://prod.danawa.com/info/?pcode=10590327",
-    cryo: {
-      method: "펠티어 반도체",
-      methodTier: 3,
-      minTempC: 0,
-      tempTier: 3,
-      tempLabel: "5초 만에 0℃",
-      ionto: false,
-      iontoLabel: null,
-      heat: false,
-      wireless: true,
-      origin: "대한민국",
-      service: "1년 무상보증 A/S (제조사 안내)",
-      extras: ["미세 음파진동", "안전 타이머 15분", "배터리 2,500mAh", "136g"],
-      source:
-        "클라우드팩토리 공식 안내(2026-12-19)·다나와 스펙 — 펠티어 소자로 5초 만에 0℃, 국내 생산·1년 무상보증, 충전 6시간·사용 60분·136g·KC R-REM-C9F-istick-1000",
+      active: {
+        contentValue: 0,
+        contentUnit: "℃",
+        activeTotal: 1,
+        source: "2026-12-19 확인 · 에누리 가격비교 카탈로그 118073940(가격 갱신 2026.12.20) — 99,000원 무료배송(롯데카드 92,070원), 198,000원 무료배송 판매처 별도 · 주요방식 온열·마사지·진동 · 2019~2020 기사: 13℃ 쿨링 모드·5℃ 타이트닝 모드, 티타늄 헤드 · 냉각 방식·제조국·A/S 표기 확인 안 됨"
+      },
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 최저가 판매처)",
+          price: 99000,
+          size: 1,
+          primary: true
+        }
+      ],
+      bundleNote: "같은 상품이 99,000원(무료배송)과 198,000원(무료배송)으로 두 배 차이 납니다. 구매 전에 판매처와 구성을 확인하세요.",
+      note: "2017년에 등록된 핫앤쿨 기기이지만 지금도 99,000원에 팔립니다. 쿨링 13℃·타이트닝 5℃와 온열을 오가는 모델이고 티타늄 헤드를 씁니다. 냉각 방식(펠티어 여부)과 제조국·A/S 정보는 판매 페이지에서 확인되지 않았습니다.",
+      tags: [
+        "temp",
+        "under100"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/118073940",
+      cryo: {
+        method: null,
+        methodTier: 0,
+        minTempC: 5,
+        tempTier: 2,
+        tempLabel: "타이트닝 5℃ · 쿨링 13℃",
+        ionto: false,
+        iontoLabel: null,
+        heat: true,
+        wireless: true,
+        origin: null,
+        service: null,
+        extras: [
+          "티타늄 헤드",
+          "진동"
+        ],
+        source: "에누리 가격비교(2026-12-19)·디지틀조선일보(2020-08) — 13℃ 쿨링 모드·5℃ 타이트닝 모드, 티타늄 헤드. 냉각 방식·제조국·A/S 미표기"
+      }
     },
-  },
-  {
-    id: "vanav-hotcool-skinfit",
-    category: "cryo-cooler",
-    name: "바나브 핫앤쿨 스킨핏 HCS-1000",
-    maker: "닥터스텍",
-    claims: ["쿨링 5℃·13℃", "온열·진동", "티타늄 헤드", "냉각 방식·A/S 미표기"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "℃",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 에누리 가격비교 카탈로그 118073940(가격 갱신 2026.12.19) — 99,000원 무료배송(하나카드 94,050원), 198,000원 무료배송 판매처 별도 · 주요방식 온열·마사지·진동 · 2019~2020 기사: 13℃ 쿨링 모드·5℃ 타이트닝 모드, 티타늄 헤드 · 냉각 방식·제조국·A/S 표기 확인 안 됨",
-    },
-    offers: [{ label: "1개 (배송비 포함 · 최저가 판매처)", price: 99000, size: 1, primary: true }],
-    bundleNote:
-      "같은 상품이 99,000원(무료배송)과 198,000원(무료배송)으로 두 배 차이 납니다. 구매 전에 판매처와 구성을 확인하세요.",
-    note:
-      "2017년에 등록된 핫앤쿨 기기이지만 지금도 99,000원에 팔립니다. 쿨링 13℃·타이트닝 5℃와 온열을 오가는 모델이고 티타늄 헤드를 씁니다. 냉각 방식(펠티어 여부)과 제조국·A/S 정보는 판매 페이지에서 확인되지 않았습니다.",
-    tags: ["temp", "under100"],
-    buyUrl: "https://price.enuri.com/catalog/118073940",
-    cryo: {
-      method: null,
-      methodTier: 0,
-      minTempC: 5,
-      tempTier: 2,
-      tempLabel: "타이트닝 5℃ · 쿨링 13℃",
-      ionto: false,
-      iontoLabel: null,
-      heat: true,
-      wireless: true,
-      origin: null,
-      service: null,
-      extras: ["티타늄 헤드", "진동"],
-      source:
-        "에누리 가격비교(2026-12-19)·디지틀조선일보(2020-08) — 13℃ 쿨링 모드·5℃ 타이트닝 모드, 티타늄 헤드. 냉각 방식·제조국·A/S 미표기",
-    },
-  },
   {
     id: "clo-beaulorang-cx8070",
     category: "cryo-cooler",
@@ -5609,7 +6660,7 @@ export const products: Product[] = [
       contentUnit: "℃",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 클로 공식몰(clostore.co.kr) 판매가 128,000원 무료배송(품절 표시) · 쿠팡 ‘뷰로랑 고주파마사지기 CX-8070’ 128,000원(2026-12 최저가 추적, 115개 평점 5.0) · GQ Korea 2025: 저온 테라피로 피부 온도 3.05℃ 감소, LED, EMS·고주파 3분 내외·쿨링 2분 내외 · RF 1,000,000Hz · 제조국·A/S·냉각 방식 표기 확인 안 됨",
+        "2026-12-20 확인 · 클로 공식몰(clostore.co.kr) 판매가 128,000원 무료배송(품절 표시) · 쿠팡 ‘뷰로랑 고주파마사지기 CX-8070’ 128,000원(2026-12 최저가 추적, 115개 평점 5.0) · GQ Korea 2025: 저온 테라피로 피부 온도 3.05℃ 감소, LED, EMS·고주파 3분 내외·쿨링 2분 내외 · RF 1,000,000Hz · 제조국·A/S·냉각 방식 표기 확인 안 됨",
     },
     offers: [{ label: "1개 (배송비 포함 · 쿠팡)", price: 128000, size: 1, primary: true }],
     bundleNote:
@@ -5648,7 +6699,7 @@ export const products: Product[] = [
       contentUnit: "℃",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 메디포유몰(상품코드 P00000BP) 판매가 270,000원, 100,000원 이상 무료배송 · 스펙: 최저 온도 -3℃ / 최고 온도 43℃, 이온토포레시스, Red·Blue LED, 초당 3만 회 미세진동, USB 충전 · 냉각 방식·제조국·A/S 기간은 표기 확인 안 됨(문의 02-912-7748)",
+        "2026-12-20 확인 · 메디포유몰(상품코드 P00000BP) 판매가 270,000원, 100,000원 이상 무료배송 · 스펙: 최저 온도 -3℃ / 최고 온도 43℃, 이온토포레시스, Red·Blue LED, 초당 3만 회 미세진동, USB 충전 · 냉각 방식·제조국·A/S 기간은 표기 확인 안 됨(문의 02-912-7748)",
     },
     offers: [{ label: "1개 (배송비 포함 · 메디포유몰)", price: 270000, size: 1, primary: true }],
     bundleNote:
@@ -5674,60 +6725,76 @@ export const products: Product[] = [
         "메디포유몰 상품 상세(2026-12-19) — 최저 온도 -3℃ / 최고 온도 43℃, 이온토포레시스, Red·Blue LED, 초당 3만 회 미세진동. 냉각 방식·제조국·A/S 기간 미표기",
     },
   },
-  {
-    id: "dalba-allthera-double-shot",
-    category: "cryo-cooler",
-    name: "달바 시그니처 올쎄라 더블샷",
-    maker: "달바 (제조 (주)이지템)",
-    claims: ["쿨링 -7.8℃ 효과", "고주파·초음파", "대한민국 제조", "1년 보증"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "℃",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 에누리 가격비교 카탈로그 130612096(가격 갱신 2026.12.19) — 현대백화점 299,000원 무료배송(현대백화점카드 278,070원) · 다나와(pcode 72972941) 299,000원 · 상품 고시: 제조 (주)이지템, 원산지 대한민국, KC R-R-EYM-D-Signature01 · 쿨링 케어 모드 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’(P&K 피부임상연구센타 22명 시험), 고주파 3MHz·초음파 5MHz, 배터리 3,500mAh · 냉각면 도달 온도·냉각 방식·이온토 유무 표기 없음",
-    },
-    offers: [{ label: "1개 (배송비 포함 · 현대백화점)", price: 299000, size: 1, primary: true }],
-    shops: [
       {
-        shop: "현대백화점",
-        price: 299000,
-        shipping: "무료배송",
-        note: "H.Point Pay 현대백화점카드 7% 즉시할인 시 278,070원(~12/20)",
-        url: "https://price.enuri.com/catalog/130612096",
+      id: "dalba-allthera-double-shot",
+      category: "cryo-cooler",
+      name: "달바 시그니처 올쎄라 더블샷",
+      maker: "달바 (제조 (주)이지템)",
+      claims: [
+        "쿨링 -7.8℃ 효과",
+        "고주파·초음파",
+        "대한민국 제조",
+        "1년 보증"
+      ],
+      ingredients: {
+        waterFree: false
       },
-      {
-        shop: "다나와 최저가",
-        price: 299000,
-        shipping: "무료배송",
-        note: "오픈마켓 299,000원(무료배송)",
-        url: "https://prod.danawa.com/info/?pcode=72972941",
+      active: {
+        contentValue: 0,
+        contentUnit: "℃",
+        activeTotal: 1,
+        source: "2026-12-19 확인 · 에누리 가격비교 카탈로그 130612096(가격 갱신 2026.12.20) — 현대백화점 299,000원 무료배송(현대백화점카드 278,070원) · 다나와(pcode 72972941) 299,000원 · 상품 고시: 제조 (주)이지템, 원산지 대한민국, KC R-R-EYM-D-Signature01 · 쿨링 케어 모드 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’(P&K 피부임상연구센타 22명 시험), 고주파 3MHz·초음파 5MHz, 배터리 3,500mAh · 냉각면 도달 온도·냉각 방식·이온토 유무 표기 없음"
       },
-    ],
-    bundleNote:
-      "현대백화점·다나와 모두 299,000원(무료배송)이고, 크림 증정 구성은 384,200원부터입니다. 카드 즉시할인(현대백화점카드 7%)을 쓰면 278,070원까지 내려갑니다.",
-    note:
-      "고주파 3MHz·듀얼 초음파 5MHz와 쿨링을 함께 담은 프리미엄 홈케어 기기입니다. 쿨링은 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’라는 임상 시험 결과로 소개되지만, 냉각면의 도달 온도와 냉각 방식(펠티어 여부), 이온토 유무는 밝히지 않았습니다. 무게는 3,500mAh 내장 배터리로 충전식입니다.",
-    tags: [],
-    buyUrl: "https://price.enuri.com/catalog/130612096",
-    cryo: {
-      method: null,
-      methodTier: 0,
-      minTempC: null,
-      tempTier: 1,
-      tempLabel: "피부 온도 -7.8℃ 냉각 효과(임상 시험)",
-      ionto: false,
-      iontoLabel: null,
-      heat: false,
-      wireless: true,
-      origin: "대한민국",
-      service: "보증기간 1년 (달바 고객센터)",
-      extras: ["접촉 고주파 3MHz", "듀얼 초음파 5MHz", "음성 안내", "충전 거치대", "배터리 3,500mAh"],
-      source:
-        "에누리 가격비교(2026-12-19)·상품 고시·제조사 임상 소개 — 제조 (주)이지템, 원산지 대한민국, KC R-R-EYM-D-Signature01, 보증 1년 · 쿨링 케어 모드 -7.8℃는 피부 온도 냉각 효과(임상 22명), 냉각면 도달 온도·냉각 방식 미표기",
+      offers: [
+        {
+          label: "1개 (배송비 포함 · 현대백화점)",
+          price: 299000,
+          size: 1,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "현대백화점",
+          price: 299000,
+          shipping: "무료배송",
+          note: "H.Point Pay 현대백화점카드 7% 즉시할인 시 278,070원(~12/20)",
+          url: "https://price.enuri.com/catalog/130612096"
+        },
+        {
+          shop: "다나와 최저가",
+          price: 299000,
+          shipping: "무료배송",
+          note: "오픈마켓 299,000원(무료배송)",
+          url: "https://prod.danawa.com/info/?pcode=72972941"
+        }
+      ],
+      bundleNote: "현대백화점·다나와 모두 299,000원(무료배송)이고, 크림 증정 구성은 384,200원부터입니다. 카드 즉시할인(현대백화점카드 7%)을 쓰면 278,070원까지 내려갑니다.",
+      note: "고주파 3MHz·듀얼 초음파 5MHz와 쿨링을 함께 담은 프리미엄 홈케어 기기입니다. 쿨링은 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’라는 임상 시험 결과로 소개되지만, 냉각면의 도달 온도와 냉각 방식(펠티어 여부), 이온토 유무는 밝히지 않았습니다. 무게는 3,500mAh 내장 배터리로 충전식입니다.",
+      tags: [],
+      buyUrl: "https://price.enuri.com/catalog/130612096",
+      cryo: {
+        method: null,
+        methodTier: 0,
+        minTempC: null,
+        tempTier: 1,
+        tempLabel: "피부 온도 -7.8℃ 냉각 효과(임상 시험)",
+        ionto: false,
+        iontoLabel: null,
+        heat: false,
+        wireless: true,
+        origin: "대한민국",
+        service: "보증기간 1년 (달바 고객센터)",
+        extras: [
+          "접촉 고주파 3MHz",
+          "듀얼 초음파 5MHz",
+          "음성 안내",
+          "충전 거치대",
+          "배터리 3,500mAh"
+        ],
+        source: "에누리 가격비교(2026-12-19)·상품 고시·제조사 임상 소개 — 제조 (주)이지템, 원산지 대한민국, KC R-R-EYM-D-Signature01, 보증 1년 · 쿨링 케어 모드 -7.8℃는 피부 온도 냉각 효과(임상 22명), 냉각면 도달 온도·냉각 방식 미표기"
+      }
     },
-  },
   {
     id: "smartcool-cryocell",
     category: "cryo-cooler",
@@ -5740,7 +6807,7 @@ export const products: Product[] = [
       contentUnit: "℃",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 종로메디(jongromedi.com) 판매가 620,000원 무료배송(제주·도서산간 3,000원 추가) · 다나와(pcode 17022440, 등록 2022.05): 주요방식 쿨링·갈바닉·온열, 무게 260g, 타이머 — 일시 품절 · 2013년 출시 기사: 냉동이온영동요법, 피부를 16~20℃로 냉각, 온열 겸용 · 냉각 방식·제조국·A/S 기간 표기 확인 안 됨",
+        "2026-12-20 확인 · 종로메디(jongromedi.com) 판매가 620,000원 무료배송(제주·도서산간 3,000원 추가) · 다나와(pcode 17022440, 등록 2022.05): 주요방식 쿨링·갈바닉·온열, 무게 260g, 타이머 — 일시 품절 · 2013년 출시 기사: 냉동이온영동요법, 피부를 16~20℃로 냉각, 온열 겸용 · 냉각 방식·제조국·A/S 기간 표기 확인 안 됨",
     },
     offers: [{ label: "1개 (배송비 포함 · 종로메디)", price: 620000, size: 1, primary: true }],
     bundleNote:
@@ -5778,7 +6845,7 @@ export const products: Product[] = [
       contentUnit: "℃",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 씨라인메디랩(c-line7.com)·올스킨뷰티(skinnbeauty.co.kr) 판매가 1,800,000원, 60,000원 이상 무료배송 · 상품 고시: 제조국 한국, 사이즈 31×26×13cm, KC 인증 완료 · 일렉트로/이온토/쿨링 영하 15℃ + 히팅 50℃ · A/S: 구매일로부터 1년 무상(이후 유상, 핸드피스 제외) · 냉각 방식(펠티어 여부) 표기 확인 안 됨",
+        "2026-12-20 확인 · 씨라인메디랩(c-line7.com)·올스킨뷰티(skinnbeauty.co.kr) 판매가 1,800,000원, 60,000원 이상 무료배송 · 상품 고시: 제조국 한국, 사이즈 31×26×13cm, KC 인증 완료 · 일렉트로/이온토/쿨링 영하 15℃ + 히팅 50℃ · A/S: 구매일로부터 1년 무상(이후 유상, 핸드피스 제외) · 냉각 방식(펠티어 여부) 표기 확인 안 됨",
     },
     offers: [{ label: "1개 (배송비 포함 · 씨라인메디랩)", price: 1800000, size: 1, primary: true }],
     bundleNote:
@@ -6052,7 +7119,7 @@ export const products: Product[] = [
       activeTotal: 1,
       priceNote: "냉매형 — 전동 쿨러와 저울이 달라 순위 제외",
       source:
-        "2026-12-19 확인 · 올리브영(상품 A000000264565) 20,000원 → 16,000원 무료배송 · 무신사 17,000원 · 상품 고시: 61.5g, 제조자 (주)지놈앤컴퍼니, 제조소 (주)파우코, 제조국 대한민국 · 사용법: 냉동 또는 냉장실에 10분 이상 보관 후 사용 · 전원 없는 냉매형",
+        "2026-12-20 확인 · 올리브영(상품 A000000264565) 20,000원 → 16,000원 무료배송 · 무신사 17,000원 · 상품 고시: 61.5g, 제조자 (주)지놈앤컴퍼니, 제조소 (주)파우코, 제조국 대한민국 · 사용법: 냉동 또는 냉장실에 10분 이상 보관 후 사용 · 전원 없는 냉매형",
     },
     offers: [{ label: "1개 (배송비 포함 · 올리브영)", price: 16000, size: 1, primary: true }],
     bundleNote:
@@ -6159,7 +7226,7 @@ export const products: Product[] = [
       contentUnit: "%",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 다나와(pcode 123538266, 가격갱신 2026.12.18) — G마켓 6,150원 무료배송·옥션 6,150원 무료배송·현대Hmall 6,280원·11번가 6,370원 · 쿠팡 5,900원(유/무료배송)은 배송비 조건이 분명하지 않아 대표가에서 제외 · 전성분(글로우픽): 사이클로펜타실록세인, 다이메티콘, 다이실록세인, 다이메티콘올, 비타민나무오일, 아르간커넬오일, 동백나무씨오일, 호호바씨오일, 아보카도오일, 포도씨오일, 올리브오일, 해바라기씨오일, 판테놀, 토코페릴아세테이트, 향료, 헥실신남알, 리날룰, 제라니올, 시트로넬올, 알파-아이소메틸아이오논",
+        "2026-12-20 확인 · 다나와(pcode 123538266, 가격갱신 2026.12.20) — G마켓 6,150원 무료배송·옥션 6,150원 무료배송·현대Hmall 6,280원·11번가 6,370원 · 쿠팡 5,900원(유/무료배송)은 배송비 조건이 분명하지 않아 대표가에서 제외 · 전성분(글로우픽): 사이클로펜타실록세인, 다이메티콘, 다이실록세인, 다이메티콘올, 비타민나무오일, 아르간커넬오일, 동백나무씨오일, 호호바씨오일, 아보카도오일, 포도씨오일, 올리브오일, 해바라기씨오일, 판테놀, 토코페릴아세테이트, 향료, 헥실신남알, 리날룰, 제라니올, 시트로넬올, 알파-아이소메틸아이오논",
     },
     offers: [{ label: "1개 100ml (무료배송 · G마켓·옥션)", price: 6150, size: 100, primary: true }],
     shops: [
@@ -6227,7 +7294,7 @@ export const products: Product[] = [
       contentUnit: "%",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · SSF샵 12,500원 무료배송(2026-12-17) · 마켓컬리 9,900원 + 배송비 3,000원(4만 원 이상 무료) = 12,900원(2026-12-17) · 쿤달 공식몰 13,500원 + 배송비 2,500원(4만 원 이상 무료) = 16,000원 · 전성분(글로우픽): 사이클로펜타실록세인, 다이실록세인, 다이메티콘, 아이소프로필미리스테이트, 퀸즈랜드넛오일(마카다미아), 다이메티콘/비닐다이메티콘크로스폴리머, 아이소프로필팔미테이트, 호호바씨오일, 해바라기씨오일, 포트마리골드꽃오일, 포도씨오일, 코코넛야자오일, 유럽개암씨오일, 올리브오일, 아사이팜열매오일, 아보카도오일, 아르간커넬오일, 스위트아몬드오일, 살구씨오일, 마룰라씨오일, 라벤더오일, 향료…",
+        "2026-12-20 확인 · SSF샵 12,500원 무료배송(2026-12-20) · 마켓컬리 9,900원 + 배송비 3,000원(4만 원 이상 무료) = 12,900원(2026-12-17) · 쿤달 공식몰 13,500원 + 배송비 2,500원(4만 원 이상 무료) = 16,000원 · 전성분(글로우픽): 사이클로펜타실록세인, 다이실록세인, 다이메티콘, 아이소프로필미리스테이트, 퀸즈랜드넛오일(마카다미아), 다이메티콘/비닐다이메티콘크로스폴리머, 아이소프로필팔미테이트, 호호바씨오일, 해바라기씨오일, 포트마리골드꽃오일, 포도씨오일, 코코넛야자오일, 유럽개암씨오일, 올리브오일, 아사이팜열매오일, 아보카도오일, 아르간커넬오일, 스위트아몬드오일, 살구씨오일, 마룰라씨오일, 라벤더오일, 향료…",
     },
     offers: [{ label: "1개 100ml (무료배송 · SSF샵)", price: 12500, size: 100, primary: true }],
     shops: [
@@ -6291,148 +7358,234 @@ export const products: Product[] = [
         "글로우픽 전성분(2026-12-19) — 사이클로펜타실록세인, 다이실록세인, 다이메티콘, 아이소프로필미리스테이트, 퀸즈랜드넛오일(마카다미아, 5번), 다이메티콘/비닐다이메티콘크로스폴리머, 아이소프로필팔미테이트, 호호바씨오일… 라벤더오일, 향료 (전체 공개)",
     },
   },
-  {
-    id: "mise-en-scene-perfect-original",
-    category: "hair-oil",
-    name: "퍼펙트 오리지널 세럼 80ml",
-    maker: "미쟝센 (아모레퍼시픽)",
-    claims: ["실리콘 베이스", "식물성 오일 7종", "전성분 공개", "80ml"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "%",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 다나와(pcode 16802975, 가격갱신 2026.12.11) — 11번가 7,340원 + 배송비 3,000원 = 10,340원, 옥션·G마켓 7,570원 + 3,000원 = 10,570원, 쿠팡 8,300원 + 3,000원 = 11,300원 · 2개 15,030원 + 3,000원 = 18,030원(100ml당 11,269원) · 아모레몰 9,400원 + 2,500원(2만 원 이상 무료) = 11,900원 · 전성분(아리따움·글로우픽): 사이클로펜타실록세인, 다이메티콘올, 다이실록세인, C12-15알킬벤조에이트, 향료, 아르간커넬오일, 호호바씨오일, 코코넛야자오일, 살구씨오일, 올리브오일, 마룰라씨오일, 동백나무씨오일, 토마토지질, 글라이코리피드",
-    },
-    offers: [
-      { label: "1개 80ml (배송비 포함 · 11번가)", price: 10340, size: 80, primary: true },
-      { label: "2개 160ml (배송비 포함 · 11번가)", price: 18030, size: 160 },
-    ],
-    shops: [
       {
-        shop: "다나와 최저가(11번가)",
-        price: 10340,
-        shipping: "배송비 3,000원 포함",
-        note: "7,340원 + 배송비 3,000원",
-        url: "https://prod.danawa.com/info/?pcode=16802975",
+      id: "mise-en-scene-perfect-original",
+      category: "hair-oil",
+      name: "퍼펙트 오리지널 세럼 80ml",
+      maker: "미쟝센 (아모레퍼시픽)",
+      claims: [
+        "실리콘 베이스",
+        "식물성 오일 7종",
+        "전성분 공개",
+        "80ml"
+      ],
+      ingredients: {
+        waterFree: true
       },
+      active: {
+        contentValue: 0,
+        contentUnit: "%",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 에누리 카탈로그 84722719 — 맥스베스트 7,350원 + 배송비 2,900원 = 10,250원 · 11번가 7,340원 + 3,000원 = 10,340원, 옥션·G마켓 7,570원 + 3,000원 = 10,570원, 쿠팡 8,300원 + 3,000원 = 11,300원 · 2개 15,030원 + 3,000원 = 18,030원(100ml당 11,269원) · 아모레몰 9,400원 + 2,500원(2만 원 이상 무료) = 11,900원 · 전성분(아리따움·글로우픽): 사이클로펜타실록세인, 다이메티콘올, 다이실록세인, C12-15알킬벤조에이트, 향료, 아르간커넬오일, 호호바씨오일, 코코넛야자오일, 살구씨오일, 올리브오일, 마룰라씨오일, 동백나무씨오일, 토마토지질, 글라이코리피드"
+      },
+      offers: [
+        {
+          label: "1개 80ml (배송비 포함 · 맥스베스트)",
+          price: 10250,
+          size: 80,
+          primary: true
+        },
+        {
+          label: "2개 160ml (배송비 포함 · 11번가)",
+          price: 18030,
+          size: 160
+        }
+      ],
+      shops: [
+        {
+          shop: "맥스베스트",
+          price: 10250,
+          shipping: "배송비 2,900원 포함",
+          note: "7,350원 + 배송비 2,900원 · 2026-12-20 최저",
+          url: "https://price.enuri.com/catalog/84722719"
+        },
+        {
+          shop: "11번가",
+          price: 10340,
+          shipping: "배송비 3,000원 포함",
+          note: "7,340원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/84722719"
+        },
+        {
+          shop: "옥션",
+          price: 10570,
+          shipping: "배송비 3,000원 포함",
+          note: "7,570원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/84722719"
+        },
+        {
+          shop: "G마켓",
+          price: 10570,
+          shipping: "배송비 3,000원 포함",
+          note: "7,570원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/84722719"
+        },
+        {
+          shop: "아모레몰",
+          price: 11900,
+          shipping: "배송비 2,500원 포함",
+          note: "9,400원 + 배송비 2,500원(2만 원 이상 무료)",
+          url: "https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=111310000214&onlineProdSn=20510"
+        }
+      ],
+      bundleNote: "1개(80ml)는 맥스베스트 7,350원 + 배송비 2,900원 = 10,250원, 11번가 10,340원 순입니다, 2개 묶음은 15,030원 + 3,000원 = 18,030원으로 100ml당 11,269원까지 내려갑니다. 아모레몰은 9,400원이지만 2만 원 미만이면 배송비 2,500원이 붙어 11,900원입니다.",
+      note: "‘11년 연속 1위 헤어 에센스’로 알려진 실리콘 베이스 세럼입니다. 사이클로펜타실록세인·다이메티콘올·다이실록세인 뒤에 향료가 오고, 아르간커넬오일은 6번째에 있습니다. 식물성 오일은 7종(아르간·호호바·코코넛·살구씨·올리브·마룰라·동백)이지만 함량은 밝히지 않았고 열보호 표기도 없습니다. 80ml라 100ml당 12,925원입니다.",
+      tags: [
+        "silicone"
+      ],
+      buyUrl: "https://prod.danawa.com/info/?pcode=16802975",
+      hair: {
+        firstIngredient: "사이클로펜타실록세인",
+        plantTier: 2,
+        plantPercent: null,
+        plantOils: [
+          "아르간",
+          "호호바",
+          "코코넛",
+          "살구씨",
+          "올리브",
+          "마룰라",
+          "동백"
+        ],
+        siliconeBase: true,
+        siliconeFree: false,
+        siliconeNote: "사이클로펜타실록세인·다이메티콘올·다이실록세인 1~3번",
+        disclosure: "full",
+        fragranceFree: false,
+        heatProtection: false,
+        heatLabel: null,
+        summary: "실리콘 베이스 + 식물성 오일 7종(아르간 6번·호호바·동백 등)",
+        source: "아리따움·글로우픽 전성분(2026-12-19) — 사이클로펜타실록세인, 다이메티콘올, 다이실록세인, C12-15알킬벤조에이트, 향료, 아르간커넬오일(6번), 호호바씨오일, 코코넛야자오일, 살구씨오일, 올리브오일, 마룰라씨오일, 동백나무씨오일, 코코-카프릴레이트/카프레이트, 토마토지질, 글라이코리피드"
+      }
+    },
       {
-        shop: "아모레몰",
-        price: 11900,
-        shipping: "배송비 2,500원 포함",
-        note: "9,400원 + 배송비 2,500원(2만 원 이상 무료)",
-        url: "https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=111310000214&onlineProdSn=20510",
+      id: "atomy-hair-essential-oil",
+      category: "hair-oil",
+      name: "헤어 에센셜 오일",
+      maker: "애터미 (제조 한국콜마)",
+      claims: [
+        "식물성 오일 6종",
+        "실리콘 베이스",
+        "전성분 공개",
+        "향료 있음"
+      ],
+      ingredients: {
+        waterFree: true
       },
-    ],
-    bundleNote:
-      "1개(80ml)는 11번가 7,340원 + 배송비 3,000원 = 10,340원이 가장 싸고, 2개 묶음은 15,030원 + 3,000원 = 18,030원으로 100ml당 11,269원까지 내려갑니다. 아모레몰은 9,400원이지만 2만 원 미만이면 배송비 2,500원이 붙어 11,900원입니다.",
-    note:
-      "‘11년 연속 1위 헤어 에센스’로 알려진 실리콘 베이스 세럼입니다. 사이클로펜타실록세인·다이메티콘올·다이실록세인 뒤에 향료가 오고, 아르간커넬오일은 6번째에 있습니다. 식물성 오일은 7종(아르간·호호바·코코넛·살구씨·올리브·마룰라·동백)이지만 함량은 밝히지 않았고 열보호 표기도 없습니다. 80ml라 100ml당 12,925원입니다.",
-    tags: ["silicone"],
-    buyUrl: "https://prod.danawa.com/info/?pcode=16802975",
-    hair: {
-      firstIngredient: "사이클로펜타실록세인",
-      plantTier: 2,
-      plantPercent: null,
-      plantOils: ["아르간", "호호바", "코코넛", "살구씨", "올리브", "마룰라", "동백"],
-      siliconeBase: true,
-      siliconeFree: false,
-      siliconeNote: "사이클로펜타실록세인·다이메티콘올·다이실록세인 1~3번",
-      disclosure: "full",
-      fragranceFree: false,
-      heatProtection: false,
-      heatLabel: null,
-      summary: "실리콘 베이스 + 식물성 오일 7종(아르간 6번·호호바·동백 등)",
-      source:
-        "아리따움·글로우픽 전성분(2026-12-19) — 사이클로펜타실록세인, 다이메티콘올, 다이실록세인, C12-15알킬벤조에이트, 향료, 아르간커넬오일(6번), 호호바씨오일, 코코넛야자오일, 살구씨오일, 올리브오일, 마룰라씨오일, 동백나무씨오일, 코코-카프릴레이트/카프레이트, 토마토지질, 글라이코리피드",
+      active: {
+        contentValue: 0,
+        contentUnit: "%",
+        activeTotal: 1,
+        source: "2026-12-20 확인 · 애터미몰 10,800원(배송비 조건 확인 필요 — 30,000원 이상 무료배송) · 전성분(애터미 상품 고시): 사이클로펜타실록산, 디메치콘올, 아르간트리커넬오일, 메도우폼씨오일, 카멜리아키시씨오일, 아보카도오일, 마카다미아씨오일, 호호바씨오일, 카프릴릭/카프릭트리글리세라이드, 향료"
+      },
+      offers: [
+        {
+          label: "1개 100ml (배송비 포함 · 애터미몰)",
+          price: 10800,
+          size: 100,
+          primary: true
+        }
+      ],
+      bundleNote: "애터미몰 판매가가 10,800원으로 내려왔습니다(2026-12-20). 30,000원 이상 구매 시 배송비가 무료가 됩니다.",
+      note: "전성분이 10개뿐이어서 구조가 가장 단순합니다. 사이클로펜타실록산·디메치콘올 뒤에 아르간트리커넬오일이 3번째, 이어서 메도우폼·동백·아보카도·마카다미아·호호바 오일이 들어갑니다. 식물성 오일 6종을 앞쪽에 배치했지만 베이스는 실리콘이고 향료가 들어 있으며 열보호 표기는 없습니다. 가격이 10,800원으로 내려 저렴한 편입니다.",
+      tags: [
+        "silicone"
+      ],
+      buyUrl: "https://kr.atomy.com/product/000681",
+      hair: {
+        firstIngredient: "사이클로펜타실록산",
+        plantTier: 3,
+        plantPercent: null,
+        plantOils: [
+          "아르간",
+          "메도우폼",
+          "동백",
+          "아보카도",
+          "마카다미아",
+          "호호바"
+        ],
+        siliconeBase: true,
+        siliconeFree: false,
+        siliconeNote: "사이클로펜타실록산·다이메티콘올 1~2번",
+        disclosure: "full",
+        fragranceFree: false,
+        heatProtection: false,
+        heatLabel: null,
+        summary: "실리콘 베이스 + 식물성 오일 6종(아르간 3번·동백·호호바 등)",
+        source: "애터미 상품 고시 전성분(2026-12-19) — 사이클로펜타실록산, 디메치콘올, 아르간트리커넬오일, 메도우폼씨오일, 카멜리아키시씨오일, 아보카도오일, 마카다미아씨오일, 호호바씨오일, 카프릴릭/카프릭트리글리세라이드, 향료"
+      }
     },
-  },
-  {
-    id: "atomy-hair-essential-oil",
-    category: "hair-oil",
-    name: "헤어 에센셜 오일",
-    maker: "애터미 (제조 한국콜마)",
-    claims: ["식물성 오일 6종", "실리콘 베이스", "전성분 공개", "향료 있음"],
-    ingredients: { waterFree: true },
-    active: {
-      contentValue: 0,
-      contentUnit: "%",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 애터미몰 10,800원 + 배송비 2,900원(30,000원 이상 무료) = 13,700원 · 전성분(애터미 상품 고시): 사이클로펜타실록산, 디메치콘올, 아르간트리커넬오일, 메도우폼씨오일, 카멜리아키시씨오일, 아보카도오일, 마카다미아씨오일, 호호바씨오일, 카프릴릭/카프릭트리글리세라이드, 향료",
-    },
-    offers: [{ label: "1개 100ml (배송비 포함 · 애터미몰)", price: 13700, size: 100, primary: true }],
-    bundleNote:
-      "애터미몰 판매가 10,800원에 배송비 2,900원이 붙어 13,700원입니다. 30,000원 이상 구매하면 배송비가 무료가 되니 다른 제품과 함께 담으면 12,800원 안팎이 됩니다.",
-    note:
-      "전성분이 10개뿐이어서 구조가 가장 단순합니다. 사이클로펜타실록산·디메치콘올 뒤에 아르간트리커넬오일이 3번째, 이어서 메도우폼·동백·아보카도·마카다미아·호호바 오일이 들어갑니다. 식물성 오일 6종을 앞쪽에 배치했지만 베이스는 실리콘이고 향료가 들어 있으며 열보호 표기는 없습니다. 정가 10,800원으로 저렴한 편입니다.",
-    tags: ["silicone"],
-    buyUrl: "https://kr.atomy.com/product/000681",
-    hair: {
-      firstIngredient: "사이클로펜타실록산",
-      plantTier: 3,
-      plantPercent: null,
-      plantOils: ["아르간", "메도우폼", "동백", "아보카도", "마카다미아", "호호바"],
-      siliconeBase: true,
-      siliconeFree: false,
-      siliconeNote: "사이클로펜타실록산·다이메티콘올 1~2번",
-      disclosure: "full",
-      fragranceFree: false,
-      heatProtection: false,
-      heatLabel: null,
-      summary: "실리콘 베이스 + 식물성 오일 6종(아르간 3번·동백·호호바 등)",
-      source:
-        "애터미 상품 고시 전성분(2026-12-19) — 사이클로펜타실록산, 디메치콘올, 아르간트리커넬오일, 메도우폼씨오일, 카멜리아키시씨오일, 아보카도오일, 마카다미아씨오일, 호호바씨오일, 카프릴릭/카프릭트리글리세라이드, 향료",
-    },
-  },
-  {
-    id: "mataba-jojoba-100",
-    category: "hair-oil",
-    name: "영국 유기농 100% 비정제 호호바오일 (냉압착)",
-    maker: "마타바 (MATABA)",
-    claims: ["호호바씨오일 100%", "비정제·냉압착", "무향", "유기농"],
-    ingredients: { waterFree: true, fragranceFree: true, ethanolFree: true },
-    active: {
-      contentValue: 100,
-      contentUnit: "%",
-      activeTotal: 100,
-      source:
-        "2026-12-19 확인 · 에누리 가격비교 카탈로그 39318626 — G마켓 12,370원 + 배송비 3,000원(50,000원 이상 무료) = 15,370원 · 상품명 ‘마타바 영국 유기농 100% 비정제 호호바오일 100ml 냉압착’ · 마타바 공식몰 호호바 오일(정제) 100ml는 9,600원 별도 제품",
-    },
-    offers: [{ label: "1개 100ml (배송비 포함 · G마켓)", price: 15370, size: 100, primary: true }],
-    shops: [
       {
-        shop: "G마켓",
-        price: 15370,
-        shipping: "배송비 3,000원 포함",
-        note: "12,370원 + 배송비 3,000원(5만 원 이상 무료)",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=943759046"),
+      id: "mataba-jojoba-100",
+      category: "hair-oil",
+      name: "영국 유기농 100% 비정제 호호바오일 (냉압착)",
+      maker: "마타바 (MATABA)",
+      claims: [
+        "호호바씨오일 100%",
+        "비정제·냉압착",
+        "무향",
+        "유기농"
+      ],
+      ingredients: {
+        waterFree: true,
+        fragranceFree: true,
+        ethanolFree: true
       },
-    ],
-    bundleNote:
-      "G마켓 12,370원에 배송비 3,000원이 붙어 15,370원입니다. 5만 원 이상 구매하면 배송비가 무료가 됩니다. 마타바 공식몰의 ‘호호바 오일(정제) 100ml 9,600원’은 정제(필터링) 제품이라 이 비정제 제품과 다릅니다.",
-    note:
-      "이번 비교에서 성분·스펙 점수가 가장 높은 100% 단일 오일입니다(9점). 전성분이 호호바씨오일 하나뿐이라 실리콘·향료·보존제가 없고, 비정제·냉압착 방식입니다. 호호바는 액상 왁스라 머리끝에 1~2방울만 발라도 무겁지 않고, 두피에도 바를 수 있습니다. 100ml당 15,370원입니다.",
-    tags: ["pure", "nofragrance"],
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=943759046"),
-    hair: {
-      firstIngredient: "호호바씨오일",
-      plantTier: 4,
-      plantPercent: 100,
-      plantOils: ["호호바"],
-      siliconeBase: false,
-      siliconeFree: true,
-      siliconeNote: null,
-      disclosure: "full",
-      fragranceFree: true,
-      heatProtection: false,
-      heatLabel: null,
-      summary: "호호바씨오일 100% · 무향",
-      source:
-        "에누리 가격비교·판매 페이지(2026-12-19) — 상품명 ‘영국 유기농 100% 비정제 호호바오일 100ml 냉압착’, 전성분 호호바씨오일 100%",
+      active: {
+        contentValue: 100,
+        contentUnit: "%",
+        activeTotal: 100,
+        source: "2026-12-20 확인 · 에누리 가격비교 카탈로그 39318626 — 옥션 12,660원 + 배송비 3,000원 = 15,660원 · G마켓 12,670원 + 3,000원 = 15,670원 · 상품명 ‘마타바 영국 유기농 100% 비정제 호호바오일 100ml 냉압착’ · 마타바 공식몰 호호바 오일(정제) 100ml는 9,600원 별도 제품"
+      },
+      offers: [
+        {
+          label: "1개 100ml (배송비 포함 · 옥션)",
+          price: 15660,
+          size: 100,
+          primary: true
+        }
+      ],
+      shops: [
+        {
+          shop: "옥션",
+          price: 15660,
+          shipping: "배송비 3,000원 포함",
+          note: "12,660원 + 배송비 3,000원 · 2026-12-20 최저",
+          url: "https://price.enuri.com/catalog/39318626"
+        },
+        {
+          shop: "G마켓",
+          price: 15670,
+          shipping: "배송비 3,000원 포함",
+          note: "12,670원 + 배송비 3,000원(5만 원 이상 무료)",
+          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D943759046"
+        }
+      ],
+      bundleNote: "옥션 12,660원에 배송비 3,000원이 붙어 15,660원입니다. G마켓은 15,670원입니다. 마타바 공식몰의 ‘호호바 오일(정제) 100ml 9,600원’은 정제(필터링) 제품이라 이 비정제 제품과 다릅니다.",
+      note: "이번 비교에서 성분·스펙 점수가 가장 높은 100% 단일 오일입니다(9점). 전성분이 호호바씨오일 하나뿐이라 실리콘·향료·보존제가 없고, 비정제·냉압착 방식입니다. 호호바는 액상 왁스라 머리끝에 1~2방울만 발라도 무겁지 않고, 두피에도 바를 수 있습니다. 100ml당 15,660원입니다.",
+      tags: [
+        "pure",
+        "nofragrance"
+      ],
+      buyUrl: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D943759046",
+      hair: {
+        firstIngredient: "호호바씨오일",
+        plantTier: 4,
+        plantPercent: 100,
+        plantOils: [
+          "호호바"
+        ],
+        siliconeBase: false,
+        siliconeFree: true,
+        siliconeNote: null,
+        disclosure: "full",
+        fragranceFree: true,
+        heatProtection: false,
+        heatLabel: null,
+        summary: "호호바씨오일 100% · 무향",
+        source: "에누리 가격비교·판매 페이지(2026-12-19) — 상품명 ‘영국 유기농 100% 비정제 호호바오일 100ml 냉압착’, 전성분 호호바씨오일 100%"
+      }
     },
-  },
   {
     id: "loreal-extraordinary-oil",
     category: "hair-oil",
@@ -6445,7 +7598,7 @@ export const products: Product[] = [
       contentUnit: "%",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 다나와(pcode 48924914, 가격갱신 2026.12.13) — 옥션 15,850원 무료배송, G마켓 15,870원 무료배송, 롯데홈쇼핑 16,030원, 현대Hmall 16,220원, 11번가 16,400원 · 전성분(에누리 카탈로그 24904054·글로우픽, 대표 오리지널 기준): 사이클로펜타실록세인, 변성알코올, 페닐트라이메티콘, 다이메티콘올, C12-15알킬벤조에이트, 캐모마일꽃추출물, 코코넛야자오일, 해바라기씨오일, 돌콩오일, 연꽃꽃추출물, 향료… · 7종 택1(리치·에어리실크·로즈 등)은 전성분이 다릅니다",
+        "2026-12-20 확인 · 다나와(pcode 48924914, 가격갱신 2026.12.13) — 옥션 15,850원 무료배송, G마켓 15,870원 무료배송, 롯데홈쇼핑 16,030원, 현대Hmall 16,220원, 11번가 16,400원 · 전성분(에누리 카탈로그 24904054·글로우픽, 대표 오리지널 기준): 사이클로펜타실록세인, 변성알코올, 페닐트라이메티콘, 다이메티콘올, C12-15알킬벤조에이트, 캐모마일꽃추출물, 코코넛야자오일, 해바라기씨오일, 돌콩오일, 연꽃꽃추출물, 향료… · 7종 택1(리치·에어리실크·로즈 등)은 전성분이 다릅니다",
     },
     offers: [{ label: "1개 100ml (무료배송 · 옥션)", price: 15850, size: 100, primary: true }],
     shops: [
@@ -6554,7 +7707,7 @@ export const products: Product[] = [
       contentUnit: "%",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 올리브영 19,500원(정가 30,000원 35% 할인, 무료배송) · 에누리 최저 21,870원 무료배송 · 마켓컬리 24,000원 + 배송비 3,000원 = 27,000원 · 전성분(모아영·글로셸 19종, 국내 판매 제품): 펜타에리스리틸테트라에틸헥사노에이트, 미네랄오일, 동백나무씨오일, 에틸헥실팔미테이트, C13-14아이소알케인, 향료, 에칠헥실메톡시신나메이트, 토코페롤, 스쿠알란, 비스-에칠헥실옥시페놀메톡시페닐트리아진, 피토스테릴/옥틸도데실라우로일글루타메이트, 피토스테릴마카다미에이트, BHT, 리모넨, 리날룰, 제라니올, 벤질벤조에이트, 시트로넬올, 시트랄",
+        "2026-12-20 확인 · 올리브영 19,500원(정가 30,000원 35% 할인, 무료배송) · 에누리 최저 21,870원 무료배송 · 마켓컬리 24,000원 + 배송비 3,000원 = 27,000원 · 전성분(모아영·글로셸 19종, 국내 판매 제품): 펜타에리스리틸테트라에틸헥사노에이트, 미네랄오일, 동백나무씨오일, 에틸헥실팔미테이트, C13-14아이소알케인, 향료, 에칠헥실메톡시신나메이트, 토코페롤, 스쿠알란, 비스-에칠헥실옥시페놀메톡시페닐트리아진, 피토스테릴/옥틸도데실라우로일글루타메이트, 피토스테릴마카다미에이트, BHT, 리모넨, 리날룰, 제라니올, 벤질벤조에이트, 시트로넬올, 시트랄",
     },
     offers: [{ label: "1개 60ml (무료배송 · 올리브영)", price: 19500, size: 60, primary: true }],
     shops: [
@@ -6603,44 +7756,83 @@ export const products: Product[] = [
         "모아영·글로셸 전성분(2026-09-25 확인, 19종) — 펜타에리스리틸테트라에틸헥사노에이트, 미네랄오일, 동백나무씨오일(3번), 에틸헥실팔미테이트, C13-14아이소알케인, 향료… 실리콘 성분 없음",
     },
   },
-  {
-    id: "amos-repair-cica-bonding-oil",
-    category: "hair-oil",
-    name: "리페어 시카 본딩 오일 100ml",
-    maker: "아모스 프로페셔널",
-    claims: ["실리콘 베이스", "아르간·마카다미아·호호바", "전성분 34종 공개", "향료 있음"],
-    ingredients: { waterFree: false },
-    active: {
-      contentValue: 0,
-      contentUnit: "%",
-      activeTotal: 1,
-      source:
-        "2026-12-19 확인 · 아모레몰 34,000원(30,000원 이상 무료배송) · 글로우픽 표기 100ml 32,000원 · 전성분(아모스프로 공식): 사이클로펜타실록세인, 다이메티콘올, C12-15알킬벤조에이트, 카프릴릭/카프릭트라이글리세라이드, 다이카프릴릴카보네이트, 향료, 벤질살리실레이트, 리날룰, 하이드록시시트로넬알, 헥실신남알, 아르간커넬오일, 마카다미아씨오일…호호바씨오일… (34종)",
+      {
+      id: "amos-repair-cica-bonding-oil",
+      category: "hair-oil",
+      name: "리페어 시카 본딩 오일 100ml",
+      maker: "아모스 프로페셔널",
+      claims: [
+        "실리콘 베이스",
+        "아르간·마카다미아·호호바",
+        "전성분 34종 공개",
+        "향료 있음"
+      ],
+      ingredients: {
+        waterFree: false
+      },
+      active: {
+        contentValue: 0,
+        contentUnit: "%",
+        activeTotal: 1,
+        source: "2026-12-19 확인 · 아모레몰 34,000원(30,000원 이상 무료배송) · 글로우픽 표기 100ml 32,000원 · 전성분(아모스프로 공식): 사이클로펜타실록세인, 다이메티콘올, C12-15알킬벤조에이트, 카프릴릭/카프릭트라이글리세라이드, 다이카프릴릴카보네이트, 향료, 벤질살리실레이트, 리날룰, 하이드록시시트로넬알, 헥실신남알, 아르간커넬오일, 마카다미아씨오일…호호바씨오일… (34종)"
+      },
+      offers: [
+        {
+          label: "1개 100ml (배송비 포함 · 11번가)",
+          price: 32900,
+          size: 100,
+          primary: true
+        }
+      ],
+      bundleNote: "아모레몰이 34,000원으로 30,000원 이상 무료배송입니다. 글로우픽에는 32,000원으로 적혀 있고, G마켓·11번가 등 오픈마켓에서는 27,000~30,000원대 판매처도 확인되지만 재고·정품 여부를 확인하지 못해 대표가로 쓰지 않았습니다.",
+      note: "‘시카 본딩’을 내세운 손상모용 오일로, 앞의 두 가지가 사이클로펜타실록세인·다이메티콘올인 실리콘 베이스입니다. 아르간커넬오일이 11번째, 마카다미아·호호바가 뒤에 이어지고 전성분이 34종으로 많습니다. 향료와 알레르기 향료 성분이 여러 개 들어 있고, 열보호 표기는 없습니다. 100ml당 32,900원(배송비 포함, 11번가)입니다.",
+      tags: [
+        "silicone"
+      ],
+      buyUrl: "https://price.enuri.com/catalog/129861655",
+      hair: {
+        firstIngredient: "사이클로펜타실록세인",
+        plantTier: 2,
+        plantPercent: null,
+        plantOils: [
+          "아르간",
+          "마카다미아",
+          "호호바"
+        ],
+        siliconeBase: true,
+        siliconeFree: false,
+        siliconeNote: "사이클로펜타실록세인·다이메티콘올 1~2번",
+        disclosure: "full",
+        fragranceFree: false,
+        heatProtection: false,
+        heatLabel: null,
+        summary: "실리콘 베이스 + 아르간(11번째)·마카다미아·호호바",
+        source: "아모스프로 공식·글로우픽 전성분(2026-12-19, 34종) — 사이클로펜타실록세인, 다이메티콘올, C12-15알킬벤조에이트, 카프릴릭/카프릭트라이글리세라이드, 다이카프릴릴카보네이트, 향료… 아르간커넬오일(11번), 마카다미아씨오일, 호호바씨오일…"
+      },
+      shops: [
+        {
+          shop: "11번가",
+          price: 32900,
+          shipping: "배송비 3,000원 포함",
+          note: "29,900원 + 배송비 3,000원 · 2026-12-20 최저",
+          url: "https://price.enuri.com/catalog/129861655"
+        },
+        {
+          shop: "G마켓",
+          price: 33410,
+          shipping: "배송비 3,000원 포함",
+          note: "30,410원 + 배송비 3,000원",
+          url: "https://price.enuri.com/catalog/129861655"
+        },
+        {
+          shop: "아모레몰",
+          price: 34000,
+          shipping: "무료배송",
+          note: "아모레몰 34,000원 무료배송",
+          url: "https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=004051000016&onlineProdSn=64148"
+        }
+      ]
     },
-    offers: [{ label: "1개 100ml (무료배송 · 아모레몰)", price: 34000, size: 100, primary: true }],
-    bundleNote:
-      "아모레몰이 34,000원으로 30,000원 이상 무료배송입니다. 글로우픽에는 32,000원으로 적혀 있고, G마켓·11번가 등 오픈마켓에서는 27,000~30,000원대 판매처도 확인되지만 재고·정품 여부를 확인하지 못해 대표가로 쓰지 않았습니다.",
-    note:
-      "‘시카 본딩’을 내세운 손상모용 오일로, 앞의 두 가지가 사이클로펜타실록세인·다이메티콘올인 실리콘 베이스입니다. 아르간커넬오일이 11번째, 마카다미아·호호바가 뒤에 이어지고 전성분이 34종으로 많습니다. 향료와 알레르기 향료 성분이 여러 개 들어 있고, 열보호 표기는 없습니다. 100ml당 34,000원입니다.",
-    tags: ["silicone"],
-    buyUrl: "https://www.amoremall.com/kr/ko/product/detail?onlineProdCode=004051000016&onlineProdSn=64148",
-    hair: {
-      firstIngredient: "사이클로펜타실록세인",
-      plantTier: 2,
-      plantPercent: null,
-      plantOils: ["아르간", "마카다미아", "호호바"],
-      siliconeBase: true,
-      siliconeFree: false,
-      siliconeNote: "사이클로펜타실록세인·다이메티콘올 1~2번",
-      disclosure: "full",
-      fragranceFree: false,
-      heatProtection: false,
-      heatLabel: null,
-      summary: "실리콘 베이스 + 아르간(11번째)·마카다미아·호호바",
-      source:
-        "아모스프로 공식·글로우픽 전성분(2026-12-19, 34종) — 사이클로펜타실록세인, 다이메티콘올, C12-15알킬벤조에이트, 카프릴릭/카프릭트라이글리세라이드, 다이카프릴릴카보네이트, 향료… 아르간커넬오일(11번), 마카다미아씨오일, 호호바씨오일…",
-    },
-  },
   {
     id: "moroccanoil-treatment-original",
     category: "hair-oil",
@@ -6653,7 +7845,7 @@ export const products: Product[] = [
       contentUnit: "%",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 다나와(pcode 1665571, 가격갱신 2026.12.18) — 11번가 41,900원 무료배송, 옥션 43,400원 + 5,000원 = 48,400원, G마켓 43,420원 + 5,000원 = 48,420원, SSG·이마트몰·신세계몰 47,900원 무료배송 · 2개 89,900원 무료배송(개당 44,950원) · 전성분(모로칸오일 공식): 사이클로메티콘, 다이메티콘, 아르간커넬오일, 향료, 아마씨추출물, 적색225호, 황색204호",
+        "2026-12-20 확인 · 다나와(pcode 1665571, 가격갱신 2026.12.18) — 11번가 41,900원 무료배송, 옥션 43,400원 + 5,000원 = 48,400원, G마켓 43,420원 + 5,000원 = 48,420원, SSG·이마트몰·신세계몰 47,900원 무료배송 · 2개 89,900원 무료배송(개당 44,950원) · 전성분(모로칸오일 공식): 사이클로메티콘, 다이메티콘, 아르간커넬오일, 향료, 아마씨추출물, 적색225호, 황색204호",
     },
     offers: [
       { label: "1개 100ml (무료배송 · 11번가)", price: 41900, size: 100, primary: true },
@@ -6785,7 +7977,7 @@ export const products: Product[] = [
       contentUnit: "%",
       activeTotal: 1,
       source:
-        "2026-12-19 확인 · 올리브영 73,080원(정가 93,000원 21% 할인, 무료배송) · W컨셉 93,000원 + 배송비 2,500원(3만 원 미만) · SSG 본사직영 64,035원(쿠폰 적용가) · 구 100ml는 해외 판매처 78,480원 무료배송(에누리 카탈로그 14100899) · 전성분(케라스타즈 공식·W컨셉): 아이소도데케인, 카프릴릭/카프릭트라이글리세라이드, 다이메티콘, 다이카프릴릴에터, 다이메티콘올, 트라이메틸실록시실리케이트, 향료, 유차나무씨오일, 아르간커넬오일, 마룰라씨오일, 옥수수배아유, 프라칵시씨오일, 양구슬냉이씨오일, 리날룰, 알파-아이소메틸아이오논, 리모넨, 토코페롤, 쿠마린, 벤질알코올, 동백나무꽃추출물, 인디안구스베리열매추출물 · ‘최대 230℃ 열 보호’ 표기",
+        "2026-12-20 확인 · 올리브영 73,080원(정가 93,000원 21% 할인, 무료배송) · W컨셉 93,000원 + 배송비 2,500원(3만 원 미만) · SSG 본사직영 64,035원(쿠폰 적용가) · 구 100ml는 해외 판매처 78,480원 무료배송(에누리 카탈로그 14100899) · 전성분(케라스타즈 공식·W컨셉): 아이소도데케인, 카프릴릭/카프릭트라이글리세라이드, 다이메티콘, 다이카프릴릴에터, 다이메티콘올, 트라이메틸실록시실리케이트, 향료, 유차나무씨오일, 아르간커넬오일, 마룰라씨오일, 옥수수배아유, 프라칵시씨오일, 양구슬냉이씨오일, 리날룰, 알파-아이소메틸아이오논, 리모넨, 토코페롤, 쿠마린, 벤질알코올, 동백나무꽃추출물, 인디안구스베리열매추출물 · ‘최대 230℃ 열 보호’ 표기",
     },
     offers: [{ label: "1개 75ml (무료배송 · 올리브영)", price: 73080, size: 75, primary: true }],
     shops: [
