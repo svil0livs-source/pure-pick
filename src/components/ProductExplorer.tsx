@@ -379,7 +379,7 @@ function ProductRow({
     <article
       id={`product-${product.id}`}
       className={[
-        "group relative scroll-mt-4 overflow-hidden rounded-xl transition-colors",
+        "group relative scroll-mt-4 overflow-hidden rounded-xl transition-colors sm:scroll-mt-[76px]",
         isCaution
           ? "border border-amber-line bg-amber-soft/40"
           : isExcluded
