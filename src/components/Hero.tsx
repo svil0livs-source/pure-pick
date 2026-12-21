@@ -120,7 +120,7 @@ export default function Hero() {
           </div>
 
           {/* 브랜드 모델 이미지 — 모바일은 얇은 배너, PC는 오른쪽 세로 카드 */}
-          <figure className="relative h-[190px] overflow-hidden rounded-3xl border border-line-strong/70 bg-sage/40 shadow-[0_18px_40px_-26px_rgba(30,63,40,0.5)] ring-1 ring-forest/5 sm:h-[240px] md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:aspect-[1211/1299] md:self-center">
+          <figure className="relative h-[170px] overflow-hidden rounded-3xl border border-line-strong/70 bg-sage/40 shadow-[0_18px_40px_-26px_rgba(30,63,40,0.5)] ring-1 ring-forest/5 sm:h-[280px] md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:aspect-[1211/1299] md:self-center">
             <Image
               src="/purepick-model.jpg"
               alt="순수픽 브랜드 모델 — 좋은 성분, 합리적인 선택, 성분함량 비교 · 진짜 가성비 추천"
