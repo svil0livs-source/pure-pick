@@ -10,7 +10,15 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import UnitPriceCalculator from "@/components/UnitPriceCalculator";
 import { AFFILIATE_DISCLOSURE, categories } from "@/data/products";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/data/site";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_NAME_EN,
+  SITE_SUBTITLE,
+  SITE_TITLE,
+  SITE_URL,
+  SLOGAN_MAIN,
+} from "@/data/site";
 
 export const metadata: Metadata = {
   // 공백 포함 40자 이내 (39자)
@@ -37,7 +45,8 @@ const structuredData = {
       "@id": `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
       name: SITE_NAME,
-      alternateName: ["순수픽", "PurePick"],
+      alternateName: [SITE_NAME_EN, SITE_SUBTITLE],
+      slogan: SLOGAN_MAIN,
       description: SITE_DESCRIPTION,
       inLanguage: "ko-KR",
       publisher: { "@id": `${SITE_URL}/#publisher` },

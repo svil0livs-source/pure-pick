@@ -1,5 +1,12 @@
 import { AFFILIATE_DISCLOSURE } from "@/data/products";
-import { SITE_NAME, SLOGAN_BODY, SLOGAN_MAIN, SLOGAN_SUB } from "@/data/site";
+import {
+  SITE_NAME,
+  SITE_NAME_EN,
+  SITE_SUBTITLE,
+  SLOGAN_BODY,
+  SLOGAN_MAIN,
+  SLOGAN_SUB,
+} from "@/data/site";
 import { DropMark } from "./SiteHeader";
 
 export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string }) {
@@ -8,14 +15,28 @@ export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string })
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <div className="flex items-center gap-2.5">
-              <DropMark className="h-6 w-6 shrink-0 text-forest" />
-              <span className="font-serif text-[15px] font-bold text-ink sm:text-lg">{SITE_NAME}</span>
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-forest ring-1 ring-forest/10">
+                <DropMark className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="flex items-baseline gap-1.5">
+                  <span className="font-serif text-[16px] font-bold leading-none text-forest-deep sm:text-[18px]">
+                    {SITE_NAME}
+                  </span>
+                  <span className="text-[8px] font-medium tracking-[0.24em] text-forest/70 sm:text-[9.5px]">
+                    {SITE_NAME_EN}
+                  </span>
+                </span>
+                <span className="mt-1 block text-[10px] leading-none text-ink-faint sm:text-[11.5px]">
+                  {SITE_SUBTITLE}
+                </span>
+              </span>
             </div>
             <p className="mt-4 font-serif text-[15px] leading-relaxed text-ink-soft sm:text-[17px]">
               {SLOGAN_MAIN}
               <br />
-              {SLOGAN_SUB}
+              <span className="text-[13px] text-ink-faint sm:text-[15px]">{SLOGAN_SUB}</span>
             </p>
             <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">{SLOGAN_BODY}</p>
             <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">

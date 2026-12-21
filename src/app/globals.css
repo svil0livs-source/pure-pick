@@ -2,7 +2,7 @@
 
 /* ─────────────────────────────────────────────────────────────
    디자인 토큰
-   아이보리 종이 + 먹색 글자 + 에메랄드 포인트.
+   아이보리 종이 + 먹색 글자 + 딥그린·세이지 포인트.
    숫자는 표(table)처럼, 제목은 명조 계열로 (에디토리얼·매거진 느낌).
    ───────────────────────────────────────────────────────────── */
 @theme inline {
@@ -20,10 +20,12 @@
   --color-line: #e4ded1;
   --color-line-strong: #cfc7b6;
 
-  --color-forest: #0f5c43;
-  --color-forest-deep: #093f2e;
-  --color-mint: #e9f2eb;
-  --color-mint-deep: #d2e6d9;
+  --color-forest: #2f5a3a;
+  --color-forest-deep: #1e3f28;
+  --color-sage: #dfe7d7;
+  --color-sage-deep: #8aa283;
+  --color-mint: #e9f0e3;
+  --color-mint-deep: #d3e0cb;
 
   --color-clay: #a95a24;
   --color-amber-soft: #fbf1df;

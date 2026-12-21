@@ -1,6 +1,12 @@
-import { SITE_NAME } from "@/data/site";
+import { SITE_NAME, SITE_NAME_EN, SLOGAN_MAIN, SLOGAN_SUB } from "@/data/site";
 
-export function DropMark({ className = "" }: { className?: string }) {
+export function DropMark({
+  className = "",
+  innerFill = "var(--color-paper)",
+}: {
+  className?: string;
+  innerFill?: string;
+}) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className} fill="none">
       <path
@@ -9,7 +15,7 @@ export function DropMark({ className = "" }: { className?: string }) {
       />
       <path
         d="M16 24.1c-3.4-2.3-3.8-7.2 0-9.9 3.8 2.7 3.4 7.6 0 9.9Z"
-        fill="var(--color-paper)"
+        fill={innerFill}
       />
     </svg>
   );
@@ -20,16 +26,39 @@ export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string })
   // sm 이상에서만 상단에 붙는다.
   // 품목 개별 페이지에서는 homePrefix="/"를 넘겨 홈의 해당 섹션으로 이동하게 한다.
   return (
-    <header className="z-40 border-b border-line/80 bg-paper/90 backdrop-blur-md sm:sticky sm:top-0">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
-        <a href={`${homePrefix}#top`} className="flex min-w-0 items-center gap-2.5">
-          <DropMark className="h-6 w-6 shrink-0 text-forest" />
-          <span className="truncate font-serif text-[15px] font-bold tracking-tight text-ink sm:text-[18px] lg:text-[19px]">
-            {SITE_NAME}
+    <header className="z-40 border-b border-forest/10 bg-paper/95 backdrop-blur-md sm:sticky sm:top-0">
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full bg-gradient-to-r from-forest-deep via-forest to-sage-deep"
+      />
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8 sm:py-3">
+        <a href={`${homePrefix}#top`} className="flex min-w-0 items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-forest ring-1 ring-forest/10 sm:h-10 sm:w-10">
+            <DropMark className="h-5 w-5 sm:h-[22px] sm:w-[22px]" />
+          </span>
+          <span className="min-w-0">
+            <span className="flex items-baseline gap-1.5">
+              <span className="font-serif text-[19px] font-bold leading-none tracking-[-0.02em] text-forest-deep sm:text-[22px]">
+                {SITE_NAME}
+              </span>
+              <span className="text-[8px] font-medium leading-none tracking-[0.26em] text-forest/70 sm:text-[9.5px]">
+                {SITE_NAME_EN}
+              </span>
+            </span>
+            <span className="mt-1 block truncate text-[10px] leading-none text-ink-soft sm:text-[11px]">
+              {SLOGAN_MAIN}
+              <span className="hidden text-ink-faint sm:inline md:hidden lg:inline">
+                {" "}
+                · {SLOGAN_SUB}
+              </span>
+            </span>
           </span>
         </a>
 
-        <nav className="hidden items-center gap-5 text-[13px] sm:text-[15px] text-ink-soft md:flex" aria-label="주요 섹션">
+        <nav
+          className="hidden items-center gap-4 text-[13px] text-ink-soft md:flex lg:gap-5 lg:text-[15px]"
+          aria-label="주요 섹션"
+        >
           <a href={`${homePrefix}#catalog`} className="whitespace-nowrap transition-colors hover:text-forest">
             비교 품목
           </a>
@@ -47,7 +76,7 @@ export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string })
           </a>
         </nav>
 
-        <span className="tnum shrink-0 rounded-full border border-line bg-paper-card px-3 py-1 text-[11px] sm:text-[13px] text-ink-soft">
+        <span className="tnum hidden shrink-0 rounded-full border border-forest/15 bg-mint/70 px-3 py-1 text-[11px] text-forest-deep sm:inline-flex sm:text-[13px]">
           {`2026.12 기준`}
         </span>
       </div>

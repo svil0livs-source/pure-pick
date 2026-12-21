@@ -14,7 +14,7 @@ import {
  * 여기에는 품목 고유의 안내 문장만 둔다.
  */
 export interface CategorySeo {
-  /** 페이지 <title> (레이아웃이 “ · 진짜가성비 비교사이트”를 붙인다) */
+  /** 페이지 <title> (레이아웃이 “ · 순수픽”을 붙인다) */
   title: string;
   description: string;
   h1: string;

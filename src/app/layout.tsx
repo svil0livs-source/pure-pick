@@ -5,7 +5,16 @@ import "@fontsource/noto-sans-kr/700.css";
 import "@fontsource/gowun-batang/400.css";
 import "@fontsource/gowun-batang/700.css";
 import "./globals.css";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/data/site";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_NAME_EN,
+  SITE_SUBTITLE,
+  SITE_TITLE,
+  SITE_URL,
+  SLOGAN_MAIN,
+  SLOGAN_SUB,
+} from "@/data/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,7 +25,11 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   keywords: [
     SITE_NAME,
+    SITE_NAME_EN,
+    SITE_SUBTITLE,
+    "성분함량 비교",
     "성분 함량 비교",
+    "진짜 가성비 추천",
     "진짜가성비",
     "고함량 비교",
     "순위 비교",
@@ -42,7 +55,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — 무조건 최저가는 NO! 성분·함량·용량·단위당 가격 비교`,
+        alt: `${SITE_NAME} — ${SLOGAN_MAIN} | ${SLOGAN_SUB}`,
       },
     ],
   },
