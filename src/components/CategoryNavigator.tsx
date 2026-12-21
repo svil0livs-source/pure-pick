@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import {
   catalogGroups,
+  categoryInGroup,
   categoryKeywords,
   featuredCategories,
+  groupForCategory,
   popularKeywords,
   type NavigatorGroupId,
 } from "@/data/catalog";
@@ -166,16 +168,21 @@ export default function CategoryNavigator() {
       .filter((entry): entry is { item: (typeof item.items)[number]; category: Category } => Boolean(entry.category)),
   ).sort((a, b) => a.category.index.localeCompare(b.category.index));
 
-  function scrollToCompare() {
+  function scrollToCategory(id: CategoryId) {
+    // 그룹 필터나 선택값이 바뀐 뒤에 그 품목 섹션이 그려지므로 두 프레임 뒤에 내려간다
     requestAnimationFrame(() => {
-      document.getElementById("compare")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      requestAnimationFrame(() => {
+        document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     });
   }
 
   function goCategory(id: CategoryId) {
     select(id);
+    // 지금 그룹 필터에 가려진 품목이면 그 품목이 보이는 그룹으로 옮긴 뒤 그 섹션으로 내려간다
+    if (!categoryInGroup(group, id)) setGroup(groupForCategory(id));
     setQuery("");
-    scrollToCompare();
+    scrollToCategory(id);
   }
 
   function goProduct(product: Product) {
@@ -414,7 +421,7 @@ export default function CategoryNavigator() {
                   );
                 })}
                 <span className="ml-auto hidden text-[10.5px] sm:inline sm:text-[12px] text-ink-faint">
-                  품목을 누르면 아래 비교 목록이 바로 바뀝니다
+                  품목을 누르면 아래 해당 품목 섹션으로 이동합니다
                 </span>
               </div>
 

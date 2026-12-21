@@ -246,3 +246,17 @@ export const featuredCategories = catalogGroups
   .flatMap((group) => group.items)
   .filter((item) => item.featured && item.categoryId)
   .map((item) => item.categoryId as CategoryId);
+
+/** 품목이 속한 탐색 그룹 — 그룹 필터와 섹션 이동에 쓴다 */
+export function groupForCategory(categoryId: CategoryId): NavigatorGroupId {
+  const found = catalogGroups.find((group) =>
+    group.items.some((item) => item.status === "ready" && item.categoryId === categoryId),
+  );
+  return found?.id ?? "all";
+}
+
+/** 지금 고른 그룹 필터 안에 이 품목이 보이는지 */
+export function categoryInGroup(group: NavigatorGroupId, categoryId: CategoryId): boolean {
+  if (group === "all") return true;
+  return groupForCategory(categoryId) === group;
+}

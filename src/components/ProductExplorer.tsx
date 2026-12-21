@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { catalogGroups, type NavigatorGroupId } from "@/data/catalog";
 import { categoryPath } from "@/data/categoryPaths";
 import { CATCH_COMPARE } from "@/data/site";
 import { RANK_THEME, valueEvidence } from "@/data/evidence";
@@ -316,6 +317,7 @@ function ProductRow({
   exclusionReason,
   winnerModes = [],
   focused = false,
+  focusNonce = 0,
 }: {
   product: Product;
   rank: number | null;
@@ -327,6 +329,8 @@ function ProductRow({
   winnerModes?: RankModeId[];
   /** 검색에서 고른 상품이면 카드를 펼치고 그 자리로 안내한다 */
   focused?: boolean;
+  /** 같은 상품을 다시 검색했을 때도 다시 안내하도록 올라가는 번호 */
+  focusNonce?: number;
 }) {
   const [open, setOpen] = useState(focused);
   const isCaution = product.tone === "caution";
@@ -354,12 +358,13 @@ function ProductRow({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpen(true);
     const timer = window.setTimeout(() => {
+      // 펼쳐진 상세까지 길어질 수 있어 행의 맨 위(제품명·가격)가 보이도록 맞춘다
       document
         .getElementById(`product-${product.id}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 80);
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
     return () => window.clearTimeout(timer);
-  }, [focused, product.id]);
+  }, [focused, focusNonce, product.id]);
   // 구성 표에서 개당 단가가 가장 낮은 행에 배지를 붙인다
   const offerUnits = product.offers.map((item) => offerUnit(item, product, category));
   const cheapestUnit = Math.min(...offerUnits.filter((value) => value > 0));
@@ -374,7 +379,7 @@ function ProductRow({
     <article
       id={`product-${product.id}`}
       className={[
-        "group relative overflow-hidden rounded-xl transition-colors",
+        "group relative scroll-mt-4 overflow-hidden rounded-xl transition-colors",
         isCaution
           ? "border border-amber-line bg-amber-soft/40"
           : isExcluded
@@ -682,12 +687,18 @@ function ProductRow({
   );
 }
 
-export default function ProductExplorer({ categoryId }: { categoryId?: CategoryId }) {
-  const { active, mode, setMode, filters, setFilter, focusId } = useSelection();
 
-  const category =
-    categories.find((item) => item.id === (categoryId ?? active)) ?? categories[0];
+/** 품목 하나의 비교 섹션 — 홈에서는 18개 품목이 이 섹션으로 이어 붙고, /category/[slug]에서는 하나만 펼쳐 보인다 */
+function CategorySection({ category, single }: { category: Category; single: boolean }) {
+  const { mode, setMode, filters, setFilter, focusId, focusNonce, clearFocus } = useSelection();
   const filter = filters[category.id] ?? category.defaultFilter ?? "all";
+  const [expanded, setExpanded] = useState(single);
+
+  // 검색에서 이 품목의 상품을 고르면 순위 목록을 자동으로 펼치고 그 상품 행을 연다
+  const focusedEntry = focusId ? products.find((product) => product.id === focusId) : undefined;
+  const hasFocus = focusedEntry?.category === category.id;
+  const showList = single || expanded || hasFocus;
+  const totalCount = products.filter((product) => product.category === category.id).length;
 
   const { ranked, excluded, cautions, hidden } = rankProducts(category, filter, mode);
   const count = ranked.length + excluded.length + cautions.length;
@@ -709,11 +720,381 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
       !matchesFilter(product, filter),
   ).length;
 
+  function toggleList() {
+    // 검색으로 자동으로 펼쳐진 상태에서 접기를 누르면 검색 강조도 함께 닫는다
+    if (!expanded && hasFocus) {
+      clearFocus();
+      return;
+    }
+    setExpanded((prev) => !prev);
+  }
+
+  return (
+    <section
+      id={`cat-${category.id}`}
+      className={single ? undefined : "border-t border-line pt-8 first:border-t-0 first:pt-0 sm:pt-10 sm:first:pt-0"}
+    >
+      {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}
+      <div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className="flex items-baseline gap-2 font-serif text-[18px] leading-snug text-ink sm:text-[25px]">
+            <span className="tnum text-[11px] sm:text-[13px] tracking-[0.18em] text-forest">{category.index}</span>
+            {!single ? (
+              <Link
+                href={categoryPath(category.id)}
+                className="decoration-forest/40 underline-offset-4 hover:underline"
+                title={`${category.title} 품목 페이지`}
+              >
+                {category.title}
+              </Link>
+            ) : (
+              category.title
+            )}
+          </h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-[10.5px] sm:text-[12.5px] text-ink-faint">
+              {category.kicker} · {category.selling.label} 기준
+            </p>
+            {!single && (
+              <Link
+                href={categoryPath(category.id)}
+                className="rounded-full border border-forest/30 bg-mint/50 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-forest transition-colors hover:border-forest"
+              >
+                이 품목만 크게 보기 →
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {single && category.benefits && <BenefitsPanel guide={category.benefits} />}
+        {single && category.formGuide && <FormGuidePanel guide={category.formGuide} />}
+      </div>
+
+      {/* 지금 품목·필터 기준 1위 요약 3종 — 목록과 같은 계산을 쓴다 */}
+      <div className="mt-3">
+        <WinnerSummary category={category} />
+      </div>
+
+      {/* 홈에서는 전체 순위 목록을 접어 두고, 이 버튼으로 펼친다 */}
+      {!single && (
+        <div className="mt-3 flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            aria-expanded={showList}
+            aria-controls={`rank-${category.id}`}
+            onClick={toggleList}
+            className="inline-flex items-center gap-2 rounded-full border border-forest/30 bg-mint/50 px-4 py-2 text-[12px] sm:text-[14px] font-medium text-forest transition-colors hover:border-forest hover:bg-mint"
+          >
+            {showList ? "전체 순위 접기 ▴" : `전체 ${totalCount}종 순위 보기 ▾`}
+          </button>
+          {!showList && (
+            <p className="text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">
+              최저가·{rankModeLabel(category, "content")}·{rankModeLabel(category, "value")} 순위와 상품 상세를 펼쳐 봅니다
+            </p>
+          )}
+        </div>
+      )}
+
+      {showList && (
+        <div id={`rank-${category.id}`}>
+          {!single && category.benefits && <BenefitsPanel guide={category.benefits} />}
+          {!single && category.formGuide && <FormGuidePanel guide={category.formGuide} />}
+
+          {/* 순위 기준 + 필터 */}
+          <div className="mt-3 rounded-xl border border-line bg-paper-card px-3 py-2 sm:px-4 sm:py-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="mr-1 text-[10.5px] sm:text-[12.5px] font-medium tracking-[0.18em] text-forest">순위 기준</span>
+              {rankModes.map((item) => {
+                const selected = item.id === mode;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setMode(item.id)}
+                    title={rankModeSummary(category, item.id)}
+                    className={[
+                      "rounded-full border px-3 py-1.5 text-[12px] sm:text-[14px] transition-colors",
+                      selected
+                        ? "border-forest bg-forest text-paper"
+                        : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
+                    ].join(" ")}
+                  >
+                    {rankModeLabel(category, item.id)}
+                  </button>
+                );
+              })}
+            </div>
+
+            {category.lengthTabs ? (
+              <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-t border-line pt-2">
+                <span className="mr-1 text-[10.5px] sm:text-[12.5px] font-medium tracking-wider text-ink-faint">
+                  바늘 규격
+                </span>
+                {category.lengthTabs.map((item) => {
+                  const selected = item.id === filter;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      title={item.note}
+                      onClick={() => setFilter(category.id, item.id)}
+                      className={[
+                        "rounded-full border px-3.5 py-1.5 text-[12.5px] sm:text-[14.5px] transition-colors",
+                        selected
+                          ? "border-ink bg-ink text-paper"
+                          : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
+                      ].join(" ")}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+                <span className="ml-auto text-[10.5px] sm:text-[12.5px] text-ink-faint">{count}개 상품</span>
+              </div>
+            ) : (
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-2">
+                <span className="mr-1 text-[10.5px] sm:text-[12.5px] tracking-wider text-ink-faint">필터</span>
+                {category.filters.map((item) => {
+                  const selected = item.id === filter;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setFilter(category.id, item.id)}
+                      className={[
+                        "rounded-full border px-2.5 py-1 text-[11.5px] sm:text-[13.5px] transition-colors",
+                        selected
+                          ? "border-forest bg-mint/70 text-forest"
+                          : "border-line bg-paper text-ink-soft hover:border-forest/60 hover:text-forest",
+                      ].join(" ")}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+                <span className="ml-auto text-[10.5px] sm:text-[12.5px] text-ink-faint">{count}개 상품</span>
+              </div>
+            )}
+          </div>
+
+          {/* MTS 롤러: 스펙 표기 기준 3단계 — 가격 순위보다 먼저 읽히게 둔다 */}
+          {category.safetyLegend && (
+            <div className="mt-2 grid gap-1.5 rounded-xl border border-line bg-paper-card px-3 py-2 sm:grid-cols-3 sm:gap-2 sm:px-4">
+              {category.safetyLegend.map((item) => (
+                <div key={item.label} className="flex items-baseline gap-1.5">
+                  <span
+                    className={[
+                      "shrink-0 rounded-full border px-1.5 py-[1px] text-[9px] sm:text-[11px] font-medium",
+                      item.tone === "ok"
+                        ? "border-forest bg-forest text-paper"
+                        : item.tone === "warn"
+                          ? "border-amber-line bg-amber-soft text-clay"
+                          : "border-line-strong bg-paper-deep text-ink-soft",
+                    ].join(" ")}
+                  >
+                    {item.label}
+                  </span>
+                  <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-ink-soft">{item.desc}</span>
+                </div>
+              ))}
+              <p className="border-t border-line pt-1.5 text-[10px] sm:text-[12px] leading-relaxed text-ink-soft sm:col-span-3">
+                이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
+              </p>
+            </div>
+          )}
+
+          {/* 컴팩트 순위표 */}
+          <div className="mt-2 flex flex-col gap-1.5">
+            {ranked.map((entry, index) => (
+              <ProductRow
+                key={entry.product.id}
+                product={entry.product}
+                rank={index + 1}
+                category={category}
+                mode={mode}
+                winnerModes={winnerModesById.get(entry.product.id) ?? []}
+                focused={focusId === entry.product.id}
+                focusNonce={focusNonce}
+              />
+            ))}
+
+            {/*
+              지금 기준에 맞지 않아 번호를 매기지 않은 상품 — 순위표 바로 아래에 이유와 함께 따로 둔다.
+              최저가 순위에서는 이 상품들도 번호를 받으므로, 제목에 그 사실을 함께 적는다.
+            */}
+            {excluded.length > 0 && (
+              <>
+                <div className="mt-1 rounded-xl border border-line-strong bg-paper-deep/60 px-3 py-2.5 sm:px-4">
+                  <p className="text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.14em] text-ink-soft">
+                    {category.excludedTitle ??
+                      `${rankModeLabel(category, mode)} 순위에서 뺀 상품`}
+                  </p>
+                  <p className="mt-1 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">
+                    {category.excludedNote ??
+                      "이 기준에 맞지 않아 번호를 매기지 않았습니다. 확인한 값은 그대로 적었으니, 값만 보실 때는 최저가 순위에서 고르세요."}
+                  </p>
+                </div>
+                {excluded.map((entry) => (
+                  <ProductRow
+                    key={`excluded-${entry.product.id}`}
+                    product={entry.product}
+                    rank={null}
+                    category={category}
+                    mode={mode}
+                    exclusionReason={
+                      rankExclusionReason(entry.product, category, mode) ?? "이 기준에서 뺀 상품"
+                    }
+                    focused={focusId === entry.product.id}
+                    focusNonce={focusNonce}
+                  />
+                ))}
+              </>
+            )}
+
+            {cautions.length > 0 && (
+              <div className="mt-1 rounded-xl border border-amber-line bg-amber-soft/60 px-3 py-2.5 sm:px-4">
+                <p className="text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.14em] text-clay">
+                  {category.cautionTitle ?? "참고 · 무조건 최저가 선택 시"}
+                </p>
+                {category.cautionNote ? (
+                  <p className="mt-1 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">{category.cautionNote}</p>
+                ) : (
+                  <p className="mt-1 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">
+                    성분은 접어 두고 <span className="font-medium text-ink">가격만 보고 고르셔도 됩니다.</span> 아래{" "}
+                    {cautions.length}종은 순위에서 뺀 참고 상품이고, 각 행의 주황색 구매 버튼으로 판매처에 바로 갈 수
+                    있습니다. 성분이 걸리시면 위 순위표에서 고르세요.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {cautions.map((entry) => (
+              <ProductRow
+                key={entry.product.id}
+                product={entry.product}
+                rank={null}
+                category={category}
+                mode={mode}
+                focused={focusId === entry.product.id}
+                focusNonce={focusNonce}
+              />
+            ))}
+          </div>
+
+          <p className="mt-3 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
+            {bottomNote(category, filter, mode)}
+          </p>
+
+          {filter !== "all" && hidden > 0 && (
+            <div className="mt-4 flex flex-col items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFilter(category.id, "all")}
+                className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-card px-4 py-2 text-[12px] sm:text-[14px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+              >
+                {category.expandLabel} {hidden}종 더 비교하기
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3" fill="none">
+                  <path
+                    d="M3 8h10M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              {hiddenCaution > 0 && (
+                <p className="max-w-md text-center text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">
+                  지금 필터에서 빠진 <span className="text-clay">참고 {hiddenCaution}종</span>도 함께 열립니다 —{" "}
+                  {category.cautionTitle
+                    ? "순위에 넣지 않은 제품입니다."
+                    : "성분 상관없이 무조건 최저가만 원하시면 여기서 펼쳐 보세요."}
+                </p>
+              )}
+            </div>
+          )}
+
+          <p className="mt-3 text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">
+            구매 버튼을 누르면 판매처 페이지로 이동합니다. 가격은 {PRICE_AS_OF} 확인 값이라 결제 전에 한 번 더
+            확인하세요.
+          </p>
+
+          {/* 이 품목을 읽는 법 — 스크롤을 막지 않도록 순위표 뒤에 둔다 */}
+          <div className="mt-6 grid gap-3 border-t border-line pt-5 lg:grid-cols-[1.05fr_0.95fr]">
+            <div>
+              <p className="text-[10.5px] sm:text-[12.5px] tracking-[0.2em] text-forest">이 품목을 읽는 법</p>
+              <p className="mt-2 text-[12.5px] sm:text-[14.5px] leading-[1.85] text-ink-soft">{category.intro}</p>
+            </div>
+            <div
+              className={[
+                "relative overflow-hidden rounded-xl border px-4 py-3.5",
+                category.banner.tone === "warn"
+                  ? "border-amber-line bg-amber-soft/70"
+                  : "border-mint-deep bg-mint/50",
+              ].join(" ")}
+            >
+              <div
+                aria-hidden="true"
+                className={[
+                  "absolute inset-y-0 left-0 w-1",
+                  category.banner.tone === "warn" ? "bg-clay/70" : "bg-forest/50",
+                ].join(" ")}
+              />
+              <p
+                className={[
+                  "text-[10px] sm:text-[12px] font-medium tracking-[0.14em]",
+                  category.banner.tone === "warn" ? "text-clay" : "text-forest",
+                ].join(" ")}
+              >
+                {category.banner.tone === "warn" ? "확인 포인트" : "읽기 전에"}
+              </p>
+              <p className="mt-1.5 font-serif text-[15px] sm:text-[17px] leading-snug text-ink">{category.banner.title}</p>
+              <p className="mt-1.5 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">{category.banner.body}</p>
+            </div>
+          </div>
+
+          {single && (
+            <p className="mt-5 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
+              지금은 {categories.length}개 품목, 상품 {products.filter((product) => product.tone !== "caution").length}종을
+              비교하고 있습니다. 성분이 다른 참고 상품은 순위에서 빼고, 무조건 최저가로 사려는 분을 위해 목록 끝에
+              구매 버튼과 함께 따로 모았습니다. 같은 기준으로 상품군을 계속 넓혀 갑니다.
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** 탐색 그룹 필터에 맞는 품목 목록 — ‘전체’는 18개 품목을 번호 순으로 모두 보여 준다 */
+function categoriesForGroup(group: NavigatorGroupId): Category[] {
+  const groups = group === "all" ? catalogGroups : catalogGroups.filter((item) => item.id === group);
+  return groups
+    .flatMap((item) =>
+      item.items
+        .filter((entry) => entry.status === "ready" && entry.categoryId)
+        .map((entry) => categories.find((category) => category.id === entry.categoryId)),
+    )
+    .filter((category): category is Category => Boolean(category))
+    .sort((a, b) => a.index.localeCompare(b.index));
+}
+
+export default function ProductExplorer({ categoryId }: { categoryId?: CategoryId }) {
+  const { group } = useSelection();
+  const single = Boolean(categoryId);
+  const category = categories.find((item) => item.id === categoryId) ?? categories[0];
+  const visibleCategories = single ? [category] : categoriesForGroup(group);
+  const activeGroup = group === "all" ? null : catalogGroups.find((item) => item.id === group) ?? null;
+
   return (
     <section id="compare" className="mx-auto max-w-6xl px-5 pt-4 pb-14 sm:px-8 sm:pt-7 lg:pb-20">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="eyebrow">상품 비교</p>
-        {categoryId ? (
+        {single ? (
           <Link
             href="/#catalog"
             className="text-[10.5px] sm:text-[12.5px] text-forest underline-offset-2 hover:underline"
@@ -750,306 +1131,37 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
         </div>
       </div>
 
-      {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}
-      <div className="mt-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 className="flex items-baseline gap-2 font-serif text-[18px] leading-snug text-ink sm:text-[25px]">
-            <span className="tnum text-[11px] sm:text-[13px] tracking-[0.18em] text-forest">{category.index}</span>
-            {!categoryId ? (
-              <Link
-                href={categoryPath(category.id)}
-                className="decoration-forest/40 underline-offset-4 hover:underline"
-                title={`${category.title} 품목 페이지`}
-              >
-                {category.title}
-              </Link>
-            ) : (
-              category.title
-            )}
-          </h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {single ? (
+        <div className="mt-3">
+          <CategorySection category={category} single />
+        </div>
+      ) : (
+        <>
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="text-[12px] sm:text-[14px] text-ink-soft">
+              <span className="font-medium text-ink">
+                {activeGroup ? activeGroup.title : `전체 ${categories.length}개 품목`}
+              </span>{" "}
+              · {visibleCategories.length}개 품목 비교
+            </p>
             <p className="text-[10.5px] sm:text-[12.5px] text-ink-faint">
-              {category.kicker} · {category.selling.label} 기준
+              스크롤하며 품목별 1위를 비교하고, ‘전체 N종 순위 보기’로 전체 순위를 펼쳐 보세요
             </p>
-            {!categoryId && (
-              <Link
-                href={categoryPath(category.id)}
-                className="rounded-full border border-forest/30 bg-mint/50 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-forest transition-colors hover:border-forest"
-              >
-                이 품목만 크게 보기 →
-              </Link>
-            )}
           </div>
-        </div>
 
-        {category.benefits && <BenefitsPanel guide={category.benefits} />}
-        {category.formGuide && <FormGuidePanel guide={category.formGuide} />}
-      </div>
-
-      {/* 지금 품목·필터 기준 1위 요약 3종 — 목록과 같은 계산을 쓴다 */}
-      <div className="mt-3">
-        <WinnerSummary category={category} />
-      </div>
-
-      {/* 순위 기준 + 필터 */}
-      <div className="mt-3 rounded-xl border border-line bg-paper-card px-3 py-2 sm:px-4 sm:py-2.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span className="mr-1 text-[10.5px] sm:text-[12.5px] font-medium tracking-[0.18em] text-forest">순위 기준</span>
-          {rankModes.map((item) => {
-            const selected = item.id === mode;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setMode(item.id)}
-                title={rankModeSummary(category, item.id)}
-                className={[
-                  "rounded-full border px-3 py-1.5 text-[12px] sm:text-[14px] transition-colors",
-                  selected
-                    ? "border-forest bg-forest text-paper"
-                    : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
-                ].join(" ")}
-              >
-                {rankModeLabel(category, item.id)}
-              </button>
-            );
-          })}
-        </div>
-
-        {category.lengthTabs ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-t border-line pt-2">
-            <span className="mr-1 text-[10.5px] sm:text-[12.5px] font-medium tracking-wider text-ink-faint">
-              바늘 규격
-            </span>
-            {category.lengthTabs.map((item) => {
-              const selected = item.id === filter;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  title={item.note}
-                  onClick={() => setFilter(category.id, item.id)}
-                  className={[
-                    "rounded-full border px-3.5 py-1.5 text-[12.5px] sm:text-[14.5px] transition-colors",
-                    selected
-                      ? "border-ink bg-ink text-paper"
-                      : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
-                  ].join(" ")}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-            <span className="ml-auto text-[10.5px] sm:text-[12.5px] text-ink-faint">{count}개 상품</span>
-          </div>
-        ) : (
-          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-2">
-            <span className="mr-1 text-[10.5px] sm:text-[12.5px] tracking-wider text-ink-faint">필터</span>
-            {category.filters.map((item) => {
-              const selected = item.id === filter;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setFilter(category.id, item.id)}
-                  className={[
-                    "rounded-full border px-2.5 py-1 text-[11.5px] sm:text-[13.5px] transition-colors",
-                    selected
-                      ? "border-forest bg-mint/70 text-forest"
-                      : "border-line bg-paper text-ink-soft hover:border-forest/60 hover:text-forest",
-                  ].join(" ")}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-            <span className="ml-auto text-[10.5px] sm:text-[12.5px] text-ink-faint">{count}개 상품</span>
-          </div>
-        )}
-      </div>
-
-      {/* MTS 롤러: 스펙 표기 기준 3단계 — 가격 순위보다 먼저 읽히게 둔다 */}
-      {category.safetyLegend && (
-        <div className="mt-2 grid gap-1.5 rounded-xl border border-line bg-paper-card px-3 py-2 sm:grid-cols-3 sm:gap-2 sm:px-4">
-          {category.safetyLegend.map((item) => (
-            <div key={item.label} className="flex items-baseline gap-1.5">
-              <span
-                className={[
-                  "shrink-0 rounded-full border px-1.5 py-[1px] text-[9px] sm:text-[11px] font-medium",
-                  item.tone === "ok"
-                    ? "border-forest bg-forest text-paper"
-                    : item.tone === "warn"
-                      ? "border-amber-line bg-amber-soft text-clay"
-                      : "border-line-strong bg-paper-deep text-ink-soft",
-                ].join(" ")}
-              >
-                {item.label}
-              </span>
-              <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-ink-soft">{item.desc}</span>
-            </div>
-          ))}
-          <p className="border-t border-line pt-1.5 text-[10px] sm:text-[12px] leading-relaxed text-ink-soft sm:col-span-3">
-            이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
-          </p>
-        </div>
-      )}
-
-      {/* 컴팩트 순위표 */}
-      <div className="mt-2 flex flex-col gap-1.5">
-        {ranked.map((entry, index) => (
-          <ProductRow
-            key={entry.product.id}
-            product={entry.product}
-            rank={index + 1}
-            category={category}
-            mode={mode}
-            winnerModes={winnerModesById.get(entry.product.id) ?? []}
-            focused={focusId === entry.product.id}
-          />
-        ))}
-
-        {/*
-          지금 기준에 맞지 않아 번호를 매기지 않은 상품 — 순위표 바로 아래에 이유와 함께 따로 둔다.
-          최저가 순위에서는 이 상품들도 번호를 받으므로, 제목에 그 사실을 함께 적는다.
-        */}
-        {excluded.length > 0 && (
-          <>
-            <div className="mt-1 rounded-xl border border-line-strong bg-paper-deep/60 px-3 py-2.5 sm:px-4">
-              <p className="text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.14em] text-ink-soft">
-                {category.excludedTitle ??
-                  `${rankModeLabel(category, mode)} 순위에서 뺀 상품`}
-              </p>
-              <p className="mt-1 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">
-                {category.excludedNote ??
-                  "이 기준에 맞지 않아 번호를 매기지 않았습니다. 확인한 값은 그대로 적었으니, 값만 보실 때는 최저가 순위에서 고르세요."}
-              </p>
-            </div>
-            {excluded.map((entry) => (
-              <ProductRow
-                key={`excluded-${entry.product.id}`}
-                product={entry.product}
-                rank={null}
-                category={category}
-                mode={mode}
-                exclusionReason={
-                  rankExclusionReason(entry.product, category, mode) ?? "이 기준에서 뺀 상품"
-                }
-                focused={focusId === entry.product.id}
-              />
+          <div className="mt-6 flex flex-col gap-10 sm:mt-8 sm:gap-12">
+            {visibleCategories.map((item) => (
+              <CategorySection key={item.id} category={item} single={false} />
             ))}
-          </>
-        )}
-
-        {cautions.length > 0 && (
-          <div className="mt-1 rounded-xl border border-amber-line bg-amber-soft/60 px-3 py-2.5 sm:px-4">
-            <p className="text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.14em] text-clay">
-              {category.cautionTitle ?? "참고 · 무조건 최저가 선택 시"}
-            </p>
-            {category.cautionNote ? (
-              <p className="mt-1 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">{category.cautionNote}</p>
-            ) : (
-              <p className="mt-1 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">
-                성분은 접어 두고 <span className="font-medium text-ink">가격만 보고 고르셔도 됩니다.</span> 아래{" "}
-                {cautions.length}종은 순위에서 뺀 참고 상품이고, 각 행의 주황색 구매 버튼으로 판매처에 바로 갈 수
-                있습니다. 성분이 걸리시면 위 순위표에서 고르세요.
-              </p>
-            )}
           </div>
-        )}
 
-        {cautions.map((entry) => (
-          <ProductRow
-            key={entry.product.id}
-            product={entry.product}
-            rank={null}
-            category={category}
-            mode={mode}
-            focused={focusId === entry.product.id}
-          />
-        ))}
-      </div>
-
-      <p className="mt-3 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
-        {bottomNote(category, filter, mode)}
-      </p>
-
-      {filter !== "all" && hidden > 0 && (
-        <div className="mt-4 flex flex-col items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setFilter(category.id, "all")}
-            className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper-card px-4 py-2 text-[12px] sm:text-[14px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
-          >
-            {category.expandLabel} {hidden}종 더 비교하기
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3 w-3" fill="none">
-              <path
-                d="M3 8h10M9 4l4 4-4 4"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-          {hiddenCaution > 0 && (
-            <p className="max-w-md text-center text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">
-              지금 필터에서 빠진 <span className="text-clay">참고 {hiddenCaution}종</span>도 함께 열립니다 —{" "}
-              {category.cautionTitle
-                ? "순위에 넣지 않은 제품입니다."
-                : "성분 상관없이 무조건 최저가만 원하시면 여기서 펼쳐 보세요."}
-            </p>
-          )}
-        </div>
-      )}
-
-      <p className="mt-3 text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">
-        구매 버튼을 누르면 판매처 페이지로 이동합니다. 가격은 {PRICE_AS_OF} 확인 값이라 결제 전에 한 번 더
-        확인하세요.
-      </p>
-
-      {/* 이 품목을 읽는 법 — 스크롤을 막지 않도록 순위표 뒤에 둔다 */}
-      <div className="mt-6 grid gap-3 border-t border-line pt-5 lg:grid-cols-[1.05fr_0.95fr]">
-        <div>
-          <p className="text-[10.5px] sm:text-[12.5px] tracking-[0.2em] text-forest">이 품목을 읽는 법</p>
-          <p className="mt-2 text-[12.5px] sm:text-[14.5px] leading-[1.85] text-ink-soft">{category.intro}</p>
-        </div>
-        <div
-          className={[
-            "relative overflow-hidden rounded-xl border px-4 py-3.5",
-            category.banner.tone === "warn"
-              ? "border-amber-line bg-amber-soft/70"
-              : "border-mint-deep bg-mint/50",
-          ].join(" ")}
-        >
-          <div
-            aria-hidden="true"
-            className={[
-              "absolute inset-y-0 left-0 w-1",
-              category.banner.tone === "warn" ? "bg-clay/70" : "bg-forest/50",
-            ].join(" ")}
-          />
-          <p
-            className={[
-              "text-[10px] sm:text-[12px] font-medium tracking-[0.14em]",
-              category.banner.tone === "warn" ? "text-clay" : "text-forest",
-            ].join(" ")}
-          >
-            {category.banner.tone === "warn" ? "확인 포인트" : "읽기 전에"}
+          <p className="mt-8 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
+            지금은 {categories.length}개 품목, 상품 {products.filter((product) => product.tone !== "caution").length}종을
+            비교하고 있습니다. 성분이 다른 참고 상품은 순위에서 빼고, 무조건 최저가로 사려는 분을 위해 각 품목 목록 끝에
+            구매 버튼과 함께 따로 모았습니다. 같은 기준으로 상품군을 계속 넓혀 갑니다.
           </p>
-          <p className="mt-1.5 font-serif text-[15px] sm:text-[17px] leading-snug text-ink">{category.banner.title}</p>
-          <p className="mt-1.5 text-[11.5px] sm:text-[13.5px] leading-[1.7] text-ink-soft">{category.banner.body}</p>
-        </div>
-      </div>
-
-      <p className="mt-5 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
-        지금은 {categories.length}개 품목, 상품 {products.filter((product) => product.tone !== "caution").length}종을
-        비교하고 있습니다. 성분이 다른 참고 상품은 순위에서 빼고, 무조건 최저가로 사려는 분을 위해 목록 끝에
-        구매 버튼과 함께 따로 모았습니다. 같은 기준으로 상품군을 계속 넓혀 갑니다.
-      </p>
+        </>
+      )}
     </section>
   );
 }

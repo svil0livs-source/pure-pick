@@ -1,9 +1,10 @@
 "use client";
 
-import { RANK_THEME, winnerEvidence } from "@/data/evidence";
+import { RANK_THEME, contentWinnerPrice, winnerEvidence } from "@/data/evidence";
 import {
   availableCategories,
   categoryWinners,
+  rankModeLabel,
   rankModes,
   winnerLabel,
   winnerValue,
@@ -20,8 +21,9 @@ import { useSelection } from "./CategorySelection";
  * 각 1위 카드에는 ‘왜 그 기준에서 1위인지’ 성분·함량·단위당 가격 근거를 함께 붙입니다.
  */
 
-function jumpToCompare() {
-  document.getElementById("compare")?.scrollIntoView({ behavior: "smooth", block: "start" });
+function jumpToCompare(categoryId?: string) {
+  const target = categoryId ? document.getElementById(`cat-${categoryId}`) : null;
+  (target ?? document.getElementById("compare"))?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function scopeLabel(category: Category, filter: string): string {
@@ -37,14 +39,23 @@ function sameWinnerNote(winners: Winners): string | null {
   return "이 품목은 성분·함량 차이가 없어, 세 기준 1위가 같은 상품입니다.";
 }
 
-function Value({ category, mode, entry }: { category: Category; mode: RankModeId; entry: ScoredProduct }) {
-  const { value, unit } = winnerValue(category, mode, entry);
+function ValueText({ value, unit }: { value: string; unit: string }) {
   return (
     <span className="tnum whitespace-nowrap font-serif text-[20px] leading-none sm:text-[25px]">
       {value}
       <span className="ml-1 font-sans text-[10.5px] sm:text-[12.5px] font-normal opacity-70">{unit}</span>
     </span>
   );
+}
+
+function Value({ category, mode, entry }: { category: Category; mode: RankModeId; entry: ScoredProduct }) {
+  // 고함량·고스펙 1위 카드도 다른 두 카드와 같은 기준 단가를 큰 숫자로 보여 준다
+  if (mode === "content") {
+    const price = contentWinnerPrice(category, entry);
+    return <ValueText value={price.primary.value} unit={price.primary.unit} />;
+  }
+  const { value, unit } = winnerValue(category, mode, entry);
+  return <ValueText value={value} unit={unit} />;
 }
 
 /** 상단 Hero 오른쪽 — 품목을 바꾸면 데이터에서 1위를 다시 계산한다 */
@@ -57,7 +68,7 @@ export function HeroWinnerCard() {
 
   function pick(mode: RankModeId) {
     setMode(mode);
-    jumpToCompare();
+    jumpToCompare(category.id);
   }
 
   return (
@@ -116,6 +127,7 @@ export function HeroWinnerCard() {
             <ul className="mt-6 border-t border-paper/12">
               {rankModes.map((item) => {
                 const entry = winners[item.id];
+                const contentPrice = item.id === "content" ? contentWinnerPrice(category, entry) : null;
                 return (
                   <li key={item.id} className="border-b border-paper/12">
                     <button
@@ -133,6 +145,12 @@ export function HeroWinnerCard() {
                       <span className="text-[12px] sm:text-[14px] leading-snug text-paper/85">
                         {entry.product.maker} · {entry.product.name}
                       </span>
+                      {contentPrice && (
+                        <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-mint/80">
+                          {rankModeLabel(category, "content")} 근거 {contentPrice.basis}
+                          {contentPrice.secondary ? ` · ${contentPrice.secondary}` : ""}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
@@ -157,7 +175,7 @@ export function HeroWinnerCard() {
         </p>
 
         <a
-          href="#compare"
+          href={`#cat-${category.id}`}
           className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-paper px-5 py-2.5 text-[13px] sm:text-[15px] font-medium text-forest-deep transition-transform hover:translate-y-[-1px]"
         >
           비교 목록 보기
@@ -206,6 +224,13 @@ export function WinnerSummary({ category }: { category: Category }) {
           const selected = mode === item.id;
           const theme = RANK_THEME[item.id];
           const evidence = winnerEvidence(entry.product, category, entry, item.id);
+          // 고함량·고스펙 1위 카드 — 다른 두 카드와 같은 기준 단가 + 1위 근거(96%·1,000mg·9/10점)를 함께 크게 보여 준다
+          const contentPrice = item.id === "content" ? contentWinnerPrice(category, entry) : null;
+          const chips = contentPrice
+            ? evidence.chips.filter(
+                (chip) => chip !== contentPrice.basis && chip !== contentPrice.secondary,
+              )
+            : evidence.chips;
           return (
             <button
               key={item.id}
@@ -233,6 +258,24 @@ export function WinnerSummary({ category }: { category: Category }) {
                 <Value category={category} mode={item.id} entry={entry} />
               </span>
 
+              {contentPrice && (
+                <>
+                  {contentPrice.secondary && (
+                    <span className="tnum mt-1 block font-sans text-[11px] sm:text-[12.5px] font-semibold leading-tight text-clay">
+                      {contentPrice.secondary}
+                    </span>
+                  )}
+                  <span className="mt-2 inline-flex max-w-full flex-wrap items-center gap-1.5 self-start rounded-lg border border-clay/35 bg-paper-card px-2 py-1">
+                    <span className="shrink-0 rounded bg-clay px-1.5 py-[2px] text-[9px] sm:text-[10.5px] font-medium leading-none text-paper">
+                      {rankModeLabel(category, "content")} 근거
+                    </span>
+                    <span className="break-keep font-serif text-[13px] sm:text-[15px] font-bold leading-snug text-ink">
+                      {contentPrice.basis}
+                    </span>
+                  </span>
+                </>
+              )}
+
               <span className="mt-1.5 block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
                 {entry.product.name}
               </span>
@@ -240,7 +283,7 @@ export function WinnerSummary({ category }: { category: Category }) {
 
               {/* 왜 이 가격이 가성비인지 — 근거 배지와 한 줄 설명 */}
               <span className="mt-2.5 flex flex-wrap gap-1">
-                {evidence.chips.slice(0, 3).map((chip) => (
+                {chips.slice(0, 3).map((chip) => (
                   <span
                     key={chip}
                     className={`rounded-md border px-1.5 py-[2px] text-[9.5px] sm:text-[11px] font-medium leading-tight ${theme.chip}`}

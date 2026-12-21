@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import type { NavigatorGroupId } from "@/data/catalog";
+import { categoryInGroup, groupForCategory, type NavigatorGroupId } from "@/data/catalog";
 import { categories, type CategoryId, type RankModeId } from "@/data/products";
 
 /**
@@ -25,6 +25,8 @@ interface Selection {
   setGroup: (group: NavigatorGroupId) => void;
   /** 검색에서 고른 상품 — 비교 목록이 이 카드를 펼치고 안내한다 */
   focusId: string | null;
+  /** 같은 상품을 다시 골라도 다시 안내하도록 올라가는 번호 */
+  focusNonce: number;
   focusProduct: (categoryId: CategoryId, productId: string) => void;
   clearFocus: () => void;
 }
@@ -49,6 +51,7 @@ export function CategorySelectionProvider({
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [group, setGroup] = useState<NavigatorGroupId>("all");
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusNonce, setFocusNonce] = useState(0);
 
   // 공유 링크용 — ?item=mts-roller 로 열면 그 품목을 바로 보여 준다.
   // (서버가 그린 화면은 알로에라서, 첫 렌더 뒤에 한 번만 맞춘다)
@@ -61,10 +64,15 @@ export function CategorySelectionProvider({
     // (서버가 그린 화면은 알로에라서 렌더 중에 읽으면 hydration이 어긋난다)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setActive(found.id);
-    if (window.location.hash === "#compare") {
-      requestAnimationFrame(() =>
-        document.getElementById("compare")?.scrollIntoView({ block: "start" }),
-      );
+    if (window.location.hash) {
+      // ?item= 품목으로 열었으면 그 품목 섹션으로 내려간다 (예전 #compare 링크도 품목 섹션으로)
+      const hash = window.location.hash;
+      const target = hash && hash !== "#compare" ? hash.slice(1) : `cat-${found.id}`;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.getElementById(target)?.scrollIntoView({ block: "start" });
+        });
+      });
     }
   }, []);
 
@@ -82,15 +90,19 @@ export function CategorySelectionProvider({
       group,
       setGroup,
       focusId,
+      focusNonce,
       focusProduct: (categoryId, productId) => {
         setActive(categoryId);
         // 검색한 상품이 지금 필터에 가려지지 않도록 그 품목은 전체 비교로 열어 둔다
         setFilters((prev) => ({ ...prev, [categoryId]: "all" }));
+        // 그룹 필터에 가려진 품목이면 그 품목이 보이는 그룹으로 옮겨 준다
+        setGroup((prev) => (categoryInGroup(prev, categoryId) ? prev : groupForCategory(categoryId)));
         setFocusId(productId);
+        setFocusNonce((prev) => prev + 1);
       },
       clearFocus: () => setFocusId(null),
     }),
-    [active, mode, filters, group, focusId],
+    [active, mode, filters, group, focusId, focusNonce],
   );
 
   return <SelectionContext.Provider value={value}>{children}</SelectionContext.Provider>;

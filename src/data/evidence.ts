@@ -1,5 +1,6 @@
 import {
   activeShort,
+  contentDisplay,
   cryoKeySpecs,
   cryoLine,
   cryoScore,
@@ -231,6 +232,94 @@ export function valueEvidence(
       : `${active.priceNote ?? "순수 유효성분량을 확인할 수 없어"} — 숫자 단가 대신 표기 근거를 함께 봅니다.`;
 
   return { chips, reason };
+}
+
+/**
+ * 고함량·고스펙 1위 카드에 크게 보여 줄 기준 단가와 1위 근거.
+ *
+ * 최저가 카드는 판매 단가(100ml당), 진짜가성비 카드는 유효성분 기준 단가를 큰 숫자로 보여 주지만
+ * 고함량 카드는 ‘96%·1,000mg·8점’만 커서 가격 비교가 안 됐다. 그래서 고함량 카드도
+ * 다른 두 카드와 같은 크기로 유효성분 기준 단가(진짜가성비 카드와 같은 숫자)를 보여 주고,
+ * 스펙 기반 품목(기기·헤어오일)은 1개 실결제가와 스펙 1점당 가격을 함께 적는다.
+ */
+export interface ContentWinnerPrice {
+  /** 다른 두 카드와 같은 비중으로 보여 주는 기준 단가 (예: 1,444원 / 알로에 100ml당) */
+  primary: { value: string; unit: string };
+  /** 스펙 기반 품목에서 함께 보여 주는 두 번째 가격 (1개 실결제가 · 스펙 1점당) */
+  secondary: string | null;
+  /** 고함량·고스펙 1위 근거 (예: 알로에 96%, NMN 1,000mg, 스펙 8/10점) */
+  basis: string;
+}
+
+export function contentWinnerPrice(category: Category, entry: ScoredProduct): ContentWinnerPrice {
+  const product = entry.product;
+
+  if (category.id === "mts-roller") {
+    const safety = mtsSafety(product);
+    const perPoint = mtsValueUnit(product, category);
+    return {
+      primary:
+        perPoint > 0
+          ? { value: formatWon(perPoint), unit: "원 / 스펙·정보 공개 점수 1점" }
+          : { value: "—", unit: "스펙 미확인" },
+      secondary: `1개 실결제 ${formatWon(entry.unit)}원`,
+      basis: `스펙·정보 공개 점수 ${safety.score}/16점 · ${safety.grade}등급`,
+    };
+  }
+
+  if (category.id === "spine-corrector") {
+    const { score } = spineScore(product);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 스펙 1점당" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `1개 실결제 ${formatWon(entry.unit)}원`,
+      basis: `스펙 점수 ${score}/10점`,
+    };
+  }
+
+  if (category.id === "cryo-cooler") {
+    const { score } = cryoScore(product);
+    return {
+      primary: { value: formatWon(entry.unit), unit: "원 / 1개당" },
+      secondary: entry.activeUnit > 0 ? `스펙 1점당 ${formatWon(entry.activeUnit)}원` : null,
+      basis: `스펙 점수 ${score}/10점`,
+    };
+  }
+
+  if (category.id === "hair-oil") {
+    const { score } = hairOilScore(product);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 스펙 1점당" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `${category.selling.label} ${formatWon(entry.unit)}원`,
+      basis: `성분·스펙 점수 ${score}/10점`,
+    };
+  }
+
+  // 그 밖의 품목 — 진짜가성비 카드와 같은 유효성분 기준 단가를 그대로 보여 준다
+  const primary =
+    entry.activeUnit > 0
+      ? {
+          value: formatWon(entry.activeUnit),
+          unit: `원 / ${activeShort(category)} ${category.activeBasis.label}`,
+        }
+      : { value: "—", unit: product.active.priceNote ?? "단가 미산출" };
+
+  let basis: string;
+  if (product.active.contentValue > 0) {
+    basis = `${category.content.short} ${formatAmount(product.active.contentValue)}${product.active.contentUnit}`;
+  } else if (category.id === "toilet-paper" && product.ply) {
+    basis = `${product.ply}겹`;
+  } else {
+    const display = contentDisplay(product, category);
+    basis = `${display.label} ${display.value}${display.unit}`.trim();
+  }
+
+  return { primary, secondary: null, basis };
 }
 
 /**
