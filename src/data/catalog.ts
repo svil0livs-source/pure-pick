@@ -59,7 +59,7 @@ export const catalogGroups: CatalogGroup[] = [
         name: "NMN 캡슐·정",
         shortName: "NMN 알약",
         categoryId: "nmn-pill",
-        detail: "캡슐·정만 · 1일 NMN mg · 100mg당 비교",
+        detail: "캡슐·정만 · 1일 NMN mg · 10g당 비교",
         status: "ready",
         featured: true,
       },
@@ -67,7 +67,7 @@ export const catalogGroups: CatalogGroup[] = [
         name: "NMN 가루·파우더",
         shortName: "NMN 가루",
         categoryId: "nmn-powder",
-        detail: "파우더만 · 1일 NMN mg · 100mg당 비교",
+        detail: "파우더만 · 1일 NMN mg · 10g당 비교",
         status: "ready",
       },
       {

@@ -293,7 +293,7 @@ export default function CategoryNavigator() {
                               {category.title}
                             </span>
                             <span className="mt-0.5 block text-[10.5px] sm:text-[12px] text-ink-faint">
-                              {category.content.label} · {category.selling.divisor === "pack" ? "한 통" : category.selling.label} 기준
+                              {category.content.label} · {category.selling.label} 기준
                             </span>
                           </span>
                           <span className="shrink-0 whitespace-nowrap rounded-full bg-forest/10 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-forest">
@@ -471,7 +471,7 @@ export default function CategoryNavigator() {
                           selected ? "text-paper/70" : "text-ink-faint",
                         ].join(" ")}
                       >
-                        {category.selling.divisor === "pack" ? "한 통 기준" : `${category.selling.label} 기준`}
+                        {category.selling.label} 기준
                       </span>
                     </button>
                   );

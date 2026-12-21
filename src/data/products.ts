@@ -8,10 +8,10 @@
  * - `offers`는 같은 상품의 다른 구성(본품·리필·묶음)입니다. 첫 번째 구성이 대표 가격이 됩니다.
  *
  * 단가 기준은 품목마다 다릅니다.
- * - 판매 단가(`selling`): 병에 든 양 전체를 기준량으로 나눈 값. NMN처럼 병마다 총 함량이
- *   크게 달라 단가로 줄 세우기 어려운 품목은 `divisor: "pack"`으로 한 통 가격을 그대로 씁니다.
+ * - 판매 단가(`selling`): 용기·묶음 전체 양을 표준 기준량으로 나눈 값. 품목마다 100ml·10g·10m·1개
+ *   같은 단위 하나로 환산해, 용량이 다른 제품도 같은 저울에 올립니다(한 통 가격 같은 비표준 단위는 쓰지 않습니다).
  * - 유효성분 단가(`activeBasis`): 순수 유효성분만 같은 양으로 샀을 때의 값.
- *   알로에·비타민C는 배합 %, 크레아틴은 모노하이드레이트 무게의 87.9%, NMN은 총 NMN mg으로 계산합니다.
+ *   알로에·비타민C는 배합 %, 크레아틴은 모노하이드레이트 무게의 87.9%, NMN은 총 NMN g으로 계산합니다.
  */
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
@@ -99,7 +99,6 @@ export interface ShopPrice {
   note?: string;
   /**
    * 이 행의 총 용량·총 길이 — 용량(ml·g)은 총 ml·g, 화장지는 총 m를 적는다.
-   * 한 통 기준 품목(화장지처럼 단가를 그대로 쓰는 품목)은 묶음 수를 적는다.
    * 비우면 대표 구성의 용량으로 계산해 단가를 낸다.
    */
   size?: number;
@@ -443,14 +442,12 @@ export interface Category {
   /** 탭·요약 카드에 쓰는 짧은 품목명 (예: 알로에젤) */
   shortTitle: string;
   unit: UnitKind;
-  /** 판매 단가 기준 */
+  /** 판매 단가 기준 — 모든 품목이 용량·수량의 표준 단위 하나로 환산한다 */
   selling: {
-    /** 기준량 (100ml / 10g / 한 통이면 1) */
+    /** 기준량 (100ml / 10g / 1개 등) */
     basis: number;
-    /** 표시 단위 (ml / g / 통) */
+    /** 표시 단위 (ml / g / m / 개 등) */
     measure: string;
-    /** 총 용량으로 나눌지, 한 통 가격을 그대로 쓸지 */
-    divisor: "size" | "pack";
     /** 표시 문구 (예: "10g당") */
     label: string;
   };
@@ -1248,7 +1245,7 @@ export const categories: Category[] = [
     title: "무정제수 알로에 수딩젤",
     shortTitle: "알로에젤",
     unit: "volume",
-    selling: { basis: 100, measure: "ml", divisor: "size", label: "100ml당" },
+    selling: { basis: 100, measure: "ml", label: "100ml당" },
     activeBasis: { basis: 100, measure: "ml", label: "100ml당" },
     content: {
       label: "알로에 배합 함량",
@@ -1286,7 +1283,7 @@ export const categories: Category[] = [
     title: "100% 순수 비타민C 분말",
     shortTitle: "비타민C",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당" },
     content: {
       label: "아스코르빈산 함량",
@@ -1320,29 +1317,29 @@ export const categories: Category[] = [
     title: "NMN 캡슐·정",
     shortTitle: "NMN 알약",
     unit: "weight",
-    // 병마다 총 NMN이 7.5g~30g까지 달라 단가로 줄 세우기보다 한 통 가격을 먼저 보여 준다
-    selling: { basis: 1, measure: "통", divisor: "pack", label: "한 통" },
-    activeBasis: { basis: 100, measure: "mg", label: "100mg당" },
+    // 병마다 총 NMN이 7.5g~30g까지 달라도 총 NMN g으로 환산해 10g당 하나의 단위로 비교한다
+    selling: { basis: 10, measure: "g", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당" },
     content: {
       label: "1일 NMN 함량",
       short: "NMN",
       note: "앞면 큰 숫자는 NMN이 아닌 경우가 많습니다. 2캡슐 합계이거나, NMN+부원료 합계이거나, 정제 총중량입니다. 그래서 1일 NMN mg과 총 NMN g으로 다시 계산했습니다.",
     },
     intro:
-      "캡슐·정만 따로 모았습니다. 앞면 숫자와 실제 NMN이 달라도 1일 NMN mg과 100mg당 단가로 다시 계산하면 순서가 바뀝니다. 같은 원료라면 가루가 캡슐보다 2배 안팎 싸기 때문에, 알약은 알약끼리 비교해야 의미가 있습니다.",
+      "캡슐·정만 따로 모았습니다. 앞면 숫자와 실제 NMN이 달라도 1일 NMN mg과 10g당 단가로 다시 계산하면 순서가 바뀝니다. 같은 원료라면 가루가 캡슐보다 2배 안팎 싸기 때문에, 알약은 알약끼리 비교해야 의미가 있습니다.",
     banner: {
       title: "앞면 숫자가 아니라 1일 NMN mg입니다",
-      body: "‘500mg’이 2캡슐 합계이거나, ‘1,000mg’이 정제 총중량인 경우가 많습니다. 한 통 가격이 싸 보여도 100mg당 단가로 보면 순서가 달라집니다. 국내에서는 대부분 일반식품으로 판매됩니다.",
+      body: "‘500mg’이 2캡슐 합계이거나, ‘1,000mg’이 정제 총중량인 경우가 많습니다. 병 가격이 싸 보여도 10g당 단가로 보면 순서가 달라집니다. 국내에서는 대부분 일반식품으로 판매됩니다.",
       tone: "warn",
     },
     filters: [{ id: "all", label: "전체 비교" }],
     defaultFilter: "all",
     filterNotes: {
-      all: "캡슐·정만 모아 한 통 판매가가 낮은 순서로 정렬했습니다. 100mg당 단가와 1일 NMN은 각 행에 따로 적었습니다.",
+      all: "캡슐·정만 모아 10g당 단가가 낮은 순서로 정렬했습니다. 1일 NMN 함량은 각 행에 따로 적었습니다.",
     },
-    valueNote: "총 NMN mg으로 나눈 100mg당 단가입니다. 같은 원료의 가루와는 100mg당 값으로 비교하세요.",
+    valueNote: "총 NMN g으로 나눈 10g당 단가입니다. 같은 원료의 가루와는 10g당 값으로 비교하세요.",
     contentSortNote:
-      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 한 통 가격을 봅니다.",
+      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 10g당 단가를 봅니다.",
     expandLabel: "전체",
     benefits: BENEFITS_NMN,
   },
@@ -1353,15 +1350,15 @@ export const categories: Category[] = [
     title: "NMN 가루·파우더",
     shortTitle: "NMN 가루",
     unit: "weight",
-    selling: { basis: 1, measure: "통", divisor: "pack", label: "한 통" },
-    activeBasis: { basis: 100, measure: "mg", label: "100mg당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
+    activeBasis: { basis: 10, measure: "g", label: "10g당" },
     content: {
       label: "1일 NMN 함량",
       short: "NMN",
-      note: "가루는 스쿱 1회가 0.3g인지 1g인지에 따라 한 통의 회분이 3배 넘게 달라집니다. 1스쿱의 NMN mg과 총 NMN g을 기준으로 다시 계산했습니다.",
+      note: "가루는 스쿱 1회가 0.3g인지 1g인지에 따라 병당 회분이 3배 넘게 달라집니다. 1스쿱의 NMN mg과 총 NMN g을 기준으로 다시 계산했습니다.",
     },
     intro:
-      "가루만 따로 모았습니다. 같은 원료라도 캡슐에 담는 비용이 없어 100mg당 단가가 2배 안팎 낮습니다. 다만 스쿱 1회가 몇 g인지 제품마다 달라, 100mg당 단가와 1일 NMN mg을 함께 봐야 합니다.",
+      "가루만 따로 모았습니다. 같은 원료라도 캡슐에 담는 비용이 없어 10g당 단가가 2배 안팎 낮습니다. 다만 스쿱 1회가 몇 g인지 제품마다 달라, 10g당 단가와 1일 NMN mg을 함께 봐야 합니다.",
     banner: {
       title: "스쿱 1회가 1g인지 0.3g인지 확인하세요",
       body: "같은 90g이라도 1스쿱 0.3g이면 300회분, 1g이면 90회분입니다. 1g씩 먹는 것으로 오해하면 회분을 3배로 잘못 계산합니다. 국내에서는 대부분 일반식품으로 판매됩니다.",
@@ -1370,11 +1367,11 @@ export const categories: Category[] = [
     filters: [{ id: "all", label: "전체 비교" }],
     defaultFilter: "all",
     filterNotes: {
-      all: "가루·파우더만 모아 한 통 판매가가 낮은 순서로 정렬했습니다. 100mg당 단가와 1일 NMN은 각 행에 따로 적었습니다.",
+      all: "가루·파우더만 모아 10g당 단가가 낮은 순서로 정렬했습니다. 1일 NMN 함량은 각 행에 따로 적었습니다.",
     },
-    valueNote: "총 NMN mg으로 나눈 100mg당 단가입니다. 같은 원료의 캡슐보다 2배 안팎 쌉니다.",
+    valueNote: "총 NMN g으로 나눈 10g당 단가입니다. 같은 원료의 캡슐보다 2배 안팎 쌉니다.",
     contentSortNote:
-      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 한 통 가격을 봅니다.",
+      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 10g당 단가를 봅니다.",
     expandLabel: "전체",
     benefits: BENEFITS_NMN,
   },
@@ -1385,7 +1382,7 @@ export const categories: Category[] = [
     title: "크레아틴 알약·캡슐",
     shortTitle: "크레아틴 알약",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 크레아틴" },
     content: {
       label: "모노하이드레이트 배합 함량",
@@ -1418,7 +1415,7 @@ export const categories: Category[] = [
     title: "크레아틴 가루·파우더",
     shortTitle: "크레아틴 가루",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 크레아틴" },
     content: {
       label: "모노하이드레이트 배합 함량",
@@ -1455,7 +1452,7 @@ export const categories: Category[] = [
     title: "저분자 콜라겐 가루·스틱",
     shortTitle: "콜라겐 가루",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 콜라겐" },
     content: {
       label: "1일 콜라겐",
@@ -1488,7 +1485,7 @@ export const categories: Category[] = [
     title: "저분자 콜라겐 알약·캡슐",
     shortTitle: "콜라겐 알약",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "순수 콜라겐" },
     content: {
       label: "1일 콜라겐",
@@ -1521,7 +1518,7 @@ export const categories: Category[] = [
     title: "한스킨 블레미쉬 커버 컨실러 12g",
     shortTitle: "블레미쉬 커버",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "구성 용량" },
     activeLabel: "총 용량 기준 단가 (10g당)",
     content: {
@@ -1560,7 +1557,7 @@ export const categories: Category[] = [
     title: "생 로얄젤리 (프레시)",
     shortTitle: "로얄젤리 프레시",
     unit: "weight",
-    selling: { basis: 100, measure: "g", divisor: "size", label: "100g당" },
+    selling: { basis: 100, measure: "g", label: "100g당" },
     activeBasis: { basis: 100, measure: "g", label: "100g당", short: "로열젤리" },
     content: {
       label: "대표 구성 총량",
@@ -1593,7 +1590,7 @@ export const categories: Category[] = [
     title: "동결건조 로얄젤리 분말",
     shortTitle: "로얄젤리 분말",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "로열젤리" },
     content: {
       label: "대표 구성 총량",
@@ -1626,7 +1623,7 @@ export const categories: Category[] = [
     title: "로얄젤리 캡슐·정",
     shortTitle: "로얄젤리 캡슐",
     unit: "weight",
-    selling: { basis: 10, measure: "g", divisor: "size", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당", short: "로열젤리" },
     content: {
       label: "대표 구성 총량",
@@ -1659,7 +1656,7 @@ export const categories: Category[] = [
     title: "MTS 마이크로니들 롤러",
     shortTitle: "MTS 롤러",
     unit: "count",
-    selling: { basis: 1, measure: "개", divisor: "size", label: "1개당" },
+    selling: { basis: 1, measure: "개", label: "1개당" },
     activeBasis: { basis: 100, measure: "핀", label: "100핀당", short: "바늘" },
     activeLabel: "바늘 수 기준 단가 (100핀당)",
     content: {
@@ -1747,7 +1744,7 @@ export const categories: Category[] = [
     title: "두루마리 화장지 (3겹·4겹)",
     shortTitle: "화장지",
     unit: "length",
-    selling: { basis: 10, measure: "m", divisor: "size", label: "10m당" },
+    selling: { basis: 10, measure: "m", label: "10m당" },
     activeBasis: { basis: 10, measure: "m", label: "10m당", short: "종이" },
     activeLabel: "종이 10m당 단가",
     content: {
@@ -1801,7 +1798,7 @@ export const categories: Category[] = [
     title: "소독용 에탄올 (83% 의약외품)",
     shortTitle: "소독용 에탄올",
     unit: "volume",
-    selling: { basis: 100, measure: "ml", divisor: "size", label: "100ml당" },
+    selling: { basis: 100, measure: "ml", label: "100ml당" },
     activeBasis: { basis: 100, measure: "ml", label: "100ml당", short: "에탄올 용액" },
     activeLabel: "에탄올 용액 100ml당 단가",
     content: {
@@ -1856,7 +1853,7 @@ export const categories: Category[] = [
     title: "필라테스 스파인코렉터 (척추 이완·등 스트레칭 보드)",
     shortTitle: "스파인코렉터",
     unit: "count",
-    selling: { basis: 1, measure: "개", divisor: "size", label: "1개당" },
+    selling: { basis: 1, measure: "개", label: "1개당" },
     activeBasis: { basis: 1, measure: "점", label: "1점당", short: "스펙" },
     activeLabel: "스펙 점수 1점당 결제금액",
     content: {
@@ -1929,7 +1926,7 @@ export const categories: Category[] = [
     title: "크라이오 쿨링 마사지기 (유선형·무선형 비교)",
     shortTitle: "크라이오 쿨러",
     unit: "count",
-    selling: { basis: 1, measure: "개", divisor: "size", label: "1개당" },
+    selling: { basis: 1, measure: "개", label: "1개당" },
     activeBasis: { basis: 1, measure: "점", label: "점당", short: "스펙" },
     activeLabel: "스펙 점수 (10점 만점)",
     content: {
@@ -2002,7 +1999,7 @@ export const categories: Category[] = [
     title: "헤어 오일 (식물성 오일·실리콘 베이스 비교)",
     shortTitle: "헤어오일",
     unit: "volume",
-    selling: { basis: 100, measure: "ml", divisor: "size", label: "100ml당" },
+    selling: { basis: 100, measure: "ml", label: "100ml당" },
     activeBasis: { basis: 1, measure: "점", label: "1점당", short: "스펙" },
     activeLabel: "성분·스펙 점수 1점당 결제금액",
     content: {
@@ -2426,7 +2423,7 @@ export const products: Product[] = [
       active: {
         contentValue: 500,
         contentUnit: "mg",
-        activeTotal: 15000,
+        activeTotal: 15,
         source: "라벨 — β-NMN 500mg/2캡슐 · GMP·3자 검사(순도 % 미표기)",
         caveatShort: "500mg은 2캡슐 합계"
       },
@@ -2483,7 +2480,7 @@ export const products: Product[] = [
       active: {
         contentValue: 175,
         contentUnit: "mg",
-        activeTotal: 10500,
+        activeTotal: 10.5,
         source: "라벨 — β-NMN 175mg/캡슐 · GRAS 98% (효소 생산)"
       },
       offers: [
@@ -2494,7 +2491,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "캡슐 하나가 1일분(175mg)이라 한 통이 60일분입니다. 순도를 98%로 밝힌 몇 안 되는 제품이지만, 인체시험에서 쓰인 250mg/일보다는 낮은 용량입니다.",
+      note: "캡슐 하나가 1일분(175mg)이라 한 병이 60일분입니다. 순도를 98%로 밝힌 몇 안 되는 제품이지만, 인체시험에서 쓰인 250mg/일보다는 낮은 용량입니다.",
       tags: [
         "capsule"
       ],
@@ -2516,7 +2513,7 @@ export const products: Product[] = [
       active: {
         contentValue: 1000,
         contentUnit: "mg",
-        activeTotal: 30000,
+        activeTotal: 30,
         source: "라벨 — Uthever β-NMN 1,000mg/2캡슐 · 3자 검사·중금속 검사"
       },
       offers: [
@@ -2527,7 +2524,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(100mg당 114원)보다 2.6배 비쌉니다.",
+      note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(10g당 13,533원)보다 2.2배 비쌉니다.",
       tags: [
         "capsule"
       ],
@@ -2549,7 +2546,7 @@ export const products: Product[] = [
       active: {
         contentValue: 250,
         contentUnit: "mg",
-        activeTotal: 7500,
+        activeTotal: 7.5,
         claimNote: "500mg = NMN 250 + 프테로 250",
         source: "라벨 — NMN 250mg + 프테로스틸벤 250mg/2캡슐 · NMN 원료 99.9%(KOPTRI)",
         caveatShort: "앞면 500mg은 합계"
@@ -2562,7 +2559,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 100mg당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다.",
+      note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 10g당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다.",
       tags: [
         "capsule"
       ],
@@ -2584,7 +2581,7 @@ export const products: Product[] = [
       active: {
         contentValue: 250,
         contentUnit: "mg",
-        activeTotal: 7500,
+        activeTotal: 7.5,
         source: "라벨 — 1일 2정(1,400mg)에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기",
         caveatShort: "700mg은 정제 총중량"
       },
@@ -2650,7 +2647,7 @@ export const products: Product[] = [
       active: {
         contentValue: 1000,
         contentUnit: "mg",
-        activeTotal: 60000,
+        activeTotal: 60,
         source: "라벨 — 99.9% 순수 NMN 분말, 2스쿱(1g)에 1,000mg · 미국 cGMP"
       },
       offers: [
@@ -2661,7 +2658,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 한 통이 1g/일 기준 60일분이고, 조사한 제품 중 100mg당 단가가 가장 낮습니다.",
+      note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 제품이 1g/일 기준 60일분이고, 조사한 제품 중 10g당 단가가 가장 낮습니다.",
       tags: [
         "powder"
       ],
@@ -2683,7 +2680,7 @@ export const products: Product[] = [
       active: {
         contentValue: 300,
         contentUnit: "mg",
-        activeTotal: 90000,
+        activeTotal: 90,
         source: "라벨 — 1스쿱 0.3g에 NMN 300mg · GRAS 98% (효소 생산)"
       },
       offers: [
@@ -2716,7 +2713,7 @@ export const products: Product[] = [
       active: {
         contentValue: 1000,
         contentUnit: "mg",
-        activeTotal: 100000,
+        activeTotal: 100,
         source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사·중금속 검사"
       },
       offers: [
@@ -2727,7 +2724,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(100mg당 294원)보다 2.6배 쌉니다.",
+      note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(10g당 29,609원)보다 2.2배 쌉니다.",
       tags: [
         "powder"
       ],
@@ -2743,11 +2740,11 @@ export const products: Product[] = [
     active: {
       contentValue: 1000,
       contentUnit: "mg",
-      activeTotal: 100000,
+      activeTotal: 100,
       source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종",
     },
     offers: [{ label: "100g (1g × 100회)", price: 123900, size: 100, primary: true }],
-    note: "같은 Uthever 원료·같은 100g인데 프로헬스 분말보다 100mg당 10원 비쌉니다. 공식몰의 68,000원은 50g 기준으로 보입니다.",
+    note: "같은 Uthever 원료·같은 100g인데 프로헬스 분말(13,533원)보다 10g당 1,143원 쌉니다. 공식몰의 68,000원은 50g 기준으로 보입니다.",
     tags: ["powder"],
     buyUrl: "https://www.coupang.com/vp/products/8225397634",
   },
@@ -2763,15 +2760,15 @@ export const products: Product[] = [
     active: {
       contentValue: 100,
       contentUnit: "mg",
-      activeTotal: 3000,
+      activeTotal: 3,
       claimNote: "표기 1,000mg = 정제 총중량",
       source: "제품 고시 — 효모발효분말(NMN 50%) 1정당 NMN 100mg",
       caveatShort: "실제 NMN은 표기의 10%",
     },
     offers: [{ label: "1,000mg × 30정 (총 NMN 3g)", price: 20760, size: 3, primary: true }],
-    note: "제품명 1,000mg은 정제 총중량이고 실제 NMN은 1정 100mg입니다. 원료가 NMN 50% 효모발효분말이라 한 통에 NMN이 3g뿐입니다.",
+    note: "제품명 1,000mg은 정제 총중량이고 실제 NMN은 1정 100mg입니다. 원료가 NMN 50% 효모발효분말이라 한 병에 NMN이 3g뿐입니다.",
     caution:
-      "앞면 ‘1,000mg’의 10%만 NMN입니다. 나머지는 발효 부산물·말토덱스트린과 정제 부형제이고, 30정 한 통에 NMN은 3g입니다. 한 통 가격은 싸 보여도 100mg당 692원으로 알약 중 비싼 편입니다.",
+      "앞면 ‘1,000mg’의 10%만 NMN입니다. 나머지는 발효 부산물·말토덱스트린과 정제 부형제이고, 30정 한 병에 NMN은 3g입니다. 병 가격은 싸 보여도 10g당 69,200원으로 알약 중 비싼 편입니다.",
     cautionLabel: "성분 확인",
     tags: ["capsule"],
     buyUrl: "https://ckdhc.com/product/productView.do?category=CKD_CATE00000044&prodCode=CHC0000232",
@@ -2795,7 +2792,7 @@ export const products: Product[] = [
     offers: [{ label: "2g × 14포 (배송 포함)", price: 39500, size: 28, primary: true }],
     note: "2g은 스틱 총중량이고 NMN이 몇 mg인지는 공개하지 않았습니다. ‘고함량’ 문구만으로는 함량을 확인할 수 없어 단가 비교에서 뺐습니다.",
     caution:
-      "NMN mg가 표기되지 않아 100mg당 단가를 낼 수 없습니다. 14포에 39,500원(배송 포함)이라 1포가 2,800원 안팎인데, 그 값에 NMN이 얼마나 들었는지는 알 수 없습니다.",
+      "NMN mg가 표기되지 않아 10g당 단가를 낼 수 없습니다. 14포에 39,500원(배송 포함)이라 1포가 2,800원 안팎인데, 그 값에 NMN이 얼마나 들어 있는지는 알 수 없습니다.",
     cautionLabel: "함량 미표기",
     tags: ["powder"],
     buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4751802821"),
@@ -8262,15 +8259,14 @@ export function primaryOffer(product: Product): Offer {
   return product.offers.find((offer) => offer.primary) ?? product.offers[0];
 }
 
-/** 판매 단가 — 병에 든 양 기준. 한 통 기준 품목은 판매가 그대로 */
+/** 판매 단가 — 용기·묶음 전체 양을 품목의 표준 기준량으로 환산 */
 export function sellingUnit(product: Product, category: Category): number {
   const offer = primaryOffer(product);
-  if (category.selling.divisor === "pack") return offer.price;
   return unitPrice(offer.price, offer.size, category.selling.basis);
 }
 
 /**
- * 유효성분 기준량(100ml·10g·100mg) 가격.
+ * 유효성분 기준량(100ml·10g·10m·1점 등) 가격.
  * 예: 알로에 96% 1,850원/100ml → 알로에만 100ml 사는 값은 1,927원.
  * 순수 성분량을 알 수 없는 제품은 0을 돌려주고 화면에서는 `priceNote`를 보여 준다.
  */
@@ -8290,23 +8286,10 @@ export function activeUnitPrice(product: Product, category: Category): number {
   return Math.round((offer.price / total) * category.activeBasis.basis);
 }
 
-/** 구성 하나의 단가 — 한 통 기준 품목은 그 구성의 유효성분 단가 */
+/** 구성 하나의 판매 단가 — 모든 구성을 품목의 표준 기준 단위로 환산 */
 export function offerUnit(offer: Offer, product: Product, category: Category): number {
-  if (category.selling.divisor === "size") {
-    return unitPrice(offer.price, offer.size, category.selling.basis);
-  }
-  const primary = primaryOffer(product);
-  const score =
-    category.id === "spine-corrector"
-      ? spineScore(product).score
-      : category.id === "cryo-cooler"
-        ? cryoScore(product).score
-        : category.id === "hair-oil"
-          ? hairOilScore(product).score
-          : product.active.activeTotal;
-  const total = score * (offer.size / primary.size);
-  if (!total || product.active.priceNote) return 0;
-  return Math.round((offer.price / total) * category.activeBasis.basis);
+  void product;
+  return unitPrice(offer.price, offer.size, category.selling.basis);
 }
 
 export type RankModeId = "price" | "content" | "value";
@@ -8631,9 +8614,7 @@ function compareKeys(a: number[], b: number[]): number {
 
 /** 단가 지표 이름 — 카드·테이블·요약이 같은 이름을 쓴다 */
 export function sellingPriceLabel(category: Category): string {
-  return category.selling.divisor === "pack"
-    ? `판매가 (한 통)`
-    : `판매 단가 (${category.selling.label})`;
+  return `판매 단가 (${category.selling.label})`;
 }
 
 export function activePriceLabel(category: Category): string {
@@ -8648,15 +8629,15 @@ export function activeShort(category: Category): string {
 
 /** 표 안에서 쓰는 짧은 단가 이름 */
 export function offerUnitLabel(category: Category): string {
-  return category.selling.divisor === "pack"
-    ? `${activeShort(category)} ${category.activeBasis.label}`
-    : category.selling.label;
+  return category.selling.label;
 }
 
 /** 판매 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
 export function sellingPriceFormula(category: Category): string {
-  if (category.selling.divisor === "pack") return "한 통 가격 그대로 (용량 차이가 커 통 단위로 비교)";
   if (category.selling.basis === 1) return "결제금액 그대로 (배송비 포함 1개 값)";
+  if (category.id === "nmn-pill" || category.id === "nmn-powder") {
+    return `판매가 ÷ 총 NMN × ${category.selling.basis}${category.selling.measure}`;
+  }
   if (category.selling.measure === "m") {
     return `판매가 ÷ 총 길이(m) × ${category.selling.basis}m`;
   }
@@ -8685,7 +8666,7 @@ export function activePriceFormula(category: Category, product: Product): string
     return `판매가 ÷ 구성 총 용량 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
   }
   if (active.contentUnit === "mg") {
-    return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal / 1000)}g`;
+    return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}${category.activeBasis.measure}`;
   }
   if (category.id.startsWith("creatine")) {
     return `판매가 ÷ 순수 크레아틴 ${formatAmount(active.activeTotal)}g (모노 무게 × 87.9%)`;
@@ -8701,9 +8682,9 @@ export function matchesFilter(product: Product, filter: string): boolean {
 
 export interface ScoredProduct {
   product: Product;
-  /** 판매 단가 — 100ml / 10g / 한 통 */
+  /** 판매 단가 — 품목 표준 단위(100ml / 10g / 10m / 1개 등) */
   unit: number;
-  /** 유효성분 기준 단가 — 유효성분 100ml / 10g / 100mg당 */
+  /** 유효성분 기준 단가 — 품목 표준 단위(100ml / 10g / 10m / 1점 등) */
   activeUnit: number;
 }
 
@@ -8867,7 +8848,7 @@ export function winnerValue(
   }
   return {
     value: formatWon(entry.unit),
-    unit: `원 / ${category.selling.divisor === "pack" ? "한 통" : category.selling.label}`,
+    unit: `원 / ${category.selling.label}`,
   };
 }
 

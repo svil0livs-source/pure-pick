@@ -123,7 +123,7 @@ function rowMetric(
   return {
     value: formatWon(entry.unit),
     suffix: "원",
-    label: category.selling.divisor === "pack" ? "한 통 가격" : `${category.selling.label} 단가`,
+    label: `${category.selling.label} 단가`,
   };
 }
 
@@ -218,10 +218,8 @@ function ShopPriceTable({
 
   const baseSize = primaryOffer(product).size;
   const unitOf = (price: number, rowSize: number) =>
-    category.selling.divisor === "size" && rowSize > 0
-      ? price / (rowSize / category.selling.basis)
-      : null;
-  // 묶음 행이 섞여 있어도 개당(100ml·10m당) 단가가 낮은 순으로 줄을 세운다
+    rowSize > 0 ? price / (rowSize / category.selling.basis) : null;
+  // 묶음 행이 섞여 있어도 기준 단위(100ml·10g·10m당) 단가가 낮은 순으로 줄을 세운다
   const rows = shops
     .map((shop) => ({ shop, rowSize: shop.size ?? baseSize }))
     .sort(
@@ -235,8 +233,7 @@ function ShopPriceTable({
       <div className="flex items-baseline justify-between gap-2 border-b border-line bg-paper-deep/50 px-3 py-1.5">
         <p className="text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.14em] text-forest">판매처별 가격</p>
         <p className="text-[9px] sm:text-[11px] text-ink-faint">
-          배송비 포함 ·
-          {category.selling.divisor === "pack" ? " 낮은 순" : ` ${category.selling.label} 낮은 순`}
+          배송비 포함 · {category.selling.label} 낮은 순
         </p>
       </div>
       <ul>
@@ -256,11 +253,9 @@ function ShopPriceTable({
                   <span className="truncate text-[12.5px] sm:text-[14.5px] font-medium text-ink">{shop.shop}</span>
                   {rowSize !== baseSize && (
                     <span className="shrink-0 rounded-full bg-paper-deep px-1.5 py-[1px] text-[8.5px] sm:text-[10.5px] text-ink-soft">
-                      {category.selling.divisor === "pack"
-                        ? `${rowSize}개 묶음`
-                        : category.unit === "length"
-                          ? `${formatAmount(rowSize)}m 묶음`
-                          : `${formatAmount(rowSize / baseSize)}개 묶음`}
+                      {category.unit === "length"
+                        ? `${formatAmount(rowSize)}m 묶음`
+                        : `${formatAmount(rowSize / baseSize)}개 묶음`}
                     </span>
                   )}
                   {index === 0 && (
@@ -268,9 +263,7 @@ function ShopPriceTable({
                       {rowSize !== baseSize
                         ? category.unit === "length"
                           ? "10m당 최저"
-                          : category.selling.divisor === "pack"
-                            ? "개당 최저"
-                            : `${category.selling.label} 최저`
+                          : `${category.selling.label} 최저`
                         : "최저가"}
                     </span>
                   )}
@@ -306,7 +299,7 @@ function ShopPriceTable({
         })}
       </ul>
       <p className="border-t border-line px-3 py-1.5 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
-        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 묶음 행은 1개(화장지는 10m)당 단가로
+        {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 묶음 행은 {category.selling.label} 단가로
         환산해 줄을 세웠고, 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수 있습니다.
       </p>
     </div>
@@ -370,9 +363,7 @@ function ProductRow({
   const offerUnits = product.offers.map((item) => offerUnit(item, product, category));
   const cheapestUnit = Math.min(...offerUnits.filter((value) => value > 0));
   const cheapestIndex =
-    category.selling.divisor === "size" && product.offers.length > 1
-      ? offerUnits.findIndex((value) => value === cheapestUnit)
-      : -1;
+    product.offers.length > 1 ? offerUnits.findIndex((value) => value === cheapestUnit) : -1;
   // 참고(저가) 행은 성분을 접고 가격만 보는 분이 바로 누를 수 있게 버튼 색을 바꾼다
   const buyClass = isCaution
     ? "buy !px-2.5 !py-1.5 text-[11px] sm:text-[14px] bg-clay hover:bg-[#8d4a1a]"
@@ -767,7 +758,7 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
           </h2>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-[10.5px] sm:text-[12.5px] text-ink-faint">
-              {category.kicker} · {category.selling.divisor === "pack" ? "한 통" : category.selling.label} 기준
+              {category.kicker} · {category.selling.label} 기준
             </p>
             {!categoryId && (
               <Link

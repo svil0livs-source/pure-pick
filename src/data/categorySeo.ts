@@ -50,26 +50,26 @@ export const CATEGORY_SEO: Record<CategoryId, CategorySeo> = {
     related: ["nmn-powder", "creatine-powder", "collagen-powder"],
   },
   "nmn-pill": {
-    title: "NMN 캡슐·정 가격 비교 — 1일 NMN mg와 100mg당 단가",
+    title: "NMN 캡슐·정 가격 비교 — 1일 NMN mg와 10g당 단가",
     description:
-      "NMN 캡슐·정을 1일 NMN mg과 100mg당 단가로 비교합니다. 앞면 숫자와 실제 함량이 다른 제품들의 최저가·고함량·진짜가성비 순위.",
+      "NMN 캡슐·정을 1일 NMN mg과 10g당 단가로 비교합니다. 앞면 숫자와 실제 함량이 다른 제품들의 최저가·고함량·진짜가성비 순위.",
     h1: "NMN 캡슐·정 가격 비교",
     lead:
-      "캡슐·정만 따로 모아 앞면 숫자가 아니라 1일 NMN mg과 100mg당 단가로 다시 줄 세웠습니다.",
+      "캡슐·정만 따로 모아 앞면 숫자가 아니라 1일 NMN mg과 10g당 단가로 다시 줄 세웠습니다.",
     question: "NMN 캡슐, 앞면에 적힌 mg 숫자만 보고 고르면 왜 순위가 바뀔까요?",
     summaryNote:
       "‘500mg’이 2캡슐 합계이거나 정제 총중량인 경우가 많아 1일 NMN mg을 확인해야 합니다.",
     related: ["nmn-powder", "creatine-pill", "collagen-pill"],
   },
   "nmn-powder": {
-    title: "NMN 가루·파우더 가격 비교 — 100mg당 단가와 1일 함량",
+    title: "NMN 가루·파우더 가격 비교 — 10g당 단가와 1일 함량",
     description:
-      "NMN 가루·파우더를 스쿱 크기와 1일 NMN mg, 100mg당 단가로 비교합니다. 캡슐보다 2배 안팎 싼 파우더의 최저가·고함량·진짜가성비 순위.",
+      "NMN 가루·파우더를 스쿱 크기와 1일 NMN mg, 10g당 단가로 비교합니다. 캡슐보다 2배 안팎 싼 파우더의 최저가·고함량·진짜가성비 순위.",
     h1: "NMN 가루·파우더 가격 비교",
     lead:
-      "가루·파우더만 모아 스쿱 1회의 NMN mg과 총 NMN g으로 100mg당 단가를 계산했습니다.",
-    question: "NMN 파우더, 스쿱 크기가 다르면 100mg당 가격은 어떻게 달라질까요?",
-    summaryNote: "스쿱이 0.3g인지 1g인지에 따라 한 통의 회분이 세 배 넘게 달라집니다.",
+      "가루·파우더만 모아 스쿱 1회의 NMN mg과 총 NMN g으로 10g당 단가를 계산했습니다.",
+    question: "NMN 파우더, 스쿱 크기가 다르면 10g당 가격은 어떻게 달라질까요?",
+    summaryNote: "스쿱이 0.3g인지 1g인지에 따라 병당 회분이 세 배 넘게 달라집니다.",
     related: ["nmn-pill", "creatine-powder", "vitamin-c"],
   },
   "creatine-pill": {

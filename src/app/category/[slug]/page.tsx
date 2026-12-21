@@ -188,7 +188,7 @@ export default async function CategoryPage({
                 비교 상품 {categoryProducts.length}종
               </span>
               <span className="rounded-full border border-line bg-paper-card px-2.5 py-1">
-                {category.selling.divisor === "pack" ? "한 통" : category.selling.label} 기준
+                {category.selling.label} 기준
               </span>
               {range && (
                 <span className="tnum rounded-full border border-line bg-paper-card px-2.5 py-1">
