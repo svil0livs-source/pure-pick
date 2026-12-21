@@ -181,18 +181,18 @@ export default function UnitPriceCalculator() {
     <section id="calculator" className="border-y border-line bg-paper-card/70">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
         <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-end">
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-start gap-3 sm:gap-3.5">
             <Image
               src="/mascot/picky_02_laptop.png"
               width={368}
               height={325}
               alt="노트북으로 단가를 함께 계산하는 순수픽 마스코트 픽이"
-              sizes="(min-width: 640px) 98px, 64px"
-              className="h-14 w-auto shrink-0 rounded-2xl border border-line-strong/60 shadow-[0_16px_32px_-22px_rgba(30,63,40,0.6)] sm:h-[88px]"
+              sizes="(min-width: 640px) 64px, 56px"
+              className="h-12 w-auto shrink-0 rounded-2xl border border-line-strong/60 shadow-[0_16px_32px_-22px_rgba(30,63,40,0.6)] sm:h-14"
             />
             <div>
               <p className="eyebrow">단가 계산기</p>
-              <h2 className="mt-2.5 break-keep font-serif text-[1.4rem] leading-tight tracking-[-0.01em] text-ink sm:mt-4 sm:text-[2.35rem]">
+              <h2 className="mt-3 break-keep font-serif text-[1.45rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2.3rem]">
                 두 제품, 어느 쪽이 싼가요
               </h2>
             </div>
