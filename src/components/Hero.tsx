@@ -51,9 +51,9 @@ export default function Hero() {
       />
 
       <div className="relative mx-auto max-w-6xl px-5 pt-5 pb-5 sm:px-8 sm:pt-9 sm:pb-8">
-        <div className="grid gap-4 sm:gap-5 md:grid-cols-[minmax(0,1fr)_224px] md:gap-x-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-8">
-          {/* 왼쪽 위 — 브랜드 블록 + 메인 슬로건 */}
-          <div className="md:col-start-1 md:row-start-1">
+        <div className="grid gap-4 sm:gap-5 md:grid-cols-[224px_minmax(0,1fr)] md:gap-x-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-8">
+          {/* 오른쪽 위 — 브랜드 블록 + 메인 슬로건 */}
+          <div className="md:col-start-2 md:row-start-1">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-paper shadow-[0_6px_18px_-6px_rgba(30,63,40,0.55)] sm:h-12 sm:w-12">
@@ -119,20 +119,20 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* 브랜드 모델 이미지 — 모바일은 얇은 배너, PC는 오른쪽 세로 카드 */}
-          <figure className="relative h-[170px] overflow-hidden rounded-3xl border border-line-strong/70 bg-sage/40 shadow-[0_18px_40px_-26px_rgba(30,63,40,0.5)] ring-1 ring-forest/5 sm:h-[280px] md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:aspect-[1211/1299] md:self-center">
+          {/* 브랜드 모델 이미지 — 모바일은 원본 비율 그대로 전체 노출, PC는 왼쪽 세로 카드 */}
+          <figure className="relative mx-auto aspect-[1211/1299] w-full max-w-[340px] overflow-hidden rounded-3xl border border-line-strong/70 bg-sage/40 shadow-[0_18px_40px_-26px_rgba(30,63,40,0.5)] ring-1 ring-forest/5 md:col-start-1 md:row-span-2 md:row-start-1 md:mx-0 md:max-w-none md:self-center">
             <Image
               src="/purepick-model.jpg"
               alt="순수픽 브랜드 모델 — 좋은 성분, 합리적인 선택, 성분함량 비교 · 진짜 가성비 추천"
               fill
-              sizes="(min-width: 1024px) 320px, (min-width: 768px) 224px, 100vw"
+              sizes="(min-width: 1024px) 320px, (min-width: 768px) 224px, 340px"
               loading="eager"
-              className="object-cover object-top"
+              className="object-contain object-top"
             />
           </figure>
 
           {/* 만든 이유 — 접지 않고 항상 펼쳐 둔다 */}
-          <div className="max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:px-6 sm:py-5 md:col-start-1 md:row-start-2 md:max-w-none">
+          <div className="max-w-2xl rounded-2xl border border-line-strong bg-paper-card/90 px-4 py-4 sm:px-6 sm:py-5 md:col-start-2 md:row-start-2 md:max-w-none">
             <p className="text-[9.5px] sm:text-[11.5px] tracking-[0.24em] text-forest">만든 이유</p>
             <p className="mt-2 break-keep font-serif text-[17px] leading-[1.45] tracking-[-0.01em] text-ink sm:text-[19px]">
               {SLOGAN_STORY_TITLE}
