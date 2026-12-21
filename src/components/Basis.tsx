@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { PRICE_AS_OF } from "@/data/products";
 import { SITE_NAME } from "@/data/site";
 
@@ -45,12 +46,24 @@ export default function Basis() {
     <section id="basis" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
       <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <p className="eyebrow">가격 기준</p>
-          <h2 className="mt-5 font-serif text-[2rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2.4rem]">
-            무엇을 재고,
-            <br />
-            무엇을 뺐나
-          </h2>
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Image
+              src="/mascot/picky_03_checklist.png"
+              width={368}
+              height={325}
+              alt="체크리스트로 기준을 확인하는 순수픽 마스코트 픽이"
+              sizes="(min-width: 640px) 86px, 64px"
+              className="h-16 w-auto shrink-0 rounded-2xl border border-line-strong/60 shadow-[0_12px_26px_-18px_rgba(30,63,40,0.65)] sm:h-[86px]"
+            />
+            <div>
+              <p className="eyebrow">가격 기준</p>
+              <h2 className="mt-3 font-serif text-[1.8rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2.4rem]">
+                무엇을 재고,
+                <br />
+                무엇을 뺐나
+              </h2>
+            </div>
+          </div>
           <p className="mt-5 max-w-sm text-[13.5px] sm:text-[15.5px] leading-[1.85] text-ink-soft">
             {SITE_NAME}은 최저가를 나열하는 곳이 아니라, 같은 조건에서 다시 재는 곳입니다. 그래서 어떤
             숫자를 어떻게 계산했는지 먼저 밝힙니다.

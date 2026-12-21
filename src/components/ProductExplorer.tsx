@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { categoryPath } from "@/data/categoryPaths";
@@ -730,13 +731,23 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
       </div>
 
       {/* 비교 철학 캐치프레이즈 — 메인 슬로건보다 한 단계 작게, 비교 영역 머리에 녹여 둔다 */}
-      <div className="mt-2.5 border-l-2 border-forest/25 pl-3 sm:mt-3">
-        <p className="break-keep font-serif text-[13.5px] leading-snug tracking-[-0.01em] text-ink sm:text-[16.5px]">
-          {CATCH_COMPARE.headline}
-        </p>
-        <p className="mt-0.5 break-keep text-[10.5px] leading-relaxed text-ink-faint sm:text-[12.5px]">
-          {CATCH_COMPARE.sub}
-        </p>
+      <div className="mt-3 flex items-center gap-3 sm:mt-4 sm:gap-4">
+        <Image
+          src="/mascot/picky_01_magnifying_glass.png"
+          width={368}
+          height={325}
+          alt="돋보기로 꼼꼼히 따져 보는 순수픽 마스코트 픽이"
+          sizes="(min-width: 640px) 82px, 62px"
+          className="h-[62px] w-auto shrink-0 rounded-2xl border border-line-strong/60 shadow-[0_12px_26px_-18px_rgba(30,63,40,0.65)] sm:h-[82px]"
+        />
+        <div className="border-l-2 border-forest/25 pl-3 sm:pl-4">
+          <p className="break-keep font-serif text-[13.5px] leading-snug tracking-[-0.01em] text-ink sm:text-[16.5px]">
+            {CATCH_COMPARE.headline}
+          </p>
+          <p className="mt-0.5 break-keep text-[10.5px] leading-relaxed text-ink-faint sm:text-[12.5px]">
+            {CATCH_COMPARE.sub}
+          </p>
+        </div>
       </div>
 
       {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}

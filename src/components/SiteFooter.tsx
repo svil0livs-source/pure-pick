@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { AFFILIATE_DISCLOSURE } from "@/data/products";
 import {
   CATCH_FOOTER,
@@ -43,15 +44,25 @@ export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string })
             <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">
               광고성 후기가 아닌 성분표와 단가로 정리하는 성분·함량·가격 비교 플랫폼. 최저가·고함량·진짜가성비, 세 가지 기준으로 상품군을 계속 넓혀 갑니다.
             </p>
-            {/* 브랜드 메시지 — 하단에 녹아드는 작은 위계 */}
-            <p className="mt-4 border-t border-line pt-3">
-              <span className="block break-keep font-serif text-[13.5px] leading-snug text-forest-deep sm:text-[15px]">
-                {CATCH_FOOTER.headline}
-              </span>
-              <span className="mt-1 block break-keep text-[11.5px] leading-relaxed text-ink-faint sm:text-[13px]">
-                {CATCH_FOOTER.sub}
-              </span>
-            </p>
+            {/* 브랜드 메시지 — 하단에 녹아드는 작은 위계, 하트 픽이와 함께 */}
+            <div className="mt-4 flex items-center gap-3 border-t border-line pt-3">
+              <Image
+                src="/mascot/picky_04_heart.png"
+                width={368}
+                height={325}
+                alt="하트를 안고 있는 순수픽 마스코트 픽이"
+                sizes="56px"
+                className="h-12 w-auto shrink-0 rounded-2xl border border-line-strong/50 shadow-[0_10px_20px_-16px_rgba(30,63,40,0.55)] sm:h-[56px]"
+              />
+              <p>
+                <span className="block break-keep font-serif text-[13.5px] leading-snug text-forest-deep sm:text-[15px]">
+                  {CATCH_FOOTER.headline}
+                </span>
+                <span className="mt-1 block break-keep text-[11.5px] leading-relaxed text-ink-faint sm:text-[13px]">
+                  {CATCH_FOOTER.sub}
+                </span>
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-x-10 gap-y-3 text-[13px] sm:text-[15px] text-ink-soft">

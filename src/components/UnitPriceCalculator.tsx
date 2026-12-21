@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { formatWon } from "@/data/products";
 
@@ -180,11 +181,21 @@ export default function UnitPriceCalculator() {
     <section id="calculator" className="border-y border-line bg-paper-card/70">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
         <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-end">
-          <div>
-            <p className="eyebrow">단가 계산기</p>
-            <h2 className="mt-5 font-serif text-[2rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2.6rem]">
-              두 제품, 어느 쪽이 싼가요
-            </h2>
+          <div className="flex items-center gap-3 sm:gap-5">
+            <Image
+              src="/mascot/picky_02_laptop.png"
+              width={368}
+              height={325}
+              alt="노트북으로 단가를 함께 계산하는 순수픽 마스코트 픽이"
+              sizes="(min-width: 640px) 104px, 68px"
+              className="h-[68px] w-auto shrink-0 rounded-2xl border border-line-strong/60 shadow-[0_16px_32px_-22px_rgba(30,63,40,0.6)] sm:h-[104px]"
+            />
+            <div>
+              <p className="eyebrow">단가 계산기</p>
+              <h2 className="mt-3 font-serif text-[1.6rem] leading-tight tracking-[-0.01em] text-ink sm:mt-5 sm:text-[2.6rem]">
+                두 제품, 어느 쪽이 싼가요
+              </h2>
+            </div>
           </div>
           <p className="max-w-lg text-[14px] sm:text-[16px] leading-[1.85] text-ink-soft lg:justify-self-end">
             빈칸에 지금 사려는 두 제품의 가격과 용량·개수·총 길이를 넣어 보세요. 100ml·10g·1정·10m당
