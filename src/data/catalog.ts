@@ -131,7 +131,7 @@ export const catalogGroups: CatalogGroup[] = [
       {
         name: "크라이오 쿨링 마사지기",
         categoryId: "cryo-cooler",
-        detail: "펠티어 반도체·거치형 크라이오셀·냉매형 구분 · 배송비 포함 1개 값 · 냉각 방식·도달 온도·이온토 점수",
+        detail: "유선형·무선형 구분(전동 냉각만) · 배송비 포함 1개 실결제 가격 · 냉각 방식·도달 온도·이온토·A/S 스펙 점수",
         status: "ready",
       },
       {

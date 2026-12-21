@@ -56,7 +56,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
               {isCryo
-                ? "냉각 방식·도달 온도 공개·이온토(갈바닉·EMS) 유무·제조국·A/S 표기를 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 온열 모드는 점수에 넣지 않습니다."
+                ? "냉각 방식·도달 온도 공개·이온토(갈바닉·EMS) 유무·제조국·A/S 표기를 더해 최대 10점으로 매기고, 카드에서는 배송비 포함 1개 실결제 가격과 스펙 점수·항목별 내역·핵심 스펙을 나란히 보여 줍니다. ‘진짜가성비’ 순위는 1개 가격을 스펙 점수로 나눈 가성비 순으로 매깁니다. 온열 모드는 점수에 넣지 않습니다."
                 : isSpine
                   ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
                   : isHairOil
@@ -64,6 +64,26 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                     : category.content.note}
             </dd>
           </div>
+          {isCryo && (
+            <>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  냉장고나 냉동실에 얼려 쓰는 무전원 냉매 스틱은 사용 중 금방 미지근해지기 때문에 비교 대상에서
+                  제외했습니다. 전기를 쓰는 전동 냉각(펠티어·크라이오셀) 기기만 비교합니다. 유선형(어댑터·거치형)은
+                  방열 팬과 전원 직결로 냉각이 오래 유지되고, 무선형(충전식)은 휴대가 편하지만 장시간 사용하면
+                  발열·냉각 저하가 있을 수 있습니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">이온토란?</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  미세전류(갈바닉·EMS·이온토포레시스)로 앰플·크림 유효성분을 피부 깊숙이 밀어 넣어 흡수를 돕는
+                  기능이에요. 열감·붓기 진정(순수 쿨링)만 원하면 없어도 됩니다.
+                </dd>
+              </div>
+            </>
+          )}
           {rankModes.map((item) => (
             <div
               key={item.id}
@@ -112,10 +132,11 @@ export default function CategoryPriceGuide({ category }: { category: Category })
             <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
               <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
               <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
-                스펙 점수는 냉각 방식(펠티어 반도체 3 · 거치형 크라이오셀 2 · 수냉식 등 전동 냉각 1점) · 도달 온도
+                스펙 점수는 냉각 방식(펠티어 반도체 3 · 거치형 크라이오셀 2 · 전동 냉각 1점) · 도달 온도
                 공개(영하 3 · 0~5℃ 2 · 6~10℃ 1점 · 피부 온도 감소폭만 공개 1점) · 이온토(갈바닉·EMS) 2점 ·
-                제조국 공개 1점 · A/S 공개 1점을 더한 값(최대 10점)입니다. 온열 모드는 점수에 넣지 않았습니다.
-                제품 표기·정보 공개 충실도 기준이며 실제 냉각 성능이나 피부 효과를 보증하지 않습니다.
+                제조국 공개 1점 · A/S 공개 1점을 더한 값(최대 10점)입니다. 카드에는 어려운 ‘1점당 금액’ 대신
+                1개 실결제 가격과 스펙 점수·핵심 스펙을 바로 비교할 수 있게 적었습니다. 온열 모드는 점수에 넣지
+                않았습니다. 제품 표기·정보 공개 충실도 기준이며 실제 냉각 성능이나 피부 효과를 보증하지 않습니다.
               </dd>
             </div>
           )}

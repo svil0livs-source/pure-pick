@@ -12,6 +12,8 @@ import {
   buyCaption,
   categories,
   contentDisplay,
+  cryoPointChips,
+  cryoScore,
   evaluate,
   formatAmount,
   formatWon,
@@ -40,6 +42,7 @@ import {
   type ScoredProduct,
 } from "@/data/products";
 import BenefitsPanel from "./BenefitsPanel";
+import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FormGuidePanel from "./FormGuidePanel";
 import { MtsSpecDetail, MtsSpecSummary } from "./MtsSpecPanel";
 import { useSelection } from "./CategorySelection";
@@ -61,7 +64,7 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
         : category.id === "spine-corrector"
           ? "스펙 점수 1점당 결제금액이 낮은 순입니다."
           : category.id === "cryo-cooler"
-            ? "스펙 점수 1점당 결제금액이 낮은 순입니다."
+            ? "스펙 점수 대비 가격이 합리적인 순입니다."
             : category.id === "hair-oil"
               ? "성분·스펙 점수 1점당 결제금액이 낮은 순입니다."
               : `${activePriceLabel(category)}가 낮은 순입니다.`;
@@ -90,6 +93,11 @@ function rowMetric(
   entry: ScoredProduct,
   mode: RankModeId,
 ): { value: string; suffix: string; label: string } {
+  // 크라이오 쿨러는 어려운 ‘1점당 금액’ 대신 1개 실결제 가격을 대표 숫자로 보여 준다
+  // (스펙 점수와 핵심 스펙은 카드 안 CryoSpecSummary에 나란히 붙는다)
+  if (category.id === "cryo-cooler") {
+    return { value: formatWon(entry.unit), suffix: "원", label: "1개 실결제 가격 (배송비 포함)" };
+  }
   if (mode === "content") {
     const display = contentDisplay(product, category);
     return { value: display.value, suffix: display.unit, label: display.label };
@@ -145,8 +153,22 @@ function MetricTable({
         </p>
       </div>
       <div className="bg-paper-card px-3.5 py-2.5">
-        <dt className="text-[10px] sm:text-[12px] leading-tight text-forest">{activePriceLabel(category)}</dt>
-        {entry.activeUnit > 0 ? (
+        <dt className="text-[10px] sm:text-[12px] leading-tight text-forest">
+          {category.id === "cryo-cooler" ? "스펙 점수 (10점 만점)" : activePriceLabel(category)}
+        </dt>
+        {category.id === "cryo-cooler" ? (
+          <>
+            <dd className="tnum mt-1 font-serif text-[17px] sm:text-[19px] leading-none text-forest">
+              {cryoScore(product).score}
+              <span className="ml-0.5 font-sans text-[10.5px] sm:text-[12.5px] text-forest/70">/10점</span>
+            </dd>
+            <p className="mt-1 text-[9.5px] sm:text-[11.5px] leading-tight text-ink-faint">
+              {cryoPointChips(product)
+                .map((chip) => `${chip.label} ${chip.point}`)
+                .join(" · ")}
+            </p>
+          </>
+        ) : entry.activeUnit > 0 ? (
           <>
             <dd className="tnum mt-1 font-serif text-[17px] sm:text-[19px] leading-none text-forest">
               {formatWon(entry.activeUnit)}
@@ -394,7 +416,7 @@ function ProductRow({
                 </span>
               </>
             )}
-            {scored.activeUnit > 0 && (
+            {category.id !== "cryo-cooler" && scored.activeUnit > 0 && (
               <>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -426,6 +448,7 @@ function ProductRow({
           </button>
 
           {category.lengthTabs && <MtsSpecSummary product={product} />}
+          {category.id === "cryo-cooler" && <CryoSpecSummary product={product} />}
         </div>
 
         {/* 기준 값 + 구매 + 상세 */}
@@ -514,6 +537,7 @@ function ProductRow({
           </div>
 
           {category.lengthTabs && <MtsSpecDetail product={product} />}
+          {category.id === "cryo-cooler" && <CryoSpecDetail product={product} />}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">

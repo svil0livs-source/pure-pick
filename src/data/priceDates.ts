@@ -6,6 +6,7 @@ import { products, type Product } from "./products";
  * 2026-12-20 전 품목(18개 품목·132종) 가격을 에누리닷컴 카탈로그·다나와·각 공식몰·
  * 아이허브·마켓컬리·SSF샵·11번가 등에서 다시 확인해 모두 2026-12-20으로 갱신했다.
  * (쿠팡·네이버는 원격 접속이 차단돼 있어 에누리·다나와와 공식몰 페이지로 대체 확인)
+ * 2026-12-21에는 17번 크라이오 쿨러만 유선형(신규 3종 포함)·무선형으로 다시 확인해 날짜를 갱신했다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
@@ -110,22 +111,22 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "wadu-baro-spine-premium": "2026-12-20",
   "iwanner-epp-spine": "2026-12-20",
   "allthehere-spine": "2026-12-20",
-  "elrosell-ircpm100": "2026-12-20",
-  "mayhope-ma0100": "2026-12-20",
-  "icha-istick-1000": "2026-12-20",
-  "vanav-hotcool-skinfit": "2026-12-20",
-  "clo-beaulorang-cx8070": "2026-12-20",
-  "cellmini-5in1": "2026-12-20",
-  "dalba-allthera-double-shot": "2026-12-20",
-  "smartcool-cryocell": "2026-12-20",
-  "medicool-cryo-station": "2026-12-20",
-  "vanav-supercool-spc1000": "2026-12-20",
-  "dailyogu-ionic-cryo-stick": "2026-12-20",
-  "icelinker-elathera": "2026-12-20",
-  "cojima-iomax": "2026-12-20",
-  "jaekin-cooling": "2026-12-20",
-  "uiq-cryo-cooling": "2026-12-20",
-  "fillimilli-cooling": "2026-12-20",
+  "elrosell-ircpm100": "2026-12-21",
+  "mayhope-ma0100": "2026-12-21",
+  "icha-istick-1000": "2026-12-21",
+  "vanav-hotcool-skinfit": "2026-12-21",
+  "clo-beaulorang-cx8070": "2026-12-21",
+  "cellmini-5in1": "2026-12-21",
+  "dalba-allthera-double-shot": "2026-12-21",
+  "smartcool-cryocell": "2026-12-21",
+  "medicool-cryo-station": "2026-12-21",
+  "vanav-supercool-spc1000": "2026-12-21",
+  "dailyogu-ionic-cryo-stick": "2026-12-21",
+  "icelinker-elathera": "2026-12-21",
+  "cojima-iomax": "2026-12-21",
+  "thermachera-facetune": "2026-12-21",
+  "jlu-icool-cryo": "2026-12-21",
+  "cryod-hrs720": "2026-12-21",
   "haraz-argan-serum": "2026-12-20",
   "kundal-macadamia-serum": "2026-12-20",
   "mise-en-scene-perfect-original": "2026-12-20",
