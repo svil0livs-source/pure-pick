@@ -1,9 +1,15 @@
 "use client";
 
-import { RANK_THEME, contentWinnerPrice, winnerEvidence } from "@/data/evidence";
+import {
+  RANK_THEME,
+  contentWinnerPrice,
+  winnerCompareNote,
+  winnerEvidence,
+} from "@/data/evidence";
 import {
   availableCategories,
   categoryWinners,
+  formatWon,
   rankModeLabel,
   rankModes,
   winnerLabel,
@@ -32,11 +38,11 @@ function scopeLabel(category: Category, filter: string): string {
   return found ? found.label : "전체 비교";
 }
 
-/** 세 기준 1위가 모두 같은 상품이면 그렇게 적어 준다 (함량이 같아 단가로만 갈리는 품목) */
+/** 세 기준 1위가 모두 같은 상품이면 그렇게 적어 준다 (가격·함량을 함께 봐도 가장 앞선 제품) */
 function sameWinnerNote(winners: Winners): string | null {
   const ids = [winners.price.product.id, winners.content.product.id, winners.value.product.id];
   if (new Set(ids).size !== 1) return null;
-  return "이 품목은 성분·함량 차이가 없어, 세 기준 1위가 같은 상품입니다.";
+  return "세 기준 1위가 모두 같은 상품입니다 — 이 품목에서 가격과 함량·스펙을 함께 보면 가장 앞선 제품입니다.";
 }
 
 function ValueText({ value, unit }: { value: string; unit: string }) {
@@ -226,11 +232,18 @@ export function WinnerSummary({ category }: { category: Category }) {
           const evidence = winnerEvidence(entry.product, category, entry, item.id);
           // 고함량·고스펙 1위 카드 — 다른 두 카드와 같은 기준 단가 + 1위 근거(96%·1,000mg·9/10점)를 함께 크게 보여 준다
           const contentPrice = item.id === "content" ? contentWinnerPrice(category, entry) : null;
-          const chips = contentPrice
-            ? evidence.chips.filter(
-                (chip) => chip !== contentPrice.basis && chip !== contentPrice.secondary,
-              )
-            : evidence.chips;
+          // 큰 숫자 바로 아래에 반대 기준 단가를 한 줄로 병기한다 (예: 알로에 100ml당 1,444원 ↔ 100ml당 1,386원)
+          const compareNote = winnerCompareNote(category, item.id, entry);
+          // 두 단가를 바로 위에 크게 적었으니, 같은 숫자가 박힌 근거 배지는 겹쳐 보이지 않게 뺀다
+          const shownPrices = [
+            `${formatWon(entry.unit)}원`,
+            entry.activeUnit > 0 ? `${formatWon(entry.activeUnit)}원` : null,
+          ].filter((token): token is string => token !== null);
+          const chips = evidence.chips.filter(
+            (chip) =>
+              (!contentPrice || (chip !== contentPrice.basis && chip !== contentPrice.secondary)) &&
+              !shownPrices.some((token) => chip.includes(token)),
+          );
           return (
             <button
               key={item.id}
@@ -258,22 +271,26 @@ export function WinnerSummary({ category }: { category: Category }) {
                 <Value category={category} mode={item.id} entry={entry} />
               </span>
 
-              {contentPrice && (
-                <>
-                  {contentPrice.secondary && (
-                    <span className="tnum mt-1 block font-sans text-[11px] sm:text-[12.5px] font-semibold leading-tight text-clay">
-                      {contentPrice.secondary}
-                    </span>
-                  )}
-                  <span className="mt-2 inline-flex max-w-full flex-wrap items-center gap-1.5 self-start rounded-lg border border-clay/35 bg-paper-card px-2 py-1">
-                    <span className="shrink-0 rounded bg-clay px-1.5 py-[2px] text-[9px] sm:text-[10.5px] font-medium leading-none text-paper">
-                      {rankModeLabel(category, "content")} 근거
-                    </span>
-                    <span className="break-keep font-serif text-[13px] sm:text-[15px] font-bold leading-snug text-ink">
-                      {contentPrice.basis}
-                    </span>
+              {compareNote && (
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span className="shrink-0 rounded bg-ink/80 px-1.5 py-[2px] text-[9px] sm:text-[10.5px] font-medium leading-none text-paper">
+                    {compareNote.label}
                   </span>
-                </>
+                  <span className="tnum break-keep font-sans text-[11.5px] sm:text-[13px] font-semibold leading-snug text-ink">
+                    {compareNote.text}
+                  </span>
+                </span>
+              )}
+
+              {contentPrice && (
+                <span className="mt-2 inline-flex max-w-full flex-wrap items-center gap-1.5 self-start rounded-lg border border-clay/35 bg-paper-card px-2 py-1">
+                  <span className="shrink-0 rounded bg-clay px-1.5 py-[2px] text-[9px] sm:text-[10.5px] font-medium leading-none text-paper">
+                    {rankModeLabel(category, "content")} 근거
+                  </span>
+                  <span className="break-keep font-serif text-[13px] sm:text-[15px] font-bold leading-snug text-ink">
+                    {contentPrice.basis}
+                  </span>
+                </span>
               )}
 
               <span className="mt-1.5 block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
@@ -282,16 +299,18 @@ export function WinnerSummary({ category }: { category: Category }) {
               <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
 
               {/* 왜 이 가격이 가성비인지 — 근거 배지와 한 줄 설명 */}
-              <span className="mt-2.5 flex flex-wrap gap-1">
-                {chips.slice(0, 3).map((chip) => (
-                  <span
-                    key={chip}
-                    className={`rounded-md border px-1.5 py-[2px] text-[9.5px] sm:text-[11px] font-medium leading-tight ${theme.chip}`}
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </span>
+              {chips.length > 0 && (
+                <span className="mt-2.5 flex flex-wrap gap-1">
+                  {chips.slice(0, 3).map((chip) => (
+                    <span
+                      key={chip}
+                      className={`rounded-md border px-1.5 py-[2px] text-[9.5px] sm:text-[11px] font-medium leading-tight ${theme.chip}`}
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </span>
+              )}
               <span className="mt-1.5 block break-keep text-[10.5px] sm:text-[12px] leading-[1.65] text-ink-soft">
                 {evidence.reason}
               </span>

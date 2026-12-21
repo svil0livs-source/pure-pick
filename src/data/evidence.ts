@@ -323,6 +323,64 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
 }
 
 /**
+ * 1위 카드 큰 숫자 바로 아래에 함께 붙이는 ‘다른 기준 단가’ 한 줄.
+ *
+ * 최저가 카드의 큰 숫자는 판매 단가이므로 유효성분 환산 단가(예: 알로에 100ml당 1,444원)를,
+ * 고함량·고스펙·진짜가성비 카드의 큰 숫자는 유효성분 기준 단가이므로 판매 단가(예: 100ml당 1,386원)를 적는다.
+ * 판매 단가와 유효성분 단가가 같은 제품(함량 100%·NMN 등)은 같은 숫자를 두 번 반복하지 않는다.
+ */
+export interface WinnerCompareNote {
+  /** 짧은 구분 배지 — 성분 환산 / 제품 기준 */
+  label: string;
+  /** 예: 알로에 100ml당 1,444원 · 100ml당 1,386원 */
+  text: string;
+}
+
+/** 유효성분(스펙) 기준 단가 이름 — 예: 알로에 100ml당 · 스펙 1점당 · 바늘 100핀당 */
+function activeUnitName(category: Category): string {
+  if (category.activeBasis.measure === "점") return `${activeShort(category)} 1점당`;
+  return `${activeShort(category)} ${category.activeBasis.label}`;
+}
+
+/** 반대 기준 단가 줄의 짧은 구분 배지 — 품목에 따라 ‘성분·스펙·바늘’ 중 맞는 말을 쓴다 */
+function activeNoteLabel(category: Category): string {
+  if (category.id === "mts-roller") return "바늘 기준";
+  if (category.activeBasis.measure === "점") return "스펙 환산";
+  return "성분 환산";
+}
+
+export function winnerCompareNote(
+  category: Category,
+  mode: RankModeId,
+  entry: ScoredProduct,
+): WinnerCompareNote | null {
+  const activeNote: WinnerCompareNote | null =
+    entry.activeUnit > 0
+      ? {
+          label: activeNoteLabel(category),
+          text: `${activeUnitName(category)} ${formatWon(entry.activeUnit)}원`,
+        }
+      : null;
+  const sellingNote: WinnerCompareNote = {
+    label: "제품 기준",
+    text: `${category.selling.label} ${formatWon(entry.unit)}원`,
+  };
+  const sameNumber = entry.activeUnit > 0 && entry.activeUnit === entry.unit;
+
+  // 판매 단가와 유효성분 단가가 같은 제품은 한 줄만 깔끔하게 보여 준다
+  if (sameNumber) return null;
+
+  // 최저가 카드 — 큰 숫자(판매 단가) 바로 아래에 유효성분 환산 단가
+  if (mode === "price") return activeNote;
+
+  // 크라이오 쿨러는 고스펙·진짜가성비 카드의 큰 숫자도 1개 판매가라서 스펙 1점당을 붙인다
+  if (category.id === "cryo-cooler") return activeNote;
+
+  // 고함량·고스펙·진짜가성비 카드 — 큰 숫자(유효성분 기준 단가) 바로 아래에 판매 단가
+  return sellingNote;
+}
+
+/**
  * 1위 요약 카드용 근거 — 같은 상품이 여러 기준 1위일 때도 기준마다 ‘왜 1위인지’가 다르게 읽히도록
  * 최저가·고함량은 기준 문장을 앞에 붙인다.
  */

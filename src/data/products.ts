@@ -1264,7 +1264,7 @@ export const categories: Category[] = [
       { id: "clean", label: "무향료·무에탄올만" },
       { id: "all", label: "전체 비교" },
     ],
-    defaultFilter: "water-free",
+    defaultFilter: "all",
     filterNotes: {
       "water-free": "정제수 0% 제품만 판매 단가(100ml당)가 낮은 순서로 정렬했습니다.",
       clean: "무향료·무에탄올을 모두 만족하는 제품만 남겼습니다.",
