@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { categoryPath } from "@/data/categoryPaths";
+import { CATCH_COMPARE } from "@/data/site";
 import { RANK_THEME, valueEvidence } from "@/data/evidence";
 import { priceCheckedLabel } from "@/data/priceDates";
 import {
@@ -735,6 +736,16 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
             <span aria-hidden="true">↑</span> 다른 품목 검색·선택
           </Link>
         )}
+      </div>
+
+      {/* 비교 철학 캐치프레이즈 — 메인 슬로건보다 한 단계 작게, 비교 영역 머리에 녹여 둔다 */}
+      <div className="mt-2.5 border-l-2 border-forest/25 pl-3 sm:mt-3">
+        <p className="break-keep font-serif text-[13.5px] leading-snug tracking-[-0.01em] text-ink sm:text-[16.5px]">
+          {CATCH_COMPARE.headline}
+        </p>
+        <p className="mt-0.5 break-keep text-[10.5px] leading-relaxed text-ink-faint sm:text-[12.5px]">
+          {CATCH_COMPARE.sub}
+        </p>
       </div>
 
       {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}

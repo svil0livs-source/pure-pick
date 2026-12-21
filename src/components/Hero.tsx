@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { availableCategories, categories, products, sellingUnit } from "@/data/products";
 import {
+  CATCH_MAIN,
   SITE_NAME,
   SITE_NAME_EN,
   SITE_SUBTITLE,
@@ -29,8 +30,6 @@ function stats() {
     ratio: Math.max(...ratios),
   };
 }
-
-const VALUE_CHIPS = ["성분 배합 %", "유효성분 함량", "단위당 가격 환산", "판매처별 실결제가"];
 
 /**
  * 첫 화면 상단 — 브랜드 블록 + 핵심 가치 + 메인 슬로건 + '만든 이유' 스토리.
@@ -113,31 +112,14 @@ export default function Hero() {
               <span className="font-medium text-forest">무조건 싼 제품은 NO!</span> {SLOGAN_LEAD}
             </p>
 
-            {/* 핵심 차별점 — 첫 화면에서 가장 먼저 읽히는 가치 문장 */}
-            <div className="mt-3.5 rounded-2xl border border-forest/20 bg-paper-card/95 px-4 py-3.5 shadow-[0_20px_44px_-36px_rgba(30,63,40,0.65)] sm:mt-4 sm:px-5 sm:py-4">
-              <p className="text-[9.5px] font-medium tracking-[0.22em] text-forest sm:text-[11.5px]">
-                순수픽이 다른 점
+            {/* 메인 브랜드 캐치프레이즈 — 세 문구 중 여기만 크게 강조한다 */}
+            <div className="mt-3.5 sm:mt-4">
+              <p className="break-keep font-serif text-[1.45rem] font-bold leading-[1.32] tracking-[-0.02em] text-forest-deep sm:text-[2.05rem]">
+                {CATCH_MAIN.headline}
               </p>
-              <p className="mt-1.5 break-keep font-serif text-[17px] leading-[1.5] tracking-[-0.01em] text-ink sm:text-[22px]">
-                다른 곳은 가격만 보여주지만, 순수픽은{" "}
-                <span className="font-bold text-forest">왜 이 가격이 진짜 가성비인지</span> 성분·함량·단위당 가격{" "}
-                <span className="text-forest">근거로 설명합니다</span>.
+              <p className="mt-1.5 break-keep text-[12.5px] leading-[1.6] text-ink-soft sm:mt-2 sm:text-[14.5px]">
+                {CATCH_MAIN.sub}
               </p>
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                {VALUE_CHIPS.map((chip, index) => (
-                  <span
-                    key={chip}
-                    className={[
-                      "rounded-full px-2.5 py-1 text-[10px] sm:text-[12px]",
-                      index === 2
-                        ? "bg-forest text-paper font-medium"
-                        : "border border-forest/20 bg-mint/60 text-forest-deep",
-                    ].join(" ")}
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <p className="mt-3 hidden items-center gap-2 rounded-full border border-line-strong bg-paper-card px-3 py-1 text-[11px] sm:text-[13px] font-medium text-forest sm:inline-flex">

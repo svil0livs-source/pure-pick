@@ -30,6 +30,23 @@ export const SLOGAN_STORY_CLOSING = [
   "그래서 내가 필요해서 만든 사이트!!",
   "순수픽의 시작입니다.",
 ];
+/**
+ * 브랜드 캐치프레이즈 3종 — 봄 님이 정한 문구.
+ * ① 메인 히어로에서만 크게 강조하고, ② 비교 영역·③ 하단은 위치에 녹아드는 작은 위계로 둔다.
+ */
+export const CATCH_MAIN = {
+  headline: "싼 제품보다, 제대로 따져 고른 제품.",
+  sub: "순수픽은 가격 너머의 가치를 비교합니다.",
+};
+export const CATCH_COMPARE = {
+  headline: "얼마나 싼지보다 무엇이 얼마나 들어 있는지.",
+  sub: "순수픽은 성분과 함량부터 제대로 비교합니다.",
+};
+export const CATCH_FOOTER = {
+  headline: "가격은 물론, 성분과 함량까지.",
+  sub: "살수록 차이가 느껴지는 똑똑한 소비의 기준.",
+};
+
 /** 순위 기준 3축 — 배지·키워드로 쓴다 */
 export const SLOGAN_AXES = ["최저가", "고함량", "진짜가성비"];
 

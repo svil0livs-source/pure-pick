@@ -1,5 +1,6 @@
 import { AFFILIATE_DISCLOSURE } from "@/data/products";
 import {
+  CATCH_FOOTER,
   SITE_NAME,
   SITE_NAME_EN,
   SITE_SUBTITLE,
@@ -41,6 +42,15 @@ export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string })
             <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">{SLOGAN_BODY}</p>
             <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">
               광고성 후기가 아닌 성분표와 단가로 정리하는 성분·함량·가격 비교 플랫폼. 최저가·고함량·진짜가성비, 세 가지 기준으로 상품군을 계속 넓혀 갑니다.
+            </p>
+            {/* 브랜드 메시지 — 하단에 녹아드는 작은 위계 */}
+            <p className="mt-4 border-t border-line pt-3">
+              <span className="block break-keep font-serif text-[13.5px] leading-snug text-forest-deep sm:text-[15px]">
+                {CATCH_FOOTER.headline}
+              </span>
+              <span className="mt-1 block break-keep text-[11.5px] leading-relaxed text-ink-faint sm:text-[13px]">
+                {CATCH_FOOTER.sub}
+              </span>
             </p>
           </div>
 
