@@ -1,0 +1,260 @@
+import {
+  activeShort,
+  cryoKeySpecs,
+  cryoLine,
+  cryoScore,
+  formatAmount,
+  formatWon,
+  hairOilScore,
+  mtsSafety,
+  mtsValueUnit,
+  primaryOffer,
+  rankModeLabel,
+  spineScore,
+  type Category,
+  type Product,
+  type RankModeId,
+  type ScoredProduct,
+} from "./products";
+
+/**
+ * “왜 이 가격이 진짜 가성비인지” — 카드와 1위 요약에 보여 줄 근거 배지와 한 줄 설명.
+ * 새 숫자를 만들지 않고, 이미 화면에 쓰는 함량·단가·점수 계산값만 문장으로 풀어 쓴다.
+ */
+export interface ValueEvidence {
+  /** 한눈에 읽히는 근거 배지 (함량 → 단가 → 점수 순) */
+  chips: string[];
+  /** 왜 그 가격이 가성비인지 풀어 쓴 한 줄 */
+  reason: string;
+}
+
+/** 세 순위 기준의 색 구분 — 최저가(파랑) · 고함량/고스펙(주황) · 진짜가성비(초록) */
+export const RANK_THEME: Record<
+  RankModeId,
+  {
+    badge: string;
+    outline: string;
+    card: string;
+    cardSelected: string;
+    rowTop: string;
+    metric: string;
+    chip: string;
+    accentBar: string;
+  }
+> = {
+  price: {
+    badge: "bg-price text-paper",
+    outline: "border border-price/40 bg-price-soft text-price-deep",
+    card: "border-price-line bg-price-soft/55 hover:border-price/70",
+    cardSelected: "border-price bg-price-soft ring-2 ring-price/25",
+    rowTop: "border-price bg-price-soft/60",
+    metric: "text-price-deep",
+    chip: "border-price/25 bg-paper-card text-price-deep",
+    accentBar: "bg-price",
+  },
+  content: {
+    badge: "bg-clay text-paper",
+    outline: "border border-amber-line bg-amber-soft text-clay",
+    card: "border-amber-line bg-amber-soft/60 hover:border-clay/60",
+    cardSelected: "border-clay bg-amber-soft ring-2 ring-clay/20",
+    rowTop: "border-clay/70 bg-amber-soft/60",
+    metric: "text-clay",
+    chip: "border-amber-line bg-paper-card text-clay",
+    accentBar: "bg-clay",
+  },
+  value: {
+    badge: "bg-forest text-paper",
+    outline: "border border-forest/35 bg-mint/60 text-forest-deep",
+    card: "border-forest/25 bg-mint/50 hover:border-forest/60",
+    cardSelected: "border-forest bg-mint/70 ring-2 ring-forest/25",
+    rowTop: "border-forest/70 bg-mint/55",
+    metric: "text-forest-deep",
+    chip: "border-forest/25 bg-paper-card text-forest-deep",
+    accentBar: "bg-forest",
+  },
+};
+
+export function valueEvidence(
+  product: Product,
+  category: Category,
+  entry: ScoredProduct,
+): ValueEvidence {
+  const active = product.active;
+
+  if (category.id === "mts-roller") {
+    const safety = mtsSafety(product);
+    const value = mtsValueUnit(product, category);
+    const chips = [
+      `${rankModeLabel(category, "content")} ${safety.grade}등급 · ${safety.score}/16점`,
+      `1개 ${formatWon(entry.unit)}원`,
+      value > 0 ? `점수 1점당 ${formatWon(value)}원` : "점수 미산출",
+    ];
+    return {
+      chips,
+      reason:
+        value > 0
+          ? `바늘 길이·소재·멸균·개별 포장까지 공개한 6항목을 ${safety.score}/16점으로 매겨, 스펙 1점을 얻는 값이 ${formatWon(value)}원입니다.`
+          : "니들 길이·소재 표기가 없어 스펙 점수 1점당 값을 내지 않습니다.",
+    };
+  }
+
+  if (category.id === "spine-corrector") {
+    const { score } = spineScore(product);
+    const chips = [
+      `스펙 점수 ${score}/10점`,
+      `1개 ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `스펙 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `재질·내하중·규격·무게·원산지 공개 정도를 ${score}/10점으로 매겨, 스펙 1점당 ${formatWon(entry.activeUnit)}원으로 환산한 값입니다.`
+          : "재질·규격 표기가 없어 스펙 점수 1점당 값을 내지 않습니다.",
+    };
+  }
+
+  if (category.id === "cryo-cooler") {
+    const { score } = cryoScore(product);
+    const specs = cryoKeySpecs(product).slice(0, 2);
+    const line = cryoLine(product);
+    const chips = [
+      `스펙 점수 ${score}/10점`,
+      `1개 실결제 ${formatWon(entry.unit)}원`,
+      ...specs,
+    ];
+    return {
+      chips,
+      reason: `${line ? `${line} · ` : ""}냉각 방식·도달 온도 공개·이온토·제조국·A/S 표기를 ${score}/10점으로 매긴 기기입니다. 배송비 포함 1개 가격 ${formatWon(entry.unit)}원으로 스펙 대비 가격을 따졌습니다.`,
+    };
+  }
+
+  if (category.id === "hair-oil") {
+    const { score } = hairOilScore(product);
+    const spec = product.hair;
+    const chips = [
+      `성분·스펙 ${score}/10점`,
+      `${category.selling.label} ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `점수 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+    ];
+    if (spec?.plantOils && spec.plantOils.length > 0) {
+      chips.push(`${spec.plantOils.slice(0, 2).join("·")}${spec.plantPercent ? ` ${formatAmount(spec.plantPercent)}%` : ""}`);
+    }
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `식물성 오일 배합 위치·함량·전성분 공개·무향·열보호를 ${score}/10점으로 매겨, 점수 1점당 ${formatWon(entry.activeUnit)}원입니다. ${formatAmount(score)}점 제품이 ${category.selling.label} ${formatWon(entry.unit)}원이라는 근거입니다.`
+          : `성분·스펙 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다.`,
+    };
+  }
+
+  if (category.id === "toilet-paper") {
+    const chips = [
+      product.ply ? `${product.ply}겹` : "겹수 미표기",
+      active.contentValue > 0 ? `평량 ${formatAmount(active.contentValue)}${active.contentUnit}` : "평량 미공개",
+      `총 길이 ${formatAmount(active.activeTotal)}m`,
+      `${category.selling.label} ${formatWon(entry.unit)}원`,
+    ];
+    return {
+      chips,
+      reason: `롤 수와 1롤 길이를 곱한 총 길이 ${formatAmount(active.activeTotal)}m를 10m당으로 환산하면 ${formatWon(entry.unit)}원입니다. 같은 10m라도 겹수·평량·무향 여부까지 함께 봤습니다.`,
+    };
+  }
+
+  if (category.id === "ethanol") {
+    const concentration = formatAmount(active.contentValue);
+    const chips = [
+      `${concentration}% 에탄올`,
+      `100ml당 ${formatWon(entry.unit)}원`,
+      `1개 실결제 ${formatWon(primaryOffer(product).price)}원`,
+    ];
+    return {
+      chips,
+      reason:
+        active.contentValue === 83
+          ? `배송비를 더한 실제 결제액을 총 용량으로 나눠 100ml당 ${formatWon(entry.unit)}원으로 환산했습니다. 83% 의약외품 원액을 같은 기준으로 비교한 값입니다.`
+          : `${concentration}% 제품을 100ml당 ${formatWon(entry.unit)}원으로 환산했습니다. 83% 원액과 농도·쓰임이 달라 참고로만 보세요.`,
+    };
+  }
+
+  if (category.id === "aloe") {
+    const water = product.ingredients.waterFree
+      ? "정제수 0%"
+      : product.ingredients.waterFirst
+        ? "정제수 1번"
+        : "정제수 소량(뒤쪽)";
+    const chips = [
+      water,
+      `알로에 ${formatAmount(active.contentValue)}${active.contentUnit}`,
+      `${category.selling.label} ${formatWon(entry.unit)}원`,
+      active.priceNote ?? (entry.activeUnit > 0 ? `알로에 ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원` : "유효 단가 산출 불가"),
+    ];
+    const activeUnitText =
+      entry.activeUnit > 0
+        ? `알로에만 100ml 사는 값이 ${formatWon(entry.activeUnit)}원입니다.`
+        : `${active.priceNote ?? "유효성분 단가를 내지 않습니다"}.`;
+    return {
+      chips,
+      reason: product.ingredients.waterFree
+        ? `정제수 없이 알로에 ${formatAmount(active.contentValue)}%를 채워, ${activeUnitText} 같은 100ml라도 실제 알로에로 환산한 가격입니다.`
+        : `전성분에서 ${water}이고 알로에 ${formatAmount(active.contentValue)}%가 들어 있어, ${activeUnitText}`,
+    };
+  }
+
+  // 공통 영양제·성분 품목 — 고함량 값과 유효성분 단가를 함께 보여 준다
+  const contentText =
+    active.contentValue > 0
+      ? `${category.content.short} ${formatAmount(active.contentValue)}${active.contentUnit}`
+      : category.content.label;
+  const sellingChip = `${category.selling.divisor === "pack" ? "한 통" : category.selling.label} ${formatWon(entry.unit)}원`;
+  const activeChip = active.priceNote
+    ? active.priceNote
+    : entry.activeUnit > 0
+      ? `${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원`
+      : null;
+  const chips: string[] = [contentText];
+  if (activeChip && entry.activeUnit > 0 && entry.activeUnit === entry.unit && category.selling.divisor === "size") {
+    // 아스코르빈산 100%처럼 판매 단가와 유효성분 단가가 같으면 같은 숫자를 두 번 적지 않는다
+    chips.push(activeChip);
+  } else {
+    chips.push(sellingChip);
+    if (activeChip) chips.push(activeChip);
+  }
+  if (active.caveatShort) chips.push(active.caveatShort);
+
+  const reason =
+    entry.activeUnit > 0
+      ? `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""} 기준으로 판매가를 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
+      : `${active.priceNote ?? "순수 유효성분량을 확인할 수 없어"} — 숫자 단가 대신 표기 근거를 함께 봅니다.`;
+
+  return { chips, reason };
+}
+
+/**
+ * 1위 요약 카드용 근거 — 같은 상품이 여러 기준 1위일 때도 기준마다 ‘왜 1위인지’가 다르게 읽히도록
+ * 최저가·고함량은 기준 문장을 앞에 붙인다.
+ */
+export function winnerEvidence(
+  product: Product,
+  category: Category,
+  entry: ScoredProduct,
+  mode: RankModeId,
+): ValueEvidence {
+  const base = valueEvidence(product, category, entry);
+  if (mode === "value") return base;
+  if (mode === "price") {
+    const unitText =
+      category.selling.divisor === "pack"
+        ? `한 통 ${formatWon(entry.unit)}원`
+        : `${category.selling.label} ${formatWon(entry.unit)}원`;
+    return {
+      ...base,
+      reason: `이 품목에서 판매 단가(${unitText})가 가장 낮은 제품입니다. ${base.reason}`,
+    };
+  }
+  return {
+    ...base,
+    reason: `${rankModeLabel(category, "content")} 순위 1위 — ${base.chips.slice(0, 2).join(" · ")} 기준으로 이 품목에서 가장 앞에 섰습니다. ${base.reason}`,
+  };
+}

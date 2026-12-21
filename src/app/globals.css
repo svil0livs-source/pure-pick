@@ -30,6 +30,12 @@
   --color-clay: #a95a24;
   --color-amber-soft: #fbf1df;
   --color-amber-line: #ecd9b8;
+
+  /* 최저가 1위 전용 파랑 — 진짜가성비(초록)·고함량(주황)과 1위 배지를 구분한다 */
+  --color-price: #33627c;
+  --color-price-deep: #204459;
+  --color-price-soft: #e8f1f6;
+  --color-price-line: #bcd4e0;
 }
 
 @layer base {
@@ -142,6 +148,13 @@
 /* 표 형태 비교 목록의 행 구분선 */
 .row-rule {
   border-top: 1px solid var(--color-line);
+}
+
+/* 검색창의 브라우저 기본 지우기(X) 버튼은 숨긴다 — 자체 지우기 버튼만 쓴다 */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

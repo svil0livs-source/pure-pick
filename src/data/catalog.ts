@@ -1,32 +1,37 @@
 /**
- * 카테고리 허브 — “어떤 제품을 비교할까요?”
+ * 카테고리 탐색 — 상단 검색·그룹 필터·품목 퀵 버튼이 함께 쓰는 목록.
  *
- * 4대 분류로 상품군을 넓혀 갑니다. 비교 데이터가 준비된 품목은 `categoryId`로
- * 연결해 바로 이동하고, 준비 중 품목은 `status: "soon"`으로 표시만 합니다.
+ * 봄 님이 정한 세 그룹(영양제/건강 · 뷰티/스킨케어 · 생활/뷰티기기)으로 18개 품목을 나눕니다.
+ * 비교 데이터가 준비된 품목은 `categoryId`로 연결해 바로 이동하고, 준비 중 품목은
+ * `status: "soon"`으로 표시만 합니다.
  * 품목을 추가하려면 `src/data/products.ts`에 카테고리·상품을 넣고
  * 여기 항목의 `categoryId`를 채우면 됩니다.
- *
- * 알약·가루는 한 품목에 섞지 않고 별도 품목(03~08)으로 열어,
- * 알약끼리·가루끼리 각자의 1위를 계산합니다.
  */
 
 import type { CategoryId } from "./products";
 
-export type CatalogGroupId = "health" | "beauty" | "household" | "food";
+export type CatalogGroupId = "health" | "beauty" | "living";
+export type NavigatorGroupId = "all" | CatalogGroupId;
 
 export interface CatalogItem {
   name: string;
+  /** 짧은 품목명 — 퀵 버튼·검색 결과에 쓴다 */
+  shortName: string;
   /** 비교 데이터가 있는 품목이면 연결 */
   categoryId?: CategoryId;
   /** 무엇을 비교하는지 한 줄 */
   detail: string;
   status: "ready" | "soon";
+  /** 첫 화면 퀵 버튼에 ‘인기’ 표시를 붙이는 대표 품목 */
+  featured?: boolean;
 }
 
 export interface CatalogGroup {
   id: CatalogGroupId;
   index: string;
   title: string;
+  /** 그룹 필터 버튼에 쓰는 짧은 이름 */
+  label: string;
   kicker: string;
   description: string;
   items: CatalogItem[];
@@ -36,67 +41,81 @@ export const catalogGroups: CatalogGroup[] = [
   {
     id: "health",
     index: "01",
-    title: "건강·영양",
+    title: "영양제/건강",
+    label: "영양제/건강",
     kicker: "Health",
     description:
       "같은 성분이라도 표기 숫자와 실제 함량이 다릅니다. 영양제는 불필요한 첨가물·부형제 없이 원료 순도와 실제 함량까지 꼼꼼히 따져 비교·추천합니다.",
     items: [
       {
-        name: "비타민C",
+        name: "100% 순수 비타민C 분말",
+        shortName: "비타민C",
         categoryId: "vitamin-c",
         detail: "100% 아스코르빈산 분말 · 10g당 비교",
         status: "ready",
+        featured: true,
       },
       {
-        name: "NMN (알약·캡슐)",
+        name: "NMN 캡슐·정",
+        shortName: "NMN 알약",
         categoryId: "nmn-pill",
         detail: "캡슐·정만 · 1일 NMN mg · 100mg당 비교",
         status: "ready",
+        featured: true,
       },
       {
-        name: "NMN (가루)",
+        name: "NMN 가루·파우더",
+        shortName: "NMN 가루",
         categoryId: "nmn-powder",
         detail: "파우더만 · 1일 NMN mg · 100mg당 비교",
         status: "ready",
       },
       {
-        name: "크레아틴 (알약·정제)",
+        name: "크레아틴 알약·캡슐",
+        shortName: "크레아틴 알약",
         categoryId: "creatine-pill",
         detail: "캡슐·정만 · 순수 크레아틴 10g당 비교",
         status: "ready",
       },
       {
-        name: "크레아틴 (가루)",
+        name: "크레아틴 가루·파우더",
+        shortName: "크레아틴 가루",
         categoryId: "creatine-powder",
         detail: "모노하이드레이트 파우더 · 크레아퓨어 구분",
         status: "ready",
       },
       {
-        name: "콜라겐 (가루·스틱)",
+        name: "저분자 콜라겐 가루·스틱",
+        shortName: "콜라겐 가루",
         categoryId: "collagen-powder",
         detail: "스틱·파우더만 · 1일 콜라겐 mg · 10g당 비교",
         status: "ready",
+        featured: true,
       },
       {
-        name: "콜라겐 (알약·캡슐)",
+        name: "저분자 콜라겐 알약·캡슐",
+        shortName: "콜라겐 알약",
         categoryId: "collagen-pill",
         detail: "정제·캡슐만 · 1일 콜라겐 mg · 10g당 비교",
         status: "ready",
       },
       {
-        name: "로열젤리 (프레시)",
+        name: "생 로얄젤리 (프레시)",
+        shortName: "로얄젤리 프레시",
         categoryId: "royal-jelly-fresh",
         detail: "생로얄젤리 · 100g당 비교 · 국산/수입산",
         status: "ready",
       },
       {
-        name: "로열젤리 (분말)",
+        name: "동결건조 로얄젤리 분말",
+        shortName: "로얄젤리 분말",
         categoryId: "royal-jelly-powder",
         detail: "동결건조 분말 · 10g당 비교 · 10-HDA 표기",
         status: "ready",
       },
       {
-        name: "로열젤리 (캡슐·정)",
+        name: "로얄젤리 캡슐·정",
+        shortName: "로얄젤리 캡슐",
         categoryId: "royal-jelly-pill",
         detail: "캡슐·정만 · 1일 로열젤리 mg · 10g당 비교",
         status: "ready",
@@ -106,78 +125,124 @@ export const catalogGroups: CatalogGroup[] = [
   {
     id: "beauty",
     index: "02",
-    title: "뷰티·케어",
+    title: "뷰티/스킨케어",
+    label: "뷰티/스킨케어",
     kicker: "Beauty",
-    description: "표기 퍼센트보다 전성분 1번과 배합 비율을 먼저 봅니다.",
+    description:
+      "표기 퍼센트보다 전성분 1번과 배합 비율을 먼저 봅니다. 알로에젤·컨실러·헤어 오일을 성분과 단위당 가격으로 비교합니다.",
     items: [
       {
-        name: "알로에젤",
+        name: "무정제수 알로에 수딩젤",
+        shortName: "알로에젤",
         categoryId: "aloe",
         detail: "무정제수 수딩젤 · 100ml당 비교",
         status: "ready",
+        featured: true,
       },
       {
-        name: "블레미쉬 커버",
+        name: "한스킨 블레미쉬 커버 컨실러 12g",
+        shortName: "블레미쉬 커버",
         categoryId: "blemish-cover",
         detail: "한스킨 컨실러 12g · 1+1·배송비 포함 10g당 비교",
         status: "ready",
       },
       {
-        name: "MTS 롤러",
+        name: "헤어 오일 (식물성·실리콘 비교)",
+        shortName: "헤어오일",
+        categoryId: "hair-oil",
+        detail: "100% 식물성 오일·실리콘 베이스 구분 · 배송비 포함 100ml당 비교 · 성분·스펙 점수",
+        status: "ready",
+        featured: true,
+      },
+    ],
+  },
+  {
+    id: "living",
+    index: "03",
+    title: "생활/뷰티기기",
+    label: "생활/뷰티기기",
+    kicker: "Living & Device",
+    description:
+      "묶음·리필 구성이 단가를 바꿉니다. 실제로 사는 구성으로 계산하고, MTS 롤러·크라이오 쿨러 같은 홈케어 기기는 공개된 스펙을 점수로 바꿔 비교합니다.",
+    items: [
+      {
+        name: "두루마리 화장지 (3겹·4겹)",
+        shortName: "화장지",
+        categoryId: "toilet-paper",
+        detail: "두루마리 · 총 길이(롤 수×1롤 m) · 10m당 비교 · 겹수·평량·폭",
+        status: "ready",
+        featured: true,
+      },
+      {
+        name: "83% 소독용 에탄올 (의약외품)",
+        shortName: "소독용 에탄올",
+        categoryId: "ethanol",
+        detail: "의약외품 83% · 용량·배송비 포함 100ml당 비교 · 70%·스프레이·무수 구분",
+        status: "ready",
+      },
+      {
+        name: "필라테스 스파인코렉터",
+        shortName: "스파인코렉터",
+        categoryId: "spine-corrector",
+        detail: "필라테스 보드 · 재질(EPP·원목)·규격·무게·내하중 표기 · 배송비 포함 1개 값 비교",
+        status: "ready",
+      },
+      {
+        name: "MTS 마이크로니들 롤러",
+        shortName: "MTS 롤러",
         categoryId: "mts-roller",
         detail: "마이크로니들 · 0.25·0.3mm 규격별 · 스펙·정보 공개 6항목 점수",
         status: "ready",
       },
       {
         name: "크라이오 쿨링 마사지기",
+        shortName: "크라이오 쿨러",
         categoryId: "cryo-cooler",
         detail: "유선형·무선형 구분(전동 냉각만) · 배송비 포함 1개 실결제 가격 · 냉각 방식·도달 온도·이온토·A/S 스펙 점수",
         status: "ready",
+        featured: true,
       },
-      {
-        name: "헤어 오일",
-        categoryId: "hair-oil",
-        detail: "100% 식물성 오일·실리콘 베이스 구분 · 배송비 포함 100ml당 비교 · 성분·스펙 점수(식물성 오일·전성분·무향·열보호)",
-        status: "ready",
-      },
-    ],
-  },
-  {
-    id: "household",
-    index: "03",
-    title: "생활용품",
-    kicker: "Household",
-    description: "묶음·리필 구성이 단가를 바꿉니다. 실제로 사는 구성으로 계산합니다.",
-    items: [
-      {
-        name: "화장지 (3겹·4겹)",
-        categoryId: "toilet-paper",
-        detail: "두루마리 · 총 길이(롤 수×1롤 m) · 10m당 비교 · 겹수·평량·폭",
-        status: "ready",
-      },
-      {
-        name: "소독용 에탄올 (83%)",
-        categoryId: "ethanol",
-        detail: "의약외품 83% · 용량·배송비 포함 100ml당 비교 · 70%·스프레이·무수 구분",
-        status: "ready",
-      },
-      {
-        name: "스파인코렉터",
-        categoryId: "spine-corrector",
-        detail: "필라테스 보드 · 재질(EPP·원목)·규격·무게·내하중 표기 · 배송비 포함 1개 값 비교",
-        status: "ready",
-      },
-    ],
-  },
-  {
-    id: "food",
-    index: "04",
-    title: "식품·분말",
-    kicker: "Food",
-    description: "원재료 함량과 100g당 가격을 함께 올립니다.",
-    items: [
-      { name: "오트밀", detail: "귀리 함량 · 100g당 비교", status: "soon" },
-      { name: "감미료", detail: "알룰로오스·스테비아", status: "soon" },
     ],
   },
 ];
+
+/** 검색에서 품목·상품에 함께 붙는 주요 성분·키워드 — 봄 님이 예시로 든 말을 포함한다 */
+export const categoryKeywords: Record<CategoryId, string[]> = {
+  aloe: ["알로에", "수딩젤", "수딩", "정제수", "무정제수", "보습", "젤", "아로마티카", "시드물", "브링그린"],
+  "vitamin-c": ["비타민C", "비타민 C", "비타민씨", "아스코르빈산", "분말", "스틱", "메가도스", "순도"],
+  "nmn-pill": ["NMN", "엔엠엔", "니코틴아미드", "알약", "캡슐", "정"],
+  "nmn-powder": ["NMN", "엔엠엔", "니코틴아미드", "가루", "파우더", "분말"],
+  "creatine-pill": ["크레아틴", "크레아틴 알약", "모노하이드레이트", "캡슐", "정제"],
+  "creatine-powder": ["크레아틴", "크레아틴 가루", "모노하이드레이트", "크레아퓨어", "파우더"],
+  "collagen-powder": ["콜라겐", "저분자", "피쉬콜라겐", "스틱", "가루", "파우더"],
+  "collagen-pill": ["콜라겐", "저분자", "콜라겐 알약", "캡슐", "정제"],
+  "blemish-cover": ["블레미쉬", "블레미쉬 커버", "컨실러", "한스킨", "커버", "잡티"],
+  "royal-jelly-fresh": ["로얄젤리", "생로얄젤리", "프레시", "원액", "10-HDA"],
+  "royal-jelly-powder": ["로얄젤리", "동결건조", "분말", "로얄젤리 분말", "10-HDA"],
+  "royal-jelly-pill": ["로얄젤리", "캡슐", "정", "로얄젤리 캡슐", "10-HDA"],
+  "mts-roller": ["MTS", "마이크로니들", "롤러", "바늘", "마이크로니들 롤러", "홈케어", "0.25", "0.3"],
+  "toilet-paper": ["화장지", "휴지", "두루마리", "3겹", "4겹", "천연펄프", "롤", "평량"],
+  ethanol: ["에탄올", "소독", "소독용 에탄올", "알코올", "의약외품", "83%", "스프레이", "무수"],
+  "spine-corrector": ["스파인코렉터", "필라테스", "보드", "척추", "스트레칭", "등", "EPP"],
+  "cryo-cooler": ["크라이오", "쿨링", "마사지기", "냉각", "펠티어", "쿨러", "크라이오 쿨러", "이온토", "얼굴"],
+  "hair-oil": ["헤어오일", "헤어 오일", "아르간", "호호바", "동백", "식물성 오일", "실리콘", "두피", "모발"],
+};
+
+/** 첫 화면 검색창 아래 추천 검색어 */
+export const popularKeywords = [
+  "알로에",
+  "비타민C",
+  "콜라겐",
+  "NMN",
+  "크레아틴",
+  "쿨링",
+  "헤어오일",
+  "화장지",
+  "에탄올",
+];
+
+/** 품목 목록에서 ‘인기’ 표시가 붙은 대표 품목 id */
+export const featuredCategories = catalogGroups
+  .flatMap((group) => group.items)
+  .filter((item) => item.featured && item.categoryId)
+  .map((item) => item.categoryId as CategoryId);

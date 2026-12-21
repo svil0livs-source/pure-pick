@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { categoryPath } from "@/data/categoryPaths";
+import { RANK_THEME, valueEvidence } from "@/data/evidence";
 import { priceCheckedLabel } from "@/data/priceDates";
 import {
   activePriceFormula,
@@ -11,6 +12,7 @@ import {
   buyButtonLabel,
   buyCaption,
   categories,
+  categoryWinners,
   contentDisplay,
   cryoPointChips,
   cryoScore,
@@ -317,6 +319,8 @@ function ProductRow({
   category,
   mode,
   exclusionReason,
+  winnerModes = [],
+  focused = false,
 }: {
   product: Product;
   rank: number | null;
@@ -324,8 +328,12 @@ function ProductRow({
   mode: RankModeId;
   /** 지금 순위 기준에서 빼서 번호를 주지 않은 이유 — 있으면 행에 그대로 적는다 */
   exclusionReason?: string;
+  /** 이 상품이 1위인 기준들 — 최저가(파랑) · 고함량/고스펙(주황) · 진짜가성비(초록) */
+  winnerModes?: RankModeId[];
+  /** 검색에서 고른 상품이면 카드를 펼치고 그 자리로 안내한다 */
+  focused?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(focused);
   const isCaution = product.tone === "caution";
   const isExcluded = !isCaution && Boolean(exclusionReason);
   const top = rank === 1;
@@ -334,6 +342,29 @@ function ProductRow({
   const badge = cautionBadge(category, product);
   const offer = primaryOffer(product);
   const checkedLabel = priceCheckedLabel(product);
+  const ranked = !isCaution && !isExcluded;
+  const evidence = ranked ? valueEvidence(product, category, scored) : null;
+  // 이 상품이 1위인 기준 — 지금 정렬 기준이 1위면 그 색, 아니면 첫 번째 1위 기준 색으로 행을 강조
+  const winnerMode: RankModeId | null = ranked
+    ? winnerModes.includes(mode)
+      ? mode
+      : winnerModes[0] ?? null
+    : null;
+  const rowTheme = winnerMode ? RANK_THEME[winnerMode] : null;
+  const metricTheme = RANK_THEME[mode];
+
+  useEffect(() => {
+    if (!focused) return;
+    // 검색 결과에서 고른 상품 카드를 펼치고 화면 가운데로 안내한다
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(true);
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById(`product-${product.id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [focused, product.id]);
   // 구성 표에서 개당 단가가 가장 낮은 행에 배지를 붙인다
   const offerUnits = product.offers.map((item) => offerUnit(item, product, category));
   const cheapestUnit = Math.min(...offerUnits.filter((value) => value > 0));
@@ -348,15 +379,17 @@ function ProductRow({
 
   return (
     <article
+      id={`product-${product.id}`}
       className={[
-        "group overflow-hidden rounded-xl border transition-colors",
+        "group relative overflow-hidden rounded-xl transition-colors",
         isCaution
-          ? "border-amber-line bg-amber-soft/40"
+          ? "border border-amber-line bg-amber-soft/40"
           : isExcluded
-            ? "border-line-strong bg-paper-deep/35"
-            : top
-              ? "border-forest/35 bg-mint/40"
-              : "border-line bg-paper-card",
+            ? "border border-line-strong bg-paper-deep/35"
+            : rowTheme
+              ? `border-2 ${rowTheme.rowTop}${top ? " shadow-[0_16px_34px_-28px_rgba(30,63,40,0.6)]" : ""}`
+              : "border border-line bg-paper-card",
+        focused ? "ring-2 ring-forest/55 ring-offset-2 ring-offset-paper" : "",
       ].join(" ")}
     >
       <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
@@ -372,8 +405,11 @@ function ProductRow({
             </span>
           )}
           {top && (
-            <span className="whitespace-nowrap rounded-full bg-forest/10 px-2 py-[2px] text-[9px] sm:text-[11px] font-medium tracking-[0.1em] text-forest">
-              {winnerLabel(category, mode)}
+            <span
+              className={`whitespace-nowrap rounded-full px-2 py-[2px] text-[9px] sm:text-[11px] font-medium tracking-[0.1em] ${metricTheme.badge}`}
+              title={winnerLabel(category, mode)}
+            >
+              1위
             </span>
           )}
         </div>
@@ -386,6 +422,22 @@ function ProductRow({
             aria-expanded={open}
             className="w-full text-left"
           >
+          {winnerModes.length > 0 && (
+            <span className="mb-1.5 flex flex-wrap items-center gap-1">
+              {winnerModes.map((winnerMode) => (
+                <span
+                  key={winnerMode}
+                  className={[
+                    "whitespace-nowrap rounded-full px-2 py-[2px] text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.06em]",
+                    winnerMode === mode ? RANK_THEME[winnerMode].badge : RANK_THEME[winnerMode].outline,
+                  ].join(" ")}
+                >
+                  {winnerLabel(category, winnerMode)}
+                </span>
+              ))}
+              <span className="text-[9.5px] sm:text-[11.5px] text-ink-faint">이 품목에서 1위</span>
+            </span>
+          )}
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="text-[10.5px] sm:text-[12.5px] tracking-wide text-ink-faint">{product.maker}</span>
             {badge && (
@@ -419,7 +471,7 @@ function ProductRow({
             {category.id !== "cryo-cooler" && scored.activeUnit > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>
+                <span className="font-medium text-forest-deep">
                   {activeShort(category)} {formatWon(scored.activeUnit)}원/{category.activeBasis.label}
                 </span>
               </>
@@ -433,7 +485,7 @@ function ProductRow({
             {product.active.contentValue > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>
+                <span className="font-medium text-ink-soft">
                   {category.content.label} {formatAmount(product.active.contentValue)}
                   {product.active.contentUnit}
                 </span>
@@ -445,6 +497,28 @@ function ProductRow({
               </span>
             )}
           </span>
+
+          {/* 왜 이 가격이 가성비인지 — 함량·단위당 가격 근거를 카드마다 한눈에 보여 준다 */}
+          {evidence && (
+            <span className="mt-2 block rounded-xl border border-forest/15 bg-mint/30 px-2.5 py-2">
+              <span className="flex flex-wrap items-center gap-1">
+                <span className="mr-0.5 inline-flex items-center rounded-md bg-forest px-1.5 py-[2px] text-[9px] sm:text-[10.5px] font-medium tracking-[0.04em] text-paper">
+                  왜 가성비
+                </span>
+                {evidence.chips.slice(0, 4).map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-md border border-forest/20 bg-paper-card px-1.5 py-[2px] text-[9.5px] sm:text-[11.5px] font-medium leading-tight text-forest-deep"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </span>
+              <span className="mt-1 block break-keep text-[10px] sm:text-[12px] leading-[1.6] text-ink-soft">
+                {evidence.reason}
+              </span>
+            </span>
+          )}
           </button>
 
           {category.lengthTabs && <MtsSpecSummary product={product} />}
@@ -470,12 +544,12 @@ function ProductRow({
           <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
             {/* 기준 값이 ‘—’(산출 불가)이고 제외 이유를 이미 적었으면 같은 말을 두 번 하지 않는다 */}
             {!(isExcluded && metric.value === "—") && (
-              <div className="text-right sm:w-[150px]">
-                <p className="tnum whitespace-nowrap font-serif text-[17px] sm:text-[19px] leading-none text-forest">
+              <div className="text-right sm:w-[160px]">
+                <p className={`tnum whitespace-nowrap font-serif text-[20px] sm:text-[25px] leading-none ${metricTheme.metric}`}>
                   {metric.value}
-                  <span className="ml-0.5 font-sans text-[10px] sm:text-[12px] text-forest/70">{metric.suffix}</span>
+                  <span className="ml-0.5 font-sans text-[10px] sm:text-[12px] opacity-70">{metric.suffix}</span>
                 </p>
-                <p className="mt-1 text-[9px] sm:text-[11px] leading-tight text-ink-faint break-keep">{metric.label}</p>
+                <p className={`mt-1 text-[9px] sm:text-[11px] leading-tight break-keep ${metricTheme.metric}`}>{metric.label}</p>
               </div>
             )}
 
@@ -616,7 +690,7 @@ function ProductRow({
 }
 
 export default function ProductExplorer({ categoryId }: { categoryId?: CategoryId }) {
-  const { active, select, mode, setMode, filters, setFilter } = useSelection();
+  const { active, mode, setMode, filters, setFilter, focusId } = useSelection();
 
   const category =
     categories.find((item) => item.id === (categoryId ?? active)) ?? categories[0];
@@ -624,6 +698,16 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
 
   const { ranked, excluded, cautions, hidden } = rankProducts(category, filter, mode);
   const count = ranked.length + excluded.length + cautions.length;
+
+  // 세 기준의 1위 상품에 각각 최저가(파랑)·고함량/고스펙(주황)·진짜가성비(초록) 배지를 붙인다
+  const winners = categoryWinners(category, filter);
+  const winnerModesById = new Map<string, RankModeId[]>();
+  if (winners) {
+    for (const winnerMode of ["price", "content", "value"] as RankModeId[]) {
+      const productId = winners[winnerMode].product.id;
+      winnerModesById.set(productId, [...(winnerModesById.get(productId) ?? []), winnerMode]);
+    }
+  }
   // 지금 필터에서 가려진 저가 참고 상품 — 펼치기 버튼 아래에 함께 열린다고 알려 준다
   const hiddenCaution = products.filter(
     (product) =>
@@ -641,59 +725,17 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
             href="/#catalog"
             className="text-[10.5px] sm:text-[12.5px] text-forest underline-offset-2 hover:underline"
           >
-            전체 {categories.length}개 품목 보기 →
+            전체 {categories.length}개 품목 검색·보기 →
           </Link>
         ) : (
-          <p className="hidden text-[10.5px] sm:text-[12.5px] text-ink-faint sm:block">
-            품목을 고르면 1위 카드와 순위표가 함께 바뀝니다
-          </p>
+          <Link
+            href="#catalog"
+            className="inline-flex items-center gap-1 rounded-full border border-forest/25 bg-mint/50 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-forest transition-colors hover:border-forest"
+          >
+            <span aria-hidden="true">↑</span> 다른 품목 검색·선택
+          </Link>
         )}
       </div>
-
-      {/*
-        품목 선택 탭 01~18.
-        모바일: 옆으로 넘기지 않고 3열 칩으로 18개를 한 번에 펼쳐 둔다. 따로 고정하지 않아
-        스크롤을 내리면 순위표와 함께 위로 사라진다(고정 헤더 없음).
-        sm 이상: 기존 데스크톱 탭 바 그대로.
-      */}
-      {!categoryId && (
-        <div
-          role="tablist"
-          aria-label="품목 선택"
-          className="mt-3 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5 sm:gap-1.5 lg:grid-cols-5"
-        >
-          {categories.map((item) => {
-            const selected = item.id === active;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => select(item.id)}
-                className={[
-                  "flex min-w-0 flex-col items-start justify-center rounded-lg px-2 py-1.5 text-left transition-colors sm:flex-row sm:items-center sm:gap-2 sm:rounded-xl sm:px-2.5 sm:py-2",
-                  selected
-                    ? "bg-ink text-paper"
-                    : "text-ink-soft hover:bg-mint/50 hover:text-forest",
-                ].join(" ")}
-              >
-                <span
-                  className={[
-                    "tnum shrink-0 font-serif text-[9.5px] sm:text-[11.5px] leading-none tracking-[0.12em]",
-                    selected ? "text-mint/80" : "text-ink-faint",
-                  ].join(" ")}
-                >
-                  {item.index}
-                </span>
-                <span className="mt-[3px] block w-full break-keep font-serif text-[11px] leading-[1.25] sm:mt-0 sm:w-auto sm:whitespace-nowrap sm:text-[14.5px]">
-                  {item.shortTitle}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       {/* 품목 헤더 + 기대 효능·복용 팁·주의사항 */}
       <div className="mt-3">
@@ -852,6 +894,8 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
             rank={index + 1}
             category={category}
             mode={mode}
+            winnerModes={winnerModesById.get(entry.product.id) ?? []}
+            focused={focusId === entry.product.id}
           />
         ))}
 
@@ -881,6 +925,7 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
                 exclusionReason={
                   rankExclusionReason(entry.product, category, mode) ?? "이 기준에서 뺀 상품"
                 }
+                focused={focusId === entry.product.id}
               />
             ))}
           </>
@@ -910,6 +955,7 @@ export default function ProductExplorer({ categoryId }: { categoryId?: CategoryI
             rank={null}
             category={category}
             mode={mode}
+            focused={focusId === entry.product.id}
           />
         ))}
       </div>

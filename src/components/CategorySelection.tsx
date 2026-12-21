@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { NavigatorGroupId } from "@/data/catalog";
 import { categories, type CategoryId, type RankModeId } from "@/data/products";
 
 /**
  * 품목·순위 기준·필터 선택값.
  *
- * 상단 1위 카드, 카테고리 허브, 비교 목록이 같은 값을 보도록 한 곳에 모았습니다.
- * (허브에서 ‘알로에’를 누르면 아래 비교 목록이 알로에로 바뀌는 식)
+ * 상단 탐색(검색·그룹 필터·품목 퀵 버튼), 1위 요약, 비교 목록이 같은 값을 보도록 한 곳에 모았습니다.
+ * 검색 결과에서 상품을 누르면 그 상품이 있는 품목을 고르고, 카드도 펼쳐서 보여 줍니다.
  */
 
 type Filters = Record<string, string>;
@@ -19,6 +20,13 @@ interface Selection {
   setMode: (mode: RankModeId) => void;
   filters: Filters;
   setFilter: (id: CategoryId, filter: string) => void;
+  /** 상단 탐색의 그룹 필터 — 전체 · 영양제/건강 · 뷰티/스킨케어 · 생활/뷰티기기 */
+  group: NavigatorGroupId;
+  setGroup: (group: NavigatorGroupId) => void;
+  /** 검색에서 고른 상품 — 비교 목록이 이 카드를 펼치고 안내한다 */
+  focusId: string | null;
+  focusProduct: (categoryId: CategoryId, productId: string) => void;
+  clearFocus: () => void;
 }
 
 const SelectionContext = createContext<Selection | null>(null);
@@ -39,6 +47,8 @@ export function CategorySelectionProvider({
   const [active, setActive] = useState<CategoryId>(initialCategory ?? categories[0].id);
   const [mode, setMode] = useState<RankModeId>("value");
   const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [group, setGroup] = useState<NavigatorGroupId>("all");
+  const [focusId, setFocusId] = useState<string | null>(null);
 
   // 공유 링크용 — ?item=mts-roller 로 열면 그 품목을 바로 보여 준다.
   // (서버가 그린 화면은 알로에라서, 첫 렌더 뒤에 한 번만 맞춘다)
@@ -61,13 +71,26 @@ export function CategorySelectionProvider({
   const value = useMemo<Selection>(
     () => ({
       active,
-      select: setActive,
+      select: (id) => {
+        setActive(id);
+        setFocusId(null);
+      },
       mode,
       setMode,
       filters,
       setFilter: (id, filter) => setFilters((prev) => ({ ...prev, [id]: filter })),
+      group,
+      setGroup,
+      focusId,
+      focusProduct: (categoryId, productId) => {
+        setActive(categoryId);
+        // 검색한 상품이 지금 필터에 가려지지 않도록 그 품목은 전체 비교로 열어 둔다
+        setFilters((prev) => ({ ...prev, [categoryId]: "all" }));
+        setFocusId(productId);
+      },
+      clearFocus: () => setFocusId(null),
     }),
-    [active, mode, filters],
+    [active, mode, filters, group, focusId],
   );
 
   return <SelectionContext.Provider value={value}>{children}</SelectionContext.Provider>;

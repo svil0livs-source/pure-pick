@@ -1,5 +1,6 @@
 "use client";
 
+import { RANK_THEME, winnerEvidence } from "@/data/evidence";
 import {
   availableCategories,
   categoryWinners,
@@ -16,6 +17,7 @@ import { useSelection } from "./CategorySelection";
 /**
  * 세 기준 1위 요약 — 상단 카드와 비교 목록 위 요약이 같은 계산(`categoryWinners`)을
  * 쓰기 때문에, 보이는 상품과 숫자는 목록의 1위와 항상 같습니다.
+ * 각 1위 카드에는 ‘왜 그 기준에서 1위인지’ 성분·함량·단위당 가격 근거를 함께 붙입니다.
  */
 
 function jumpToCompare() {
@@ -38,7 +40,7 @@ function sameWinnerNote(winners: Winners): string | null {
 function Value({ category, mode, entry }: { category: Category; mode: RankModeId; entry: ScoredProduct }) {
   const { value, unit } = winnerValue(category, mode, entry);
   return (
-    <span className="tnum whitespace-nowrap font-serif text-[17px] leading-none sm:text-[21px]">
+    <span className="tnum whitespace-nowrap font-serif text-[20px] leading-none sm:text-[25px]">
       {value}
       <span className="ml-1 font-sans text-[10.5px] sm:text-[12.5px] font-normal opacity-70">{unit}</span>
     </span>
@@ -183,18 +185,27 @@ export function WinnerSummary({ category }: { category: Category }) {
   if (!winners) return null;
 
   return (
-    <div className="rounded-2xl border border-line bg-paper-card px-4 py-3.5 sm:px-6 sm:py-5">
+    <div className="rounded-2xl border border-line bg-paper-card px-4 py-4 sm:px-6 sm:py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[11px] sm:text-[13px] font-medium tracking-[0.22em] text-forest">이 품목의 1위</p>
+        <div>
+          <p className="text-[11px] sm:text-[13px] font-medium tracking-[0.22em] text-forest">이 품목의 1위</p>
+          <p className="mt-1 break-keep text-[11.5px] sm:text-[13.5px] text-ink-soft">
+            가격만 낮은 게 아니라{" "}
+            <span className="font-medium text-forest">왜 이 가격이 가성비인지</span> — 성분·함량·단위당 가격
+            근거를 함께 적었습니다.
+          </p>
+        </div>
         <p className="hidden text-[11px] sm:text-[13px] text-ink-faint sm:block">
-          {scopeLabel(category, filter)} · 주의 상품 제외 · 누르면 그 기준으로 정렬
+          {scopeLabel(category, filter)} · 주의 상품 제외 · 카드를 누르면 그 기준으로 정렬
         </p>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-1 gap-1 sm:mt-4 sm:grid-cols-3 sm:gap-2">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-2.5">
         {rankModes.map((item) => {
           const entry = winners[item.id];
           const selected = mode === item.id;
+          const theme = RANK_THEME[item.id];
+          const evidence = winnerEvidence(entry.product, category, entry, item.id);
           return (
             <button
               key={item.id}
@@ -202,22 +213,45 @@ export function WinnerSummary({ category }: { category: Category }) {
               aria-pressed={selected}
               onClick={() => setMode(item.id)}
               className={[
-                "flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl border px-3 py-1.5 text-left transition-colors sm:block sm:px-4 sm:py-3",
-                selected
-                  ? "border-forest bg-mint/60"
-                  : "border-line bg-paper hover:border-forest/50",
+                "relative flex flex-col overflow-hidden rounded-2xl border-2 px-3.5 py-3 text-left transition-colors sm:px-4 sm:py-3.5",
+                selected ? theme.cardSelected : theme.card,
               ].join(" ")}
             >
-              <span className="w-[70px] shrink-0 text-[9px] leading-tight tracking-[0.12em] text-ink-faint sm:block sm:w-auto sm:text-[11.5px] sm:tracking-[0.16em]">
-                {winnerLabel(category, item.id)}
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${theme.accentBar}`} />
+              <span className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] sm:text-[12px] font-medium tracking-[0.08em] ${theme.badge}`}
+                >
+                  {winnerLabel(category, item.id)}
+                </span>
+                {selected && (
+                  <span className="text-[9.5px] sm:text-[11px] font-medium text-forest">지금 정렬 기준</span>
+                )}
               </span>
-              <span className="ml-auto shrink-0 sm:ml-0 sm:mt-1.5 sm:block">
+
+              <span className="mt-2.5 block">
                 <Value category={category} mode={item.id} entry={entry} />
               </span>
-              <span className="order-last w-full min-w-0 truncate font-serif text-[13px] text-ink sm:order-none sm:mt-1 sm:block sm:text-[16px]">
+
+              <span className="mt-1.5 block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
                 {entry.product.name}
               </span>
-              <span className="hidden text-[10px] sm:text-[12px] text-ink-faint sm:block">{entry.product.maker}</span>
+              <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
+
+              {/* 왜 이 가격이 가성비인지 — 근거 배지와 한 줄 설명 */}
+              <span className="mt-2.5 flex flex-wrap gap-1">
+                {evidence.chips.slice(0, 3).map((chip) => (
+                  <span
+                    key={chip}
+                    className={`rounded-md border px-1.5 py-[2px] text-[9.5px] sm:text-[11px] font-medium leading-tight ${theme.chip}`}
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </span>
+              <span className="mt-1.5 block break-keep text-[10.5px] sm:text-[12px] leading-[1.65] text-ink-soft">
+                {evidence.reason}
+              </span>
             </button>
           );
         })}

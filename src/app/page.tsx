@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Basis from "@/components/Basis";
 import CategoryHub from "@/components/CategoryHub";
+import CategoryNavigator from "@/components/CategoryNavigator";
 import { CategorySelectionProvider } from "@/components/CategorySelection";
 import Hero from "@/components/Hero";
 import Method from "@/components/Method";
@@ -93,6 +94,7 @@ export default function Home() {
       <CategorySelectionProvider>
         <main>
           <Hero />
+          <CategoryNavigator />
           <ProductExplorer />
           <CategoryHub />
           <Method />
