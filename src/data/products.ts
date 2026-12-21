@@ -1317,8 +1317,8 @@ export const categories: Category[] = [
     title: "NMN 캡슐·정",
     shortTitle: "NMN 알약",
     unit: "weight",
-    // 병마다 총 NMN이 7.5g~30g까지 달라도 총 NMN g으로 환산해 10g당 하나의 단위로 비교한다
-    selling: { basis: 10, measure: "g", label: "10g당" },
+    // 병마다 총 NMN이 7.5g~30g까지 달라도 총 NMN g으로 환산해 NMN 10g당 하나의 단위로 비교한다
+    selling: { basis: 10, measure: "g", label: "NMN 10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당" },
     content: {
       label: "1일 NMN 함량",
@@ -1350,7 +1350,7 @@ export const categories: Category[] = [
     title: "NMN 가루·파우더",
     shortTitle: "NMN 가루",
     unit: "weight",
-    selling: { basis: 10, measure: "g", label: "10g당" },
+    selling: { basis: 10, measure: "g", label: "NMN 10g당" },
     activeBasis: { basis: 10, measure: "g", label: "10g당" },
     content: {
       label: "1일 NMN 함량",
