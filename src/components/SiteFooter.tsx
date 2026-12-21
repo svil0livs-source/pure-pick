@@ -7,16 +7,35 @@ import {
   SITE_SUBTITLE,
   SLOGAN_BODY,
   SLOGAN_MAIN,
-  SLOGAN_SUB,
 } from "@/data/site";
 import { DropMark } from "./SiteHeader";
+
+/** 푸터 메뉴 — 두 묶음으로 나눠 오른쪽 영역이 빈칸 없이 채워지게 한다 */
+const FOOTER_NAV = [
+  {
+    group: "둘러보기",
+    items: [
+      { hash: "#catalog", label: "비교 품목" },
+      { hash: "#compare", label: "비교 목록" },
+      { hash: "#calculator", label: "단가 계산기" },
+    ],
+  },
+  {
+    group: "사이트 안내",
+    items: [
+      { hash: "#method", label: "비교 원칙" },
+      { hash: "#basis", label: "가격 기준" },
+    ],
+  },
+];
 
 export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string }) {
   return (
     <footer className="mt-24 border-t border-line bg-paper-deep/60">
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-sm">
+        {/* 상단: 왼쪽 브랜드·소개 / 오른쪽 메뉴 — 좌우 높이를 비슷하게 맞춘다 */}
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between md:gap-10">
+          <div className="max-w-xl">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-forest ring-1 ring-forest/10">
                 <DropMark className="h-5 w-5" />
@@ -35,62 +54,76 @@ export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string })
                 </span>
               </span>
             </div>
-            <p className="mt-4 font-serif text-[15px] leading-relaxed text-ink-soft sm:text-[17px]">
+            <p className="mt-4 font-serif text-[16px] leading-snug text-forest-deep sm:text-[19px]">
               {SLOGAN_MAIN}
-              <br />
-              <span className="text-[13px] text-ink-faint sm:text-[15px]">{SLOGAN_SUB}</span>
             </p>
-            <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">{SLOGAN_BODY}</p>
-            <p className="mt-3 text-[12px] sm:text-[14px] leading-relaxed text-ink-faint">
-              광고성 후기가 아닌 성분표와 단가로 정리하는 성분·함량·가격 비교 플랫폼. 최저가·고함량·진짜가성비, 세 가지 기준으로 상품군을 계속 넓혀 갑니다.
+            <p className="mt-3 text-[12px] leading-relaxed text-ink-faint sm:text-[14px]">
+              {SLOGAN_BODY} 광고성 후기가 아닌 성분표와 단가로 최저가·고함량·진짜가성비를 가려내는
+              비교 플랫폼입니다.
             </p>
-            {/* 브랜드 메시지 — 하단에 녹아드는 작은 위계, 하트 픽이와 함께 */}
-            <div className="mt-4 flex items-center gap-3 border-t border-line pt-3">
+          </div>
+
+          <nav
+            aria-label="푸터 메뉴"
+            className="shrink-0 md:border-l md:border-line md:pl-8 lg:pl-10"
+          >
+            <div className="grid grid-cols-2 gap-x-10 sm:gap-x-14">
+              {FOOTER_NAV.map((group) => (
+                <div key={group.group}>
+                  <p className="mb-2.5 text-[10.5px] font-medium tracking-[0.16em] text-forest/70 sm:text-[12px]">
+                    {group.group}
+                  </p>
+                  <ul className="space-y-2 text-[13px] text-ink-soft sm:text-[15px]">
+                    {group.items.map((item) => (
+                      <li key={item.hash}>
+                        <a
+                          href={`${homePrefix}${item.hash}`}
+                          className="inline-block whitespace-nowrap transition-colors hover:text-forest"
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </nav>
+        </div>
+
+        {/* 하단 풀폭: 하트 픽이 브랜드 바(왼쪽) + 저작권(오른쪽) */}
+        <div className="mt-10 border-t border-line pt-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <div className="flex items-center gap-3.5 sm:gap-4">
               <Image
                 src="/mascot/picky_04_heart.png"
                 width={368}
                 height={325}
                 alt="하트를 안고 있는 순수픽 마스코트 픽이"
-                sizes="56px"
-                className="h-12 w-auto shrink-0 rounded-2xl border border-line-strong/50 shadow-[0_10px_20px_-16px_rgba(30,63,40,0.55)] sm:h-[56px]"
+                sizes="72px"
+                className="h-14 w-auto shrink-0 rounded-2xl border border-line-strong/50 shadow-[0_10px_20px_-16px_rgba(30,63,40,0.55)] sm:h-[68px]"
               />
-              <p>
-                <span className="block break-keep font-serif text-[13.5px] leading-snug text-forest-deep sm:text-[15px]">
+              <div>
+                <p className="break-keep font-serif text-[14px] leading-snug text-forest-deep sm:text-[17px]">
                   {CATCH_FOOTER.headline}
-                </span>
-                <span className="mt-1 block break-keep text-[11.5px] leading-relaxed text-ink-faint sm:text-[13px]">
+                </p>
+                <p className="mt-1 break-keep text-[11.5px] leading-relaxed text-ink-faint sm:text-[13.5px]">
                   {CATCH_FOOTER.sub}
-                </span>
-              </p>
+                </p>
+              </div>
             </div>
+            <p className="shrink-0 text-[11px] text-ink-faint sm:text-[13px]">
+              © 2026 {SITE_NAME} 편집실
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-10 gap-y-3 text-[13px] sm:text-[15px] text-ink-soft">
-            <a href={`${homePrefix}#catalog`} className="hover:text-forest">
-              비교 품목
-            </a>
-            <a href={`${homePrefix}#method`} className="hover:text-forest">
-              비교 원칙
-            </a>
-            <a href={`${homePrefix}#compare`} className="hover:text-forest">
-              비교 목록
-            </a>
-            <a href={`${homePrefix}#calculator`} className="hover:text-forest">
-              단가 계산기
-            </a>
-            <a href={`${homePrefix}#basis`} className="hover:text-forest">
-              가격 기준
-            </a>
+          <div className="mt-6 grid gap-2 border-t border-line/70 pt-5 text-[11px] leading-relaxed text-ink-faint sm:text-[13px] md:grid-cols-2 md:gap-x-10">
+            <p>{AFFILIATE_DISCLOSURE}</p>
+            <p>
+              가격은 2026년 12월 확인 기준이며 판매처 사정에 따라 수시로 바뀝니다. 성분·함량 표기는 각
+              브랜드 공식 표기를 따랐고, 개인의 피부·건강 상태에 따라 선택은 달라질 수 있습니다.
+            </p>
           </div>
-        </div>
-
-        <div className="mt-10 border-t border-line pt-6">
-          <p className="text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">{AFFILIATE_DISCLOSURE}</p>
-          <p className="mt-2 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
-            가격은 2026년 12월 확인 기준이며 판매처 사정에 따라 수시로 바뀝니다. 성분·함량 표기는 각
-            브랜드 공식 표기를 따랐고, 개인의 피부·건강 상태에 따라 선택은 달라질 수 있습니다.
-          </p>
-          <p className="mt-4 text-[11px] sm:text-[13px] text-ink-faint">© 2026 {SITE_NAME} 편집실</p>
         </div>
       </div>
     </footer>
