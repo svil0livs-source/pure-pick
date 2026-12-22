@@ -50,6 +50,7 @@ import BenefitsPanel from "./BenefitsPanel";
 import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FormGuidePanel from "./FormGuidePanel";
 import { MtsSpecDetail, MtsSpecSummary } from "./MtsSpecPanel";
+import { PotatoChipSpecDetail, PotatoChipSpecSummary } from "./PotatoChipSpecPanel";
 import { useSelection } from "./CategorySelection";
 import { WinnerSummary } from "./WinnerCard";
 
@@ -72,7 +73,9 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
             ? "스펙 점수 대비 가격이 합리적인 순입니다."
             : category.id === "hair-oil"
               ? "성분·스펙 점수 1점당 결제금액이 낮은 순입니다."
-              : `${activePriceLabel(category)}가 낮은 순입니다.`;
+              : category.id === "potato-chips"
+                ? "성분·스펙 점수 1점당 결제금액(100g당 가격 ÷ 점수)이 낮은 순입니다."
+                : `${activePriceLabel(category)}가 낮은 순입니다.`;
     return category.valueNote ? `${base} ${category.valueNote}` : base;
   }
   return category.filterNotes[filter] ?? category.filterNotes.all;
@@ -521,6 +524,7 @@ function ProductRow({
 
           {category.lengthTabs && <MtsSpecSummary product={product} />}
           {category.id === "cryo-cooler" && <CryoSpecSummary product={product} />}
+          {category.id === "potato-chips" && <PotatoChipSpecSummary product={product} />}
         </div>
 
         {/* 기준 값 + 구매 + 상세 */}
@@ -610,6 +614,7 @@ function ProductRow({
 
           {category.lengthTabs && <MtsSpecDetail product={product} />}
           {category.id === "cryo-cooler" && <CryoSpecDetail product={product} />}
+          {category.id === "potato-chips" && <PotatoChipSpecDetail product={product} />}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">
@@ -688,7 +693,7 @@ function ProductRow({
 }
 
 
-/** 품목 하나의 비교 섹션 — 홈에서는 18개 품목이 이 섹션으로 이어 붙고, /category/[slug]에서는 하나만 펼쳐 보인다 */
+/** 품목 하나의 비교 섹션 — 홈에서는 19개 품목이 이 섹션으로 이어 붙고, /category/[slug]에서는 하나만 펼쳐 보인다 */
 function CategorySection({ category, single }: { category: Category; single: boolean }) {
   const { mode, setMode, filters, setFilter, focusId, focusNonce, clearFocus } = useSelection();
   const filter = filters[category.id] ?? category.defaultFilter ?? "all";
@@ -902,7 +907,9 @@ function CategorySection({ category, single }: { category: Category; single: boo
                 </div>
               ))}
               <p className="border-t border-line pt-1.5 text-[10px] sm:text-[12px] leading-relaxed text-ink-soft sm:col-span-3">
-                이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다.
+                {category.id === "potato-chips"
+                  ? "이 점수는 제품 표기·정보 공개 충실도 기준이며, 건강 효과를 보증하지 않습니다."
+                  : "이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다."}
               </p>
             </div>
           )}
@@ -1070,7 +1077,7 @@ function CategorySection({ category, single }: { category: Category; single: boo
   );
 }
 
-/** 탐색 그룹 필터에 맞는 품목 목록 — ‘전체’는 18개 품목을 번호 순으로 모두 보여 준다 */
+/** 탐색 그룹 필터에 맞는 품목 목록 — ‘전체’는 19개 품목을 번호 순으로 모두 보여 준다 */
 function categoriesForGroup(group: NavigatorGroupId): Category[] {
   const groups = group === "all" ? catalogGroups : catalogGroups.filter((item) => item.id === group);
   return groups

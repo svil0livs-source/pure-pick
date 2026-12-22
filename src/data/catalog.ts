@@ -1,7 +1,7 @@
 /**
  * 카테고리 탐색 — 상단 검색·그룹 필터·품목 퀵 버튼이 함께 쓰는 목록.
  *
- * 봄 님이 정한 세 그룹(영양제/건강 · 뷰티/스킨케어 · 생활/뷰티기기)으로 18개 품목을 나눕니다.
+ * 봄 님이 정한 그룹(영양제/건강 · 뷰티/스킨케어 · 생활/뷰티기기 · 식품/간식)으로 19개 품목을 나눕니다.
  * 비교 데이터가 준비된 품목은 `categoryId`로 연결해 바로 이동하고, 준비 중 품목은
  * `status: "soon"`으로 표시만 합니다.
  * 품목을 추가하려면 `src/data/products.ts`에 카테고리·상품을 넣고
@@ -10,7 +10,7 @@
 
 import type { CategoryId } from "./products";
 
-export type CatalogGroupId = "health" | "beauty" | "living";
+export type CatalogGroupId = "health" | "beauty" | "living" | "food";
 export type NavigatorGroupId = "all" | CatalogGroupId;
 
 export interface CatalogItem {
@@ -204,6 +204,25 @@ export const catalogGroups: CatalogGroup[] = [
       },
     ],
   },
+  {
+    id: "food",
+    index: "04",
+    title: "식품/간식",
+    label: "식품/간식",
+    kicker: "Food & Snack",
+    description:
+      "같은 오리지널 감자칩이라도 원감자 형태·함량과 튀김 기름, 전성분, 나트륨이 다릅니다. 맛 시즈닝을 뺀 오리지널(솔트) 감자칩을 100g당 가격과 성분·스펙 점수로 비교합니다.",
+    items: [
+      {
+        name: "감자칩 (오리지널·생감자 비교)",
+        shortName: "감자칩",
+        categoryId: "potato-chips",
+        detail: "조미 시즈닝 제외 오리지널만 · 생감자 vs 성형 · 100g당 비교 · 성분·스펙 점수",
+        status: "ready",
+        featured: true,
+      },
+    ],
+  },
 ];
 
 /** 검색에서 품목·상품에 함께 붙는 주요 성분·키워드 — 봄 님이 예시로 든 말을 포함한다 */
@@ -226,6 +245,7 @@ export const categoryKeywords: Record<CategoryId, string[]> = {
   "spine-corrector": ["스파인코렉터", "필라테스", "보드", "척추", "스트레칭", "등", "EPP"],
   "cryo-cooler": ["크라이오", "쿨링", "마사지기", "냉각", "펠티어", "쿨러", "크라이오 쿨러", "이온토", "얼굴"],
   "hair-oil": ["헤어오일", "헤어 오일", "아르간", "호호바", "동백", "식물성 오일", "실리콘", "두피", "모발"],
+  "potato-chips": ["감자칩", "포카칩", "수미칩", "포테토칩", "생생감자칩", "노브랜드", "커클랜드", "케틀칩", "레이즈", "프링글스", "볼더캐년", "토레스", "라치나타", "굿크리스프", "아보카도유", "올리브유", "오리지널", "솔트", "나트륨"],
 };
 
 /** 첫 화면 검색창 아래 추천 검색어 */
@@ -239,6 +259,7 @@ export const popularKeywords = [
   "헤어오일",
   "화장지",
   "에탄올",
+  "감자칩",
 ];
 
 /** 품목 목록에서 ‘인기’ 표시가 붙은 대표 품목 id */

@@ -7,6 +7,7 @@ import { products, type Product } from "./products";
  * 아이허브·마켓컬리·SSF샵·11번가 등에서 다시 확인해 모두 2026-12-20으로 갱신했다.
  * (쿠팡·네이버는 원격 접속이 차단돼 있어 에누리·다나와와 공식몰 페이지로 대체 확인)
  * 2026-12-21에는 17번 크라이오 쿨러만 유선형(신규 3종 포함)·무선형으로 다시 확인해 날짜를 갱신했다.
+ * 2026-12-22에는 19번 감자칩(오리지널·솔트 14종)을 에누리·다나와·코스트코·G마켓·크로켓·공식몰에서 확인해 추가했다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
@@ -142,6 +143,20 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "amos-repair-cmc-oil": "2026-12-20",
   "headspa7-nourishing-dual-ampoule-oil": "2026-12-20",
   "makdam-camellia-oil-100": "2026-12-20",
+  "orion-pocachip-original-66x20": "2026-12-22",
+  "nongshim-sumichip-original-85x10": "2026-12-22",
+  "nongshim-potatochip-original-390": "2026-12-22",
+  "nobrand-saengsaeng-guerande-salt-110": "2026-12-22",
+  "kirkland-pink-salt-kettle-907": "2026-12-22",
+  "lays-classic-184": "2026-12-22",
+  "torres-selecta-evoo-125": "2026-12-22",
+  "lachinata-olive-oil-100": "2026-12-22",
+  "boulder-canyon-avocado-148": "2026-12-22",
+  "pringles-original-110x12": "2026-12-22",
+  "nobrand-potatochip-original-110x6": "2026-12-22",
+  "good-crisp-classic-original-160": "2026-12-22",
+  "kettle-brand-sea-salt-141": "2026-12-22",
+  "siete-sea-salt-156": "2026-12-22",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

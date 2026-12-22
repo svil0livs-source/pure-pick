@@ -143,10 +143,13 @@ function searchIndex(rawQuery: string) {
 
 const groupCounts: Record<NavigatorGroupId, number> = {
   all: categories.length,
-  health: catalogGroups.find((group) => group.id === "health")?.items.filter((item) => item.status === "ready").length ?? 0,
-  beauty: catalogGroups.find((group) => group.id === "beauty")?.items.filter((item) => item.status === "ready").length ?? 0,
-  living: catalogGroups.find((group) => group.id === "living")?.items.filter((item) => item.status === "ready").length ?? 0,
-};
+  ...Object.fromEntries(
+    catalogGroups.map((group) => [
+      group.id,
+      group.items.filter((item) => item.status === "ready").length,
+    ]),
+  ),
+} as Record<NavigatorGroupId, number>;
 
 export default function CategoryNavigator() {
   const { active, select, group, setGroup, focusProduct } = useSelection();
@@ -232,7 +235,7 @@ export default function CategoryNavigator() {
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="예) 알로에, 비타민C, 콜라겐, NMN, 크레아틴, 쿨링"
+              placeholder="예) 알로에, 비타민C, 콜라겐, NMN, 크레아틴, 감자칩"
               className="w-full rounded-2xl border-2 border-forest/25 bg-paper py-3 pl-11 pr-11 text-[14px] sm:pl-12 sm:py-3.5 sm:text-[16px] text-ink outline-none transition-colors placeholder:text-ink-faint/70 focus:border-forest focus:bg-paper-card"
             />
             {searching && (

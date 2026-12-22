@@ -5,9 +5,9 @@ import { categories, products } from "@/data/products";
 import { useSelection } from "./CategorySelection";
 
 /**
- * “어떤 제품을 비교할까요?” — 세 그룹(영양제/건강 · 뷰티/스킨케어 · 생활/뷰티기기) 안내.
+ * “어떤 제품을 비교할까요?” — 그룹(영양제/건강 · 뷰티/스킨케어 · 생활/뷰티기기 · 식품/간식) 안내.
  *
- * 예전에는 이 영역이 18개 품목 버튼을 비교 목록 탭과 똑같이 한 번 더 나열했는데,
+ * 예전에는 이 영역이 19개 품목 버튼을 비교 목록 탭과 똑같이 한 번 더 나열했는데,
  * 품목 선택은 첫 화면 바로 아래 탐색 바(검색 + 그룹 필터 + 퀵 버튼)로 모으고
  * 여기서는 그룹 설명과 ‘이 그룹 품목 보기’ 버튼만 둔다.
  */
@@ -45,12 +45,12 @@ export default function CategoryHub() {
             </h2>
           </div>
           <p className="max-w-lg text-[14px] sm:text-[16px] leading-[1.85] text-ink-soft lg:justify-self-end">
-            같은 기준(최저가 · 고함량 · 진짜가성비)으로 {categories.length}개 품목을 세 그룹으로 나눴습니다. 그룹 버튼을
+            같은 기준(최저가 · 고함량 · 진짜가성비)으로 {categories.length}개 품목을 네 그룹으로 나눴습니다. 그룹 버튼을
             누르면 위 탐색 바에서 그 그룹의 품목만 골라 바로 비교할 수 있습니다.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-3 sm:grid-cols-3">
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {catalogGroups.map((group) => {
             const counts = groupCounts(group);
             const preview = group.items

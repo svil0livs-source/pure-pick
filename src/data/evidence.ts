@@ -9,6 +9,8 @@ import {
   hairOilScore,
   mtsSafety,
   mtsValueUnit,
+  potatoChipKeySpecs,
+  potatoChipScore,
   primaryOffer,
   rankModeLabel,
   spineScore,
@@ -147,6 +149,24 @@ export function valueEvidence(
         entry.activeUnit > 0
           ? `식물성 오일 배합 위치·함량·전성분 공개·무향·열보호를 ${score}/10점으로 매겨, 점수 1점당 ${formatWon(entry.activeUnit)}원입니다. ${formatAmount(score)}점 제품이 ${category.selling.label} ${formatWon(entry.unit)}원이라는 근거입니다.`
           : `성분·스펙 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다.`,
+    };
+  }
+
+  if (category.id === "potato-chips") {
+    const { score, grade } = potatoChipScore(product);
+    const specs = potatoChipKeySpecs(product);
+    const chips = [
+      `성분·스펙 ${score}/10점`,
+      `100g당 ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `스펙 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+      ...specs,
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `원감자 형태·함량·오일·전성분 단순성·나트륨을 ${score}/10점(${grade}등급)으로 매긴 오리지널 감자칩입니다. 100g당 ${formatWon(entry.unit)}원이라 스펙 1점당 ${formatWon(entry.activeUnit)}원입니다. ${product.chip?.summary ?? ""}`.trim()
+          : `성분·스펙 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${product.chip?.summary ?? ""}`.trim(),
     };
   }
 
@@ -296,6 +316,18 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
           ? { value: formatWon(entry.activeUnit), unit: "원 / 스펙 1점당" }
           : { value: "—", unit: "점수 미산출" },
       secondary: `${category.selling.label} ${formatWon(entry.unit)}원`,
+      basis: `성분·스펙 점수 ${score}/10점`,
+    };
+  }
+
+  if (category.id === "potato-chips") {
+    const { score } = potatoChipScore(product);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 100g당 스펙 1점" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `100g당 ${formatWon(entry.unit)}원`,
       basis: `성분·스펙 점수 ${score}/10점`,
     };
   }

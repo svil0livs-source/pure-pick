@@ -21,6 +21,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isSpine = category.id === "spine-corrector";
   const isCryo = category.id === "cryo-cooler";
   const isHairOil = category.id === "hair-oil";
+  const isPotato = category.id === "potato-chips";
 
   return (
     <section
@@ -51,7 +52,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil || isPotato ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -61,7 +62,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                   ? "재질·내하중·규격·무게·원산지·구성을 표기한 항목을 점수로 바꿔(최대 10점) 점수 1점을 얻는 데 드는 결제금액을 계산합니다. 표기가 없으면 점수가 낮아집니다."
                   : isHairOil
                     ? "식물성 오일 배합 위치(4점)·핵심 오일 함량 표기(2점)·전성분 전체 공개(2점)·무향(1점)·열보호 표기(1점)를 더한 성분·스펙 점수(최대 10점)로 점수 1점을 얻는 데 드는 결제금액을 계산합니다."
-                    : category.content.note}
+                    : isPotato
+                      ? "원감자 형태·함량(4점)·오일 종류(3점)·전성분 단순성(2점)·100g당 나트륨(1점)을 더한 성분·스펙 점수(최대 10점)로, 100g당 가격을 점수로 나눠 1점당 결제금액을 계산합니다. 맛 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다."
+                      : category.content.note}
             </dd>
           </div>
           {isCryo && (
@@ -150,6 +153,27 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않습니다.
               </dd>
             </div>
+          )}
+          {isPotato && (
+            <>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  조미 시즈닝 제품을 제외한 오리지널(솔트·씨솔트·클래식) 감자칩만 비교합니다. 어니언·치즈·바베큐·허니버터·식초
+                  등 맛 시즈닝이 들어간 제품은 비교 대상에서 뺐습니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  성분·스펙 점수는 원감자 형태·함량(생감자 90% 이상 4점 · 80~89% 3점 · 60~79% 2점 · 감자플레이크·전분
+                  성형 0점) · 오일 종류(아보카도·올리브 3점 · 해바라기·홍화 2점 · 옥수수·카놀라·미강 1점 · 팜올레인유
+                  0점) · 전성분 단순성(감자·오일·소금뿐 2점 · 단순 조미 1점 · 합성향료·MSG·감미료·유화제 0점) · 100g당
+                  나트륨(300mg 이하 1점 · 301~450mg 0.5점 · 451mg 이상 0점)을 더한 값(최대 10점)입니다. 제품
+                  표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.
+                </dd>
+              </div>
+            </>
           )}
         </dl>
 
