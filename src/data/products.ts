@@ -345,6 +345,11 @@ export interface HairOilSpec {
 export interface PotatoChipSpec {
   /** 감자 형태 — "fresh"(생감자 슬라이스) · "formed"(감자플레이크·전분 성형) */
   form: "fresh" | "formed";
+  /**
+   * 식감 유형 — "thin"(얇게 썬 일반 슬라이스 칩: 가볍고 바삭) ·
+   * "kettle"(케틀칩: 소량 배치 저온 튀김, 두껍고 단단한 식감) · 성형감자는 null
+   */
+  texture: "thin" | "kettle" | null;
   /** 포장에 적힌 감자 함량(%) — 표기가 없으면 null */
   potatoPercent: number | null;
   /** 원감자 형태·함량 점수 — 생감자 90% 이상 4 · 80~89% 3 · 60~79% 2 · 성형(감자플레이크·전분) 0 */
@@ -1280,7 +1285,7 @@ export function hairOilScore(product: Product): {
 const POTATO_CHIP_GUIDE: FormGuide = {
   title: "생감자칩 · 성형감자칩 · 클린 오일, 뭐가 다른가요?",
   summary:
-    "조미 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다. 같은 오리지널이라도 생감자를 얇게 썬 제품과 감자플레이크로 성형한 제품, 팜올레인유와 아보카도유는 원료부터 다릅니다.",
+    "조미 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다. 같은 오리지널이라도 생감자를 얇게 썬 제품과 감자플레이크로 성형한 제품, 팜올레인유와 아보카도유, 그리고 얇은 칩과 케틀칩의 식감이 다릅니다.",
   forms: [
     {
       name: "생감자칩 (통감자 슬라이스)",
@@ -1291,6 +1296,16 @@ const POTATO_CHIP_GUIDE: FormGuide = {
         "수입 케틀칩(커클랜드 67% · 레이즈 클래식 62% · 토레스 62%)은 함량 숫자가 낮아 보이지만, 튀기면서 기름을 머금은 완제품 무게 기준이라 생감자칩인 것은 같습니다.",
       ],
       fit: "감자 본연의 맛과 바삭한 얇은 식감을 원하고, 원료를 먼저 보는 분.",
+    },
+    {
+      name: "얇은 칩 vs 케틀칩 (식감)",
+      tag: "얇게 썬 일반 슬라이스 vs 소량 배치 저온 튀김",
+      points: [
+        "얇은 칩은 감자를 얇게(보통 1.3mm 안팎) 썰어 연속 라인에서 고온으로 튀긴 일반 슬라이스 칩으로, 가볍고 바삭합니다. 포카칩·포테토칩·생생감자칩·레이즈 클래식·토레스 셀렉타·라치나타가 여기에 속합니다.",
+        "케틀칩은 소량씩 배치로 저온(150℃ 안팎)에서 오래 튀기는 방식으로, 두께가 있고 단단한 ‘하드 바이트’ 식감입니다. 커클랜드 히말라야 핑크솔트 케틀칩·볼더캐년 아보카도 오일·케틀 브랜드·시에테가 케틀칩입니다.",
+        "수미칩은 진공 저온(120℃) 공법으로 두께가 2mm로 조금 두툼하지만, 케틀칩처럼 딱딱하지 않고 바삭한 일반 슬라이스 계열이라 ‘얇은 칩’으로 분류했습니다.",
+      ],
+      fit: "딱딱한 케틀칩보다 가볍고 바삭한 얇은 칩을 원하면 ‘얇은 칩만’ 필터를 고르세요.",
     },
     {
       name: "성형감자칩 (감자플레이크·전분)",
@@ -1440,6 +1455,21 @@ export function potatoChipForm(product: Product): "생감자" | "성형감자" |
   return spec.form === "formed" ? "성형감자" : "생감자";
 }
 
+/** 감자칩 식감 유형 라벨 — 얇은 칩(얇게 썬 일반 슬라이스) / 케틀칩(소량 배치 저온 튀김) */
+export function potatoChipTexture(product: Product): "얇은 칩" | "케틀칩" | null {
+  const spec = product.chip;
+  if (!spec) return null;
+  if (spec.texture === "thin") return "얇은 칩";
+  if (spec.texture === "kettle") return "케틀칩";
+  return null;
+}
+
+/** 식감 유형별 한 줄 설명 — 배지 툴팁·안내 문구에 같이 쓴다 */
+export const POTATO_CHIP_TEXTURE_NOTE: Record<"thin" | "kettle", string> = {
+  thin: "얇게 썬 일반 슬라이스 칩 — 가볍고 바삭한 식감",
+  kettle: "케틀칩 — 소량 배치로 저온 튀겨 두껍고 단단한 식감",
+};
+
 /** 카드에 한 줄로 보여 줄 핵심 스펙 요약 (예: 생감자 90% · 팜올레인유+해바라기유 · 나트륨 379mg) */
 export function potatoChipKeySpecs(product: Product): string[] {
   const spec = product.chip;
@@ -1476,8 +1506,15 @@ export function potatoChipSpecItems(product: Product): PotatoChipSpecItem[] {
       : spec.additiveTier === 1
         ? "단순 조미 1~2종(합성향료·MSG 없음)"
         : "합성향료·조미료·전분·유화제 등 포함";
+  const textureValue =
+    spec.texture === "thin"
+      ? "얇은 칩 (얇게 썬 일반 슬라이스)"
+      : spec.texture === "kettle"
+        ? "케틀칩 (소량 배치 저온 튀김)"
+        : "성형감자 (해당 없음)";
   return [
     { label: "감자 형태", value: spec.form === "formed" ? "성형감자 (감자플레이크·전분)" : "생감자 슬라이스" },
+    { label: "식감 유형", value: textureValue },
     {
       label: "감자 함량",
       value: spec.potatoPercent !== null ? `${formatAmount(spec.potatoPercent)}%` : "미표기 (생감자 슬라이스)",
@@ -2329,7 +2366,7 @@ export const categories: Category[] = [
       note: "맛 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 대상으로, ① 원감자 형태·함량(4점) ② 오일 종류(3점) ③ 전성분 단순성(2점) ④ 100g당 나트륨(1점)을 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
     },
     intro:
-      "맛을 낸 조미 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다. 같은 오리지널이라도 생감자를 얇게 썰어 튀긴 제품과 감자플레이크에 전분을 섞어 성형한 제품은 원료부터 다르고, 튀김 기름도 팜올레인유·해바라기유·올리브유·아보카도유까지 벌어집니다. 그래서 ① 원감자 형태·함량(4점) ② 오일 종류(3점) ③ 전성분 단순성(2점) ④ 100g당 나트륨(1점)을 더한 성분·스펙 점수(최대 10점)와 배송비 포함 100g당 가격을 나란히 뒀습니다. 포카칩 오리지널도 ‘생감자 90%’ 뒤에 합성향료가 들어가고, 커클랜드 케틀칩은 감자 67%지만 오일·소금 외 첨가물이 없어 점수가 갈립니다. 감자플레이크로 성형한 프링글스·노브랜드 감자칩·굿크리스프는 오리지널이어도 같은 저울이 아니어서 하단 참고로 뺐습니다. 가격은 2026년 12월 22일 에누리닷컴·다나와·코스트코·G마켓·크로켓·공식몰에서 배송비 포함 금액으로 확인했습니다.",
+      "맛을 낸 조미 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다. 같은 오리지널이라도 생감자를 얇게 썰어 튀긴 제품과 감자플레이크에 전분을 섞어 성형한 제품은 원료부터 다르고, 튀김 기름도 팜올레인유·해바라기유·올리브유·아보카도유까지 벌어집니다. 그래서 ① 원감자 형태·함량(4점) ② 오일 종류(3점) ③ 전성분 단순성(2점) ④ 100g당 나트륨(1점)을 더한 성분·스펙 점수(최대 10점)와 배송비 포함 100g당 가격을 나란히 뒀습니다. 포카칩 오리지널도 ‘생감자 90%’ 뒤에 합성향료가 들어가고, 커클랜드 케틀칩은 감자 67%지만 오일·소금 외 첨가물이 없어 점수가 갈립니다. 식감 기준으로 케틀칩(소량 배치 저온 튀김·두껍고 단단한 칩)과 얇은 칩(얇게 썬 일반 슬라이스 칩)을 배지로 구분했고, ‘얇은 칩만’ 필터로 케틀칩을 빼고 볼 수 있습니다. 감자플레이크로 성형한 프링글스·노브랜드 감자칩·굿크리스프는 오리지널이어도 같은 저울이 아니어서 하단 참고로 뺐습니다. 가격은 2026년 12월 22일 에누리닷컴·다나와·코스트코·G마켓·크로켓·공식몰에서 배송비 포함 금액으로 확인했습니다.",
     banner: {
       title: "‘오리지널’이라도 생감자 90%와 감자플레이크 성형은 다릅니다",
       body: "조미 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다. 프링글스·노브랜드 감자칩·굿크리스프처럼 감자플레이크에 전분·유화제를 섞어 성형한 제품은 오리지널이어도 생감자칩과 원료·함량이 달라 순위에서 뺐습니다. 국내 생감자 오리지널 대부분은 팜올레인유(또는 미강유+팜유)로 튀겨 오일 점수가 0점이고, 아보카도유·올리브유로 튀긴 수입 오리지널만 3점을 받습니다.",
@@ -2337,6 +2374,7 @@ export const categories: Category[] = [
     },
     filters: [
       { id: "all", label: "전체 비교" },
+      { id: "thin", label: "얇은 칩만" },
       { id: "fresh", label: "생감자만" },
       { id: "cleanoil", label: "클린오일" },
       { id: "simple", label: "무첨가" },
@@ -2344,6 +2382,7 @@ export const categories: Category[] = [
     defaultFilter: "all",
     filterNotes: {
       all: "조미 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 모아 배송비 포함 100g당 가격이 낮은 순으로 정렬했습니다. 감자플레이크·전분으로 성형한 제품은 맨 아래 참고로 뺐습니다.",
+      thin: "케틀칩(소량 배치 저온 튀김·두껍고 단단한 식감)을 빼고 얇게 썬 일반 슬라이스 칩만 남겼습니다. 포카칩·수미칩·포테토칩·생생감자칩 같은 국내 생감자 오리지널과 레이즈 클래식·토레스·라치나타 같은 얇은 수입 칩이 여기에 속하고, 커클랜드·볼더캐년·케틀 브랜드·시에테 케틀칩은 빠집니다.",
       fresh: "생감자를 얇게 썰어 튀긴 오리지널 제품만 남겼습니다. 감자플레이크·전분으로 성형한 제품은 빠집니다.",
       cleanoil: "아보카도유·올리브유로 튀긴 오리지널 제품만 남겼습니다. 해바라기·홍화유(2점)나 팜올레인유(0점)보다 오일 점수가 높습니다.",
       simple: "감자·오일·소금 외에 향료·조미료·전분·유화제가 없는 제품만 남겼습니다.",
@@ -8603,10 +8642,11 @@ export const products: Product[] = [
       "66g×20봉(1,320g) G마켓 25,500원 무료배송이 100g당 1,932원으로 가장 낮습니다. 60g×10봉 11번가 18,000원은 100g당 3,000원이라 오히려 비쌉니다. 낱개(66g)는 1,480원 안팎으로 100g당 2,240원을 넘습니다.",
     note:
       "‘생감자 100%’ 문구와 달리 원재료명에는 생감자 90%로 적혀 있고, 팜올레인유에 고올레산해바라기유를 섞은 혼합식용유로 튀깁니다. 조미가공염 뒤에 합성향료가 있어 전성분 단순성 점수는 0점입니다. 그래도 생감자 90%에 해바라기유가 섞인 오리지널 중 가장 흔한 기준점입니다.",
-    tags: ["fresh"],
+    tags: ["fresh", "thin"],
     buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4793916810"),
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 90,
       potatoTier: 4,
       oil: "팜올레인유 + 고올레산해바라기유",
@@ -8668,10 +8708,11 @@ export const products: Product[] = [
       "85g 낱개는 2,360원(100g당 2,776원)이지만, 10봉 묶음은 쿠팡 23,000원 무료배송으로 100g당 2,706원까지 내려갑니다. 1봉당 2,300원입니다.",
     note:
       "이번 비교에서 생감자 함량이 가장 높은(94%, 국산 수미) 국내 오리지널입니다. 다만 미강유(태국산)에 팜유를 섞어 튀겨 오일 점수는 0점이고, 나트륨은 120mg/30g으로 100g당 400mg입니다. 조미료는 볶음천일염을 섞은 조미염분말뿐이라 향료·MSG는 없습니다.",
-    tags: ["fresh"],
+    tags: ["fresh", "thin"],
     buyUrl: "https://prod.danawa.com/info/?pcode=117379704",
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 94,
       potatoTier: 4,
       oil: "미강유 + 팜유",
@@ -8729,10 +8770,11 @@ export const products: Product[] = [
       "60g 낱개는 1,050~1,600원(100g당 1,750~2,667원)이지만, 코스트코 390g은 7,790원 배송비 포함으로 100g당 1,997원입니다. 60g×6개 묶음(9,900원 무료배송)은 100g당 2,750원이라 코스트코가 훨씬 쌉니다.",
     note:
       "1980년 출시된 국내 최초 생감자칩입니다. 생감자(호주산)에 미강유·팜유를 섞어 튀기고 조미염분말만 더해 향료는 없지만, 코스트코 390g은 총 나트륨 1,689mg으로 100g당 433mg입니다. 100g당 1,997원으로 국내 생감자 오리지널 중 단가가 낮은 편입니다.",
-    tags: ["fresh"],
+    tags: ["fresh", "thin"],
     buyUrl: "https://www.costco.co.kr/Foods/Snack/CookieCracker/Nongshim-Potato-Chips-390g/p/504316",
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 91,
       potatoTier: 4,
       oil: "미강유 + 팜유",
@@ -8773,10 +8815,11 @@ export const products: Product[] = [
       "이마트·노브랜드 매장에서는 110g 1,980원(100g당 1,800원)이지만, 온라인 배송으로 확인된 곳은 쿠팡 5,100원 무료배송(100g당 4,636원) 한 곳뿐입니다. 매장에서 직접 사면 이 페이지의 최저가 순위가 뒤집힐 수 있습니다.",
     note:
       "노브랜드와 해태가 함께 만든 국내산 생감자 오리지널입니다. 감자 90%대에 팜올레인유·해바라기유를 섞어 튀기고, 게랑드 천일염과 다시마엑기스분말을 넣었습니다. 합성향료·MSG 없이 조미가 단순하지만, 온라인 가격이 100g당 4,636원이라 매장 구매보다 비쌉니다.",
-    tags: ["fresh"],
+    tags: ["fresh", "thin"],
     buyUrl: "https://prod.danawa.com/info/?pcode=30206027",
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 90.7,
       potatoTier: 4,
       oil: "팜올레인유 + 해바라기유",
@@ -8838,10 +8881,11 @@ export const products: Product[] = [
       "907g 한 봉(대용량)이라 낱개 100g당 1,202원으로 이번 비교에서 가장 쌉니다. 쿠팡은 7,400원에 배송비 3,500원이 붙어 10,900원, 옥션은 11,440원 무료배송, G마켓은 12,710원 무료배송입니다. 코스트코 매장(회원제)에서 직접 사면 더 낮을 수 있지만, 온라인 배송 기준으로는 쿠팡이 최저입니다.",
     note:
       "케틀 푸드가 만들어 코스트코에서 파는 907g 대용량 케틀칩입니다. 원재료는 감자 67%, 홍화유·해바라기유·카놀라유, 히말라야소금 1%뿐이라 합성향료·MSG·유화제가 없습니다. 팜유를 쓰지 않아 오일 점수 2점, 첨가물 2점을 받아 성분·스펙 6.5점입니다. 다만 907g 한 봉이라 개봉 후 습기를 피해 밀폐해야 합니다.",
-    tags: ["fresh", "simple"],
+    tags: ["fresh", "simple", "kettle"],
     buyUrl: "https://prod.danawa.com/info/?pcode=30328889",
     chip: {
       form: "fresh",
+      texture: "kettle",
       potatoPercent: 67,
       potatoTier: 2,
       oil: "홍화유 + 해바라기유 + 카놀라유",
@@ -8903,10 +8947,11 @@ export const products: Product[] = [
       "1봉 184.2g은 G마켓·CJ온스타일 6,000원 무료배송으로 100g당 3,257원입니다. 11번가 낱개(4,880원)는 배송비 2,500원이 붙어 7,380원, 옥션은 8,100원입니다. 롯데마트·매크로온 매장에서는 5,690원(100g당 3,088원)에 팔고, 3개 담으면 1개 무료 행사가 있습니다.",
     note:
       "미국 프리토레이의 클래식 오리지널입니다. 감자 62.04%, 해바라기유·옥수수유·카놀라유, 정제소금뿐이라 향료·MSG·유화제가 없어 전성분 점수 2점입니다. 다만 나트륨이 170mg/28g으로 100g당 607mg이라 나트륨 점수는 0점입니다.",
-    tags: ["fresh", "simple"],
+    tags: ["fresh", "simple", "thin"],
     buyUrl: "https://price.enuri.com/catalog/19370200",
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 62.04,
       potatoTier: 2,
       oil: "해바라기유 + 옥수수유 + 카놀라유",
@@ -8962,10 +9007,11 @@ export const products: Product[] = [
       "1봉(125g)은 메가마트 6,980원 + 배송비 3,000원 = 9,980원(100g당 7,984원), 오가닉스토리 7,000원 + 3,000원 = 10,000원입니다. 쿠팡은 125g×2개 묶음이 14,000원 로켓배송이라 100g당 5,600원까지 내려가지만, 12월 19일 가격 추적 기준이라 결제 전 가격을 확인하세요.",
     note:
       "스페인 토레스의 프리미엄 오리지널입니다. 원재료가 감자, 엑스트라버진 올리브유 37%, 정제소금뿐이라 향료·첨가물이 없습니다. 올리브유로 튀긴 제품 중 1봉 값이 1만 원 안팎으로 가장 접근하기 좋지만, 나트륨은 100g당 440mg입니다.",
-    tags: ["fresh", "cleanoil", "simple"],
+    tags: ["fresh", "cleanoil", "simple", "thin"],
     buyUrl: "https://www.megamart.com/product/14220395",
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 61.9,
       potatoTier: 2,
       oil: "엑스트라버진 올리브유 37%",
@@ -9006,10 +9052,11 @@ export const products: Product[] = [
       "100g 한 봉 9,000원에 배송비 3,000원이 붙어 12,000원(100g당 12,000원)입니다. 7만 원 이상 사면 배송비가 무료가 되지만, 한 봉만 사기엔 비싼 편입니다.",
     note:
       "스페인 라치나타의 올리브오일 감자칩입니다. 감자, 엑스트라버진 올리브유 33.5%, 소금뿐이고 소금이 0.6g/100g으로 100g당 나트륨 약 240mg이라 이번 비교에서 나트륨이 가장 낮습니다. 다만 국내 판매처가 라치나타코리아 한 곳뿐이고 100g당 12,000원으로 가장 비쌉니다.",
-    tags: ["fresh", "cleanoil", "simple"],
+    tags: ["fresh", "cleanoil", "simple", "thin"],
     buyUrl: "https://www.lachinatakorea.com/goods/goods_view.php?goodsNo=1000000353",
     chip: {
       form: "fresh",
+      texture: "thin",
       potatoPercent: 66.5,
       potatoTier: 2,
       oil: "엑스트라버진 올리브유 33.5%",
@@ -9050,10 +9097,11 @@ export const products: Product[] = [
       "148.8g 한 봉 10,900원에 해외배송비 10,000원이 붙어 20,900원(100g당 14,046원)입니다. 같은 셀러 상품과 합배송(1,000원)이 가능하다고 안내돼 있어, 함께 살 때는 배송비 부담이 줄 수 있습니다.",
     note:
       "원재료가 감자, 아보카도유, 천일염 셋뿐인 케틀칩입니다. 아보카도유로 튀겨 오일 점수 3점, 첨가물 2점, 100g당 나트륨 429mg으로 성분·스펙 9.5점(이번 비교 1위)입니다. 다만 국내에서는 해외배송비가 붙어 100g당 14,000원을 넘습니다. iHerb 10oz는 국내 배송이 막혀 있어 판매처로 넣지 않았습니다.",
-    tags: ["fresh", "cleanoil", "simple"],
+    tags: ["fresh", "cleanoil", "simple", "kettle"],
     buyUrl: "https://web.croket.co.kr/seller/product/69eab2b55b18516f6525c11d",
     chip: {
       form: "fresh",
+      texture: "kettle",
       potatoPercent: null,
       potatoTier: 4,
       oil: "아보카도유",
@@ -9117,6 +9165,7 @@ export const products: Product[] = [
     buyUrl: "https://price.enuri.com/catalog/2585574",
     chip: {
       form: "formed",
+      texture: null,
       potatoPercent: null,
       potatoTier: 0,
       oil: "식물성유지(종류 미표기)",
@@ -9180,6 +9229,7 @@ export const products: Product[] = [
     buyUrl: "https://price.enuri.com/catalog/116293644",
     chip: {
       form: "formed",
+      texture: null,
       potatoPercent: 59.8,
       potatoTier: 0,
       oil: "팜올레인유",
@@ -9228,6 +9278,7 @@ export const products: Product[] = [
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/the-good-crisp-company-potato-crisps-classic-original-5-6-oz-160-g/110156"),
     chip: {
       form: "formed",
+      texture: null,
       potatoPercent: null,
       potatoTier: 0,
       oil: "팜유",
@@ -9265,10 +9316,11 @@ export const products: Product[] = [
       "아이허브 품절 상품입니다. 재입고 알림을 받거나 다른 판매처의 재고를 확인한 뒤 구매하세요.",
     cautionLabel: "품절",
     holdReason: "확인 필요 — 아이허브·국내 품절(재입고일 미정 · 실결제가 확인 불가)",
-    tags: ["fresh", "simple", "check"],
+    tags: ["fresh", "simple", "check", "kettle"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/kettle-foods-potato-chips-sea-salt-5-oz-141-g/33433"),
     chip: {
       form: "fresh",
+      texture: "kettle",
       potatoPercent: null,
       potatoTier: 4,
       oil: "카놀라유·해바라기유·홍화유·대두유 중 혼합",
@@ -9305,10 +9357,11 @@ export const products: Product[] = [
       "아이허브 품절 상품입니다. 재입고 알림을 신청하거나 다른 판매처 재고를 확인하세요.",
     cautionLabel: "품절",
     holdReason: "확인 필요 — 아이허브 품절(재입고일 미정 · 실결제가 확인 불가)",
-    tags: ["fresh", "cleanoil", "simple", "check"],
+    tags: ["fresh", "cleanoil", "simple", "check", "kettle"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/siete-potato-chips-sea-salt-5-5-oz-156-g/140699"),
     chip: {
       form: "fresh",
+      texture: "kettle",
       potatoPercent: null,
       potatoTier: 4,
       oil: "아보카도유",

@@ -1,10 +1,12 @@
 import {
+  POTATO_CHIP_TEXTURE_NOTE,
   potatoChipForm,
   potatoChipKeySpecs,
   potatoChipPointChips,
   potatoChipPoints,
   potatoChipScore,
   potatoChipSpecItems,
+  potatoChipTexture,
   type Product,
 } from "@/data/products";
 
@@ -37,6 +39,26 @@ function FormBadge({ product }: { product: Product }) {
   );
 }
 
+/** 식감 배지 — 얇은 칩(얇게 썬 일반 슬라이스) / 케틀칩(소량 배치 저온 튀김) */
+function TextureBadge({ product }: { product: Product }) {
+  const texture = potatoChipTexture(product);
+  if (!texture) return null;
+  const thin = texture === "얇은 칩";
+  return (
+    <span
+      title={thin ? POTATO_CHIP_TEXTURE_NOTE.thin : POTATO_CHIP_TEXTURE_NOTE.kettle}
+      className={[
+        "inline-flex items-center gap-1 rounded-full border px-1.5 py-[1px] text-[9px] sm:text-[11px] font-medium",
+        thin
+          ? "border-mint-deep bg-paper-card text-forest"
+          : "border-line-strong bg-paper-deep text-ink-soft",
+      ].join(" ")}
+    >
+      {texture}
+    </span>
+  );
+}
+
 /** 카드(접힌 행)에 붙는 요약 — 생감자/성형 · 성분·스펙 점수와 내역 · 핵심 스펙 한 줄 */
 export function PotatoChipSpecSummary({ product }: { product: Product }) {
   const spec = product.chip;
@@ -49,6 +71,7 @@ export function PotatoChipSpecSummary({ product }: { product: Product }) {
     <div className="mt-1.5">
       <div className="flex flex-wrap items-center gap-1">
         <FormBadge product={product} />
+        <TextureBadge product={product} />
         <span
           title="원감자 형태·함량(4점)·오일(3점)·전성분 단순성(2점)·100g당 나트륨(1점)을 더한 성분·스펙 점수 (최대 10점)"
           className="inline-flex items-center gap-1 rounded-full border border-forest bg-forest px-1.5 py-[1px] text-[9px] sm:text-[11px] font-medium text-paper"
@@ -98,6 +121,7 @@ export function PotatoChipSpecDetail({ product }: { product: Product }) {
         </p>
         <p className="text-[9px] sm:text-[11px] text-ink-faint">
           오리지널(솔트)만 비교 · 조미 시즈닝 제품 제외
+          {spec.texture === "thin" ? " · 얇은 칩" : spec.texture === "kettle" ? " · 케틀칩" : ""}
         </p>
       </div>
 

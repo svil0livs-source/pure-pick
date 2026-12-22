@@ -160,7 +160,8 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
                 <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
                   조미 시즈닝 제품을 제외한 오리지널(솔트·씨솔트·클래식) 감자칩만 비교합니다. 어니언·치즈·바베큐·허니버터·식초
-                  등 맛 시즈닝이 들어간 제품은 비교 대상에서 뺐습니다.
+                  등 맛 시즈닝이 들어간 제품은 비교 대상에서 뺐습니다. 식감은 케틀칩(소량 배치 저온 튀김·두껍고 단단한 칩)과
+                  얇은 칩(얇게 썬 일반 슬라이스 칩)을 배지로 구분하며, ‘얇은 칩만’ 필터로 케틀칩을 빼고 볼 수 있습니다.
                 </dd>
               </div>
               <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">

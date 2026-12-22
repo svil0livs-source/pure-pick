@@ -908,7 +908,7 @@ function CategorySection({ category, single }: { category: Category; single: boo
               ))}
               <p className="border-t border-line pt-1.5 text-[10px] sm:text-[12px] leading-relaxed text-ink-soft sm:col-span-3">
                 {category.id === "potato-chips"
-                  ? "이 점수는 제품 표기·정보 공개 충실도 기준이며, 건강 효과를 보증하지 않습니다."
+                  ? "이 점수는 제품 표기·정보 공개 충실도 기준이며, 건강 효과를 보증하지 않습니다. ‘얇은 칩’ 배지는 얇게 썬 일반 슬라이스 칩, ‘케틀칩’ 배지는 소량 배치로 저온 튀긴 두껍고 단단한 칩입니다."
                   : "이 점수는 제품 표기·정보 공개 충실도 기준이며, 의료적·시술 안전성을 보증하지 않습니다."}
               </p>
             </div>
