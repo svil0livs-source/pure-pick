@@ -56,11 +56,14 @@ import { WinnerSummary } from "./WinnerCard";
 
 /** 정렬 설명 — 품목마다 필터·기준의 의미가 달라 카테고리 데이터에서 가져온다 */
 function bottomNote(category: Category, filter: string, mode: RankModeId) {
+  // 감자칩 ‘얇은 칩만’처럼 필터 자체를 설명하는 문장은 정렬 기준이 달라도 함께 보여 준다
+  const scopeNote =
+    category.id === "potato-chips" && filter !== "all" ? category.filterNotes[filter] : null;
   if (mode === "content") {
     const base =
       category.contentSortNote ??
       `${category.content.label}이(가) 높은 순입니다. 같으면 무첨가(무향료·무에탄올)가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.`;
-    return `${base} 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
+    return `${scopeNote ? `${scopeNote} ` : ""}${base} 필터에 걸린 제품만 대상으로 줄을 세웠습니다.`;
   }
   if (mode === "value") {
     // MTS 롤러는 100핀당이 아니라 스펙·정보 공개 점수 1점당 결제금액으로 줄을 세운다
@@ -76,7 +79,8 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
               : category.id === "potato-chips"
                 ? "성분·스펙 점수 1점당 결제금액(100g당 가격 ÷ 점수)이 낮은 순입니다."
                 : `${activePriceLabel(category)}가 낮은 순입니다.`;
-    return category.valueNote ? `${base} ${category.valueNote}` : base;
+    const valueText = category.valueNote ? `${base} ${category.valueNote}` : base;
+    return scopeNote ? `${scopeNote} ${valueText}` : valueText;
   }
   return category.filterNotes[filter] ?? category.filterNotes.all;
 }
