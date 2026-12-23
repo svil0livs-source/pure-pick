@@ -5,6 +5,7 @@ import "@fontsource/noto-sans-kr/700.css";
 import "@fontsource/gowun-batang/400.css";
 import "@fontsource/gowun-batang/700.css";
 import "./globals.css";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -84,7 +85,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body className="min-h-screen bg-paper text-ink">{children}</body>
+      <body className="min-h-screen bg-paper text-ink">
+        {children}
+        <GoogleAnalytics />
+      </body>
     </html>
   );
 }
