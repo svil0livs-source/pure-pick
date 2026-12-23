@@ -72,6 +72,7 @@ export const metadata: Metadata = {
     google: "iXORxPsI2CyNAySl4x8Ck5fojzv5GHnjM_8MZ3M5pD0",
     other: {
       "naver-site-verification": "b2018d6642ac0a6916e7ec021a1e0147fb664287",
+      "google-adsense-account": "ca-pub-2394973074291595",
     },
   },
 };
@@ -85,6 +86,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
+      <head>
+        {/* Google AdSense(순수픽 사이트용) — cherryjubilate@gmail.com, pub-2394973074291595 */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2394973074291595"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-screen bg-paper text-ink">
         {children}
         <GoogleAnalytics />
