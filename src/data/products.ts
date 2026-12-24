@@ -69,7 +69,9 @@ export type CategoryId =
   | "spine-corrector"
   | "cryo-cooler"
   | "hair-oil"
-  | "potato-chips";
+  | "potato-chips"
+  | "olive-oil-evoo"
+  | "olive-oil-frying";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -236,6 +238,10 @@ export interface Product {
   hair?: HairOilSpec;
   /** 감자칩 전용 성분·스펙 — 감자 형태·함량, 오일 종류, 전성분 단순성, 100g당 나트륨만 적는다 */
   chip?: PotatoChipSpec;
+  /** 올리브유(생식용·엑스트라버진) 전용 스펙 — 산도·냉압착·품종·원산지·용기·인증만 적는다 */
+  evoo?: OliveOilEvooSpec;
+  /** 올리브유(튀김·고열 조리용) 전용 스펙 — 등급·정제 비율·추출 방식·용기·원산지·인증만 적는다 */
+  fry?: OliveOilFrySpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
 }
@@ -368,6 +374,83 @@ export interface PotatoChipSpec {
   /** 나트륨 점수 — 300mg 이하 1 · 301~450mg 0.5 · 451mg 이상 0 */
   sodiumTier: number;
   /** 한 줄 요약 (예: "생감자 90% · 팜올레인유+해바라기유 · 합성향료") */
+  summary: string;
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 올리브유(생식용·엑스트라버진) 스펙 — 포장·판매 페이지에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 이 값들로 성분·스펙 점수(oliveOilEvooScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ * 퓨어·포마스·혼합유는 이 품목에서 비교하지 않고 ‘튀김·고열 조리용’ 품목에 따로 둔다.
+ */
+export interface OliveOilEvooSpec {
+  /** 표시된 산도 문구 (예: "0.22%", "최대 0.5%", "0.8% 미만") — 미표기면 null */
+  acidity: string | null;
+  /** 산도 점수 — 0.2% 이하 3 · 0.21~0.3% 2.5 · 0.31~0.5% 2 · 0.51~0.8% 1.5 · 미표기 1 */
+  acidityTier: number;
+  /** 냉압착·저온 추출 표기 여부 */
+  coldPressed: boolean;
+  /** 추출 방식 표기 (예: "냉압착", "저온 추출(COLD EXTRACTED)", "미표기(압착올리브유 100%)") */
+  coldLabel: string;
+  /** 냉압착 점수 — 냉압착·저온 추출 표기 2 · 미표기 1 */
+  coldTier: number;
+  /** 품종 표기 (예: "마라스카", "아르베키나 중심") — 미표기면 null */
+  variety: string | null;
+  /** 원산지·지역명 (예: "스페인 · 시우라나 PDO") */
+  origin: string;
+  /** 품종·원산지 점수 — 단일 품종 2 · 단일 원산지 1.5 · 혼합 1 */
+  originTier: number;
+  /** 용기 — dark-glass(차광 유리) · glass(유리) · plastic(플라스틱) */
+  container: "dark-glass" | "glass" | "plastic";
+  /** 용기 표기 (예: "차광 유리병", "투명 유리병", "플라스틱(PET)") */
+  containerLabel: string;
+  /** 용기 점수 — 차광 유리 2 · 유리 1.5 · 플라스틱 0 */
+  containerTier: number;
+  /** 유기농·PDO·IGP 인증 (없으면 null) */
+  certification: string | null;
+  /** 인증 점수 — 유기농 또는 PDO·IGP 1 · 없음 0 */
+  certTier: number;
+  /** 한 줄 요약 (예: "산도 0.22% · 냉압착 · 마라스카 · 차광 유리병") */
+  summary: string;
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 올리브유(튀김·고열 조리용) 스펙 — 퓨어·라이트·포마스와 참고용 엑스트라버진을 적는다.
+ * 이 값들로 성분·스펙 점수(oliveOilFryScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ * 포마스 오일은 올리브박에서 용매로 기름을 추출한 뒤 정제하는 방식이 일반적이며,
+ * 국내 한글 표기에는 용매 추출 여부가 별도로 적혀 있지 않아 그 사실을 그대로 남긴다.
+ */
+export interface OliveOilFrySpec {
+  /** 등급 — pure(정제+압착) · light(라이트) · pomace(올리브박) · evoo(엑스트라버진, 참고) */
+  grade: "pure" | "light" | "pomace" | "evoo";
+  /** 등급 표기 (예: "퓨어(정제+압착)") */
+  gradeLabel: string;
+  /** 등급·발연점 점수 — 퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1 */
+  gradeTier: number;
+  /** 배합 비율 표기 (예: "정제올리브유 80% + 압착올리브유 20%") — 미표기면 null */
+  blendLabel: string | null;
+  /** 정제·추출 투명 표기 점수 — 퓨어: 정제+압착 비율 공개 2 · 비율 미공개 1 · 포마스: 포마스·비율 표기 1 */
+  blendTier: number;
+  /** 추출·정제 방식 설명 (예: "정제(탈검·탈산·탈취) + 압착 혼합", "올리브박 추출 후 정제 — 용매 추출 여부 별도 표기 없음") */
+  extraction: string;
+  /** 용기 — dark-glass(차광 유리) · glass(유리) · can(캔) · plastic(플라스틱) */
+  container: "dark-glass" | "glass" | "can" | "plastic";
+  /** 용기 표기 (예: "차광 유리병", "캔(5L)", "플라스틱(PET)") */
+  containerLabel: string;
+  /** 용기 점수 — 차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5 */
+  containerTier: number;
+  /** 원산지 (예: "이탈리아", "스페인", "외국산(혼합)") */
+  origin: string;
+  /** 원산지 점수 — 단일 원산지 2 · 혼합 1 */
+  originTier: number;
+  /** HACCP 등 표기 인증 (없으면 null) */
+  labelCert: string | null;
+  /** 인증·표기 점수 — HACCP 등 1 · 없음 0 */
+  labelTier: number;
+  /** 한 줄 요약 (예: "퓨어 · 정제 80% + 압착 20% · 차광 유리병") */
   summary: string;
   /** 스펙을 확인한 근거 */
   source: string;
@@ -1525,6 +1608,377 @@ export function potatoChipSpecItems(product: Product): PotatoChipSpecItem[] {
   ];
 }
 
+/* ──────────────────────────────────────────
+   올리브유(생식용·엑스트라버진): 샐러드·드레싱·공복 음용 등 생으로 먹는 제품만 비교한다.
+   같은 엑스트라버진이라도 산도 0.22%와 0.5%, 냉압착 표기 유무, 차광 유리병과 플라스틱,
+   유기농·PDO 인증에 따라 점수가 갈린다.
+   ────────────────────────────────────────── */
+
+const OLIVE_OIL_EVOO_GUIDE: FormGuide = {
+  title: "엑스트라버진 · 퓨어 · 포마스, 생으로 먹는 건 어느 것인가요?",
+  summary:
+    "생으로 먹거나 드레싱에 쓰는 건 엑스트라버진 올리브유입니다. 퓨어(정제+압착)와 포마스(올리브박)는 가열 조리용이어서 이 품목에서 빼고 ‘올리브유(튀김·고열 조리용)’ 품목에 따로 두었습니다.",
+  forms: [
+    {
+      name: "산도 (0.8% 이하 기준)",
+      tag: "낮을수록 고스펙",
+      points: [
+        "올리브유 등급 기준상 엑스트라버진은 산도 0.8% 이하여야 합니다. 국제올리브협의회·코덱스 기준이고, 국내 표기에는 보통 ‘산도 0.8% 이하’로 적힙니다.",
+        "시중 제품은 0.22%(폰타나)·0.25%(미오솔)·0.4%(데체코)·최대 0.5%(커클랜드)처럼 갈립니다. 0.3% 이하를 ‘저산도’로 보았습니다.",
+        "산도 표기가 없는 제품은 추정하지 않고 ‘미표기’로 두어 1점만 줍니다. 용량·가격만 보고 고를 때 산도가 빠져 있는지 먼저 보세요.",
+      ],
+      fit: "공복에 한 숟가락씩 먹거나 샐러드에 그대로 두를 생각이라면 산도 숫자부터 보세요.",
+    },
+    {
+      name: "냉압착 · 저온 추출",
+      tag: "열을 덜 가할수록 향·폴리페놀 보존",
+      points: [
+        "올리브 열매를 열을 가하지 않고 짜낸 냉압착(COLD EXTRACTED·저온 압착) 표기가 있는 제품이 2점, 압착올리브유 100% 표기만 있고 냉압착 문구가 없는 제품은 1점입니다.",
+        "‘압착올리브유 100%’는 엑스트라버진이라는 뜻이지, 냉압착이라는 뜻은 아닙니다. 라벨에 COLD EXTRACTED·냉압착·저온 압착 중 하나가 있어야 표기로 인정했습니다.",
+      ],
+      fit: "신선한 풀 향과 쌉쌀함을 기대한다면 냉압착 표기가 있는 제품을 고르세요.",
+    },
+    {
+      name: "품종 · 원산지 · 인증",
+      tag: "단일 품종·PDO·유기농",
+      points: [
+        "단일 품종(마라스카 등)이 2점, 단일 원산지(스페인·이탈리아·그리스)는 1.5점, 여러 나라를 섞은 제품은 1점입니다.",
+        "유기농 인증이나 PDO(원산지 명칭 보호)·IGP 표기가 있으면 1점을 더합니다. 커클랜드 시유라나(스페인 시우라나 PDO), 테라 디 바리(이탈리아 PDO), 가르페아(그리스 유기농)가 해당합니다.",
+        "‘아르베키나 중심’처럼 주 품종만 적힌 제품은 단일 품종 100%로 보지 않고 단일 원산지(1.5점)로 계산했습니다.",
+      ],
+      fit: "어디서 난 어떤 올리브인지 따지고 싶다면 PDO·유기농·품종 표기를 확인하세요.",
+    },
+    {
+      name: "용기 — 차광 유리 · 유리 · 플라스틱",
+      tag: "빛을 막는 용기인지",
+      points: [
+        "올리브유는 빛·산소에 노출되면 산패가 빨라집니다. 짙은 녹색·갈색의 차광 유리병이 2점, 투명하거나 밝은 유리병은 1.5점, 플라스틱(PET) 용기는 0점입니다.",
+        "커클랜드 시유라나(투명 유리병)와 오뚜기(플라스틱)는 같은 엑스트라버진이어도 용기 점수에서 갈립니다. 데체코·커클랜드 테라 디 바리·폰타나·가르페아·미오솔은 짙은 유리병입니다.",
+      ],
+      fit: "한 병을 오래 두고 조금씩 쓸수록 차광 유리병이 유리합니다.",
+    },
+  ],
+  pick:
+    "생식용 엑스트라버진만 놓고 보면 배송비 포함 100ml당 최저가는 데체코 엑스트라버진 1L(쿠팡 8,260원 + 배송비 5,000원 = 13,260원, 100ml당 1,326원)이고, 성분·스펙 1위는 폰타나 엑스트라버진 500ml(산도 0.22%·냉압착·마라스카·차광 유리병, 8.5/10점)입니다. 진짜가성비는 데체코가 100ml당 1,326원을 7.5점으로 나눈 176.8원으로 1위입니다.",
+  note:
+    "성분·스펙 점수는 ① 산도(0.2% 이하 3 · 0.21~0.3% 2.5 · 0.31~0.5% 2 · 0.51~0.8% 1.5 · 미표기 1점) ② 냉압착·저온 추출 표기(2점) ③ 품종·원산지(단일 품종 2 · 단일 원산지 1.5 · 혼합 1점) ④ 용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점) ⑤ 유기농·PDO/IGP 인증(1점)을 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다. 퓨어·포마스·다국적 혼합유는 이 품목에서 비교하지 않습니다.",
+};
+
+/**
+ * 올리브유(생식용·엑스트라버진) 성분·스펙 점수 — 산도·냉압착·품종·원산지·용기·인증을 점수로 바꾼다.
+ * 최대 10점(산도 3 · 냉압착 2 · 품종·원산지 2 · 용기 2 · 인증 1).
+ * 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않는다.
+ */
+export function oliveOilEvooScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.evoo;
+  if (!spec) {
+    return { score: 0, grade: "D", missing: ["산도", "냉압착", "품종·원산지", "용기", "인증"] };
+  }
+  const score =
+    Math.min(Math.max(spec.acidityTier, 0), 3) +
+    Math.min(Math.max(spec.coldTier, 0), 2) +
+    Math.min(Math.max(spec.originTier, 0), 2) +
+    Math.min(Math.max(spec.containerTier, 0), 2) +
+    Math.min(Math.max(spec.certTier, 0), 1);
+
+  const missing: string[] = [];
+  if (!spec.acidity) missing.push("산도");
+  if (!spec.coldPressed) missing.push("냉압착");
+  if (!spec.variety) missing.push("품종");
+  if (spec.container !== "dark-glass") missing.push("차광 유리");
+  if (!spec.certification) missing.push("인증");
+
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5 ? "C" : "D";
+  return { score: Math.round(score * 10) / 10, grade, missing };
+}
+
+/** 점수 한 항목의 근거 — 카드에 ‘산도 2.5 · 냉압착 2 · 용기 2’처럼 풀어 보여 준다 */
+export interface OliveOilPoint {
+  label: string;
+  point: number;
+  detail: string;
+  missing: boolean;
+}
+
+export function oliveOilEvooPoints(product: Product): OliveOilPoint[] {
+  const spec = product.evoo;
+  if (!spec) {
+    return [
+      { label: "산도", point: 0, detail: "미표기", missing: true },
+      { label: "냉압착", point: 0, detail: "미표기", missing: true },
+      { label: "품종·원산지", point: 0, detail: "미표기", missing: true },
+      { label: "용기", point: 0, detail: "미표기", missing: true },
+      { label: "인증", point: 0, detail: "없음", missing: true },
+    ];
+  }
+  const originDetail = spec.variety ? `${spec.variety} · ${spec.origin}` : spec.origin;
+  return [
+    {
+      label: "산도",
+      point: Math.min(Math.max(spec.acidityTier, 0), 3),
+      detail: spec.acidity ?? "미표기",
+      missing: !spec.acidity,
+    },
+    {
+      label: "냉압착",
+      point: Math.min(Math.max(spec.coldTier, 0), 2),
+      detail: spec.coldLabel,
+      missing: !spec.coldPressed,
+    },
+    {
+      label: "품종·원산지",
+      point: Math.min(Math.max(spec.originTier, 0), 2),
+      detail: originDetail,
+      missing: !spec.variety,
+    },
+    {
+      label: "용기",
+      point: Math.min(Math.max(spec.containerTier, 0), 2),
+      detail: spec.containerLabel,
+      missing: spec.container !== "dark-glass",
+    },
+    {
+      label: "인증",
+      point: Math.min(Math.max(spec.certTier, 0), 1),
+      detail: spec.certification ?? "없음",
+      missing: !spec.certification,
+    },
+  ];
+}
+
+export function oliveOilEvooPointChips(
+  product: Product,
+): { label: string; point: number; missing: boolean }[] {
+  return oliveOilEvooPoints(product).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 (예: 산도 0.22% · 냉압착 · 마라스카 · 차광 유리병) */
+export function oliveOilEvooKeySpecs(product: Product): string[] {
+  const spec = product.evoo;
+  if (!spec) return [];
+  return [
+    `산도 ${spec.acidity ?? "미표기"}`,
+    spec.coldPressed ? spec.coldLabel : "냉압착 미표기",
+    spec.variety ? `${spec.variety} · ${spec.origin}` : spec.origin,
+    spec.containerLabel,
+  ];
+}
+
+export interface OliveOilSpecItem {
+  label: string;
+  value: string | null;
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function oliveOilEvooSpecItems(product: Product): OliveOilSpecItem[] {
+  const spec = product.evoo;
+  if (!spec) {
+    return [
+      { label: "산도", value: null },
+      { label: "추출 방식", value: null },
+      { label: "품종", value: null },
+      { label: "원산지", value: null },
+      { label: "용기", value: null },
+      { label: "인증", value: null },
+    ];
+  }
+  return [
+    { label: "산도", value: spec.acidity },
+    { label: "추출 방식", value: spec.coldLabel },
+    { label: "품종", value: spec.variety },
+    { label: "원산지", value: spec.origin },
+    { label: "용기", value: spec.containerLabel },
+    { label: "인증", value: spec.certification },
+  ];
+}
+
+/* ──────────────────────────────────────────
+   올리브유(튀김·고열 조리용): 퓨어·라이트·포마스만 비교한다.
+   ‘퓨어’는 최상급이 아니라 정제올리브유에 압착올리브유를 섞은 조리용 등급이고,
+   포마스는 압착 후 남은 올리브박에서 기름을 뽑아 정제한 등급이다.
+   ────────────────────────────────────────── */
+
+const OLIVE_OIL_FRY_GUIDE: FormGuide = {
+  title: "퓨어 · 라이트 · 포마스, 튀김에는 무엇을 골라야 하나요?",
+  summary:
+    "튀김·부침처럼 고온으로 오래 가열할 때는 정제 과정을 거친 퓨어·라이트·포마스 올리브유를 씁니다. 발연점이 낮은 엑스트라버진은 생식·저온 조리용이라 이 품목에서는 참고로만 두었습니다.",
+  forms: [
+    {
+      name: "퓨어 · 라이트 (정제 + 압착)",
+      tag: "발연점 약 230~240°C",
+      points: [
+        "정제올리브유에 압착올리브유를 섞은 등급입니다. 정제 과정에서 향·색이 옅어지고 발연점이 높아져 튀김·부침에 맞습니다.",
+        "‘퓨어’는 최상급이라는 뜻이 아닙니다. 제품마다 정제 95%+압착 5%(데체코)부터 정제 80%+압착 20%(올리타리아·라리)까지 비율이 다릅니다.",
+        "라이트 올리브유는 퓨어보다 더 정제해 향이 가장 적습니다. 국내 유통 제품이 적어 이 품목에서는 퓨어 중심으로 모았습니다.",
+      ],
+      fit: "튀김·부침·볶음 등 고온 조리용으로 매일 쓰고, 올리브유 향은 강하지 않았으면 좋겠다면 퓨어·라이트.",
+    },
+    {
+      name: "포마스 (올리브박 추출·정제)",
+      tag: "가장 저렴 · 등급은 낮음",
+      points: [
+        "올리브를 압착해 기름을 뺀 뒤 남은 과육(올리브박)에서 기름을 추출해 정제한 등급입니다. 전 세계적으로 튀김용으로 널리 쓰이고 발연점은 230~240°C 안팎입니다.",
+        "국내 한글 표기에는 ‘정제포마스올리브유’ 또는 ‘정제올리브박유’로 적힙니다. 잔여 과육을 용매(헥산 등)로 추출한 뒤 정제하는 공정이 일반적이지만, 라벨에 용매 추출 여부가 별도로 적혀 있지 않습니다. 그래서 이 사이트는 포마스 등급을 ‘용매 추출 가능성을 안내한 등급’으로 보고 퓨어보다 낮게 점수를 주었습니다.",
+        "100ml당 1,000원 안팎으로 퓨어보다 30~40% 쌉니다. 같은 가격이면 퓨어를, 양이 많아 값이 중요하면 포마스를 비교해 고르세요.",
+      ],
+      fit: "대량으로 자주 튀기고 가격을 최우선으로 볼 때. 생식·드레싱용으로는 쓰지 마세요.",
+    },
+    {
+      name: "엑스트라버진 (참고 — 이 품목의 순위 제외)",
+      tag: "발연점 약 190~210°C",
+      points: [
+        "엑스트라버진은 열을 가하지 않고 짜낸 기름이라 열에 오래 노출하면 발연점에 먼저 닿습니다. 해표 압착 올리브유 900ml처럼 가격이 싼 엑스트라버진이 있지만 이 품목 순위에서는 빼고 맨 아래 참고로만 두었습니다.",
+        "튀김에도 엑스트라버진을 쓸 수 있다는 의견이 있지만, 반복 사용·고온 튀김에는 정제 80~95%인 퓨어가 더 맞습니다. 생식용·엑스트라버진은 별도 품목에서 비교합니다.",
+      ],
+      fit: "생으로 드시거나 샐러드·마무리용이라면 ‘올리브유(생식용·엑스트라버진)’ 품목을 보세요.",
+    },
+    {
+      name: "용기 — 대용량 캔 · 차광 유리 · 플라스틱",
+      tag: "대용량 가성비 vs 빛 차단",
+      points: [
+        "5L 캔(올리타리아 퓨어 5L)은 100ml당 1,336원으로 가장 싸고 빛을 막습니다. 다만 개봉 후 한두 달 안에 다 쓰기 어려우면 산패가 걱정됩니다.",
+        "1L 유리병은 올리타리아·라리처럼 짙은 녹색이면 차광 점수를 높게, 페페브루노 퓨어·데체코 퓨어처럼 색이 옅은 유리는 일부만 반영했습니다. PET 플라스틱은 가격이 싸지만 빛·산소에 취약해 0.5점입니다.",
+      ],
+      fit: "튀김을 자주 해 한 달에 1L 이상 쓰면 5L 캔, 가끔 쓰면 1L 차광 유리병.",
+    },
+  ],
+  pick:
+    "튀김·고열 조리용만 놓고 보면 배송비 포함 100ml당 최저가는 루글리오 포마스 1L(11번가 7,290원 + 배송비 3,000원 = 10,290원, 100ml당 1,029원)이고, 성분·스펙 1위는 올리타리아 퓨어 1L·라리 퓨어 1L·올리타리아 퓨어 5L 캔(9.0/10점)입니다. 같은 점수에서는 5L 캔이 100ml당 1,336원으로 가장 싸 진짜가성비 1위입니다. 1L 병만 보면 라리 퓨어(2,174원)가 올리타리아 퓨어(2,190원)보다 조금 쌉니다.",
+  note:
+    "성분·스펙 점수는 ① 등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점) ② 정제·추출 투명 표기(퓨어: 정제+압착 비율 공개 2 · 비율 미공개 1 · 포마스: 포마스·비율 표기 1점) ③ 용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점) ④ 원산지(단일 원산지 2 · 혼합 1점) ⑤ HACCP 등 표기(1점)를 더한 최대 10점입니다. 발연점 수치는 제조사 표기가 아닌 일반 기준이며, 제품 표기·정보 공개 충실도 기준입니다. 건강 효과를 보증하지 않습니다.",
+};
+
+/**
+ * 올리브유(튀김·고열 조리용) 성분·스펙 점수 — 등급·정제 표기·용기·원산지·인증을 점수로 바꾼다.
+ * 최대 10점(등급 3 · 정제 표기 2 · 용기 2 · 원산지 2 · 인증 1).
+ */
+export function oliveOilFryScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.fry;
+  if (!spec) {
+    return { score: 0, grade: "D", missing: ["등급", "정제 표기", "용기", "원산지", "인증"] };
+  }
+  const score =
+    Math.min(Math.max(spec.gradeTier, 0), 3) +
+    Math.min(Math.max(spec.blendTier, 0), 2) +
+    Math.min(Math.max(spec.containerTier, 0), 2) +
+    Math.min(Math.max(spec.originTier, 0), 2) +
+    Math.min(Math.max(spec.labelTier, 0), 1);
+
+  const missing: string[] = [];
+  if (spec.grade === "pomace") missing.push("포마스(올리브박)");
+  if (spec.grade === "evoo") missing.push("고온 조리용 등급 아님");
+  if (spec.blendTier < 2) missing.push("정제 비율·추출 투명");
+  if (spec.containerTier < 2) missing.push("차광 용기");
+  if (!spec.labelCert) missing.push("인증");
+
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5 ? "C" : "D";
+  return { score: Math.round(score * 10) / 10, grade, missing };
+}
+
+export function oliveOilFryPoints(product: Product): OliveOilPoint[] {
+  const spec = product.fry;
+  if (!spec) {
+    return [
+      { label: "등급", point: 0, detail: "미표기", missing: true },
+      { label: "정제·추출", point: 0, detail: "미표기", missing: true },
+      { label: "용기", point: 0, detail: "미표기", missing: true },
+      { label: "원산지", point: 0, detail: "미표기", missing: true },
+      { label: "인증", point: 0, detail: "없음", missing: true },
+    ];
+  }
+  return [
+    {
+      label: "등급",
+      point: Math.min(Math.max(spec.gradeTier, 0), 3),
+      detail: spec.gradeLabel,
+      missing: spec.grade === "pomace" || spec.grade === "evoo",
+    },
+    {
+      label: "정제·추출",
+      point: Math.min(Math.max(spec.blendTier, 0), 2),
+      detail: spec.blendLabel ?? spec.extraction,
+      missing: spec.blendTier < 2,
+    },
+    {
+      label: "용기",
+      point: Math.min(Math.max(spec.containerTier, 0), 2),
+      detail: spec.containerLabel,
+      missing: spec.containerTier < 2,
+    },
+    {
+      label: "원산지",
+      point: Math.min(Math.max(spec.originTier, 0), 2),
+      detail: spec.origin,
+      missing: spec.originTier < 2,
+    },
+    {
+      label: "인증",
+      point: Math.min(Math.max(spec.labelTier, 0), 1),
+      detail: spec.labelCert ?? "없음",
+      missing: !spec.labelCert,
+    },
+  ];
+}
+
+export function oliveOilFryPointChips(
+  product: Product,
+): { label: string; point: number; missing: boolean }[] {
+  return oliveOilFryPoints(product).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 (예: 퓨어 · 정제 80% + 압착 20% · 이탈리아 · 차광 유리병) */
+export function oliveOilFryKeySpecs(product: Product): string[] {
+  const spec = product.fry;
+  if (!spec) return [];
+  return [
+    spec.gradeLabel,
+    spec.blendLabel ?? "배합 비율 미표기",
+    spec.origin,
+    spec.containerLabel,
+  ];
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function oliveOilFrySpecItems(product: Product): OliveOilSpecItem[] {
+  const spec = product.fry;
+  if (!spec) {
+    return [
+      { label: "등급", value: null },
+      { label: "정제·압착 비율", value: null },
+      { label: "추출·정제 방식", value: null },
+      { label: "용기", value: null },
+      { label: "원산지", value: null },
+      { label: "인증", value: null },
+    ];
+  }
+  return [
+    { label: "등급", value: spec.gradeLabel },
+    { label: "정제·압착 비율", value: spec.blendLabel },
+    { label: "추출·정제 방식", value: spec.extraction },
+    { label: "용기", value: spec.containerLabel },
+    { label: "원산지", value: spec.origin },
+    { label: "인증", value: spec.labelCert },
+  ];
+}
+
 export const categories: Category[] = [
   {
     id: "aloe",
@@ -2424,6 +2878,111 @@ export const categories: Category[] = [
     excludedNote:
       "감자·아보카도유·천일염(또는 감자·식물성유지·천일염)뿐인 오리지널이지만, 2026-12-22 기준 국내 구매처가 품절(재입고일 미정)이라 실결제가를 확인할 수 없어 번호를 매기지 않았습니다. 재고가 확인되면 순위에 올리겠습니다.",
     formGuide: POTATO_CHIP_GUIDE,
+  },
+  {
+    id: "olive-oil-evoo",
+    index: "20",
+    kicker: "생식용 · 엑스트라버진",
+    title: "올리브유 (생식용·엑스트라버진)",
+    shortTitle: "올리브유 생식용",
+    unit: "volume",
+    selling: { basis: 100, measure: "ml", label: "100ml당" },
+    activeBasis: { basis: 1, measure: "점", label: "점", short: "스펙" },
+    activeLabel: "성분·스펙 점수 1점당 결제금액",
+    content: {
+      label: "성분·스펙 점수",
+      short: "성분·스펙",
+      note: "샐러드·드레싱·공복 음용처럼 생으로 먹는 엑스트라버진 올리브유만 대상으로, ① 산도(3점) ② 냉압착·저온 추출 표기(2점) ③ 품종·원산지(2점) ④ 용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점) ⑤ 유기농·PDO/IGP 인증(1점)을 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+    },
+    intro:
+      "샐러드·드레싱에 두르거나 공복에 한 숟가락씩 먹는 생식용은 엑스트라버진 올리브유입니다. 같은 엑스트라버진이라도 산도가 0.22%와 0.5%로 갈리고, 냉압착(COLD EXTRACTED) 표기가 있는 제품과 ‘압착올리브유 100%’만 적힌 제품, 차광 유리병과 투명 유리병·플라스틱이 다릅니다. 그래서 ① 산도(0.2% 이하 3 · 0.21~0.3% 2.5 · 0.31~0.5% 2 · 0.51~0.8% 1.5 · 미표기 1점) ② 냉압착·저온 추출 표기(2점) ③ 품종·원산지(단일 품종 2 · 단일 원산지 1.5 · 혼합 1점) ④ 용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점) ⑤ 유기농·PDO/IGP 인증(1점)을 더한 성분·스펙 점수(최대 10점)와 배송비 포함 100ml당 가격을 나란히 뒀습니다. 퓨어(정제+압착)와 포마스(올리브박), 다국적 혼합유는 생식용 저울이 아니어서 이 품목에서 빼고 ‘올리브유(튀김·고열 조리용)’ 품목에 따로 두었습니다. 가격은 2026년 12월 24일 코스트코·다나와·에누리·마켓컬리·G마켓·공식몰에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "같은 엑스트라버진이라도 산도 0.22%·냉압착·차광 유리병인지가 점수를 가릅니다",
+      body: "엑스트라버진은 산도 0.8% 이하가 기준이지만 시중 제품은 0.22%(폰타나)부터 0.8% 미만(올리타리아)·최대 0.5%(커클랜드)까지 벌어집니다. ‘압착올리브유 100%’만으로는 냉압착인지 알 수 없어 COLD EXTRACTED·냉압착·저온 압착 표기가 있어야 점수를 줬고, 빛에 취약한 투명 유리병(커클랜드 시유라나·데체코)과 플라스틱(오뚜기)은 차광 유리병보다 낮게 봤습니다. 플라스틱·퓨어·포마스 제품은 생식용 순위에서 아예 빼 두었습니다.",
+      tone: "info",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "lowacid", label: "저산도 0.3% 이하" },
+      { id: "cold", label: "냉압착" },
+      { id: "darkglass", label: "차광 유리" },
+      { id: "certified", label: "유기농·PDO" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "생식용 엑스트라버진 올리브유만 모아 배송비 포함 100ml당 가격이 낮은 순으로 정렬했습니다. 퓨어·포마스·혼합유는 이 품목에서 뺐습니다.",
+      lowacid: "산도 0.3% 이하로 표기된 저산도 엑스트라버진만 남겼습니다.",
+      cold: "냉압착·저온 추출(COLD EXTRACTED) 표기가 있는 제품만 남겼습니다.",
+      darkglass: "짙은 차광 유리병 제품만 남겼습니다. 투명 유리병·플라스틱은 빠집니다.",
+      certified: "유기농 인증 또는 PDO·IGP 원산지 보호 표기가 있는 제품만 남겼습니다.",
+    },
+    valueNote:
+      "성분·스펙 점수 1점을 얻는 데 드는 결제금액(100ml당 가격 ÷ 점수)입니다. ① 산도(0.2% 이하 3 · 0.21~0.3% 2.5 · 0.31~0.5% 2 · 0.51~0.8% 1.5 · 미표기 1점) ② 냉압착·저온 추출 표기(2점 · 미표기 1점) ③ 품종·원산지(단일 품종 2 · 단일 원산지 1.5 · 혼합 1점) ④ 용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점) ⑤ 유기농·PDO/IGP 인증(1점)을 더한 최대 10점입니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+    contentSortNote:
+      "성분·스펙 점수(최대 10점)가 높은 순입니다. 점수가 같으면 산도 점수가 높은 제품, 그것도 같으면 100ml당 값이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 100ml당 값이 낮은 순",
+      content: "산도·냉압착·품종·원산지·용기·인증을 점수화한 성분·스펙 점수 순 (최대 10점)",
+      value: "성분·스펙 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    formGuide: OLIVE_OIL_EVOO_GUIDE,
+  },
+  {
+    id: "olive-oil-frying",
+    index: "21",
+    kicker: "튀김·고열 조리용 · 퓨어·포마스",
+    title: "올리브유 (튀김·고열 조리용)",
+    shortTitle: "올리브유 튀김용",
+    unit: "volume",
+    selling: { basis: 100, measure: "ml", label: "100ml당" },
+    activeBasis: { basis: 1, measure: "점", label: "점", short: "스펙" },
+    activeLabel: "성분·스펙 점수 1점당 결제금액",
+    content: {
+      label: "성분·스펙 점수",
+      short: "성분·스펙",
+      note: "튀김·부침·볶음용으로 파는 퓨어·라이트·포마스 올리브유만 대상으로, ① 등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점) ② 정제·추출 투명 표기(퓨어: 정제+압착 비율 공개 2 · 미공개 1 · 포마스 1점) ③ 용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점) ④ 원산지(단일 2 · 혼합 1점) ⑤ HACCP 등 표기(1점)를 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+    },
+    intro:
+      "튀김·부침처럼 고온으로 오래 가열할 때는 정제 과정을 거친 올리브유가 맞습니다. ‘퓨어’는 최상급이 아니라 정제올리브유에 압착올리브유를 섞은 조리용 등급이고(정제 95%+압착 5%부터 정제 80%+압착 20%까지), ‘포마스’는 압착 후 남은 올리브박에서 기름을 추출해 정제한 등급입니다. 포마스는 잔여 과육을 용매(헥산 등)로 추출한 뒤 정제하는 공정이 일반적이지만 국내 한글 표기에는 ‘정제포마스올리브유’로만 적혀 용매 추출 여부가 별도로 표시되지 않습니다. 그래서 ① 등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점) ② 정제·추출 투명 표기(퓨어: 정제+압착 비율 공개 2 · 비율 미공개 1 · 포마스 1점) ③ 용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점) ④ 원산지(단일 2 · 혼합 1점) ⑤ HACCP 등 표기(1점)를 더한 성분·스펙 점수(최대 10점)와 배송비 포함 100ml당 가격을 나란히 뒀습니다. 발연점이 낮은 엑스트라버진(해표 압착 올리브유 등)은 이 품목 순위에서 빼고 맨 아래 참고로만 두었습니다. 가격은 2026년 12월 24일 다나와·에누리·마켓컬리·G마켓·공식몰에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘퓨어’는 최상급이 아니라 정제+압착 혼합, ‘포마스’는 올리브박에서 뽑은 기름입니다",
+      body: "퓨어 올리브유는 정제올리브유 80~95%에 압착올리브유를 섞어 발연점을 높인 조리용 등급입니다. 포마스는 올리브를 압착한 뒤 남은 과육(올리브박)에서 기름을 추출해 정제한 것으로, 값이 가장 싸지만 용매 추출 여부가 라벨에 별도로 적혀 있지 않습니다. ‘올리브유 100%’라고만 적힌 제품도 등급이 퓨어인지 포마스인지, 정제 비율이 몇 %인지까지 확인해야 제대로 비교한 것입니다. 발연점이 낮은 엑스트라버진은 튀김용 순위에서 빼고 참고로만 두었습니다.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "pure", label: "퓨어·라이트" },
+      { id: "pomace", label: "포마스" },
+      { id: "darkglass", label: "차광 유리·캔" },
+      { id: "big", label: "2L 이상 대용량" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "튀김·고열 조리용 퓨어·라이트·포마스 올리브유만 모아 배송비 포함 100ml당 가격이 낮은 순으로 정렬했습니다. 엑스트라버진은 맨 아래 참고로 뺐습니다.",
+      pure: "정제올리브유에 압착올리브유를 섞은 퓨어·라이트 등급만 남겼습니다. 포마스·엑스트라버진은 빠집니다.",
+      pomace: "올리브박에서 기름을 추출해 정제한 포마스 등급만 남겼습니다. 값은 가장 싸지만 등급은 퓨어보다 낮습니다.",
+      darkglass: "빛을 막는 차광 유리병·캔 제품만 남겼습니다. 투명·옅은 유리병과 플라스틱은 빠집니다.",
+      big: "2L 이상 대용량 구성만 남겼습니다. 올리타리아 퓨어 5L 캔이 여기에 해당합니다.",
+    },
+    valueNote:
+      "성분·스펙 점수 1점을 얻는 데 드는 결제금액(100ml당 가격 ÷ 점수)입니다. ① 등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점) ② 정제·추출 투명 표기(퓨어: 정제+압착 비율 공개 2 · 비율 미공개 1 · 포마스 1점) ③ 용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점) ④ 원산지(단일 2 · 혼합 1점) ⑤ HACCP 등 표기(1점)를 더한 최대 10점입니다. 포마스의 용매 추출 여부는 국내 라벨에 별도로 적혀 있지 않아 투명 표기 점수를 낮게 주었습니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+    contentSortNote:
+      "성분·스펙 점수(최대 10점)가 높은 순입니다. 점수가 같으면 100ml당 값이 낮은 순입니다. 가격은 맨 마지막에만 봅니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 100ml당 값이 낮은 순",
+      content: "등급·정제 표기·용기·원산지·인증을 점수화한 성분·스펙 점수 순 (최대 10점)",
+      value: "성분·스펙 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    cautionTitle: "참고 · 엑스트라버진(압착올리브유 100% — 발연점이 낮아 순위 제외)",
+    cautionNote:
+      "해표 압착 올리브유는 엑스트라버진(압착올리브유 100%)입니다. 100ml당 1,184원으로 이 품목에서 가장 싸지만 엑스트라버진은 발연점이 퓨어보다 낮아 반복 튀김·고온 조리에는 맞지 않고, 플라스틱 용기입니다. 가격만 보고 고를 때 참고로만 두었습니다. 생식·드레싱용 엑스트라버진은 ‘올리브유(생식용·엑스트라버진)’ 품목에서 비교합니다.",
+    cautionRowHint: "엑스트라버진(생식용)이라 튀김 순위에서 뺐습니다 ↓",
+    cautionRankLabel: "참고",
+    formGuide: OLIVE_OIL_FRY_GUIDE,
   },
 ];
 
@@ -9443,6 +10002,723 @@ export const products: Product[] = [
       source: "iHerb 140699 상품 페이지 — Potatoes, avocado oil, sea salt · 나트륨 140mg/28g",
     },
   },
+
+  /* ── 올리브유 (생식용·엑스트라버진) — 2026-12-24 실측
+     샐러드·드레싱·공복 음용 등 생으로 먹는 엑스트라버진만 담았다.
+     퓨어·포마스·혼합유는 뒤의 ‘튀김·고열 조리용’ 품목에 둡니다.
+     대표 가격은 배송비를 더한 실결제액, 단가는 100ml당. */
+  {
+    id: "kirkland-siurana-evoo-1l",
+    category: "olive-oil-evoo",
+    name: "커클랜드 시그니춰 시유라나 엑스트라버진 올리브유 1L",
+    maker: "커클랜드 시그니춰(코스트코)",
+    claims: ["스페인산 100%", "아르베키나 중심", "PDO 시우라나", "산도 최대 0.5%", "투명 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 코스트코 코리아 온라인몰 16,990원 무료배송(100ml당 1,699원) · 원재료: 엑스트라버진 올리브유 100%(스페인산) · 생산자 UNIO ORIGEN SCCL · 라벨: MAXIMUM ACIDITY 0.5%, 2025 HARVEST, Crafted predominantly from Arbequina olives, PDO · 투명 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L · 무료배송", price: 16990, size: 1000, primary: true }],
+    note:
+      "라벨에 ‘MAXIMUM ACIDITY 0.5%’, ‘2025 HARVEST’, ‘Crafted predominantly from Arbequina olives’와 시우라나 PDO 마크가 있습니다. 아르베키나 품종 중심의 스페인산이지만 단일 품종 100% 표기는 아니고, 병이 투명 유리라 빛에 덜 안전합니다. 같은 커클랜드라도 테라 디 바리(이탈리아 PDO)와는 다른 제품입니다.",
+    tags: ["certified"],
+    buyUrl: "https://www.costco.co.kr/Foods/Processed-Food/Oils/Kirkland-Signature-Siurana-Extra-Virgin-Olive-Oil-1L/p/892188",
+    evoo: {
+      acidity: "최대 0.5%",
+      acidityTier: 2,
+      coldPressed: false,
+      coldLabel: "미표기(압착올리브유 100%)",
+      coldTier: 1,
+      variety: "아르베키나 중심",
+      origin: "스페인 · 시우라나 PDO",
+      originTier: 1.5,
+      container: "glass",
+      containerLabel: "투명 유리병",
+      containerTier: 1.5,
+      certification: "PDO",
+      certTier: 1,
+      summary: "산도 최대 0.5% · 아르베키나 중심(PDO) · 투명 유리병 · 냉압착 표기 없음",
+      source: "코스트코 상품 페이지·라벨 사진 — MAXIMUM ACIDITY 0.5%, PDO Siurana, Arbequina 중심 · 투명 유리병(상품 사진 확인) · 2026-12-24 16,990원 배송비 포함",
+    },
+  },
+  {
+    id: "kirkland-terra-di-bari-evoo-1l",
+    category: "olive-oil-evoo",
+    name: "커클랜드 시그니춰 테라디바리 엑스트라버진 올리브유 1L",
+    maker: "커클랜드 시그니춰(코스트코)",
+    claims: ["이탈리아산", "테라 디 바리 PDO", "치마 디 비톤토·코라티나 중심", "산도 최대 0.5%", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 코스트코 코리아 온라인몰 18,990원 무료배송(100ml당 1,899원) · 원재료: 압착올리브유 100% · 생산자 FINOLIVA GLOBAL SERVICE SPA(이탈리아 풀리아) · 라벨: TERRA DI BARI BITONTO P.D.O., MAXIMUM ACIDITY 0.5%, 2024~2025 HARVEST, Crafted predominantly from Cima di Bitonto and Coratina olives · 짙은 녹색 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L · 무료배송", price: 18990, size: 1000, primary: true }],
+    note:
+      "이탈리아 풀리아 테라 디 바리 비톤토 PDO 제품입니다. 라벨에 ‘MAXIMUM ACIDITY 0.5%’, ‘Crafted predominantly from Cima di Bitonto and Coratina olives’, ‘2024~2025 HARVEST’가 적혀 있습니다. 짙은 녹색 유리병이라 빛 차단에 유리하고, 시유라나(스페인)보다 산지·용기 점수가 높습니다.",
+    tags: ["certified", "darkglass"],
+    buyUrl: "https://www.costco.co.kr/Foods/Processed-Food/Oils/KS-Terra-di-Bari-Extra-Virgin-Olive-Oil-1L/p/1236325",
+    evoo: {
+      acidity: "최대 0.5%",
+      acidityTier: 2,
+      coldPressed: false,
+      coldLabel: "미표기(압착올리브유 100%)",
+      coldTier: 1,
+      variety: "치마 디 비톤토·코라티나 중심",
+      origin: "이탈리아 · 테라 디 바리 비톤토 PDO",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: "PDO",
+      certTier: 1,
+      summary: "산도 최대 0.5% · 치마 디 비톤토·코라티나 중심(PDO) · 차광 유리병 · 냉압착 표기 없음",
+      source: "코스트코 상품 페이지·라벨 사진 — MAXIMUM ACIDITY 0.5%, PDO Terra di Bari Bitonto · 짙은 녹색 유리병(상품 사진 확인) · 2026-12-24 18,990원 배송비 포함",
+    },
+  },
+  {
+    id: "dececco-evoo-1l",
+    category: "olive-oil-evoo",
+    name: "데체코 엑스트라버진 올리브오일 1L (클래식)",
+    maker: "데체코(De Cecco)",
+    claims: ["이탈리아산 100%", "산도 0.4%", "저온 압착", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 4667502(가격갱신 2026.12.22) — 쿠팡 8,260원+배송비 5,000원=13,260원(100ml당 1,326원), 옥션 12,270원+3,000원, G마켓 12,280원+3,000원, 유로덕 14,900원 무료배송 · 원재료: 엑스트라버진 올리브유 100%(이탈리아산) · 다나와 상세: 산도 0.4%, 저온에서 압착 · 짙은 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L (쿠팡 8,260원 + 배송비 5,000원)", price: 13260, size: 1000, primary: true }],
+    note:
+      "다나와 최저가 쿠팡 8,260원에 배송비 5,000원을 더한 13,260원(100ml당 1,326원)이 배송비 포함 최저가입니다. 옥션·G마켓은 12,270~12,280원에 배송비 3,000원(15,270원), 유로덕은 14,900원 무료배송입니다. 다나와 상세에 ‘산도 0.4%, 저온에서 압착’으로 적혀 있고 병은 짙은 유리입니다. 배송비가 비싼 판매처가 많아 결제 전 배송비 포함 금액을 다시 확인하세요.",
+    tags: ["lowacid", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=4667502",
+    evoo: {
+      acidity: "0.4%",
+      acidityTier: 2,
+      coldPressed: true,
+      coldLabel: "저온 압착",
+      coldTier: 2,
+      variety: null,
+      origin: "이탈리아",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "산도 0.4% · 저온 압착 · 이탈리아 · 차광 유리병",
+      source: "다나와 4667502 상품 상세(산도 0.4%, 저온 압착) · 원재료 엑스트라버진 올리브유 100%(이탈리아산) · 짙은 유리병(상품 사진 확인) · 2026-12-24 13,260원(배송비 포함)",
+    },
+  },
+  {
+    id: "olitalia-evoo-1l",
+    category: "olive-oil-evoo",
+    name: "올리타리아 엑스트라버진 올리브유 1L",
+    maker: "올리타리아(OLITALIA)",
+    claims: ["이탈리아산 100%", "산도 0.8% 미만", "저온 추출(COLD EXTRACTED)", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 272365(가격갱신 2026.12.24) — 쿠팡 20,550원 무료배송(100ml당 2,055원), 옥션 21,200원 무료배송 · 원재료: 압착올리브유 100%(이탈리아산) · 마켓컬리 상품 정보: 산도 0.8% 미만 · 병 라벨 COLD EXTRACTED(상품 사진 확인) · 짙은 갈색 유리병",
+    },
+    offers: [{ label: "1L · 무료배송", price: 20550, size: 1000, primary: true }],
+    note:
+      "병 라벨에 ‘COLD EXTRACTED’가 적혀 있고, 마켓컬리 상품 정보에는 산도 ‘0.8% 미만’으로 표기됩니다. 판매처에 따라 ‘0.3 수준’으로 소개되기도 하지만 제품 표기 기준인 0.8% 미만으로 계산했습니다. 짙은 갈색 유리병이고 1L 무료배송입니다.",
+    tags: ["cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=272365",
+    evoo: {
+      acidity: "0.8% 미만",
+      acidityTier: 1.5,
+      coldPressed: true,
+      coldLabel: "저온 추출(COLD EXTRACTED)",
+      coldTier: 2,
+      variety: null,
+      origin: "이탈리아",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 갈색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "산도 0.8% 미만 · 저온 추출 · 이탈리아 · 차광 유리병",
+      source: "마켓컬리 상품 정보(산도 0.8% 미만) · 병 라벨 COLD EXTRACTED(상품 사진 확인) · 다나와 272365 2026-12-24 20,550원 무료배송",
+    },
+  },
+  {
+    id: "fontana-evoo-500ml",
+    category: "olive-oil-evoo",
+    name: "폰타나 엑스트라버진 올리브유 500ml (마라스카)",
+    maker: "샘표식품",
+    claims: ["스페인산", "마라스카 품종", "산도 0.22%", "냉압착", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 3855237(가격갱신 2026.12.20) — 쿠팡·옥션 15,210원 무료배송(100ml당 3,042원) · 원재료: 압착올리브유 100%(스페인산) · 샘표 FAQ: 폰타나 올리브유 마라스카 500ml 산도 0.22%(2025년 5월 생산 제품 제조사 성적서 기준), 올리브유는 냉압착 방식 · 짙은 녹색 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "500ml · 무료배송", price: 15210, size: 500, primary: true }],
+    note:
+      "샘표 FAQ에 마라스카 500ml 산도 0.22%(2025년 5월 생산 제품 기준)로 적혀 있고, 폰타나 올리브유는 냉압착 방식이라고 안내합니다. 품종명 ‘마라스카’가 제품명에 붙어 있고 짙은 녹색 유리병입니다. 500ml라 개봉 후 빨리 쓰기 좋지만 100ml당으로 환산하면 1L 제품보다 비쌉니다.",
+    tags: ["lowacid", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=3855237",
+    evoo: {
+      acidity: "0.22%",
+      acidityTier: 2.5,
+      coldPressed: true,
+      coldLabel: "냉압착",
+      coldTier: 2,
+      variety: "마라스카",
+      origin: "스페인",
+      originTier: 2,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "산도 0.22% · 냉압착 · 마라스카 단일 품종 · 스페인 · 차광 유리병",
+      source: "샘표식품 FAQ — 폰타나 올리브유 마라스카 500ml 산도 0.22%, 올리브유 냉압착 · 짙은 녹색 유리병(상품 사진 확인) · 다나와 3855237 2026-12-24 15,210원 무료배송",
+    },
+  },
+  {
+    id: "garpea-organic-evoo-500ml",
+    category: "olive-oil-evoo",
+    name: "가르페아 유기농 엑스트라버진 냉압착 올리브유 500ml",
+    maker: "가르페아(KARPEA)",
+    claims: ["그리스산 유기농", "냉압착", "차광 유리병", "산도 미표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 에누리 80795044 — 롯데백화점·롯데ON 19,970원 무료배송(100ml당 3,994원), 쿠팡 18,600원+3,000원=21,600원, G마켓 19,530원+2,610원 · 원재료: 유기농 엑스트라버진 올리브유 100%(그리스) · 생산자 KARPEA S.A. · 짙은 녹색 유리병(상품 사진 확인) · 산도 수치 미표기",
+    },
+    offers: [{ label: "500ml · 무료배송(롯데백화점·롯데ON)", price: 19970, size: 500, primary: true }],
+    note:
+      "그리스 KARPEA가 만든 유기농 엑스트라버진입니다. 제품명에 ‘냉압착’이 있고 짙은 녹색 유리병이지만, 국내 판매 페이지에는 산도 수치가 적혀 있지 않아 산도 점수는 낮게 계산했습니다. 다나와 최저가 18,600원+배송비 3,000원(21,600원)보다 롯데백화점·롯데ON 19,970원 무료배송이 더 쌉니다.",
+    tags: ["cold", "darkglass", "certified"],
+    buyUrl: "https://price.enuri.com/catalog/80795044",
+    evoo: {
+      acidity: null,
+      acidityTier: 1,
+      coldPressed: true,
+      coldLabel: "냉압착",
+      coldTier: 2,
+      variety: null,
+      origin: "그리스",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: "유기농",
+      certTier: 1,
+      summary: "산도 미표기 · 냉압착 · 그리스 유기농 · 차광 유리병",
+      source: "에누리 80795044·동원몰 상품 고시(유기농 엑스트라버진 올리브유 100%, 그리스, 냉압착) · 짙은 녹색 유리병(상품 사진 확인) · 산도 수치 미표기 · 2026-12-24 19,970원 무료배송",
+    },
+  },
+  {
+    id: "miosol-evoo-500ml",
+    category: "olive-oil-evoo",
+    name: "미오솔 엑스트라 버진 올리브 오일 500ml",
+    maker: "미오솔(Miosol)",
+    claims: ["스페인 안달루시아", "산도 0.25% 이하", "수확 후 24시간 내 냉압착", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 100325069(가격갱신 2026.11.29) — 옥션·G마켓 20,610원 무료배송(100ml당 4,122원) · 원재료: 엑스트라버진 올리브유 100%(스페인) · 마켓컬리 상품 정보: 안달루시아 올리브, 산도 0.25% 이하, 수확 후 24시간 이내 냉압착 · 라벨 COLD EXTRACTED, PRODUCT OF SPAIN(상품 사진 확인) · 짙은 유리병",
+    },
+    offers: [{ label: "500ml · 무료배송", price: 20610, size: 500, primary: true }],
+    note:
+      "스페인 안달루시아 올리브를 수확 후 24시간 안에 냉압착했고 산도는 0.25% 이하로 안내됩니다. 병 라벨에 ‘COLD EXTRACTED’, ‘PRODUCT OF SPAIN’이 적혀 있습니다. 마켓컬리는 품절 상태이고, 다나와 최저가는 옥션·G마켓 20,610원 무료배송입니다(12월 기준).",
+    tags: ["lowacid", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=100325069",
+    evoo: {
+      acidity: "0.25% 이하",
+      acidityTier: 2.5,
+      coldPressed: true,
+      coldLabel: "냉압착(COLD EXTRACTED)",
+      coldTier: 2,
+      variety: null,
+      origin: "스페인(안달루시아)",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "산도 0.25% 이하 · 냉압착 · 스페인 안달루시아 · 차광 유리병",
+      source: "마켓컬리 상품 정보(산도 0.25% 이하, 수확 후 24시간 내 냉압착) · 병 라벨 COLD EXTRACTED(상품 사진 확인) · 다나와 100325069 2026-12-24 20,610원 무료배송",
+    },
+  },
+  {
+    id: "allegro-evoo-500ml",
+    category: "olive-oil-evoo",
+    name: "알레그로 스페인 냉압착 엑스트라버진 올리브오일 500ml",
+    maker: "알레그로(IFFCO Iberia)",
+    claims: ["스페인산", "냉압착", "차광 유리병", "산도 미표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 에누리 139365951(가격갱신 2026.12.24) — 옥션 16,900원 무료배송(100ml당 3,380원), 제이와이인터내셔널 17,900원 무료배송 · 원재료: 압착올리브유 100%(스페인산) · 생산자 IFFCO IBERIA S.L.U. · 포장: 본체-유리 · 짙은 유리병(에누리 상품 사진 확인) · 산도 수치 미표기",
+    },
+    offers: [{ label: "500ml · 무료배송", price: 16900, size: 500, primary: true }],
+    note:
+      "판매처가 ‘스페인 냉압착 엑스트라버진’으로 소개하고 본체가 유리인 제품입니다. 산도 수치가 공개되어 있지 않아 산도 점수는 낮게 봤습니다. 500ml 중 가격은 싼 편(100ml당 3,380원)이지만 산도·품종 표기가 없어 고스펙과는 거리가 있습니다.",
+    tags: ["cold", "darkglass"],
+    buyUrl: "https://price.enuri.com/catalog/139365951",
+    evoo: {
+      acidity: null,
+      acidityTier: 1,
+      coldPressed: true,
+      coldLabel: "냉압착",
+      coldTier: 2,
+      variety: null,
+      origin: "스페인",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "산도 미표기 · 냉압착 · 스페인 · 차광 유리병",
+      source: "에누리 139365951·신세계쇼핑 상품 고시(압착올리브유 100%, 스페인, 본체 유리) · 판매명 ‘스페인 냉압착’ · 짙은 유리병(상품 사진 확인) · 산도 미표기 · 2026-12-24 16,900원 무료배송",
+    },
+  },
+  {
+    id: "ottogi-evoo-500ml",
+    category: "olive-oil-evoo",
+    name: "오뚜기 엑스트라버진 올리브유 500ml",
+    maker: "오뚜기",
+    claims: ["스페인산", "압착올리브유 100%", "HACCP", "플라스틱 용기", "산도 미표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 114360237(가격갱신 2026.12.24) — 쿠팡 10,950원 무료배송(100ml당 2,190원), 11번가 9,500원+3,000원=12,500원, G마켓·옥션 9,900원+3,000원 · 원재료: 압착올리브유 100%(스페인산) · 플라스틱(PET) 용기(상품 사진 확인) · HACCP · 산도·냉압착 표기 없음",
+    },
+    offers: [{ label: "500ml · 무료배송", price: 10950, size: 500, primary: true }],
+    note:
+      "스페인산 압착올리브유 100%지만 플라스틱(PET) 용기라 빛에 노출되고, 산도·냉압착 표기도 없어 생식용 스펙 점수는 3.5/10점으로 낮습니다. 최저가 순위에서는 100ml당 2,190원으로 데체코 다음으로 쌉니다. 같은 값이면 유리병 제품을 고르세요.",
+    tags: [],
+    buyUrl: "https://prod.danawa.com/info/?pcode=114360237",
+    evoo: {
+      acidity: null,
+      acidityTier: 1,
+      coldPressed: false,
+      coldLabel: "미표기(압착올리브유 100%)",
+      coldTier: 1,
+      variety: null,
+      origin: "스페인",
+      originTier: 1.5,
+      container: "plastic",
+      containerLabel: "플라스틱(PET)",
+      containerTier: 0,
+      certification: null,
+      certTier: 0,
+      summary: "산도 미표기 · 냉압착 미표기 · 스페인 · 플라스틱(PET) · HACCP",
+      source: "다나와 114360237 상품 정보(압착올리브유 100%, 스페인산, 플라스틱, HACCP) · 상품 사진 확인 · 2026-12-24 10,950원 무료배송",
+    },
+  },
+
+  /* ── 올리브유 (튀김·고열 조리용) — 2026-12-24 실측
+     퓨어(정제+압착)·포마스(올리브박)만 순위에 올리고, 엑스트라버진은 참고로만 뒀다.
+     대표 가격은 배송비를 더한 실결제액, 단가는 100ml당. */
+  {
+    id: "monini-anfora-pure-1l",
+    category: "olive-oil-frying",
+    name: "모니니 안포라 퓨어 올리브오일 1L",
+    maker: "모니니(Monini)",
+    claims: ["퓨어(정제 90% + 압착 10%)", "이탈리아산", "녹색 유리병", "볶음·튀김용"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 3854877(가격갱신 2026.12.20) — 쿠팡 12,990원+배송비 3,000원=15,990원(100ml당 1,599원), 옥션·G마켓 25,090~25,110원+3,000원, CJ온스타일 29,440원 무료배송 · 재료: 정제올리브유 90%, 압착올리브유 10%(이탈리아산) · 라벨 ‘Anfora — for cooking and deep frying’ · 녹색 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L (쿠팡 12,990원 + 배송비 3,000원)", price: 15990, size: 1000, primary: true }],
+    note:
+      "라벨에 ‘Anfora — for cooking and deep frying’으로 적힌 조리용 퓨어 올리브오일입니다. 정제올리브유 90%에 압착올리브유 10%를 섞은 비율까지 표기되어 있습니다. 다나와 최저가 쿠팡 12,990원에 배송비 3,000원을 더한 15,990원이 배송비 포함 실결제가이고, 다른 판매처는 25,000원 안팎입니다. 병은 녹색 유리지만 짙은 차광 유리보다는 밝습니다.",
+    tags: ["pure"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=3854877",
+    fry: {
+      grade: "pure",
+      gradeLabel: "퓨어(정제 90% + 압착 10%)",
+      gradeTier: 3,
+      blendLabel: "정제올리브유 90% + 압착올리브유 10%",
+      blendTier: 2,
+      extraction: "정제(탈검·탈산·탈취) + 압착 혼합",
+      container: "glass",
+      containerLabel: "녹색 유리병",
+      containerTier: 1.5,
+      origin: "이탈리아",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "퓨어 · 정제 90% + 압착 10% · 이탈리아 · 녹색 유리병",
+      source: "다나와 3854877 상품 정보(정제올리브유 90%, 압착올리브유 10%, 이탈리아산) · 라벨 for cooking and deep frying(상품 사진 확인) · 2026-12-24 15,990원(배송비 포함)",
+    },
+  },
+  {
+    id: "pepebruno-pure-1l",
+    category: "olive-oil-frying",
+    name: "페페브루노 퓨어 올리브오일 1L",
+    maker: "페페브루노(Pepe Bruno)",
+    claims: ["퓨어(정제 90% + 압착 10%)", "스페인산", "유리병", "튀김·부침용"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 에누리 148891597(가격갱신 2026.12.24) — 앤커머스몰 17,000원 무료배송(100ml당 1,700원), 하프클럽 17,010원 · 원재료: 정제올리브유 90%, 압착올리브유 10% · 제조국 스페인 · 포장형태 유리 · 밝은 녹색 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L · 무료배송", price: 17000, size: 1000, primary: true }],
+    note:
+      "스페인산 정제올리브유 90%에 압착올리브유 10%를 섞은 퓨어 올리브오일입니다. 제품명에 ‘튀김·부침·고온 요리용’이 적혀 있고 유리병 제품입니다. 병이 짙은 차광 유리보다는 밝은 녹색이라 용기 점수는 1.5점만 반영했습니다.",
+    tags: ["pure"],
+    buyUrl: "https://price.enuri.com/catalog/148891597",
+    fry: {
+      grade: "pure",
+      gradeLabel: "퓨어(정제 90% + 압착 10%)",
+      gradeTier: 3,
+      blendLabel: "정제올리브유 90% + 압착올리브유 10%",
+      blendTier: 2,
+      extraction: "정제(탈검·탈산·탈취) + 압착 혼합",
+      container: "glass",
+      containerLabel: "녹색 유리병",
+      containerTier: 1.5,
+      origin: "스페인",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "퓨어 · 정제 90% + 압착 10% · 스페인 · 녹색 유리병",
+      source: "에누리 148891597·G마켓 상품 고시(정제올리브유 90%, 압착올리브유 10%, 제조국 스페인, 유리) · 상품 사진 확인 · 2026-12-24 17,000원 무료배송",
+    },
+  },
+  {
+    id: "olitalia-pure-1l",
+    category: "olive-oil-frying",
+    name: "올리타리아 퓨어 올리브오일 1L",
+    maker: "올리타리아(OLITALIA)",
+    claims: ["퓨어(정제 80% + 압착 20%)", "이탈리아산", "차광 유리병", "볶음·튀김용"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 32713991(가격갱신 2026.12.23) — 쿠팡 21,900원 무료배송(100ml당 2,190원), G마켓·롯데ON·옥션 25,920원 무료배송 · 원재료: 정제올리브유 80%, 압착올리브유 20%(이탈리아산) · 짙은 녹색 유리병(상품 사진 확인) · 마켓컬리 22,900원(무료배송 아님)",
+    },
+    offers: [{ label: "1L · 무료배송", price: 21900, size: 1000, primary: true }],
+    note:
+      "정제올리브유 80%에 압착올리브유 20%를 섞은 이탈리아산 퓨어 올리브오일입니다. 짙은 녹색 유리병이고, 마켓컬리 후기에도 볶음·전 부침·튀김용으로 쓰는 제품이라고 적혀 있습니다. 5L 캔 제품과 같은 배합이라 1L가 필요할 때 고르면 됩니다.",
+    tags: ["pure", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=32713991",
+    fry: {
+      grade: "pure",
+      gradeLabel: "퓨어(정제 80% + 압착 20%)",
+      gradeTier: 3,
+      blendLabel: "정제올리브유 80% + 압착올리브유 20%",
+      blendTier: 2,
+      extraction: "정제(탈검·탈산·탈취) + 압착 혼합",
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      origin: "이탈리아",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "퓨어 · 정제 80% + 압착 20% · 이탈리아 · 차광 유리병",
+      source: "다나와 32713991 상품 정보(정제올리브유 80%, 압착올리브유 20%, 이탈리아산) · 짙은 녹색 유리병(상품 사진 확인) · 2026-12-24 21,900원 무료배송",
+    },
+  },
+  {
+    id: "lari-pure-1l",
+    category: "olive-oil-frying",
+    name: "라리 퓨어 올리브 오일 1L",
+    maker: "라리(Lali)",
+    claims: ["퓨어(정제 80% + 압착 20%)", "스페인산", "차광 유리병", "튀김·부침용"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 에누리 38156180(가격갱신 2026.12.24) — 11번가 18,740원+배송비 3,000원=21,740원(100ml당 2,174원), 무료배송 판매처 25,720원 · 원재료: 정제올리브유 80%, 압착올리브유 20%(스페인산) · 짙은 녹색 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L (11번가 18,740원 + 배송비 3,000원)", price: 21740, size: 1000, primary: true }],
+    note:
+      "스페인산 정제올리브유 80% + 압착올리브유 20% 비율이 표기된 퓨어 올리브오일입니다. 짙은 녹색 유리병이고 후기에도 부침·튀김용으로 쓴다는 내용이 있습니다. 쿠폰가 19,170원 G마켓 판매처도 있지만 배송비 포함 21,740원으로 계산했습니다.",
+    tags: ["pure", "darkglass"],
+    buyUrl: "https://price.enuri.com/catalog/38156180",
+    fry: {
+      grade: "pure",
+      gradeLabel: "퓨어(정제 80% + 압착 20%)",
+      gradeTier: 3,
+      blendLabel: "정제올리브유 80% + 압착올리브유 20%",
+      blendTier: 2,
+      extraction: "정제(탈검·탈산·탈취) + 압착 혼합",
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      origin: "스페인",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "퓨어 · 정제 80% + 압착 20% · 스페인 · 차광 유리병",
+      source: "에누리 38156180 상품 정보(정제올리브유 80%, 압착올리브유 20%, 스페인산) · 짙은 녹색 유리병(상품 사진 확인) · 2026-12-24 21,740원(배송비 포함)",
+    },
+  },
+  {
+    id: "dececco-pure-1l",
+    category: "olive-oil-frying",
+    name: "데체코 퓨어 올리브오일 1L",
+    maker: "데체코(De Cecco)",
+    claims: ["퓨어(정제 95% + 압착 5%)", "이탈리아산", "투명 유리병", "가열 조리용"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 11138598(가격갱신 2026.12.23) — 쿠팡 22,800원+배송비 3,000원=25,800원(100ml당 2,580원), 11번가 23,930원+3,500원, G마켓·옥션 23,940원+3,000원 · 원재료: 정제올리브유 95%, 압착올리브유 5%(이탈리아산) · 투명 유리병(상품 사진 확인)",
+    },
+    offers: [{ label: "1L (쿠팡 22,800원 + 배송비 3,000원)", price: 25800, size: 1000, primary: true }],
+    note:
+      "이탈리아산 정제올리브유 95% + 압착올리브유 5%로, 퓨어 제품 중 정제 비율이 높은 편입니다. 병은 투명 유리라 빛 차단에는 불리합니다. 쿠팡 22,800원에 배송비 3,000원을 더한 25,800원이 배송비 포함 최저가입니다.",
+    tags: ["pure"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=11138598",
+    fry: {
+      grade: "pure",
+      gradeLabel: "퓨어(정제 95% + 압착 5%)",
+      gradeTier: 3,
+      blendLabel: "정제올리브유 95% + 압착올리브유 5%",
+      blendTier: 2,
+      extraction: "정제(탈검·탈산·탈취) + 압착 혼합",
+      container: "glass",
+      containerLabel: "투명 유리병",
+      containerTier: 1.5,
+      origin: "이탈리아",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "퓨어 · 정제 95% + 압착 5% · 이탈리아 · 투명 유리병",
+      source: "다나와 11138598 상품 정보(정제올리브유 95%, 압착올리브유 5%, 이탈리아산) · 투명 유리병(상품 사진 확인) · 2026-12-24 25,800원(배송비 포함)",
+    },
+  },
+  {
+    id: "olitalia-pure-5l-can",
+    category: "olive-oil-frying",
+    name: "올리타리아 퓨어 올리브오일 5L (업소용 캔)",
+    maker: "올리타리아(OLITALIA)",
+    claims: ["퓨어(정제 80% + 압착 20%)", "이탈리아산", "차광 캔", "대용량 5L"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 이태리맘 63,300원+배송비 3,500원=66,800원(100ml당 1,336원), 에누리 128192382 롯데ON 66,450원+3,500원=69,950원(100ml당 1,399원) · 원재료: 정제올리브유 80%, 압착올리브유 20%(이탈리아산, 에누리 상품 정보) · 포장형태 캔 · 형태 대용량·업소용 · 식품유형 혼합올리브유",
+    },
+    offers: [{ label: "5L 캔 (이태리맘 63,300원 + 배송비 3,500원)", price: 66800, size: 5000, primary: true }],
+    note:
+      "1L 병 제품과 같은 정제 80% + 압착 20% 이탈리아산 퓨어 오일을 5L 캔에 담은 업소용 대용량입니다. 이태리맘 63,300원에 배송비 3,500원을 더한 66,800원(100ml당 1,336원)이 배송비 포함 최저가이고, 에누리 기준 롯데ON은 66,450원+3,500원(69,950원)입니다. 100ml당으로 이 품목에서 가장 싸지만, 5L는 개봉 후 산패를 막기 어려워 한두 달 안에 다 쓰지 않으면 1L 제품이 낫습니다. 캔이라 빛 차단은 유리보다 낫습니다.",
+    tags: ["pure", "darkglass", "big"],
+    buyUrl: "https://www.italymam.com/goods/goods_view.php?goodsNo=1000002060",
+    buyLabel: "이태리맘에서 보기",
+    fry: {
+      grade: "pure",
+      gradeLabel: "퓨어(정제 80% + 압착 20%)",
+      gradeTier: 3,
+      blendLabel: "정제올리브유 80% + 압착올리브유 20%",
+      blendTier: 2,
+      extraction: "정제(탈검·탈산·탈취) + 압착 혼합",
+      container: "can",
+      containerLabel: "캔(5L)",
+      containerTier: 2,
+      origin: "이탈리아",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "퓨어 · 정제 80% + 압착 20% · 이탈리아 · 5L 캔",
+      source: "이태리맘 상품 정보·에누리 128192382 상품 정보(정제올리브유 80%, 압착올리브유 20%, 이탈리아산, 캔 5L) · 2026-12-24 66,800원(배송비 포함)",
+    },
+  },
+  {
+    id: "amoliva-pomace-1l",
+    category: "olive-oil-frying",
+    name: "아몰리바 포마스 올리브오일 1L",
+    maker: "아몰리바(Amoliva)",
+    claims: ["포마스(올리브박)", "정제올리브박유 95% + 압착 5%", "스페인산", "플라스틱(PET)"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 17296910(가격갱신 2026.12.16) — 쿠팡 11,120원 무료배송(100ml당 1,112원), 11번가 12,600원+3,500원 · 한글 표시(식품안전나라): 정제올리브박유 95%, 압착올리브유 5%, 스페인, 몸체 PET · 제조 ACEITES DE LAS HERAS, S.L.U.",
+    },
+    offers: [{ label: "1L · 무료배송", price: 11120, size: 1000, primary: true }],
+    note:
+      "포마스 오일은 올리브를 압착한 뒤 남은 과육(올리브박)에서 기름을 뽑아 정제한 등급입니다. 국내 한글 표기에는 ‘정제올리브박유 95%, 압착올리브유 5%’로 적혀 있지만, 잔여 과육을 용매로 추출하는 공정 자체는 라벨에 별도로 적혀 있지 않습니다. 발연점이 높아 튀김·볶음용으로 쓰이지만 생식용 엑스트라버진과 같은 저울로 보면 안 됩니다. PET 용기입니다.",
+    tags: ["pomace"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=17296910",
+    fry: {
+      grade: "pomace",
+      gradeLabel: "포마스(올리브박 정제)",
+      gradeTier: 2,
+      blendLabel: "정제올리브박유 95% + 압착올리브유 5%",
+      blendTier: 1,
+      extraction: "올리브박(포마스) 추출 후 정제 — 용매 추출 여부는 라벨에 별도 표기 없음",
+      container: "plastic",
+      containerLabel: "플라스틱(PET)",
+      containerTier: 0.5,
+      origin: "스페인",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "포마스 · 정제올리브박유 95% + 압착 5% · 스페인 · PET",
+      source: "식품안전나라 한글 표시사항(정제올리브박유 95%, 압착올리브유 5%, 스페인, PET) · 다나와 17296910 2026-12-24 11,120원 무료배송",
+    },
+  },
+  {
+    id: "pepebruno-pomace-1l",
+    category: "olive-oil-frying",
+    name: "페페브루노 포마스 올리브오일 1L",
+    maker: "페페브루노(Pepe Bruno)",
+    claims: ["포마스(올리브박)", "정제 85% + 압착 15%", "스페인 제조", "플라스틱 용기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 에누리 148891547(가격갱신 2026.12.24) — 하프클럽 12,510원 무료배송(100ml당 1,251원), 앤커머스몰 13,990원 무료배송 · G마켓 상품 고시: 정제올리브유 85%, 올리브유(압착) 15%, 제조국 스페인 · 에누리: 포장형태 플라스틱 · 등급 포마스",
+    },
+    offers: [{ label: "1L · 무료배송", price: 12510, size: 1000, primary: true }],
+    note:
+      "G마켓 상품고시에는 ‘정제올리브유 85% + 올리브유(압착) 15%’, 제조국 스페인으로 적혀 있고 등급은 포마스입니다. 에누리에는 플라스틱 용기로 표기됩니다. 포마스 특성상 용매 추출 여부는 라벨에 별도로 적혀 있지 않습니다.",
+    tags: ["pomace"],
+    buyUrl: "https://price.enuri.com/catalog/148891547",
+    fry: {
+      grade: "pomace",
+      gradeLabel: "포마스(올리브박 정제)",
+      gradeTier: 2,
+      blendLabel: "정제올리브유 85% + 압착올리브유 15%",
+      blendTier: 1,
+      extraction: "올리브박(포마스) 추출 후 정제 — 용매 추출 여부는 라벨에 별도 표기 없음",
+      container: "plastic",
+      containerLabel: "플라스틱",
+      containerTier: 0.5,
+      origin: "스페인",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "포마스 · 정제 85% + 압착 15% · 스페인 · 플라스틱",
+      source: "G마켓 상품 고시(정제올리브유 85%, 압착 15%, 제조국 스페인) · 에누리 148891547(등급 포마스, 플라스틱) · 2026-12-24 12,510원 무료배송",
+    },
+  },
+  {
+    id: "ruggiero-pomace-1l",
+    category: "olive-oil-frying",
+    name: "루글리오 포마스 올리브오일 1L",
+    maker: "루글리오(Ruggero)",
+    claims: ["포마스(올리브박)", "정제 80% + 압착 20%", "이탈리아산", "플라스틱(PET)"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 32719646(가격갱신 2026.12.20) — 11번가 7,290원+배송비 3,000원=10,290원(100ml당 1,029원), 옥션 7,300원+3,000원, 쿠팡 8,300원+3,000원 · 원재료: 정제포마스올리브유 80%, 압착올리브유 20%(이탈리아) · 라벨 ‘Olio di Sansa di Oliva’ · 포장형태 플라스틱(PET, 다나와·에누리 표기)",
+    },
+    offers: [{ label: "1L (11번가 7,290원 + 배송비 3,000원)", price: 10290, size: 1000, primary: true }],
+    note:
+      "이탈리아산 포마스 오일로 ‘정제포마스올리브유 80% + 압착올리브유 20%’로 표기됩니다. 라벨에 ‘Olio di Sansa di Oliva(올리브박 오일)’가 적혀 있습니다. 11번가 7,290원 + 배송비 3,000원 = 10,290원으로 배송비 포함 최저가이며, 다나와에는 무료배송 9,210원 판매처도 보이지만 재고·구성이 바뀔 수 있어 배송비 포함 10,290원으로 계산했습니다. 용기는 PET(다나와·에누리 표기)입니다.",
+    tags: ["pomace"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=32719646",
+    fry: {
+      grade: "pomace",
+      gradeLabel: "포마스(올리브박 정제)",
+      gradeTier: 2,
+      blendLabel: "정제포마스올리브유 80% + 압착올리브유 20%",
+      blendTier: 1,
+      extraction: "올리브박(포마스) 추출 후 정제 — 용매 추출 여부는 라벨에 별도 표기 없음",
+      container: "plastic",
+      containerLabel: "플라스틱(PET)",
+      containerTier: 0.5,
+      origin: "이탈리아",
+      originTier: 2,
+      labelCert: null,
+      labelTier: 0,
+      summary: "포마스 · 정제포마스올리브유 80% + 압착 20% · 이탈리아 · PET",
+      source: "다나와 32719646(포장형태 플라스틱) · 쿠팡 상품 정보(정제포마스올리브유 80%, 압착올리브유 20%) · 라벨 Olio di Sansa di Oliva(상품 사진 확인) · 2026-12-24 10,290원(배송비 포함)",
+    },
+  },
+  {
+    id: "haeppo-evoo-900ml",
+    category: "olive-oil-frying",
+    name: "해표 압착 올리브유 900ml",
+    maker: "사조대림",
+    claims: ["스페인산", "압착올리브유 100%", "HACCP", "플라스틱 용기", "엑스트라버진(생식용)"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-24 확인 · 다나와 1006597(가격갱신 2026.12.24) — 11번가 7,160원+배송비 3,500원=10,660원(100ml당 1,184원), 롯데ON 7,480원+3,500원, 쿠팡 10,120원+3,000원 · 원재료: 압착올리브유 100%(스페인산) · 등급 엑스트라버진 · 플라스틱 · HACCP",
+    },
+    offers: [{ label: "900ml (11번가 7,160원 + 배송비 3,500원)", price: 10660, size: 900, primary: true }],
+    note:
+      "해표 압착 올리브유는 엑스트라버진(압착올리브유 100%)입니다. 100ml당 1,184원으로 이 품목에서 가장 싸지만 엑스트라버진은 발연점이 퓨어·라이트보다 낮아 반복 튀김·고온 조리에는 맞지 않고, 플라스틱 용기입니다. 가격만 보고 고를 때 참고로만 두었습니다.",
+    caution:
+      "엑스트라버진(압착올리브유 100%)은 생식·드레싱·저온 조리용입니다. 고온 튀김이 목적이면 위 순위의 퓨어·라이트 제품을 고르세요. 생식용 비교는 ‘올리브유(생식용·엑스트라버진)’ 품목에 있습니다.",
+    cautionLabel: "엑스트라버진 · 참고",
+    tone: "caution",
+    tags: ["evoo-ref"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=1006597",
+    fry: {
+      grade: "evoo",
+      gradeLabel: "엑스트라버진(압착올리브유 100%)",
+      gradeTier: 1,
+      blendLabel: "압착올리브유 100%",
+      blendTier: 2,
+      extraction: "압착(정제 없음) — 발연점이 낮아 고온 튀김용 등급 아님",
+      container: "plastic",
+      containerLabel: "플라스틱",
+      containerTier: 0.5,
+      origin: "스페인",
+      originTier: 2,
+      labelCert: "HACCP",
+      labelTier: 1,
+      summary: "엑스트라버진(생식용) · 압착 100% · 스페인 · HACCP · 플라스틱 — 튀김 순위 제외",
+      source: "다나와 1006597 상품 정보(등급 엑스트라버진, 압착올리브유 100%, 스페인산, 플라스틱, HACCP) · 2026-12-24 10,660원(배송비 포함)",
+    },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -9486,6 +10762,16 @@ export function activeUnitPrice(product: Product, category: Category): number {
   // 감자칩은 묶음 크기가 달라서 ‘100g당 값 ÷ 성분·스펙 점수’로 1점당 값을 낸다
   if (category.id === "potato-chips") {
     const score = potatoChipScore(product).score;
+    if (!score || !offer.price) return 0;
+    const per100 = sellingUnit(product, category);
+    return per100 > 0 ? Math.round((per100 / score) * 10) / 10 : 0;
+  }
+  // 올리브유 두 품목도 ‘100ml당 값 ÷ 성분·스펙 점수’로 1점당 값을 낸다
+  if (category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") {
+    const score =
+      category.id === "olive-oil-evoo"
+        ? oliveOilEvooScore(product).score
+        : oliveOilFryScore(product).score;
     if (!score || !offer.price) return 0;
     const per100 = sellingUnit(product, category);
     return per100 > 0 ? Math.round((per100 / score) * 10) / 10 : 0;
@@ -9814,6 +11100,14 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "potato-chips") {
     return [-potatoChipScore(product).score, product.chip?.sodiumPer100g ?? 9999];
   }
+  // 올리브유(생식용)는 산도·냉압착·품종·용기·인증 점수를 먼저 보고, 같으면 산도 점수가 높은 제품을 위로
+  if (category.id === "olive-oil-evoo") {
+    return [-oliveOilEvooScore(product).score, -(product.evoo?.acidityTier ?? 0)];
+  }
+  // 올리브유(튀김용)는 등급·정제 표기·용기·원산지·인증 점수를 먼저 보고, 같으면 퓨어를 포마스보다 위로
+  if (category.id === "olive-oil-frying") {
+    return [-oliveOilFryScore(product).score, product.fry?.grade === "pomace" ? 1 : 0];
+  }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
   if (category.id === "toilet-paper") {
@@ -9887,6 +11181,12 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "potato-chips") {
     return `100g당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(potatoChipScore(product).score)}점`;
+  }
+  if (category.id === "olive-oil-evoo") {
+    return `100ml당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(oliveOilEvooScore(product).score)}점`;
+  }
+  if (category.id === "olive-oil-frying") {
+    return `100ml당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(oliveOilFryScore(product).score)}점`;
   }
   if (category.unit === "length") {
     return `판매가 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -10040,6 +11340,16 @@ export function contentDisplay(
     const { score } = potatoChipScore(product);
     return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
   }
+  // 올리브유(생식용)의 고스펙 칸은 산도·냉압착·품종·원산지·용기·인증을 점수화한 성분·스펙 점수
+  if (category.id === "olive-oil-evoo") {
+    const { score } = oliveOilEvooScore(product);
+    return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
+  }
+  // 올리브유(튀김용)의 고스펙 칸은 등급·정제 표기·용기·원산지·인증을 점수화한 성분·스펙 점수
+  if (category.id === "olive-oil-frying") {
+    const { score } = oliveOilFryScore(product);
+    return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
+  }
   if (product.active.contentValue > 0) {
     return {
       value: formatAmount(product.active.contentValue),
@@ -10081,6 +11391,12 @@ export function winnerValue(
       return {
         value: formatWon(entry.activeUnit),
         unit: "원 / 100g당 스펙 1점",
+      };
+    }
+    if (category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") {
+      return {
+        value: formatWon(entry.activeUnit),
+        unit: "원 / 100ml당 스펙 1점",
       };
     }
     if (entry.activeUnit <= 0) return { value: "—", unit: entry.product.active.priceNote ?? "" };

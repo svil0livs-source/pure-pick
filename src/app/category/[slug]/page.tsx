@@ -20,7 +20,7 @@ import {
 } from "@/data/products";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 
-/** 19개 품목 개별 페이지를 모두 정적으로 생성한다 */
+/** 21개 품목 개별 페이지를 모두 정적으로 생성한다 */
 export const dynamicParams = false;
 
 export function generateStaticParams() {

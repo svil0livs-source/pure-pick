@@ -50,15 +50,21 @@ import BenefitsPanel from "./BenefitsPanel";
 import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FormGuidePanel from "./FormGuidePanel";
 import { MtsSpecDetail, MtsSpecSummary } from "./MtsSpecPanel";
+import { OliveOilSpecDetail, OliveOilSpecSummary } from "./OliveOilSpecPanel";
 import { PotatoChipSpecDetail, PotatoChipSpecSummary } from "./PotatoChipSpecPanel";
 import { useSelection } from "./CategorySelection";
 import { WinnerSummary } from "./WinnerCard";
 
 /** 정렬 설명 — 품목마다 필터·기준의 의미가 달라 카테고리 데이터에서 가져온다 */
 function bottomNote(category: Category, filter: string, mode: RankModeId) {
-  // 감자칩 ‘얇은 칩만’처럼 필터 자체를 설명하는 문장은 정렬 기준이 달라도 함께 보여 준다
+  // 감자칩 ‘얇은 칩만’·올리브유 필터처럼 필터 자체를 설명하는 문장은 정렬 기준이 달라도 함께 보여 준다
   const scopeNote =
-    category.id === "potato-chips" && filter !== "all" ? category.filterNotes[filter] : null;
+    (category.id === "potato-chips" ||
+      category.id === "olive-oil-evoo" ||
+      category.id === "olive-oil-frying") &&
+    filter !== "all"
+      ? category.filterNotes[filter]
+      : null;
   if (mode === "content") {
     const base =
       category.contentSortNote ??
@@ -78,7 +84,9 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
               ? "성분·스펙 점수 1점당 결제금액이 낮은 순입니다."
               : category.id === "potato-chips"
                 ? "성분·스펙 점수 1점당 결제금액(100g당 가격 ÷ 점수)이 낮은 순입니다."
-                : `${activePriceLabel(category)}가 낮은 순입니다.`;
+                : category.id === "olive-oil-evoo" || category.id === "olive-oil-frying"
+                  ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
+                  : `${activePriceLabel(category)}가 낮은 순입니다.`;
     const valueText = category.valueNote ? `${base} ${category.valueNote}` : base;
     return scopeNote ? `${scopeNote} ${valueText}` : valueText;
   }
@@ -119,6 +127,12 @@ function rowMetric(
       const value = mtsValueUnit(product, category);
       if (value <= 0) return { value: "—", suffix: "", label: "스펙 미확인" };
       return { value: formatWon(value), suffix: "원", label: "스펙·정보 공개 점수 1점당" };
+    }
+    if (category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") {
+      if (entry.activeUnit > 0) {
+        return { value: formatWon(entry.activeUnit), suffix: "원", label: "100ml당 스펙 1점당" };
+      }
+      return { value: "—", suffix: "", label: "점수 미산출" };
     }
     if (entry.activeUnit > 0) {
       return {
@@ -529,6 +543,9 @@ function ProductRow({
           {category.lengthTabs && <MtsSpecSummary product={product} />}
           {category.id === "cryo-cooler" && <CryoSpecSummary product={product} />}
           {category.id === "potato-chips" && <PotatoChipSpecSummary product={product} />}
+          {(category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") && (
+            <OliveOilSpecSummary product={product} />
+          )}
         </div>
 
         {/* 기준 값 + 구매 + 상세 */}
@@ -619,6 +636,9 @@ function ProductRow({
           {category.lengthTabs && <MtsSpecDetail product={product} />}
           {category.id === "cryo-cooler" && <CryoSpecDetail product={product} />}
           {category.id === "potato-chips" && <PotatoChipSpecDetail product={product} />}
+          {(category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") && (
+            <OliveOilSpecDetail product={product} />
+          )}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">

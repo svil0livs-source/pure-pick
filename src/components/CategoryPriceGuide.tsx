@@ -22,6 +22,8 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isCryo = category.id === "cryo-cooler";
   const isHairOil = category.id === "hair-oil";
   const isPotato = category.id === "potato-chips";
+  const isEvoo = category.id === "olive-oil-evoo";
+  const isFry = category.id === "olive-oil-frying";
 
   return (
     <section
@@ -52,7 +54,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil || isPotato ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -64,7 +66,11 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                     ? "식물성 오일 배합 위치(4점)·핵심 오일 함량 표기(2점)·전성분 전체 공개(2점)·무향(1점)·열보호 표기(1점)를 더한 성분·스펙 점수(최대 10점)로 점수 1점을 얻는 데 드는 결제금액을 계산합니다."
                     : isPotato
                       ? "원감자 형태·함량(4점)·오일 종류(3점)·전성분 단순성(2점)·100g당 나트륨(1점)을 더한 성분·스펙 점수(최대 10점)로, 100g당 가격을 점수로 나눠 1점당 결제금액을 계산합니다. 맛 시즈닝 제품을 제외한 오리지널(솔트) 감자칩만 비교합니다."
-                      : category.content.note}
+                      : isEvoo
+                        ? "산도(3점)·냉압착·저온 추출 표기(2점)·품종·원산지(2점)·용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점)·유기농·PDO/IGP 인증(1점)을 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다. 생으로 먹는 엑스트라버진만 비교합니다."
+                        : isFry
+                          ? "등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점)·정제·추출 투명 표기(2점)·용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점)·원산지(2점)·HACCP 등 표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
+                          : category.content.note}
             </dd>
           </div>
           {isCryo && (
@@ -153,6 +159,51 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 표기·정보 공개 충실도 기준이며 모발 개선 효과를 보증하지 않습니다.
               </dd>
             </div>
+          )}
+          {isEvoo && (
+            <>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  샐러드·드레싱·공복 음용 등 생으로 먹는 엑스트라버진(압착올리브유 100%)만 비교합니다.
+                  퓨어(정제+압착)·포마스(올리브박)·다국적 혼합유는 생식용 저울이 아니라 이 품목에서 빼고 ‘올리브유(튀김·고열
+                  조리용)’ 품목에 따로 두었습니다. 플라스틱 용기 제품은 순위에 올리되 용기 0점으로 감점합니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  성분·스펙 점수는 산도(0.2% 이하 3 · 0.21~0.3% 2.5 · 0.31~0.5% 2 · 0.51~0.8% 1.5 · 미표기 1점) ·
+                  냉압착·저온 추출 표기(2점 · 미표기 1점) · 품종·원산지(단일 품종 2 · 단일 원산지 1.5 · 혼합 1점) ·
+                  용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점) · 유기농·PDO/IGP 인증(1점)을 더한 값(최대 10점)입니다.
+                  제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다. 산도·품종은 제품 라벨·판매처 표기에 있는
+                  값만 적고, 표기가 없으면 추정하지 않고 ‘미표기’로 두었습니다.
+                </dd>
+              </div>
+            </>
+          )}
+          {isFry && (
+            <>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  튀김·부침·볶음용으로 파는 퓨어(정제+압착)·라이트·포마스 올리브유만 비교합니다. 발연점이 낮은
+                  엑스트라버진(압착올리브유 100%)은 순위에서 빼고 맨 아래 참고로만 두었습니다. 포마스 오일은 올리브박에서
+                  용매(헥산 등)로 기름을 추출한 뒤 정제하는 공정이 일반적이며, 국내 한글 표기에는 ‘정제포마스올리브유’로만 적혀
+                  용매 추출 여부가 별도로 표시되지 않습니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  성분·스펙 점수는 등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점) · 정제·추출 투명 표기(퓨어:
+                  정제+압착 비율 공개 2 · 비율 미공개 1 · 포마스 1점) · 용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점) ·
+                  원산지(단일 2 · 혼합 1점) · HACCP 등 표기(1점)를 더한 값(최대 10점)입니다. 발연점 수치는 제조사 표기가 아닌
+                  일반 기준(퓨어·라이트·포마스 230~240°C 안팎, 엑스트라버진 190~210°C 안팎)이며, 제품 표기·정보 공개 충실도
+                  기준입니다. 건강 효과를 보증하지 않습니다.
+                </dd>
+              </div>
+            </>
           )}
           {isPotato && (
             <>

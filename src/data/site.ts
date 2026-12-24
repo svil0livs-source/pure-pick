@@ -63,4 +63,4 @@ export const RANK_CRITERIA = [
  */
 export const SITE_TITLE = `${SITE_NAME} — ${SLOGAN_MAIN} | ${SLOGAN_SUB}`;
 export const SITE_DESCRIPTION =
-  "알로에·비타민C·NMN·크레아틴·콜라겐·화장지·소독용 에탄올·헤어 오일을 성분·함량·단위당 가격으로 비교하는 순수픽. 좋은 성분, 합리적인 선택.";
+  "알로에·비타민C·NMN·크레아틴·콜라겐·화장지·소독용 에탄올·헤어 오일·감자칩·올리브유를 성분·함량·단위당 가격으로 비교하는 순수픽. 좋은 성분, 합리적인 선택.";

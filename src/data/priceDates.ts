@@ -9,6 +9,7 @@ import { products, type Product } from "./products";
  * 2026-12-21에는 17번 크라이오 쿨러만 유선형(신규 3종 포함)·무선형으로 다시 확인해 날짜를 갱신했다.
  * 2026-12-22에는 19번 감자칩(오리지널·솔트 14종)을 에누리·다나와·코스트코·G마켓·크로켓·공식몰에서 확인해 추가했다.
  * 2026-12-24에는 13번 MTS 롤러 6종의 가격·재고를 에누리·다나와·G마켓·네이버 브랜드스토어·자사몰에서 다시 확인하고, 루치온 더마부스트 540(0.25mm)을 새로 추가했다.
+ * 같은 날 20번 올리브유(생식용·엑스트라버진 9종)와 21번 올리브유(튀김·고열 조리용 10종)를 코스트코·다나와·에누리·마켓컬리·G마켓·공식몰에서 확인해 추가했다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
@@ -159,6 +160,25 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "good-crisp-classic-original-160": "2026-12-22",
   "kettle-brand-sea-salt-141": "2026-12-22",
   "siete-sea-salt-156": "2026-12-22",
+  "kirkland-siurana-evoo-1l": "2026-12-24",
+  "kirkland-terra-di-bari-evoo-1l": "2026-12-24",
+  "dececco-evoo-1l": "2026-12-24",
+  "olitalia-evoo-1l": "2026-12-24",
+  "fontana-evoo-500ml": "2026-12-24",
+  "garpea-organic-evoo-500ml": "2026-12-24",
+  "miosol-evoo-500ml": "2026-12-24",
+  "allegro-evoo-500ml": "2026-12-24",
+  "ottogi-evoo-500ml": "2026-12-24",
+  "monini-anfora-pure-1l": "2026-12-24",
+  "pepebruno-pure-1l": "2026-12-24",
+  "olitalia-pure-1l": "2026-12-24",
+  "lari-pure-1l": "2026-12-24",
+  "dececco-pure-1l": "2026-12-24",
+  "olitalia-pure-5l-can": "2026-12-24",
+  "amoliva-pomace-1l": "2026-12-24",
+  "pepebruno-pomace-1l": "2026-12-24",
+  "ruggiero-pomace-1l": "2026-12-24",
+  "haeppo-evoo-900ml": "2026-12-24",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

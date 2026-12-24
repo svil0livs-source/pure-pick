@@ -235,7 +235,7 @@ export default function CategoryNavigator() {
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="예) 알로에, 비타민C, 콜라겐, NMN, 크레아틴, 감자칩"
+              placeholder="예) 알로에, 비타민C, 콜라겐, NMN, 크레아틴, 감자칩, 올리브유"
               className="w-full rounded-2xl border-2 border-forest/25 bg-paper py-3 pl-11 pr-11 text-[14px] sm:pl-12 sm:py-3.5 sm:text-[16px] text-ink outline-none transition-colors placeholder:text-ink-faint/70 focus:border-forest focus:bg-paper-card"
             />
             {searching && (
