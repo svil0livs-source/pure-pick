@@ -22,12 +22,11 @@ const FIELD_CLASS =
   "mt-1.5 w-full rounded-xl border border-line-strong/80 bg-paper px-3.5 py-2.5 text-[14px] text-ink placeholder:text-ink-faint/80 transition-colors focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15 sm:text-[15px]";
 
 /**
- * FormSubmit AJAX 엔드포인트로 요청을 보낸다.
+ * FlowForm 엔드포인트로 요청을 보낸다.
  *
- * FormSubmit은 오류여도 HTTP 200을 돌려주고 `success`를 문자열 "false"로 적기 때문에
- * `String(data.success) === "true"`를 정확히 비교해야 한다. 첫 전송(미활성 상태)에는
- * success "false"와 함께 Activation 안내가 오는데, 이때도 요청은 보관됐다가 인증 뒤
- * 전달되므로 접수 성공으로 처리한다.
+ * 성공하면 `{ success: true, message: ... }`를 돌려준다. 혹시 문자열 "true"로 와도
+ * 거짓 성공을 막기 위해 `String(data.success) === "true"`로 정확히 비교한다.
+ * (허니팟에 글자가 있으면 FlowForm도 성공처럼 응답하고 메일만 보내지 않는다.)
  */
 async function submitItemRequest(
   payload: RequestPayload,
@@ -40,8 +39,6 @@ async function submitItemRequest(
     const emailLike = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.contact);
     const body = {
       _subject: `[순수픽] 품목 요청 — ${payload.itemName}`,
-      _template: "table",
-      _captcha: "false",
       _honey: "",
       "요청 품목": payload.itemName,
       "궁금한 기준·이유": payload.detail || "(적지 않음)",
@@ -63,13 +60,9 @@ async function submitItemRequest(
     } | null;
 
     const accepted = data !== null && String(data.success) === "true";
-    const pendingActivation =
-      data !== null &&
-      typeof data.message === "string" &&
-      /activat/i.test(data.message);
 
-    if (!response.ok || (!accepted && !pendingActivation)) {
-      console.error("품목 요청 전송 실패", data);
+    if (!response.ok || !accepted) {
+      console.error("품목 요청 전송 실패", response.status, data);
       return { ok: false };
     }
 
@@ -152,7 +145,7 @@ export default function ItemRequest({
       return;
     }
 
-    // 허니팟에 글자가 채워졌으면 봇으로 보고 실제 전송 없이 조용히 넘긴다.
+    // 허니팟(_honey)에 글자가 채워졌으면 봇으로 보고 실제 전송 없이 조용히 넘긴다.
     if (honey.trim() !== "") {
       setStatus("done");
       return;
