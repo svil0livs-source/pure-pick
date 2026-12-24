@@ -125,11 +125,13 @@ src/
     ProductExplorer.tsx  # 품목 탭 · 필터 · 순위 목록 (클라이언트)
     UnitPriceCalculator.tsx  # 단가 계산기 (클라이언트)
     Basis.tsx         # 가격 기준과 한계
+    ItemRequest.tsx   # ‘찾으시는 품목이 없나요?’ 요청 배너·모달 (클라이언트)
     SiteFooter.tsx
   data/
     products.ts       # 상품·카테고리 데이터와 단가·순위 계산 함수
     catalog.ts        # 4대 카테고리 허브 구성
     site.ts           # 사이트 이름·슬로건·메타 문구
+    itemRequest.ts    # 품목 요청 폼 수신 주소(FormSubmit)·글자 수 제한
 public/
   og.png              # 공유 썸네일(1200×630)
 ```
@@ -144,6 +146,14 @@ public/
 
 주소가 바뀌면 `src/app/layout.tsx`의 `siteUrl`도 새 주소로 고쳐 주세요. canonical·Open Graph 주소가
 그 값에서 함께 만들어집니다.
+
+### 품목 요청 기능 (FormSubmit)
+
+홈·카테고리 페이지 맨 아래 ‘비교 원하는 품목 요청하기’ 폼은 별도 DB 없이
+[FormSubmit](https://formsubmit.co) AJAX 엔드포인트(`src/data/itemRequest.ts`)로
+`cherryjubilate@gmail.com` 메일함에 전송됩니다. 처음 한 번은 그 메일함으로 온
+**Activate Form** 인증 메일의 링크를 눌러야 활성화되며, 인증 전에 보낸 요청도 인증 뒤에
+전달됩니다. 받는 주소를 바꾸면 처음부터 다시 인증해야 합니다.
 
 ## 고지
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CategoryPriceGuide from "@/components/CategoryPriceGuide";
 import { CategorySelectionProvider } from "@/components/CategorySelection";
+import ItemRequest from "@/components/ItemRequest";
 import PartnerBanner from "@/components/PartnerBanner";
 import ProductExplorer from "@/components/ProductExplorer";
 import SiteFooter from "@/components/SiteFooter";
@@ -284,6 +285,8 @@ export default async function CategoryPage({
               </Link>
             </div>
           </section>
+
+          <ItemRequest />
         </main>
       </CategorySelectionProvider>
 

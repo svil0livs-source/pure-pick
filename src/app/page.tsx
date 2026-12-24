@@ -4,6 +4,7 @@ import CategoryHub from "@/components/CategoryHub";
 import CategoryNavigator from "@/components/CategoryNavigator";
 import { CategorySelectionProvider } from "@/components/CategorySelection";
 import Hero from "@/components/Hero";
+import ItemRequest from "@/components/ItemRequest";
 import Method from "@/components/Method";
 import PartnerBanner from "@/components/PartnerBanner";
 import ProductExplorer from "@/components/ProductExplorer";
@@ -117,6 +118,7 @@ export default function Home() {
           </section>
 
           <Basis />
+          <ItemRequest className="pt-0 sm:pt-0" />
         </main>
       </CategorySelectionProvider>
 
