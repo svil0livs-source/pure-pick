@@ -8,6 +8,7 @@ import { products, type Product } from "./products";
  * (쿠팡·네이버는 원격 접속이 차단돼 있어 에누리·다나와와 공식몰 페이지로 대체 확인)
  * 2026-12-21에는 17번 크라이오 쿨러만 유선형(신규 3종 포함)·무선형으로 다시 확인해 날짜를 갱신했다.
  * 2026-12-22에는 19번 감자칩(오리지널·솔트 14종)을 에누리·다나와·코스트코·G마켓·크로켓·공식몰에서 확인해 추가했다.
+ * 2026-12-24에는 13번 MTS 롤러 6종의 가격·재고를 에누리·다나와·G마켓·네이버 브랜드스토어·자사몰에서 다시 확인하고, 루치온 더마부스트 540(0.25mm)을 새로 추가했다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
@@ -70,12 +71,13 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "agblue-royal-jelly-premium": "2026-12-20",
   "now-royal-jelly-500": "2026-12-20",
   "vitatree-royal-jelly-1600": "2026-12-20",
-  "broki-mts-540": "2026-12-20",
-  "stk-titanium-roller": "2026-12-20",
-  "neria-face-mts-025": "2026-12-20",
-  "bellrose-mts-4set": "2026-12-20",
-  "tramicell-titanium-600": "2026-12-20",
-  "mts600-cmr025": "2026-12-20",
+  "broki-mts-540": "2026-12-24",
+  "stk-titanium-roller": "2026-12-24",
+  "neria-face-mts-025": "2026-12-24",
+  "bellrose-mts-4set": "2026-12-24",
+  "tramicell-titanium-600": "2026-12-24",
+  "mts600-cmr025": "2026-12-24",
+  "luthione-dermaboost-540": "2026-12-24",
   "kleenex-deco-white-38": "2026-12-20",
   "kleenex-deco-white-25": "2026-12-20",
   "kleenex-deco-soothing-25": "2026-12-20",
