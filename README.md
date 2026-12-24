@@ -151,7 +151,7 @@ public/
 
 홈·카테고리 페이지 맨 아래 ‘비교 원하는 품목 요청하기’ 폼은 별도 DB 없이
 [FlowForm](https://flowform.to) 무료 엔드포인트(`src/data/itemRequest.ts`)로
-`cherryjubilate@gmail.com` 메일함에 전송됩니다. 가입·API 키·첫 인증 절차 없이
+`vsil0lisv@naver.com` 메일함에 전송됩니다. 가입·API 키·첫 인증 절차 없이
 바로 도착하며, 메일은 `forms@flowform.to` 발신으로 옵니다. 받는 주소를 바꾸려면
 `ITEM_REQUEST_EMAIL` 값만 고치면 됩니다. (처음 쓴 FormSubmit은 POST가 Cloudflare에
 막혀 전송되지 않아 FlowForm으로 바꿨습니다.)
