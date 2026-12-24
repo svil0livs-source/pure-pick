@@ -198,7 +198,7 @@ export default function UnitPriceCalculator() {
             </div>
           </div>
           <p className="max-w-lg text-[14px] sm:text-[16px] leading-[1.85] text-ink-soft lg:justify-self-end">
-            빈칸에 지금 사려는 두 제품의 가격과 용량·개수·총 길이를 넣어 보세요. 100ml·10g·1정·10m당
+            빈칸에 지금 사려는 두 제품의 결제금액(배송비 포함)과 용량·개수·총 길이를 넣어 보세요. 100ml·10g·1정·10m당
             단가와 차이를 바로 계산합니다. 회색 글씨는 입력 예시일 뿐, 값이 미리 들어가 있지 않습니다.
           </p>
         </div>
@@ -288,13 +288,13 @@ export default function UnitPriceCalculator() {
                       </span>
                       <span className="text-[13px] sm:text-[15px] font-medium text-ink">제품 {item.key}</span>
                     </span>
-                    <span className="text-[10px] sm:text-[12px] text-ink-faint">가격과 {sizeLabel}만 입력</span>
+                    <span className="text-[10px] sm:text-[12px] text-ink-faint">결제금액과 {sizeLabel}만 입력</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-5">
                     <Field
                       id={`${mode}-${item.key}-price`}
-                      label="가격"
+                      label="결제금액"
                       unit="원"
                       value={item.side.price}
                       placeholder={config.priceExample}
@@ -369,7 +369,7 @@ export default function UnitPriceCalculator() {
                       </p>
                     ) : (
                       <p className="mt-2 text-[11px] sm:text-[12.5px] leading-relaxed text-ink-faint">
-                        위에 가격과 {sizeLabel}({sizeUnit})을 넣으면 여기에 {unitLabel} 단가가 크게 표시됩니다.
+                        위에 결제금액과 {sizeLabel}({sizeUnit})을 넣으면 여기에 {unitLabel} 단가가 크게 표시됩니다.
                       </p>
                     )}
                   </div>
@@ -418,7 +418,7 @@ export default function UnitPriceCalculator() {
             ) : (
               <div className="rounded-2xl border-2 border-dashed border-line-strong bg-paper px-5 py-5 text-center sm:px-7 sm:py-6">
                 <p className="break-keep text-[12.5px] sm:text-[14.5px] leading-relaxed text-ink-soft">
-                  A·B 두 제품의 가격과 {sizeLabel}을 모두 넣으면{" "}
+                  A·B 두 제품의 결제금액과 {sizeLabel}을 모두 넣으면{" "}
                   <span className="font-medium text-forest">{unitLabel} 단가 차이</span>를 크게 보여 드립니다.
                 </p>
                 <p className="mt-1.5 text-[11px] sm:text-[12.5px] text-ink-faint">
@@ -431,8 +431,8 @@ export default function UnitPriceCalculator() {
         </div>
 
         <p className="mt-4 text-[11px] sm:text-[13px] text-ink-faint">
-          배송비·쿠폰·카드 할인은 계산에 넣지 않았습니다. 단가가 비슷하면 배송 조건과 실제 사용량을 함께
-          보세요.
+          결제금액 칸에는 배송비를 더한 실제 결제금액(판매가 + 배송비)을 넣어 주세요. 쿠폰·카드 할인은 조건이
+          사람마다 달라 계산에 넣지 않았습니다. 단가가 비슷하면 배송 조건과 실제 사용량을 함께 보세요.
         </p>
       </div>
     </section>
