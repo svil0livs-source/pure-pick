@@ -11231,7 +11231,7 @@ export const products: Product[] = [
   {
     id: "rokit-america-fisetin",
     category: "fisetin",
-    name: "로킷아메리카 피세틴 60정",
+    name: "피세틴 60정",
     maker: "로킷아메리카",
     claims: ["정제", "총 피세틴 3,000mg", "비타민C·바이오페린 배합", "GMP"],
     ingredients: { waterFree: true },
