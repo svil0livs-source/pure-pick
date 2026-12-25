@@ -43,6 +43,7 @@ import {
   type Category,
   type CategoryId,
   type Product,
+  type ProductRating,
   type RankModeId,
   type ScoredProduct,
 } from "@/data/products";
@@ -54,6 +55,13 @@ import { OliveOilSpecDetail, OliveOilSpecSummary } from "./OliveOilSpecPanel";
 import { PotatoChipSpecDetail, PotatoChipSpecSummary } from "./PotatoChipSpecPanel";
 import { useSelection } from "./CategorySelection";
 import { WinnerSummary } from "./WinnerCard";
+
+/** 별점 옆에 붙이는 리뷰 수 표기 — 숫자면 천 단위 쉼표, ‘999+’면 그대로 */
+function ratingReviewsLabel(rating: ProductRating): string {
+  if (rating.reviewsText) return rating.reviewsText;
+  if (typeof rating.reviews === "number") return rating.reviews.toLocaleString("ko-KR");
+  return "";
+}
 
 /** 정렬 설명 — 품목마다 필터·기준의 의미가 달라 카테고리 데이터에서 가져온다 */
 function bottomNote(category: Category, filter: string, mode: RankModeId) {
@@ -250,6 +258,8 @@ function ShopPriceTable({
         (unitOf(a.shop.price, a.rowSize) ?? a.shop.price) -
         (unitOf(b.shop.price, b.rowSize) ?? b.shop.price),
     );
+  const rating = product.rating;
+  const ratingShop = rating?.shop ?? "";
 
   return (
     <div className="overflow-hidden rounded-xl border border-line">
@@ -274,6 +284,14 @@ function ShopPriceTable({
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5">
                   <span className="truncate text-[12.5px] sm:text-[14.5px] font-medium text-ink">{shop.shop}</span>
+                  {ratingShop === shop.shop && rating && (
+                    <span
+                      className="tnum shrink-0 whitespace-nowrap text-[9.5px] sm:text-[11px] leading-none text-clay"
+                      title={`${rating.source} 별점`}
+                    >
+                      ★ {rating.score.toFixed(1)}
+                    </span>
+                  )}
                   {rowSize !== baseSize && (
                     <span className="shrink-0 rounded-full bg-paper-deep px-1.5 py-[1px] text-[8.5px] sm:text-[10.5px] text-ink-soft">
                       {category.unit === "length"
@@ -324,6 +342,7 @@ function ShopPriceTable({
       <p className="border-t border-line px-3 py-1.5 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
         {PRICE_AS_OF} 확인한 배송비 포함 가격입니다. 묶음 행은 {category.selling.label} 단가로
         환산해 줄을 세웠고, 쿠폰·카드 할인 조건에 따라 결제 금액이 달라질 수 있습니다.
+        {product.dealTip ? ` ${product.dealTip}` : ""}
       </p>
     </div>
   );
@@ -487,6 +506,26 @@ function ProductRow({
                 </span>
               </>
             )}
+            {product.rating && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span
+                  className="tnum rounded-full border border-amber-line bg-amber-soft/60 px-1.5 py-[1px] text-[9.5px] sm:text-[11.5px] text-clay"
+                  title={`${product.rating.source} · 보조 정보(순위 미반영)`}
+                >
+                  ★ {product.rating.score.toFixed(1)}
+                  {ratingReviewsLabel(product.rating) ? ` · 리뷰 ${ratingReviewsLabel(product.rating)}` : ""}
+                </span>
+              </>
+            )}
+            {product.dealTip && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="rounded-full border border-line bg-paper-deep/60 px-1.5 py-[1px] text-[9.5px] sm:text-[11.5px] text-ink-soft">
+                  할인 팁 있음
+                </span>
+              </>
+            )}
             {category.id !== "cryo-cooler" && scored.activeUnit > 0 && (
               <>
                 <span aria-hidden="true">·</span>
@@ -647,6 +686,29 @@ function ProductRow({
           )}
 
           <p className="mt-2.5 text-[12px] sm:text-[14px] leading-[1.75] text-ink-soft">{product.note}</p>
+
+          {(product.rating || product.dealTip) && (
+            <div className="mt-2.5 rounded-lg border border-line bg-paper-deep/35 px-3 py-2 sm:py-2.5">
+              <p className="text-[9.5px] sm:text-[11.5px] font-medium tracking-[0.14em] text-forest">
+                참고 정보 · 순위 미반영
+              </p>
+              {product.rating && (
+                <p className="mt-1 break-keep text-[11px] sm:text-[13px] leading-[1.7] text-ink-soft">
+                  <span className="tnum font-medium text-clay">★ {product.rating.score.toFixed(1)}</span>
+                  {ratingReviewsLabel(product.rating) ? ` · 리뷰 ${ratingReviewsLabel(product.rating)}` : ""} — {product.rating.shop}
+                  {product.rating.source ? ` (${product.rating.source}, ${product.rating.checkedOn} 확인)` : ""}
+                </p>
+              )}
+              {product.dealTip && (
+                <p className="mt-1 break-keep text-[11px] sm:text-[13px] leading-[1.7] text-ink-soft">
+                  <span className="mr-1 rounded bg-paper-card px-1.5 py-[1px] text-[9.5px] sm:text-[11px] font-medium text-forest">
+                    할인 팁
+                  </span>
+                  {product.dealTip}
+                </p>
+              )}
+            </div>
+          )}
 
           {product.active.blendNote && (
             <p className="mt-2.5 rounded-lg border border-amber-line bg-amber-soft/60 px-3 py-2 text-[11px] sm:text-[13px] leading-[1.7] text-ink-soft">

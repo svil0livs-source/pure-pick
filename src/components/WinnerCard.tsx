@@ -45,6 +45,12 @@ function sameWinnerNote(winners: Winners): string | null {
   return "세 기준 1위가 모두 같은 상품입니다 — 이 품목에서 가격과 함량·스펙을 함께 보면 가장 앞선 제품입니다.";
 }
 
+function ratingReviews(rating: NonNullable<ScoredProduct["product"]["rating"]>): string {
+  if (rating.reviewsText) return rating.reviewsText;
+  if (typeof rating.reviews === "number") return rating.reviews.toLocaleString("ko-KR");
+  return "";
+}
+
 function ValueText({ value, unit }: { value: string; unit: string }) {
   return (
     <span className="tnum whitespace-nowrap font-serif text-[20px] leading-none sm:text-[25px]">
@@ -151,6 +157,13 @@ export function HeroWinnerCard() {
                       <span className="text-[12px] sm:text-[14px] leading-snug text-paper/85">
                         {entry.product.maker} · {entry.product.name}
                       </span>
+                      {entry.product.rating && (
+                        <span className="tnum text-[10px] sm:text-[12px] leading-snug text-mint/75">
+                          ★ {entry.product.rating.score.toFixed(1)}
+                          {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
+                          {entry.product.rating.shop}
+                        </span>
+                      )}
                       {contentPrice && (
                         <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-mint/80">
                           {rankModeLabel(category, "content")} 근거 {contentPrice.basis}
@@ -297,6 +310,13 @@ export function WinnerSummary({ category }: { category: Category }) {
                 {entry.product.name}
               </span>
               <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
+              {entry.product.rating && (
+                <span className="tnum mt-0.5 block text-[9.5px] sm:text-[11px] leading-snug text-clay">
+                  ★ {entry.product.rating.score.toFixed(1)}
+                  {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
+                  {entry.product.rating.shop}
+                </span>
+              )}
 
               {/* 왜 이 가격이 가성비인지 — 근거 배지와 한 줄 설명 */}
               {chips.length > 0 && (
