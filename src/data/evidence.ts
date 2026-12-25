@@ -284,10 +284,11 @@ export function valueEvidence(
   }
   if (active.caveatShort) chips.push(active.caveatShort);
 
+  const totalUnit = category.id === "fisetin" ? "mg" : "g";
   const reason =
     entry.activeUnit > 0
       ? active.contentUnit === "mg"
-        ? `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""}인 제품의 총 ${activeShort(category)} ${formatAmount(active.activeTotal)}g을 기준으로 판매가를 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
+        ? `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""}인 제품의 총 ${activeShort(category)} ${formatAmount(active.activeTotal)}${totalUnit}을 기준으로 판매가를 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
         : `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""} 기준으로 판매가를 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
       : `${active.priceNote ?? "순수 유효성분량을 확인할 수 없어"} — 숫자 단가 대신 표기 근거를 함께 봅니다.`;
 

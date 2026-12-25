@@ -14,6 +14,7 @@ import { products, type Product } from "./products";
  * 가격이 바뀐 상품(코리원 비타민C·아로마티카 알로에·뉴트리코스트/프로헬스/로킷/종근당 NMN, CGN 콜라겐업, 옵티멈 크레아틴,
  * 크리넥스 데코앤소프트·모나리자·숨 화장지, 하라즈 헤어 세럼, 커클랜드 칩, 다나 에탄올 1L 등)은 새 실측가로 고쳤다.
  * 오늘 실측하지 못했거나 가격 근거가 엇갈린 상품은 이전 확인일을 그대로 둔다.
+ * 2026-12-26에는 22번 피세틴(캡슐·정 13종)을 아이허브·11번가(아이허브 공식스토어)·에누리·G마켓·옥션·롯데ON에서 확인해 추가했다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
@@ -183,6 +184,19 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "pepebruno-pomace-1l": "2026-12-24",
   "ruggiero-pomace-1l": "2026-12-24",
   "haeppo-evoo-900ml": "2026-12-24",
+  "neurogan-fisetin-500": "2026-12-26",
+  "toniiq-fisetin-500": "2026-12-26",
+  "prohealth-pure-fisetin-250": "2026-12-26",
+  "cgn-fisetin-100": "2026-12-26",
+  "nutricost-fisetin-100": "2026-12-26",
+  "probase-fisetin-100": "2026-12-26",
+  "doublewood-fisetin-100": "2026-12-26",
+  "cgn-fisetin-novusetin-100": "2026-12-26",
+  "vitacost-fisetin-100": "2026-12-26",
+  "doctors-best-fisetin-100": "2026-12-26",
+  "swanson-fisetin-100": "2026-12-26",
+  "rokit-america-fisetin": "2026-12-26",
+  "life-extension-bio-fisetin": "2026-12-26",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

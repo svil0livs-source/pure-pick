@@ -71,7 +71,8 @@ export type CategoryId =
   | "hair-oil"
   | "potato-chips"
   | "olive-oil-evoo"
-  | "olive-oil-frying";
+  | "olive-oil-frying"
+  | "fisetin";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -753,6 +754,25 @@ const BENEFITS_COLLAGEN: BenefitGuide = {
     "스틱 제품은 콜라겐 외에 당·향·색소가 들어 있어 당류 섭취가 늘 수 있습니다.",
     "‘3g 스틱’은 포 총중량이고 콜라겐 양이 아닙니다. ‘29,700mg’처럼 병 전체 합계로 적은 표기도 있습니다.",
     "건강기능식품과 일반식품(기타가공품) 표시를 구분해 확인하세요.",
+  ],
+};
+
+const BENEFITS_FISETIN: BenefitGuide = {
+  efficacy: [
+    "피세틴은 딸기·사과 같은 과일에 소량 든 플라보노이드 항산화 성분입니다.",
+    "세포·동물 연구에서 노화세포 제거(세놀리틱)와 염증 완화 가능성이 보고됐지만, 사람에서의 장기 효과는 아직 확립되지 않았습니다.",
+    "소규모 인체 실험은 체중 1kg당 20mg을 이틀만 먹는 식으로 고용량을 짧게 쓰는 방식으로 진행됐을 뿐, 매일 먹는 양은 정해진 것이 없습니다.",
+  ],
+  tips: [
+    "시판 캡슐은 1캡슐 100mg·250mg·500mg이 섞여 있고, ‘500mg’이 2캡슐 합계이거나 98% 추출물 총량인 제품도 있습니다. 라벨의 1회 피세틴 mg을 먼저 확인하세요.",
+    "지방에 잘 녹는 성분이라 식사와 함께 먹는 방식이 흔히 안내됩니다.",
+    "고용량 간헐 복용은 의사·전문가 안내 없이 따라 하지 말고, 복용 중인 약이 있으면 먼저 상의하세요.",
+  ],
+  cautions: [
+    "국내 식약처는 피세틴을 건강기능식품 기능성 원료로 인정하지 않습니다. 시판 제품은 대부분 일반식품·직구 보충제이고 기능성 표시는 인정받은 것이 아닙니다.",
+    "직구 제품은 통관·교환·환불이 어려울 수 있어 순수 피세틴 mg과 유통기한을 확인하세요.",
+    "임신·수유 중이거나 항응고제 등 약을 복용 중이면 섭취 전에 의사와 상의하세요.",
+    "‘바이오피세틴’처럼 복합물 이름만 적힌 제품은 실제 피세틴이 소량일 수 있습니다.",
   ],
 };
 
@@ -3006,6 +3026,51 @@ export const categories: Category[] = [
     cautionRowHint: "엑스트라버진(생식용)이라 튀김 순위에서 뺐습니다 ↓",
     cautionRankLabel: "참고",
     formGuide: OLIVE_OIL_FRY_GUIDE,
+  },
+  {
+    id: "fisetin",
+    index: "22",
+    kicker: "플라보노이드 · 캡슐",
+    title: "피세틴 (Fisetin) 캡슐·정",
+    shortTitle: "피세틴",
+    unit: "weight",
+    // 병마다 총 피세틴이 240mg~15,000mg까지 달라도 총 피세틴 mg으로 환산해 피세틴 100mg당 하나의 단위로 비교한다
+    selling: { basis: 100, measure: "mg", label: "피세틴 100mg당" },
+    activeBasis: { basis: 100, measure: "mg", label: "100mg당", short: "순수 피세틴" },
+    content: {
+      label: "1회 피세틴 함량",
+      short: "피세틴",
+      note: "앞면 숫자가 2캡슐 합계이거나, ‘바이오피세틴 고유혼합물 44.5mg’처럼 복합물 총량만 적은 경우가 있습니다. 라벨에서 순수 피세틴 mg을 읽어 1회 피세틴 mg과 병당 총 피세틴 mg으로 다시 계산했습니다.",
+    },
+    intro:
+      "피세틴 캡슐은 같은 100mg이라도 병당 30캡슐과 90캡슐이 섞여 있고, 앞면 ‘500mg’이 2캡슐 합계이거나 98% 추출물 총량인 제품도 있습니다. 라벨의 순수 피세틴 mg을 읽어 병당 총 피세틴으로 환산한 뒤, 배송비 포함 피세틴 100mg당 결제금액으로 줄 세웠습니다. 국내 ‘파이토 피세틴’ 제품 상당수는 라임추출분말 총량만 적고 순수 피세틴 함량을 밝히지 않아 이 순위에서 뺐습니다. 가격은 2026년 12월 26일 아이허브·11번가·에누리·G마켓·옥션·롯데ON에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "노부세틴·베피세틴·바이오피세틴, 이름은 비슷해도 실제 피세틴 양은 다릅니다",
+      body: "‘피세틴 500mg’이 2캡슐 합계이거나 98% 추출물 총량일 수 있고, 라이프익스텐션 ‘바이오피세틴’은 고유혼합물 44.5mg 중 실제 피세틴이 8mg뿐입니다. 비타민C·바이오페린이 섞인 복합 제제(로킷아메리카)는 피세틴 외 성분 값까지 함께 치릅니다. 병당 총 피세틴 mg으로 환산해 100mg당 값으로 비교했고, 국내 ‘파이토 피세틴’ 제품은 라임추출분말 총량만 표기해 순위에서 뺐습니다.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "single", label: "피세틴 단일 성분만" },
+      { id: "novusetin", label: "노부세틴 원료" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "피세틴 캡슐·정을 모두 모아 배송비 포함 피세틴 100mg당 가격이 낮은 순으로 정렬했습니다. 1회 피세틴 함량은 각 행에 따로 적었습니다.",
+      single: "피세틴 외에 다른 유효성분(갈락토만난·비타민C·바이오페린 등)이 섞인 제품을 빼고, 피세틴 단일 성분 캡슐만 남겼습니다.",
+      novusetin: "살크연구소 라이선스 원료 ‘노부세틴(Novusetin, Rhus succedanea)’을 쓴 제품만 남겼습니다.",
+    },
+    valueNote:
+      "병당 총 피세틴 mg으로 나눈 피세틴 100mg당 단가입니다. 1회 함량이 아니라 실제 피세틴에 얼마를 내는지 보여 주는 숫자이고, 이 품목에서는 판매 단가와 같은 기준입니다.",
+    contentSortNote:
+      "1회(1캡슐 또는 2캡슐) 피세틴 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 피세틴 100mg당 값이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankNotes: {
+      price: "배송비 포함 피세틴 100mg당 결제금액이 낮은 순",
+      content: "1회 피세틴 mg이 높은 순 (같으면 100mg당 값이 낮은 순)",
+      value: "병당 총 피세틴 mg으로 환산한 100mg당 결제금액이 낮은 순",
+    },
+    benefits: BENEFITS_FISETIN,
   },
 ];
 
@@ -10762,6 +10827,502 @@ export const products: Product[] = [
       source: "다나와 1006597 상품 정보(등급 엑스트라버진, 압착올리브유 100%, 스페인산, 플라스틱, HACCP) · 2026-12-24 10,660원(배송비 포함)",
     },
   },
+
+  /* ── 피세틴 (Fisetin) — 2026-12-26 실측
+     라벨의 순수 피세틴 mg으로 병당 총 피세틴을 계산했다.
+     대표 가격은 배송비를 더한 실결제액, 단가는 총 피세틴 100mg당.
+     아이허브 ‘장바구니 X% 할인’은 조건부라 순위에 넣지 않고 정가 기준으로 계산했다. */
+  {
+    id: "neurogan-fisetin-500",
+    category: "fisetin",
+    name: "피세틴 500mg 30캡슐",
+    maker: "뉴로간 헬스",
+    claims: ["캡슐", "1캡슐 500mg", "총 피세틴 15,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 500,
+      contentUnit: "mg",
+      activeTotal: 15000,
+      source: "라벨 — Fisetin(Rhus succedanea) 500mg/1캡슐 · 30캡슐 총 15,000mg · 3자 검사·GMP",
+    },
+    offers: [{ label: "500mg × 30캡슐 (총 피세틴 15,000mg)", price: 30460, size: 15000, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 30460,
+        shipping: "배송비 4,500원 포함",
+        note: "25,960원 + 배송비 4,500원 · 아이허브 공식스토어 (30,900원에서 15% 할인)",
+        url: "https://www.11st.co.kr/products/8607467472",
+      },
+      {
+        shop: "아이허브",
+        price: 35159,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "29,159원 + 배송비 6,000원 · 2통(58,318원)이면 무료배송으로 통당 29,159원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-fisetin-500-mg-30-capsules/150781"),
+      },
+      {
+        shop: "G마켓",
+        price: 52900,
+        shipping: "배송비 9,900원 포함",
+        note: "43,000원 + 배송비 9,900원 · 유로드상점 · 쿠폰가(37,840원) 제외",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4754722027"),
+      },
+    ],
+    note: "1캡슐에 피세틴 500mg으로 이 품목에서 1회 함량이 가장 높습니다. 30캡슐이면 총 피세틴 15,000mg이고, 아이허브 페이지에도 ‘병당 15,000mg’으로 적혀 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 30,460원(25,960원 + 배송비 4,500원)으로 가장 싸고, 아이허브 35,159원(29,159원 + 배송비 6,000원), G마켓 유로드상점 52,900원(43,000원 + 배송비 9,900원, 쿠폰가 제외)입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: "https://www.11st.co.kr/products/8607467472",
+    rating: { shop: "아이허브", score: 4.7, reviews: 436, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "toniiq-fisetin-500",
+    category: "fisetin",
+    name: "피세틴 500 60캡슐 (MCT 함유)",
+    maker: "토니크 (Toniiq)",
+    claims: ["캡슐", "98% 추출물", "2캡슐 피세틴 490mg", "MCT 오일"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 490,
+      contentUnit: "mg",
+      activeTotal: 14700,
+      claimNote: "Fisetin 98% 추출물 500mg(2캡슐) = 피세틴 490mg",
+      caveatShort: "2캡슐 합계 · 98% 추출물 500mg",
+      source: "라벨 — Fisetin 98% Cotinus coggygria 껍질 추출물 500mg + MCT 100mg/2캡슐 · 30회분 · 98% 기준 순수 피세틴 490mg/2캡슐",
+    },
+    offers: [{ label: "2캡슐 × 30회분 (총 피세틴 14,700mg)", price: 55469, size: 14700, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 55469,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송 · 2026-12-26 재고 3개",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-fisetin-500-60-capsules/155894"),
+      },
+    ],
+    note: "라벨의 500mg은 2캡슐에 든 ‘피세틴 98% 추출물’의 양이라 순수 피세틴으로는 490mg입니다. 60캡슐 30회분이면 총 피세틴 14,700mg입니다. 흡수를 돕기 위한 MCT 오일 파우더 100mg이 함께 들어 있습니다. ‘장바구니 10% 할인’은 조건부라 순위에는 정가 기준으로 넣었습니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-fisetin-500-60-capsules/155894"),
+    rating: { shop: "아이허브", score: 4.6, reviews: 48, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "prohealth-pure-fisetin-250",
+    category: "fisetin",
+    name: "퓨어 피세틴 250mg 60캡슐",
+    maker: "프로헬스 롱제비티",
+    claims: ["캡슐", "1캡슐 250mg", "총 피세틴 15,000mg", "3자 검사"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 250,
+      contentUnit: "mg",
+      activeTotal: 15000,
+      source: "라벨 — Fisetin(Rhus succedanea 줄기 추출물) 250mg/1캡슐 · 60캡슐 총 15,000mg · 3자 검사",
+    },
+    offers: [{ label: "250mg × 60캡슐 (총 피세틴 15,000mg)", price: 68130, size: 15000, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 68130,
+        shipping: "무료배송",
+        note: "81,100원에서 15% 할인 · 아이허브 공식스토어 (4만원 이상 무료배송)",
+        url: "https://www.11st.co.kr/products/8607303060",
+      },
+      {
+        shop: "아이허브",
+        price: 76519,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-pure-fisetin-60-capsules-250-mg-per-capsule/150419"),
+      },
+    ],
+    note: "1캡슐 250mg · 60캡슐로 총 피세틴 15,000mg입니다. 라벨 권장량은 ‘한 달에 5일, 하루 6캡슐(1,500mg)’이라 매일 먹는 제품이 아니라 간헐 복용을 전제로 한 고용량 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어 68,130원(무료배송)이 아이허브 76,519원보다 쌉니다.",
+    tags: ["capsule", "single"],
+    buyUrl: "https://www.11st.co.kr/products/8607303060",
+    rating: { shop: "아이허브", score: 4.8, reviews: 147, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "cgn-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 100mg 90 베지캡슐 (BeFisetin)",
+    maker: "캘리포니아골드뉴트리션",
+    claims: ["베지캡슐", "베피세틴 원료", "총 피세틴 9,000mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 9000,
+      source: "라벨 — Fisetin(베피세틴, Cotinus coggygria/스모크트리 추출) 100mg/1캡슐 · 90캡슐 총 9,000mg",
+    },
+    offers: [{ label: "100mg × 90캡슐 (총 피세틴 9,000mg)", price: 42474, size: 9000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 42474,
+        shipping: "무료배송",
+        note: "42,474원으로 4만원 이상 → 무료배송",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-100-mg-90-veggie-capsules/142030"),
+      },
+    ],
+    note: "스모크트리(Cotinus coggygria) 추출 베피세틴(BeFisetin) 원료 100mg/캡슐 · 90캡슐로 총 9,000mg입니다. 42,474원이라 4만원 이상 무료배송 조건을 채워 배송비가 붙지 않습니다. 2026-12-26 기준 1통으로 확인된 판매처는 아이허브뿐입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-100-mg-90-veggie-capsules/142030"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 607, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "nutricost-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 100mg 60캡슐",
+    maker: "뉴트리코스트",
+    claims: ["캡슐", "총 피세틴 6,000mg", "GMP"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 6000,
+      source: "라벨 — Fisetin(Cotinus coggygria 가지) 100mg/1캡슐 · 60캡슐 총 6,000mg · GMP",
+    },
+    offers: [{ label: "100mg × 60캡슐 (총 피세틴 6,000mg)", price: 29620, size: 6000, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 29620,
+        shipping: "배송비 4,500원 포함",
+        note: "25,120원 + 배송비 4,500원 · 아이허브 공식스토어 (29,900원에서 15% 할인)",
+        url: "https://www.11st.co.kr/products/8614806269",
+      },
+      {
+        shop: "G마켓",
+        price: 33490,
+        shipping: "배송비 5,500원 포함",
+        note: "27,990원 + 배송비 5,500원 · 해외 셀러",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4335799317"),
+      },
+      {
+        shop: "아이허브",
+        price: 34262,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "28,262원 + 배송비 6,000원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/nutricost-fisetin-100-mg-60-capsules/136817"),
+      },
+      {
+        shop: "옥션",
+        price: 34500,
+        shipping: "배송비 4,500원 포함",
+        note: "30,000원 + 배송비 4,500원 · 아이허브 판매 · 쿠폰가(26,100원) 제외",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F612253988"),
+      },
+    ],
+    note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 29,620원(25,120원 + 배송비 4,500원)으로 가장 싸고, G마켓 33,490원(27,990원 + 배송비 5,500원), 아이허브 34,262원(28,262원 + 배송비 6,000원), 옥션 34,500원(30,000원 + 배송비 4,500원)입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: "https://www.11st.co.kr/products/8614806269",
+    rating: { shop: "아이허브", score: 4.7, reviews: 460, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "probase-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 100mg 60캡슐",
+    maker: "프로베이스 뉴트리션",
+    claims: ["캡슐", "총 피세틴 6,000mg", "2026년 출시"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 6000,
+      source: "라벨 — Fisetin(Cotinus coggygria 줄기) 100mg/1캡슐 · 60캡슐 총 6,000mg",
+    },
+    offers: [{ label: "100mg × 60캡슐 (총 피세틴 6,000mg)", price: 31233, size: 6000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 31233,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "25,233원 + 배송비 6,000원 · 2통(50,466원)이면 무료배송으로 통당 25,233원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/probase-nutrition-fisetin-100-mg-60-capsules/161382"),
+      },
+    ],
+    note: "2026년 7월 처음 나온 신제품입니다. 1캡슐 100mg · 60캡슐 총 6,000mg이고, 2통(50,466원)을 담으면 4만원을 넘어 무료배송이라 통당 25,233원이 됩니다. 후기가 7개뿐이라 아직 검증이 적습니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/probase-nutrition-fisetin-100-mg-60-capsules/161382"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 7, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "doublewood-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 100mg 60캡슐",
+    maker: "더블우드 (Double Wood)",
+    claims: ["캡슐", "총 피세틴 6,000mg", "스모크트리 추출"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 6000,
+      source: "라벨 — Fisetin(Cotinus coggygria 줄기) 100mg/1캡슐 · 60캡슐 총 6,000mg",
+    },
+    offers: [{ label: "100mg × 60캡슐 (총 피세틴 6,000mg)", price: 33890, size: 6000, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 33890,
+        shipping: "배송비 7,900원 포함",
+        note: "25,990원 + 배송비 7,900원 · 해외 셀러",
+        url: "https://www.11st.co.kr/products/4926117734",
+      },
+      {
+        shop: "아이허브",
+        price: 36146,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "30,146원 + 배송비 6,000원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/double-wood-supplements-fisetin-100-mg-60-capsules/157557"),
+      },
+      {
+        shop: "롯데ON",
+        price: 48520,
+        shipping: "배송비 5,000원 포함",
+        note: "43,520원 + 배송비 5,000원 · 롯데카드 할인가(42,220원) 제외",
+        url: linkprice("lotteon", "https://www.lotteon.com/p/product/LO2190142512?sitmNo=LO2190142512_2190142513&ch_no=100077&ch_dtl_no=1000235&entryPoint=pcs&dp_infw_cd=CHT"),
+      },
+    ],
+    note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 11번가가 25,990원으로 가장 싸지만 배송비가 7,900원이라 33,890원이고, 아이허브 36,146원, 롯데ON 48,520원입니다. 옥션에서 2통 묶음(45,360원 + 배송비 7,900원 = 53,260원, 통당 26,630원)을 팔아 통당 7,260원씩 싸니 두 통을 살 거면 묶음을 보세요.",
+    tags: ["capsule", "single"],
+    buyUrl: "https://www.11st.co.kr/products/4926117734",
+    rating: { shop: "에누리 상품평", score: 4.2, reviews: 4, source: "에누리 가격비교 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "cgn-fisetin-novusetin-100",
+    category: "fisetin",
+    name: "피세틴 with 노부세틴 100mg 90 베지캡슐",
+    maker: "캘리포니아골드뉴트리션",
+    claims: ["베지캡슐", "노부세틴(Novusetin)", "총 피세틴 9,000mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 9000,
+      source: "라벨 — Fisetin(노부세틴, Rhus succedanea 줄기 추출) 100mg/1캡슐 · 90캡슐 총 9,000mg",
+    },
+    offers: [{ label: "100mg × 90캡슐 (총 피세틴 9,000mg)", price: 71687, size: 9000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 71687,
+        shipping: "무료배송",
+        note: "정가 71,687원 · 장바구니 25% 할인 시 53,766원(무료배송) · 4만원 이상 무료배송",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-with-novusetin-100-mg-90-veggie-capsules/135972"),
+      },
+    ],
+    note: "같은 CGN 피세틴이라도 베피세틴 대신 노부세틴(Novusetin, 살크연구소 라이선스 원료)을 쓴 제품입니다. 100mg × 90캡슐 = 총 9,000mg이고, 정가 71,687원입니다. 아이허브 ‘장바구니 25% 할인’이 붙으면 53,766원(100mg당 597원)이 되지만 조건부 할인이라 순위는 정가 기준입니다.",
+    dealTip: "아이허브 장바구니에서 25%가 자동 적용되면 53,766원(무료배송 · 100mg당 597원)입니다. 장바구니 할인 조건이라 순위에는 정가 71,687원으로 넣었습니다.",
+    tags: ["capsule", "single", "novusetin"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-with-novusetin-100-mg-90-veggie-capsules/135972"),
+    rating: { shop: "아이허브", score: 4.6, reviews: 2196, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "vitacost-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 플라보노이드 100mg 30캡슐",
+    maker: "비타코스트 (Vitacost)",
+    claims: ["캡슐", "총 피세틴 3,000mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 3000,
+      source: "라벨 — Fisetin(Wax tree 줄기 추출물) 100mg/1캡슐 · 30캡슐 총 3,000mg",
+    },
+    offers: [{ label: "100mg × 30캡슐 (총 피세틴 3,000mg)", price: 25137, size: 3000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 25137,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "19,137원 + 배송비 6,000원 · 장바구니 50% 할인 시 9,569원(100mg당 519원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/vitacost-fisetin-flavonoid-100-mg-30-capsules/158839"),
+      },
+    ],
+    note: "1캡슐 100mg · 30캡슐로 총 피세틴 3,000mg입니다. 아이허브에서 ‘장바구니 50% 할인’ 프로모션을 하지만 조건부 할인이라 순위에는 정가 기준(19,137원 + 배송비 6,000원 = 25,137원)으로 넣었습니다.",
+    dealTip: "아이허브 장바구니에서 50%가 자동 적용되면 9,569원 + 배송비 6,000원 = 15,569원(100mg당 519원)입니다. 장바구니 할인 조건이라 순위에는 정가 19,137원 기준으로 넣었습니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/vitacost-fisetin-flavonoid-100-mg-30-capsules/158839"),
+    rating: { shop: "아이허브", score: 4.8, reviews: 17, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "doctors-best-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 100mg 30 베지캡슐 (Novusetin)",
+    maker: "닥터스베스트",
+    claims: ["베지캡슐", "노부세틴(Novusetin)", "총 피세틴 3,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 3000,
+      source: "라벨 — Fisetin as Novusetin(Rhus succedanea 줄기) 100mg/1캡슐 · 30캡슐 총 3,000mg",
+    },
+    offers: [{ label: "100mg × 30캡슐 (총 피세틴 3,000mg)", price: 29290, size: 3000, primary: true }],
+    shops: [
+      {
+        shop: "옥션",
+        price: 29290,
+        shipping: "배송비 4,500원 포함",
+        note: "24,790원 + 배송비 4,500원 · 아이허브 판매 · NH카드 할인가(23,050원) 제외",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D411847468"),
+      },
+      {
+        shop: "G마켓",
+        price: 31770,
+        shipping: "무료배송",
+        note: "31,770원 무료배송 · 2개 49,590원(통당 24,795원) 별도",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3304710755"),
+      },
+      {
+        shop: "아이허브",
+        price: 32894,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "26,894원 + 배송비 6,000원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-fisetin-100-mg-30-veggie-caps/43592"),
+      },
+      {
+        shop: "11번가",
+        price: 33000,
+        shipping: "배송비 4,500원 포함",
+        note: "28,500원 + 배송비 4,500원 · 아이허브 공식스토어",
+        url: "https://www.11st.co.kr/products/2595381683",
+      },
+      {
+        shop: "롯데ON",
+        price: 42490,
+        shipping: "배송비 5,000원 포함",
+        note: "37,490원 + 배송비 5,000원 · 롯데카드 할인가(36,370원) 제외",
+        url: linkprice("lotteon", "https://www.lotteon.com/p/product/LO2411642468?sitmNo=LO2411642468_2411642469&ch_no=100077&ch_dtl_no=1000235&entryPoint=pcs&dp_infw_cd=CHT"),
+      },
+    ],
+    note: "1캡슐 100mg(노부세틴) · 30캡슐로 총 피세틴 3,000mg입니다. 아이허브 후기가 3,076개로 가장 많습니다. 2026-12-26 기준 옥션 아이허브 판매가 24,790원 + 배송비 4,500원 = 29,290원으로 가장 싸고, G마켓 31,770원(무료배송, 2개 49,590원이면 통당 24,795원), 아이허브 32,894원, 11번가 33,000원, 롯데ON 42,490원입니다.",
+    tags: ["capsule", "single", "novusetin"],
+    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D411847468"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 3076, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "swanson-fisetin-100",
+    category: "fisetin",
+    name: "피세틴 노부세틴 100mg 30 비건캡슐",
+    maker: "스완슨 (Swanson)",
+    claims: ["비건캡슐", "노부세틴(Novusetin)", "총 피세틴 3,000mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 3000,
+      source: "라벨 — Fisetin(노부세틴, Rhus succedanea 줄기) 100mg/1캡슐 · 30캡슐 총 3,000mg",
+    },
+    offers: [{ label: "100mg × 30캡슐 (총 피세틴 3,000mg)", price: 31150, size: 3000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 31150,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "25,150원 + 배송비 6,000원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/swanson-vitamins-fisetin-novusetin-100-mg-30-vegan-caps/118161"),
+      },
+    ],
+    note: "노부세틴(Novusetin) 100mg × 30캡슐로 총 피세틴 3,000mg입니다. 2026-12-26 기준 1통으로 확인된 구매처는 아이허브(25,150원 + 배송비 6,000원 = 31,150원)입니다.",
+    tags: ["capsule", "single", "novusetin"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/swanson-vitamins-fisetin-novusetin-100-mg-30-vegan-caps/118161"),
+    rating: { shop: "아이허브", score: 4.6, reviews: 506, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "rokit-america-fisetin",
+    category: "fisetin",
+    name: "로킷아메리카 피세틴 60정",
+    maker: "로킷아메리카",
+    claims: ["정제", "총 피세틴 3,000mg", "비타민C·바이오페린 배합", "GMP"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 100,
+      contentUnit: "mg",
+      activeTotal: 3000,
+      claimNote: "2정 = 피세틴 100mg · 비타민C 50mg·바이오페린 5mg 함께",
+      caveatShort: "2정에 피세틴 100mg · 복합 제제",
+      source: "제품 고시 — 피세틴 3,000mg · 비타민C 1,500mg · 바이오페린 150mg/통(60정) · 1일 2정 · GMP",
+    },
+    offers: [{ label: "60정 (총 피세틴 3,000mg)", price: 69340, size: 3000, primary: true }],
+    shops: [
+      {
+        shop: "옥션",
+        price: 69340,
+        shipping: "무료배송",
+        note: "69,340원 무료배송",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F202647635"),
+      },
+      {
+        shop: "G마켓",
+        price: 69350,
+        shipping: "무료배송",
+        note: "69,350원 무료배송",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3305135524"),
+      },
+    ],
+    note: "한 통 60정에 피세틴 3,000mg(1정 50mg), 비타민C 1,500mg, 바이오페린 150mg이 들어 있습니다. 1일 2정이면 피세틴 100mg이라 30일분입니다. 피세틴 외 성분이 섞인 복합 제제이고, 100mg당 2,311원으로 해외 단일 성분 제품보다 10배 안팎 비쌉니다.",
+    tags: ["pill"],
+    buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F202647635"),
+    rating: { shop: "에누리 상품평", score: 4.8, reviews: 6, source: "에누리 가격비교 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "life-extension-bio-fisetin",
+    category: "fisetin",
+    name: "바이오 피세틴 30 베지캡슐",
+    maker: "라이프익스텐션",
+    claims: ["베지캡슐", "고유혼합물 44.5mg", "피세틴 8mg/캡슐", "총 피세틴 240mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 8,
+      contentUnit: "mg",
+      activeTotal: 240,
+      claimNote: "44.5mg은 복합물 총량 · 피세틴 18% = 8mg",
+      caveatShort: "44.5mg은 복합물 총량, 피세틴은 8mg",
+      source: "라벨 — Bio-Fisetin 고유혼합물 44.5mg(피세틴 18% = 8mg + 갈락토만난 35% = 15mg)/1캡슐 · 30캡슐 총 피세틴 240mg",
+    },
+    offers: [{ label: "8mg × 30캡슐 (총 피세틴 240mg)", price: 14330, size: 240, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 14330,
+        shipping: "배송비 4,500원 포함",
+        note: "9,830원 + 배송비 4,500원 · 아이허브 공식스토어 (11,700원에서 15% 할인)",
+        url: "https://www.11st.co.kr/products/5378574086",
+      },
+      {
+        shop: "옥션",
+        price: 15370,
+        shipping: "배송비 4,500원 포함",
+        note: "10,870원 + 배송비 4,500원 · 아이허브 판매 · NH카드 할인가(10,110원) 제외",
+        url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D303755537"),
+      },
+      {
+        shop: "G마켓",
+        price: 15380,
+        shipping: "배송비 4,500원 포함",
+        note: "10,880원 + 배송비 4,500원 · 아이허브 판매 · G마켓삼성카드 할인가(10,120원) 제외",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=2900941719"),
+      },
+      {
+        shop: "아이허브",
+        price: 17776,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "11,776원 + 배송비 6,000원",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/life-extension-bio-fisetin-30-vegetarian-capsules/113500"),
+      },
+      {
+        shop: "롯데ON",
+        price: 22430,
+        shipping: "배송비 5,000원 포함",
+        note: "17,430원 + 배송비 5,000원",
+        url: linkprice("lotteon", "https://www.lotteon.com/p/product/LO2190145187?sitmNo=LO2190145187_2190145188&ch_no=100077&ch_dtl_no=1000235&entryPoint=pcs&dp_infw_cd=CHT"),
+      },
+    ],
+    note: "이름은 ‘바이오 피세틴’이지만 라벨의 44.5mg은 피세틴 고유혼합물 총량이고, 실제 피세틴은 그중 18%인 8mg입니다(나머지는 호로파 갈락토만난 15mg 등). 30캡슐이면 총 피세틴 240mg뿐이라 100mg당 5,971원으로 이 품목에서 가장 비쌉니다. 1통 가격은 14,330원으로 가장 싸 보이지만 실제 피세틴 양으로 나누면 반대입니다.",
+    tags: ["capsule"],
+    buyUrl: "https://www.11st.co.kr/products/5378574086",
+    rating: { shop: "아이허브", score: 4.7, reviews: 2269, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -11071,6 +11632,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (category.id === "fisetin") {
+    // 순수 피세틴 함량·실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "순수 피세틴 함량·실결제가 확인 필요";
+    }
+    return null;
+  }
   if (category.id === "potato-chips") {
     // 품절 등으로 실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
     if (product.tags.includes("check")) {
@@ -11204,6 +11772,9 @@ export function sellingPriceFormula(category: Category): string {
   if (category.id === "nmn-pill" || category.id === "nmn-powder") {
     return `판매가 ÷ 총 NMN × ${category.selling.basis}${category.selling.measure}`;
   }
+  if (category.id === "fisetin") {
+    return `판매가 ÷ 총 피세틴 × ${category.selling.basis}${category.selling.measure}`;
+  }
   if (category.selling.measure === "m") {
     return `판매가 ÷ 총 길이(m) × ${category.selling.basis}m`;
   }
@@ -11241,6 +11812,9 @@ export function activePriceFormula(category: Category, product: Product): string
     return `판매가 ÷ 구성 총 용량 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
   }
   if (active.contentUnit === "mg") {
+    if (category.id === "fisetin") {
+      return `판매가 ÷ 총 순수 피세틴 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
+    }
     return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}${category.activeBasis.measure}`;
   }
   if (category.id.startsWith("creatine")) {
