@@ -124,7 +124,7 @@ export const catalogGroups: CatalogGroup[] = [
         name: "피세틴 (Fisetin) 캡슐·정",
         shortName: "피세틴",
         categoryId: "fisetin",
-        detail: "피세틴 단일 성분 캡슐·정 · 순수 피세틴 100mg당 비교 · 노부세틴·베피세틴·바이오피세틴 구분",
+        detail: "순수 피세틴 100mg당 비교 · 상단 팩트 체크(노화 역전·수명 연장 임상 근거, 고용량 연구 프로토콜) · 노부세틴·베피세틴·바이오피세틴 구분",
         status: "ready",
       },
       {

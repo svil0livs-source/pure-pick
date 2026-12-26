@@ -25,6 +25,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isEvoo = category.id === "olive-oil-evoo";
   const isFry = category.id === "olive-oil-frying";
   const isResveratrol = category.id === "resveratrol";
+  const isFisetin = category.id === "fisetin";
 
   return (
     <section
@@ -81,6 +82,17 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                 레스베라트롤은 수명 연장·노화 방지·SIRT1 활성화가 사람 임상에서 입증되지 않았습니다. 이 순위는
                 효능 순위가 아니라 라벨의 트랜스-레스베라트롤 mg을 기준으로 계산한 가격 순위입니다. 원문 논문 수치는
                 품목 상단의 팩트 체크 패널에 있습니다.
+              </dd>
+            </div>
+          )}
+          {isFisetin && (
+            <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+              <dt className="font-serif text-[14px] sm:text-[16px] text-clay">팩트 체크</dt>
+              <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                피세틴은 ‘노화 역전·수명 연장’이 아직 사람 임상에서 입증되지 않았습니다. 체중 1kg당 하루 20mg을 이틀
+                먹고 1달 쉬는 고용량 요법은 임상시험에서 검증 중인 연구 프로토콜이지 복용 지침이 아닙니다. 이 순위는
+                효능 순위가 아니라 라벨의 순수 피세틴 mg을 기준으로 계산한 가격 순위입니다. 원문 논문 수치와 출처는 품목
+                상단의 팩트 체크 패널에 있습니다.
               </dd>
             </div>
           )}

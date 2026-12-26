@@ -10,6 +10,7 @@ import type { FactCheckGuide } from "./products";
  * 이 데이터는 품목 상단 팩트 체크 패널(FactCheckPanel)에만 쓰고, 순위 계산에는 쓰지 않는다.
  */
 export const RESVERATROL_FACT_CHECK: FactCheckGuide = {
+  id: "resveratrol",
   eyebrow: "팩트 체크 · 논문 원문으로 확인",
   title: "‘장수·노화 역전·SIRT1 활성화’는 사람 임상에서 입증되지 않았습니다",
   lead:
