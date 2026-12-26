@@ -49,6 +49,7 @@ import {
 } from "@/data/products";
 import BenefitsPanel from "./BenefitsPanel";
 import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
+import FactCheckPanel from "./FactCheckPanel";
 import FormGuidePanel from "./FormGuidePanel";
 import { MtsSpecDetail, MtsSpecSummary } from "./MtsSpecPanel";
 import { OliveOilSpecDetail, OliveOilSpecSummary } from "./OliveOilSpecPanel";
@@ -857,6 +858,7 @@ function CategorySection({ category, single }: { category: Category; single: boo
           </div>
         </div>
 
+        {single && category.factCheck && <FactCheckPanel guide={category.factCheck} />}
         {single && category.benefits && <BenefitsPanel guide={category.benefits} />}
         {single && category.formGuide && <FormGuidePanel guide={category.formGuide} />}
       </div>
@@ -888,6 +890,7 @@ function CategorySection({ category, single }: { category: Category; single: boo
 
       {showList && (
         <div id={`rank-${category.id}`}>
+          {!single && category.factCheck && <FactCheckPanel guide={category.factCheck} />}
           {!single && category.benefits && <BenefitsPanel guide={category.benefits} />}
           {!single && category.formGuide && <FormGuidePanel guide={category.formGuide} />}
 

@@ -284,7 +284,7 @@ export function valueEvidence(
   }
   if (active.caveatShort) chips.push(active.caveatShort);
 
-  const totalUnit = category.id === "fisetin" ? "mg" : "g";
+  const totalUnit = category.id === "fisetin" || category.id === "resveratrol" ? "mg" : "g";
   const reason =
     entry.activeUnit > 0
       ? active.contentUnit === "mg"

@@ -15,6 +15,7 @@ import { products, type Product } from "./products";
  * 크리넥스 데코앤소프트·모나리자·숨 화장지, 하라즈 헤어 세럼, 커클랜드 칩, 다나 에탄올 1L 등)은 새 실측가로 고쳤다.
  * 오늘 실측하지 못했거나 가격 근거가 엇갈린 상품은 이전 확인일을 그대로 둔다.
  * 2026-12-26에는 22번 피세틴(캡슐·정 13종)을 아이허브·11번가(아이허브 공식스토어)·에누리·G마켓·옥션·롯데ON에서 확인해 추가했다.
+ * 같은 날 23번 레스베라트롤(트랜스-레스베라트롤 캡슐 12종)을 아이허브·11번가(아이허브 공식스토어)·에누리·G마켓·롯데ON에서 확인해 추가했다(쿠폰·장바구니 할인은 제외한 정가·판매가 기준).
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
@@ -197,6 +198,18 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "swanson-fisetin-100": "2026-12-26",
   "rokit-america-fisetin": "2026-12-26",
   "life-extension-bio-fisetin": "2026-12-26",
+  "neurogan-resveratrol-700": "2026-12-26",
+  "now-resveratrol-600": "2026-12-26",
+  "now-resveratrol-350": "2026-12-26",
+  "prohealth-trans-resveratrol-plus": "2026-12-26",
+  "vitacost-trans-resveratrol-490": "2026-12-26",
+  "doctors-best-trans-resveratrol-600": "2026-12-26",
+  "toniiq-resveratrol-1000": "2026-12-26",
+  "now-resveratrol-200-120": "2026-12-26",
+  "doctors-best-trans-resveratrol-200": "2026-12-26",
+  "solgar-resveratrol-500": "2026-12-26",
+  "cgn-trans-resveratrol-200": "2026-12-26",
+  "life-extension-optimized-resveratrol-elite": "2026-12-26",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

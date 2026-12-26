@@ -12,7 +12,10 @@
  *   같은 단위 하나로 환산해, 용량이 다른 제품도 같은 저울에 올립니다(한 통 가격 같은 비표준 단위는 쓰지 않습니다).
  * - 유효성분 단가(`activeBasis`): 순수 유효성분만 같은 양으로 샀을 때의 값.
  *   알로에·비타민C는 배합 %, 크레아틴은 모노하이드레이트 무게의 87.9%, NMN은 총 NMN g으로 계산합니다.
+ *   피세틴·레스베라트롤은 병당 총 순수 성분 mg으로 환산해 100mg당으로 계산합니다.
  */
+
+import { RESVERATROL_FACT_CHECK } from "./resveratrolFacts";
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 
@@ -72,7 +75,8 @@ export type CategoryId =
   | "potato-chips"
   | "olive-oil-evoo"
   | "olive-oil-frying"
-  | "fisetin";
+  | "fisetin"
+  | "resveratrol";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -653,6 +657,30 @@ export interface Category {
   benefits?: BenefitGuide;
   /** 한 품목이 여러 제형으로 나뉠 때 제형 차이를 설명하는 접이식 안내 */
   formGuide?: FormGuide;
+  /** 효능 주장과 실제 임상 근거를 품목 상단에 고정으로 보여 주는 팩트 체크 (레스베라트롤) */
+  factCheck?: FactCheckGuide;
+}
+
+/**
+ * 품목 상단 고정 팩트 체크 — 효능 주장별 판정과 원문 논문 수치.
+ * 순위 계산에는 쓰지 않고, 구매 전에 확인해야 할 사실만 담는다.
+ */
+export interface FactCheckGuide {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  verdictTitle: string;
+  verdicts: { claim: string; verdict: string; tone: "no" | "partial" | "lab" }[];
+  factsTitle: string;
+  facts: {
+    claim: string;
+    finding: string;
+    source: string;
+    links: { label: string; url: string }[];
+  }[];
+  bottomTitle: string;
+  bottomLines: string[];
+  disclaimer: string;
 }
 
 /**
@@ -773,6 +801,27 @@ const BENEFITS_FISETIN: BenefitGuide = {
     "직구 제품은 통관·교환·환불이 어려울 수 있어 순수 피세틴 mg과 유통기한을 확인하세요.",
     "임신·수유 중이거나 항응고제 등 약을 복용 중이면 섭취 전에 의사와 상의하세요.",
     "‘바이오피세틴’처럼 복합물 이름만 적힌 제품은 실제 피세틴이 소량일 수 있습니다.",
+  ],
+};
+
+/* 레스베라트롤 — 수명 연장·SIRT1 활성화 주장은 인체 임상에서 입증되지 않았다.
+   기대 효능은 원문 논문 범위 안에서만 적고, 상단 팩트 체크 패널(RESVERATROL_FACT_CHECK)과 같은 결론을 쓴다. */
+const BENEFITS_RESVERATROL: BenefitGuide = {
+  efficacy: [
+    "레스베라트롤은 포도 껍질·호장근 등에 든 폴리페놀 항산화 성분입니다.",
+    "세포·동물 실험에서 항산화·항염증·칼로리 제한 모방 가능성이 보고됐지만, 사람의 수명 연장이나 노화 방지는 무작위 대조시험에서 확인되지 않았습니다.",
+    "사람 대상 메타분석에서는 허리둘레·제2형 당뇨 환자의 혈압·과체중 성인의 총콜레스테롤 같은 대리지표에서 작은 개선만 보고됐습니다.",
+  ],
+  tips: [
+    "라벨의 ‘레스베라트롤 600mg’이 호장근 추출물(복합물) 총량이거나 50% 트랜스 환산인 경우가 있습니다. ‘트랜스-레스베라트롤’(trans-Resveratrol) mg을 먼저 확인하세요.",
+    "경구 흡수율이 낮고 체내에서 빠르게 황산·글루쿠론산 결합체로 바뀝니다. 지방과 함께 먹는 방식이 흔히 안내됩니다.",
+    "장수·노화 방지 목적으로는 인체 근거가 부족합니다. 복용 전 목적과 기대 효과를 분명히 하세요.",
+  ],
+  cautions: [
+    "메스꺼움·복통·설사 등 위장 증상, 두통·피로가 보고됩니다. 하루 1.5~3g 고용량에서는 ALT·AST가 약간 오를 수 있습니다.",
+    "항응고제·항혈소판제(와파린·아스피린 등)·NSAIDs·에스트로겐 관련 약과 상호작용 가능성이 있어 복용 중인 약이 있으면 의사·약사와 상의하세요.",
+    "임신·수유 중이거나 간 질환이 있으면 섭취 전 전문가와 상의하세요. 국내 식약처는 레스베라트롤을 건강기능식품 기능성 원료로 인정하지 않습니다.",
+    "직구 제품은 통관·교환·환불이 어려울 수 있어 순수 트랜스-레스베라트롤 mg과 유통기한을 확인하세요.",
   ],
 };
 
@@ -3071,6 +3120,54 @@ export const categories: Category[] = [
       value: "병당 총 피세틴 mg으로 환산한 100mg당 결제금액이 낮은 순",
     },
     benefits: BENEFITS_FISETIN,
+  },
+  {
+    id: "resveratrol",
+    index: "23",
+    kicker: "폴리페놀 · 트랜스-레스베라트롤",
+    title: "레스베라트롤 (Resveratrol) 캡슐",
+    shortTitle: "레스베라트롤",
+    unit: "weight",
+    // 병마다 총 트랜스-레스베라트롤이 2,400mg~63,000mg까지 달라도 총 트랜스-레스베라트롤 mg으로 환산해 100mg당 하나의 단위로 비교한다
+    selling: { basis: 100, measure: "mg", label: "트랜스-레스베라트롤 100mg당" },
+    activeBasis: { basis: 100, measure: "mg", label: "100mg당", short: "순수 트랜스-레스베라트롤" },
+    content: {
+      label: "1회 트랜스-레스베라트롤",
+      short: "트랜스-레스베라트롤",
+      note: "‘레스베라트롤 600mg’이 호장근 추출물(복합물) 총량이거나 50% 트랜스 환산인 경우가 있습니다. 라벨에서 순수 트랜스-레스베라트롤 mg을 읽어 1회 mg과 병당 총 mg으로 다시 계산했습니다.",
+    },
+    intro:
+      "레스베라트롤 캡슐은 앞면 숫자만으로 비교하면 실제 트랜스-레스베라트롤 양을 놓치기 쉽습니다. ‘600mg’이 호장근 추출물 복합물 총량이거나 50% 트랜스 환산인 제품(나우푸드 200·350, 닥터스베스트 200), ‘레스베라트롤 엘리트’처럼 복합물 222mg 중 실제 트랜스-레스베라트롤이 40mg뿐인 제품까지 라벨의 순수 트랜스-레스베라트롤 mg으로 다시 계산했습니다. 효능 순위가 아니라 배송비 포함 트랜스-레스베라트롤 100mg당 가격 순위이며, 수명 연장·SIRT1 활성화 주장이 사람 임상에서 입증되지 않았다는 팩트 체크를 위에 고정해 두었습니다. 가격은 2026년 12월 26일 아이허브·11번가·에누리·G마켓·롯데ON에서 확인했습니다.",
+    banner: {
+      title: "수명 연장·SIRT1 활성화 주장은 사람 임상에서 입증되지 않았습니다",
+      body: "2009년 SIRT1 활성화는 형광 표지 인공 펩타이드가 만든 실험 오류였고, 2025년 무작위 대조시험 11개 메타분석에서도 사람의 SIRT1 유전자·단백질·혈중 수치는 유의하게 오르지 않았습니다. 2025년 회색쥐여우원숭이 33마리 연구는 전체 사망률·최대 수명을 늘리지 못했고, 2026년 45개 메타분석 종합에서도 높은 확실성 근거는 허리둘레(−0.80cm)·제2형 당뇨 혈압·과체중 성인 총콜레스테롤 같은 대리지표뿐이었습니다. 그래도 검토한다면 ‘레스베라트롤 600mg’ 같은 앞면 숫자가 아니라 라벨의 트랜스-레스베라트롤 mg으로 100mg당 가격을 비교하세요.",
+      tone: "warn",
+    },
+    factCheck: RESVERATROL_FACT_CHECK,
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "single", label: "트랜스-레스베라트롤 단일 성분만" },
+      { id: "verite", label: "Veri-te 원료" },
+      { id: "complex", label: "복합 제제" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "레스베라트롤 캡슐을 모두 모아 배송비 포함 트랜스-레스베라트롤 100mg당 가격이 낮은 순으로 정렬했습니다. 1회 트랜스-레스베라트롤 함량은 각 행에 따로 적었습니다.",
+      single: "트랜스-레스베라트롤 외에 다른 유효성분(포도씨 추출물·퀘르세틴·NR 등)을 보태지 않은 단일 성분 제품만 남겼습니다.",
+      verite: "이탈리아산 발효 유래 ‘Veri-te’ 트랜스-레스베라트롤 원료를 쓴 제품만 남겼습니다.",
+      complex: "트랜스-레스베라트롤 외에 퀘르세틴·NR·포도씨 추출물·폴리페놀 블렌드 등을 함께 넣은 복합 제제만 남겼습니다.",
+    },
+    valueNote:
+      "병당 총 트랜스-레스베라트롤 mg으로 나눈 트랜스-레스베라트롤 100mg당 단가입니다. 1회 함량이 아니라 실제 트랜스-레스베라트롤에 얼마를 내는지 보여 주는 숫자이고, 이 품목에서는 판매 단가와 같은 기준입니다.",
+    contentSortNote:
+      "1회(1캡슐 또는 2캡슐) 트랜스-레스베라트롤 mg이 높은 순입니다. 같으면 병당 총량이 많은 순이고, 그것까지 같을 때만 트랜스-레스베라트롤 100mg당 값이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankNotes: {
+      price: "배송비 포함 트랜스-레스베라트롤 100mg당 결제금액이 낮은 순",
+      content: "1회 트랜스-레스베라트롤 mg이 높은 순 (같으면 100mg당 값이 낮은 순)",
+      value: "병당 총 트랜스-레스베라트롤 mg으로 환산한 100mg당 결제금액이 낮은 순",
+    },
+    benefits: BENEFITS_RESVERATROL,
   },
 ];
 
@@ -11323,6 +11420,406 @@ export const products: Product[] = [
     buyUrl: "https://www.11st.co.kr/products/5378574086",
     rating: { shop: "아이허브", score: 4.7, reviews: 2269, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
+
+  /* ── 레스베라트롤 (Resveratrol) — 2026-12-26 실측
+     라벨의 순수 트랜스-레스베라트롤 mg으로 병당 총량을 계산했다.
+     대표 가격은 배송비를 더한 실결제액, 단가는 총 트랜스-레스베라트롤 100mg당.
+     아이허브 ‘장바구니 X% 할인’·G마켓 쿠폰가는 조건부라 순위에 넣지 않고 정가·판매가 기준으로 계산했다.
+     효능 주장은 품목 상단 팩트 체크(RESVERATROL_FACT_CHECK) 참고 — 순위는 효능 순위가 아니다. */
+  {
+    id: "neurogan-resveratrol-700",
+    category: "resveratrol",
+    name: "트랜스-레스베라트롤 700mg 90 베지캡슐",
+    maker: "뉴로간 헬스 (Neurogan)",
+    claims: ["베지캡슐", "1캡슐 700mg", "총 63,000mg", "제3자 검사"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1400,
+      contentUnit: "mg",
+      activeTotal: 63000,
+      claimNote: "2캡슐 = 마이크로나이즈드 트랜스-레스베라트롤 1,400mg (1캡슐 700mg)",
+      caveatShort: "2캡슐 합계 · 1캡슐 700mg",
+      source: "라벨 — Micronized Trans-Resveratrol 1,400mg/2캡슐 · 90캡슐 총 63,000mg · 제3자 검사·비건",
+    },
+    offers: [{ label: "700mg × 90캡슐 (총 63,000mg)", price: 55392, size: 63000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 55392,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송 · 장바구니 10% 할인 시 49,853원(100mg당 79원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-trans-resveratrol-90-vegan-capsules-700-mg-per-capsule/150790"),
+      },
+    ],
+    note: "2캡슐에 마이크로나이즈드 트랜스-레스베라트롤 1,400mg(1캡슐 700mg)이 들어 90캡슐 총 63,000mg입니다. 부형제 없이 베지캡슐만 쓴 단일 성분 제품으로, 2026-12-26 기준 이 품목에서 트랜스-레스베라트롤 100mg당 가격이 가장 낮습니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-trans-resveratrol-90-vegan-capsules-700-mg-per-capsule/150790"),
+    rating: { shop: "아이허브", score: 4.8, reviews: 70, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 49,853원(100mg당 79원)입니다. 장바구니 할인 조건이라 순위에는 정가 55,392원을 넣었습니다.",
+  },
+  {
+    id: "now-resveratrol-600",
+    category: "resveratrol",
+    name: "레스베라트롤 600mg 60 베지캡슐",
+    maker: "나우푸드 (NOW Foods)",
+    claims: ["베지캡슐", "1캡슐 600mg", "총 36,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 600,
+      contentUnit: "mg",
+      activeTotal: 36000,
+      source: "라벨 — trans-Resveratrol 600mg/1캡슐 · 60캡슐 총 36,000mg",
+    },
+    offers: [{ label: "600mg × 60캡슐 (총 36,000mg)", price: 45231, size: 36000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 45231,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "39,231원 + 배송비 6,000원 · 2통(78,462원)이면 무료배송으로 통당 39,231원(100mg당 109원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-600-mg-60-veg-capsule/156735"),
+      },
+    ],
+    note: "1캡슐 트랜스-레스베라트롤 600mg · 60캡슐로 총 36,000mg입니다. NOW의 200mg·350mg 제품과 달리 포도씨 추출물을 넣지 않은 단일 성분 제품입니다. 2026-12-26 기준 39,231원 + 배송비 6,000원 = 45,231원이고, 두 통을 담으면 4만원을 넘어 무료배송으로 통당 39,231원(100mg당 109원)이 됩니다. 2026년 1월 출시된 제품으로 후기는 22개입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-600-mg-60-veg-capsule/156735"),
+    rating: { shop: "아이허브", score: 4.9, reviews: 22, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "now-resveratrol-350",
+    category: "resveratrol",
+    name: "레스베라트롤 350mg 60 베지캡슐 (엑스트라 스트렝스)",
+    maker: "나우푸드 (NOW Foods)",
+    claims: ["베지캡슐", "1캡슐 350mg", "총 21,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 350,
+      contentUnit: "mg",
+      activeTotal: 21000,
+      claimNote: "호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg",
+      caveatShort: "호장근 추출물 700mg 중 트랜스 350mg",
+      source: "라벨 — Polygonum cuspidatum Extract(호장근) 700mg(trans-Resveratrol 350mg)/1캡슐 · 60캡슐 총 21,000mg",
+    },
+    offers: [{ label: "350mg × 60캡슐 (총 21,000mg)", price: 29620, size: 21000, primary: true }],
+    shops: [
+      {
+        shop: "11번가",
+        price: 29620,
+        shipping: "배송비 4,500원 포함",
+        note: "25,120원(29,900원에서 15% 할인) + 배송비 4,500원 · 아이허브 공식스토어 · 40,000원 이상 무료배송",
+        url: "https://www.11st.co.kr/products/5351351772",
+      },
+      {
+        shop: "아이허브",
+        price: 34241,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "28,241원 + 배송비 6,000원 · 장바구니 5% 할인 시 26,829원 + 6,000원 = 32,829원(100mg당 156원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-350-mg-60-veg-capsules/104159"),
+      },
+    ],
+    note: "1캡슐에 호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg · 60캡슐로 총 21,000mg입니다. 다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 25,120원 + 배송비 4,500원 = 29,620원으로 아이허브 34,241원보다 4,621원 싸고, 에누리 최저는 포포몬스클럽 46,780원(무료배송)입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: "https://www.11st.co.kr/products/5351351772",
+    rating: { shop: "아이허브", score: 4.8, reviews: 2017, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "prohealth-trans-resveratrol-plus",
+    category: "resveratrol",
+    name: "트랜스-레스베라트롤 플러스 60캡슐",
+    maker: "프로헬스 롱제비티 (ProHealth)",
+    claims: ["캡슐", "2캡슐 1,000mg", "Veri-te 원료", "총 30,000mg", "퀘르세틴·녹차 배합"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "mg",
+      activeTotal: 30000,
+      claimNote: "2캡슐 = Veri-te 트랜스-레스베라트롤 1,000mg + 퀘르세틴·레드와인·녹차·비오페린 혼합물 420mg",
+      caveatShort: "2캡슐 합계 · 퀘르세틴 등 배합",
+      source: "라벨 — Veri-te Trans-Resveratrol 1,000mg/2캡슐 + Proprietary Blend(퀘르세틴 다이하이드레이트·레드와인 열매·녹차잎·비오페린) 420mg · 60캡슐(30회분) 총 30,000mg",
+    },
+    offers: [{ label: "2캡슐 × 30회분 (총 트랜스-레스베라트롤 30,000mg)", price: 42506, size: 30000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 42506,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송 · 장바구니 10% 할인 시 38,256원(100mg당 128원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-trans-resveratrol-plus-60-capsules/114180"),
+      },
+    ],
+    note: "2캡슐에 Veri-te 트랜스-레스베라트롤 1,000mg이 들어 있고, 퀘르세틴·레드와인·녹차 추출물·비오페린 혼합물 420mg이 함께 듭니다. 60캡슐 30회분으로 총 트랜스-레스베라트롤 30,000mg입니다. 2026-12-26 기준 42,506원(무료배송)으로, 단일 성분 제품과 같은 잣대로 비교하면 100mg당 142원입니다.",
+    tags: ["capsule", "complex", "verite"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-trans-resveratrol-plus-60-capsules/114180"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 2694, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 38,256원(100mg당 128원)입니다. 장바구니 할인 조건이라 순위에는 정가 42,506원을 넣었습니다.",
+  },
+  {
+    id: "vitacost-trans-resveratrol-490",
+    category: "resveratrol",
+    name: "트랜스-레스베라트롤 490mg 60캡슐",
+    maker: "비타코스트 (Vitacost)",
+    claims: ["캡슐", "1캡슐 490mg", "98% 호장근 추출", "총 29,400mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 490,
+      contentUnit: "mg",
+      activeTotal: 29400,
+      claimNote: "호장근 추출물 500mg의 98% = 트랜스-레스베라트롤 490mg",
+      caveatShort: "98% 환산 · 490mg",
+      source: "라벨 — Japanese knotweed Extract 500mg(standardized to 98% trans-resveratrol = 490mg)/1캡슐 · 60캡슐 총 29,400mg",
+    },
+    offers: [{ label: "490mg × 60캡슐 (총 29,400mg)", price: 42408, size: 29400, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 42408,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "정가 36,408원 + 배송비 6,000원 · 장바구니 40% 할인 시 21,845원 + 6,000원 = 27,845원(100mg당 95원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/vitacost-trans-resveratrol-490-mg-60-capsules/158722"),
+      },
+    ],
+    note: "호장근 추출물 500mg(트랜스-레스베라트롤 98% = 490mg) · 60캡슐로 총 29,400mg입니다. 2026-12-26 기준 정가 36,408원 + 배송비 6,000원 = 42,408원이고, 아이허브 ‘장바구니 40% 할인’이 적용되면 21,845원 + 배송비 6,000원 = 27,845원(100mg당 95원)으로 이 품목에서 가장 싸집니다. 조건부 할인이라 순위는 정가 기준입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/vitacost-trans-resveratrol-490-mg-60-capsules/158722"),
+    rating: { shop: "아이허브", score: 4.8, reviews: 38, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "아이허브 장바구니에서 40%가 자동 적용되면 21,845원 + 배송비 6,000원 = 27,845원(100mg당 95원)입니다. 장바구니 할인 조건이라 순위에는 정가 36,408원 기준으로 넣었습니다.",
+  },
+  {
+    id: "doctors-best-trans-resveratrol-600",
+    category: "resveratrol",
+    name: "트랜스-레스베라트롤 600 60 베지캡슐",
+    maker: "닥터스베스트 (Doctor's Best)",
+    claims: ["베지캡슐", "1캡슐 600mg", "98% 순도", "총 36,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 600,
+      contentUnit: "mg",
+      activeTotal: 36000,
+      source: "라벨 — Trans-Resveratrol (98% Pure)(호장근 뿌리) 600mg/1캡슐 · 60캡슐 총 36,000mg",
+    },
+    offers: [{ label: "600mg × 60캡슐 (총 36,000mg)", price: 52374, size: 36000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 52374,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송 · 장바구니 10% 할인 시 47,137원(100mg당 131원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-600-600-mg-60-veggie-caps/69211"),
+      },
+    ],
+    note: "98% 순도 트랜스-레스베라트롤 600mg/캡슐 · 60캡슐로 총 36,000mg입니다. 2026-12-26 기준 아이허브 52,374원(무료배송)이 가장 싸고, 에누리 최저는 45,300원 + 배송비 9,900원 = 55,200원(럭키비타몰)입니다. 아이허브 장바구니 10% 할인 시 47,137원(100mg당 131원)입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-600-600-mg-60-veggie-caps/69211"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 5746, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 47,137원(100mg당 131원)입니다. 장바구니 할인 조건이라 순위에는 정가 52,374원을 넣었습니다.",
+  },
+  {
+    id: "toniiq-resveratrol-1000",
+    category: "resveratrol",
+    name: "레스베라트롤 1000 60캡슐",
+    maker: "토니크 (Toniiq)",
+    claims: ["캡슐", "2캡슐 1,000mg", "98% 추출물", "총 30,000mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 1000,
+      contentUnit: "mg",
+      activeTotal: 30000,
+      claimNote: "98% 순도 트랜스-레스베라트롤 추출물 1,000mg (2캡슐)",
+      caveatShort: "2캡슐 합계 · 98% 추출물 1,000mg",
+      source: "라벨 — Resveratrol 98% pure Trans-Resveratrol(호장근 뿌리 추출물) 1,000mg/2캡슐 · 60캡슐(30회분) 총 30,000mg",
+    },
+    offers: [{ label: "2캡슐 × 30회분 (총 트랜스-레스베라트롤 30,000mg)", price: 46662, size: 30000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 46662,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송 · 장바구니 할인 없음",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-resveratrol-1000-60-capsules-500-mg-per-capsule/144835"),
+      },
+    ],
+    note: "2캡슐에 98% 순도 트랜스-레스베라트롤 추출물 1,000mg(1캡슐 500mg)이 들어 60캡슐 30회분, 총 30,000mg입니다. 2026-12-26 기준 46,662원(무료배송)이고 후기는 75개입니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-resveratrol-1000-60-capsules-500-mg-per-capsule/144835"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 75, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "now-resveratrol-200-120",
+    category: "resveratrol",
+    name: "레스베라트롤 200mg 120 베지캡슐",
+    maker: "나우푸드 (NOW Foods)",
+    claims: ["베지캡슐", "1캡슐 200mg", "총 24,000mg", "포도씨 추출물 10mg"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 200,
+      contentUnit: "mg",
+      activeTotal: 24000,
+      claimNote: "호장근 추출물 400mg 중 트랜스-레스베라트롤 200mg + 포도씨 추출물 10mg",
+      caveatShort: "호장근 추출물 400mg 중 트랜스 200mg · 포도씨 10mg",
+      source: "라벨 — Polygonum cuspidatum Extract Complex(trans-Resveratrol 200mg) 400mg + 포도씨 추출물 10mg/1캡슐 · 120캡슐 총 24,000mg",
+    },
+    offers: [{ label: "200mg × 120캡슐 (총 24,000mg)", price: 39624, size: 24000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 39624,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "33,624원 + 배송비 6,000원 · 2통(67,248원)이면 무료배송으로 통당 33,624원(100mg당 140원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-120-veg-capsules/16093"),
+      },
+      {
+        shop: "G마켓",
+        price: 46500,
+        shipping: "무료배송",
+        note: "46,500원 무료배송(판매가 기준) · 쿠폰가 40,920원 · 뉴트리픽",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3034609473"),
+      },
+      {
+        shop: "롯데ON",
+        price: 48960,
+        shipping: "무료배송",
+        note: "48,960원 무료배송",
+        url: linkprice("lotteon", "https://www.lotteon.com/p/product/LO2570489461?sitmNo=LO2570489461_2570489462&ch_no=100077&ch_dtl_no=1000235&entryPoint=pcs&dp_infw_cd=CHT"),
+      },
+    ],
+    note: "1캡슐에 호장근 추출물 400mg(트랜스-레스베라트롤 200mg)과 포도씨 추출물 10mg · 120캡슐로 총 24,000mg입니다. 2026-12-26 기준 아이허브 33,624원 + 배송비 6,000원 = 39,624원이고, 에누리 최저는 아비스 몰 37,500원(무료배송)입니다. 두 통(67,248원)을 담으면 무료배송으로 통당 33,624원(100mg당 140원)이 됩니다. G마켓은 판매가 46,500원(쿠폰가 40,920원), 롯데ON은 48,960원입니다.",
+    tags: ["capsule", "complex"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-120-veg-capsules/16093"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 12289, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
+  {
+    id: "doctors-best-trans-resveratrol-200",
+    category: "resveratrol",
+    name: "트랜스-레스베라트롤 200 60 베지캡슐",
+    maker: "닥터스베스트 (Doctor's Best)",
+    claims: ["베지캡슐", "1캡슐 200mg", "ResVinol 블렌드", "총 12,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 200,
+      contentUnit: "mg",
+      activeTotal: 12000,
+      claimNote: "ResVinol 혼합물 550mg 중 트랜스-레스베라트롤 200mg + 폴리페놀 80mg",
+      caveatShort: "ResVinol 블렌드 · 트랜스 200mg",
+      source: "라벨 — Resveratrol Proprietary Blend (ResVinol, 레드와인 매트릭스·포도·호장근) 550mg, 제공: Trans-Resveratrol 200mg, Polyphenols 80mg/1캡슐 · 60캡슐 총 12,000mg",
+    },
+    offers: [{ label: "200mg × 60캡슐 (총 12,000mg)", price: 35249, size: 12000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 35249,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "29,249원 + 배송비 6,000원 · 장바구니 10% 할인 시 26,325원 + 6,000원 = 32,325원(100mg당 269원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-200-200-mg-60-veggie-caps/21366"),
+      },
+      {
+        shop: "G마켓",
+        price: 44300,
+        shipping: "배송비 5,800원 포함",
+        note: "38,500원(판매가 기준) + 배송비 5,800원 · 쿠폰가 33,880원 + 5,800원 = 39,680원 · 비타상점",
+        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4838167109"),
+      },
+    ],
+    note: "ResVinol 고유혼합물 550mg(레드와인 매트릭스·포도·호장근)에서 트랜스-레스베라트롤 200mg과 폴리페놀 80mg을 제공합니다. 60캡슐 총 12,000mg으로, 2026-12-26 기준 아이허브 29,249원 + 배송비 6,000원 = 35,249원이 가장 싸고, G마켓은 38,500원 + 배송비 5,800원 = 44,300원(쿠폰가 적용 시 39,680원)입니다.",
+    tags: ["capsule", "complex"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-200-200-mg-60-veggie-caps/21366"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 2170, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 26,325원 + 배송비 6,000원 = 32,325원(100mg당 269원)입니다. 장바구니 할인 조건이라 순위에는 정가 29,249원 기준으로 넣었습니다.",
+  },
+  {
+    id: "solgar-resveratrol-500",
+    category: "resveratrol",
+    name: "레스베라트롤 500mg 30 베지캡슐",
+    maker: "솔가 (Solgar)",
+    claims: ["베지캡슐", "1캡슐 500mg", "총 15,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 500,
+      contentUnit: "mg",
+      activeTotal: 15000,
+      source: "라벨 — trans-Resveratrol (호장근 Polygonum cuspidatum 뿌리 추출물) 500mg/1캡슐 · 30캡슐 총 15,000mg",
+    },
+    offers: [{ label: "500mg × 30캡슐 (총 15,000mg)", price: 44817, size: 15000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 44817,
+        shipping: "무료배송",
+        note: "4만원 이상 무료배송",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/solgar-resveratrol-500-mg-30-vegetable-capsules/23567"),
+      },
+    ],
+    note: "1캡슐 트랜스-레스베라트롤 500mg · 30캡슐로 총 15,000mg입니다. 2026-12-26 기준 아이허브 44,817원(무료배송)이고, 에누리 기준 최저는 G마켓 39,380원(무료배송 · 쿠폰가, 기존가 48,610원)입니다. 쿠폰 조건이라 대표 가격은 아이허브 기준으로 계산했습니다.",
+    tags: ["capsule", "single"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/solgar-resveratrol-500-mg-30-vegetable-capsules/23567"),
+    rating: { shop: "아이허브", score: 4.8, reviews: 544, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "에누리 기준 G마켓에서 39,380원 무료배송(쿠폰가 · 기존가 48,610원)에 팝니다. 쿠폰 조건이라 순위에는 아이허브 44,817원 기준으로 넣었습니다.",
+  },
+  {
+    id: "cgn-trans-resveratrol-200",
+    category: "resveratrol",
+    name: "트랜스-레스베라트롤 200mg 60 베지캡슐 (Veri-te)",
+    maker: "캘리포니아골드뉴트리션 (CGN)",
+    claims: ["베지캡슐", "1캡슐 200mg", "Veri-te 원료", "98% 순도", "총 12,000mg", "비건"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 200,
+      contentUnit: "mg",
+      activeTotal: 12000,
+      source: "라벨 — trans-Resveratrol 200mg(Veri-te, 98% pure)/1캡슐 · 60캡슐 총 12,000mg · 3자 검사",
+    },
+    offers: [{ label: "200mg × 60캡슐 (총 12,000mg)", price: 37113, size: 12000, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 37113,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "정가 31,113원 + 배송비 6,000원 · 장바구니 25% 할인 시 23,335원 + 6,000원 = 29,335원(100mg당 244원) · 2통(62,226원)이면 무료배송으로 통당 31,113원(100mg당 259원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-trans-resveratrol-200-mg-60-veggie-capsules/77938"),
+      },
+    ],
+    note: "이탈리아산 Veri-te 98% 트랜스-레스베라트롤 200mg/캡슐 · 60캡슐로 총 12,000mg입니다. 2026-12-26 기준 정가 31,113원 + 배송비 6,000원 = 37,113원이고, 아이허브 ‘장바구니 25% 할인’이 적용되면 23,335원 + 배송비 6,000원 = 29,335원(100mg당 244원)입니다. 조건부 할인이라 순위는 정가 기준이고, 2통을 담으면 무료배송으로 통당 31,113원(100mg당 259원)입니다.",
+    tags: ["capsule", "single", "verite"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-trans-resveratrol-200-mg-60-veggie-capsules/77938"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 5290, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+    dealTip: "아이허브 장바구니에서 25%가 적용되면 23,335원 + 배송비 6,000원 = 29,335원(100mg당 244원)입니다. 장바구니 할인 조건이라 순위에는 정가 31,113원 기준으로 넣었습니다.",
+  },
+  {
+    id: "life-extension-optimized-resveratrol-elite",
+    category: "resveratrol",
+    name: "옵티마이즈드 레스베라트롤 엘리트 60 베지캡슐",
+    maker: "라이프익스텐션 (Life Extension)",
+    claims: ["베지캡슐", "복합물 222mg", "트랜스-레스베라트롤 40mg", "총 2,400mg", "퀘르세틴 배합"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 40,
+      contentUnit: "mg",
+      activeTotal: 2400,
+      claimNote: "Resveratrol Elite 복합물 222mg 중 트랜스-레스베라트롤 18% = 40mg",
+      caveatShort: "복합물 222mg 중 트랜스 40mg뿐",
+      source: "라벨 — Resveratrol Elite 혼합물 222mg(트랜스-레스베라트롤 18% = 40mg + 호로파 갈락토만난 35% = 77mg) + Bio-Quercetin 9mg/1캡슐 · 60캡슐 총 2,400mg",
+    },
+    offers: [{ label: "40mg × 60캡슐 (총 트랜스-레스베라트롤 2,400mg)", price: 42926, size: 2400, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 42926,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "36,926원 + 배송비 6,000원 · 장바구니 10% 할인 시 33,234원 + 6,000원 = 39,234원(100mg당 1,635원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/life-extension-optimized-resveratrol-elite-60-vegetarian-capsules/82613"),
+      },
+      {
+        shop: "11번가",
+        price: 54200,
+        shipping: "무료배송",
+        note: "54,200원 무료배송(55,800원에서 2% 할인) · 웰스히어로",
+        url: "https://www.11st.co.kr/products/6628875025",
+      },
+    ],
+    note: "이름에 ‘레스베라트롤’이 있어도 라벨의 222mg은 복합물 총량이고 실제 트랜스-레스베라트롤은 18%인 40mg뿐입니다(나머지는 호로파 갈락토만난 77mg 등). 60캡슐 총 2,400mg으로, 100mg당 1,789원이라 단일 성분 제품보다 10배 넘게 비쌉니다. 1통 42,926원(36,926원 + 배송비 6,000원)으로 가장 싸 보이지만 실제 트랜스-레스베라트롤 양으로 나누면 반대입니다.",
+    tags: ["capsule", "complex"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/life-extension-optimized-resveratrol-elite-60-vegetarian-capsules/82613"),
+    rating: { shop: "아이허브", score: 4.7, reviews: 4497, source: "아이허브 상품평", checkedOn: "2026-12-26" },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -11639,6 +12136,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (category.id === "resveratrol") {
+    // 트랜스-레스베라트롤 함량·실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "트랜스-레스베라트롤 함량·실결제가 확인 필요";
+    }
+    return null;
+  }
   if (category.id === "potato-chips") {
     // 품절 등으로 실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
     if (product.tags.includes("check")) {
@@ -11775,6 +12279,9 @@ export function sellingPriceFormula(category: Category): string {
   if (category.id === "fisetin") {
     return `판매가 ÷ 총 피세틴 × ${category.selling.basis}${category.selling.measure}`;
   }
+  if (category.id === "resveratrol") {
+    return `판매가 ÷ 총 트랜스-레스베라트롤 × ${category.selling.basis}${category.selling.measure}`;
+  }
   if (category.selling.measure === "m") {
     return `판매가 ÷ 총 길이(m) × ${category.selling.basis}m`;
   }
@@ -11814,6 +12321,9 @@ export function activePriceFormula(category: Category, product: Product): string
   if (active.contentUnit === "mg") {
     if (category.id === "fisetin") {
       return `판매가 ÷ 총 순수 피세틴 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
+    }
+    if (category.id === "resveratrol") {
+      return `판매가 ÷ 총 트랜스-레스베라트롤 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
     }
     return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}${category.activeBasis.measure}`;
   }
