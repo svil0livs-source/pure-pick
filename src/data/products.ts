@@ -82,7 +82,7 @@ export type CategoryId =
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
   label: string;
-  /** 판매가(원) */
+  /** 실결제액(원) — 배송비를 더한 실제 결제 금액 */
   price: number;
   /** 총 용량 — ml, g 또는 총 유효성분량(NMN은 총 NMN g) */
   size: number;
@@ -569,7 +569,7 @@ export function buyCaption(product: Product): string {
   if (isLinkpriceUrl(product.buyUrl)) {
     return store ? `${store} · 링크프라이스 제휴` : "링크프라이스 제휴";
   }
-  return store ? `${store} 판매가 기준` : "판매처 가격은 바뀔 수 있습니다";
+  return store ? `${store} 실결제액 기준` : "판매처 가격은 바뀔 수 있습니다";
 }
 
 /**
@@ -990,7 +990,7 @@ const TISSUE_GUIDE: FormGuide = {
       points: [
         "같은 30롤이라도 1롤이 25m면 750m, 30m면 900m, 40m면 1,200m입니다.",
         "2026년 10월 소비자원이 시험한 30롤 10종도 팩당 750m에서 1,200m까지 벌어졌습니다.",
-        "가격은 판매가 ÷ 총 길이 × 10으로 10m당을 내야 같은 저울이 됩니다.",
+        "가격은 실결제액 ÷ 총 길이 × 10으로 10m당을 내야 같은 저울이 됩니다.",
       ],
       fit: "롤 수만 보고 고르면 같은 값에 종이가 40% 적은 팩을 살 수 있습니다.",
     },
@@ -6502,7 +6502,7 @@ export const products: Product[] = [
         }
       ],
       bundleNote: "묶음 구성이 없고 판매처도 옥션·G마켓 두 곳뿐입니다. 두 곳 모두 배송비가 5,000원이라, 무료배송에 가까운 다나 18L(롯데ON 38,130원)보다 80원 비쌀 뿐 사실상 같은 값입니다.",
-      note: "‘피부, 의료용구용’ 표기가 있는 83% 18L 중에서는 가장 쌉니다. 배송비를 더하면 38,210원으로 다나(38,630원)보다 420원 쌉니다., 손·피부와 의료용구 소독 용도를 함께 표기한 제품이라면 이쪽을 고를 이유가 충분합니다. 판매처가 옥션·G마켓 두 곳뿐이라 품절이 나면 바로 값이 오를 수 있습니다.",
+      note: "‘피부, 의료용구용’ 표기가 있는 83% 18L 중에서는 가장 쌉니다. 배송비를 더하면 38,210원으로 다나(38,630원)보다 420원 쌉니다. 손·피부와 의료용구 소독 용도를 함께 표기한 제품이라면 이쪽을 고를 이유가 충분합니다. 판매처가 옥션·G마켓 두 곳뿐이라 품절이 나면 바로 값이 오를 수 있습니다.",
       tags: [
         "bottle"
       ],
@@ -12306,33 +12306,33 @@ export function offerUnitLabel(category: Category): string {
 
 /** 판매 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
 export function sellingPriceFormula(category: Category): string {
-  if (category.selling.basis === 1) return "결제금액 그대로 (배송비 포함 1개 값)";
+  if (category.selling.basis === 1) return "실결제액 그대로 (배송비 포함 1개 값)";
   if (category.id === "nmn-pill" || category.id === "nmn-powder") {
-    return `판매가 ÷ 총 NMN × ${category.selling.basis}${category.selling.measure}`;
+    return `실결제액 ÷ 총 NMN × ${category.selling.basis}${category.selling.measure}`;
   }
   if (category.id === "fisetin") {
-    return `판매가 ÷ 총 피세틴 × ${category.selling.basis}${category.selling.measure}`;
+    return `실결제액 ÷ 총 피세틴 × ${category.selling.basis}${category.selling.measure}`;
   }
   if (category.id === "resveratrol") {
-    return `판매가 ÷ 총 트랜스-레스베라트롤 × ${category.selling.basis}${category.selling.measure}`;
+    return `실결제액 ÷ 총 트랜스-레스베라트롤 × ${category.selling.basis}${category.selling.measure}`;
   }
   if (category.selling.measure === "m") {
-    return `판매가 ÷ 총 길이(m) × ${category.selling.basis}m`;
+    return `실결제액 ÷ 총 길이(m) × ${category.selling.basis}m`;
   }
-  return `판매가 ÷ 총 용량 × ${category.selling.basis}${category.selling.measure}`;
+  return `실결제액 ÷ 총 용량 × ${category.selling.basis}${category.selling.measure}`;
 }
 
 export function activePriceFormula(category: Category, product: Product): string {
   const active = product.active;
   if (active.priceNote) return active.priceNote;
   if (category.id === "spine-corrector") {
-    return `결제금액 ÷ 스펙 점수 ${formatAmount(spineScore(product).score)}점 × ${category.activeBasis.basis}점`;
+    return `실결제액 ÷ 스펙 점수 ${formatAmount(spineScore(product).score)}점 × ${category.activeBasis.basis}점`;
   }
   if (category.id === "cryo-cooler") {
-    return `결제금액 ÷ 스펙 점수 ${formatAmount(cryoScore(product).score)}점 × ${category.activeBasis.basis}점`;
+    return `실결제액 ÷ 스펙 점수 ${formatAmount(cryoScore(product).score)}점 × ${category.activeBasis.basis}점`;
   }
   if (category.id === "hair-oil") {
-    return `결제금액 ÷ 성분·스펙 점수 ${formatAmount(hairOilScore(product).score)}점 × ${category.activeBasis.basis}점`;
+    return `실결제액 ÷ 성분·스펙 점수 ${formatAmount(hairOilScore(product).score)}점 × ${category.activeBasis.basis}점`;
   }
   if (category.id === "potato-chips") {
     return `100g당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(potatoChipScore(product).score)}점`;
@@ -12344,25 +12344,25 @@ export function activePriceFormula(category: Category, product: Product): string
     return `100ml당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(oliveOilFryScore(product).score)}점`;
   }
   if (category.unit === "length") {
-    return `판매가 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
+    return `실결제액 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
   }
   if (active.contentUnit === "핀") {
-    return `판매가 ÷ 표기 바늘 ${formatAmount(active.contentValue)}핀 × ${category.activeBasis.basis}핀`;
+    return `실결제액 ÷ 표기 바늘 ${formatAmount(active.contentValue)}핀 × ${category.activeBasis.basis}핀`;
   }
   if (active.contentUnit === "g") {
-    return `판매가 ÷ 구성 총 용량 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
+    return `실결제액 ÷ 구성 총 용량 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
   }
   if (active.contentUnit === "mg") {
     if (category.id === "fisetin") {
-      return `판매가 ÷ 총 순수 피세틴 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
+      return `실결제액 ÷ 총 순수 피세틴 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
     }
     if (category.id === "resveratrol") {
-      return `판매가 ÷ 총 트랜스-레스베라트롤 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
+      return `실결제액 ÷ 총 트랜스-레스베라트롤 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}${category.activeBasis.measure}`;
     }
-    return `판매가 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}${category.activeBasis.measure}`;
+    return `실결제액 ÷ 총 ${category.content.short} ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}${category.activeBasis.measure}`;
   }
   if (category.id.startsWith("creatine")) {
-    return `판매가 ÷ 순수 크레아틴 ${formatAmount(active.activeTotal)}g (모노 무게 × 87.9%)`;
+    return `실결제액 ÷ 순수 크레아틴 ${formatAmount(active.activeTotal)}g (모노 무게 × 87.9%)`;
   }
   return `판매 단가 ÷ ${category.content.short} 배합 ${formatAmount(active.contentValue)}%`;
 }

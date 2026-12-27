@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     images: ["/og.png"],
   },
   robots: { index: true, follow: true },
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${SITE_URL}/` },
   verification: {
     google: "iXORxPsI2CyNAySl4x8Ck5fojzv5GHnjM_8MZ3M5pD0",
     other: {

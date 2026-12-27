@@ -87,7 +87,7 @@ function categoryStructuredData(category: Category, answer: string) {
             "@type": "ListItem",
             position: 1,
             name: "홈",
-            item: `${SITE_URL}/`,
+            item: SITE_URL,
           },
           {
             "@type": "ListItem",

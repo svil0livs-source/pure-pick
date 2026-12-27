@@ -45,7 +45,7 @@ const structuredData = {
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      url: `${SITE_URL}/`,
+      url: SITE_URL,
       name: SITE_NAME,
       alternateName: [SITE_NAME_EN, SITE_SUBTITLE],
       slogan: SLOGAN_MAIN,
@@ -57,7 +57,7 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#publisher`,
       name: SITE_NAME,
-      url: `${SITE_URL}/`,
+      url: SITE_URL,
     },
     {
       "@type": "ItemList",

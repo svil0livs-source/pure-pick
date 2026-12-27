@@ -56,7 +56,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -72,7 +72,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                         ? "산도(3점)·냉압착·저온 추출 표기(2점)·품종·원산지(2점)·용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점)·유기농·PDO/IGP 인증(1점)을 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다. 생으로 먹는 엑스트라버진만 비교합니다."
                         : isFry
                           ? "등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점)·정제·추출 투명 표기(2점)·용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점)·원산지(2점)·HACCP 등 표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
-                          : category.content.note}
+                          : isMts
+                            ? "바늘 수(핀)를 표기한 제품은 100핀당 단가로 환산하고, 바늘 수를 적지 않은 제품은 ‘—’로 둡니다. 스펙·정보 공개 점수(최대 16점)는 바늘 길이·소재·멸균·바늘 수·제조국·개별 포장 여섯 항목을 표기한 정도로 매기며, ‘진짜가성비’는 이 점수 1점당 결제금액이 낮은 순입니다."
+                            : category.content.note}
             </dd>
           </div>
           {isResveratrol && (

@@ -492,8 +492,9 @@ function ProductRow({
 
           <span className="tnum mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[10.5px] text-ink-faint sm:text-[12.5px]">
             <span>
-              판매가 <span className="font-medium text-ink-soft">{formatWon(offer.price)}원</span>
+              실결제액 <span className="font-medium text-ink-soft">{formatWon(offer.price)}원</span>
             </span>
+            <span className="text-[9.5px] sm:text-[11.5px] text-ink-faint">(배송비 포함)</span>
             <span aria-hidden="true">·</span>
             <span className="rounded-full bg-paper-deep px-1.5 py-[1px] text-[10px] sm:text-[12px] text-ink-soft">
               {offer.label}
@@ -730,7 +731,7 @@ function ProductRow({
           <div className="mt-3 rounded-xl border border-line">
             <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 border-b border-line px-3 py-1.5 text-[9.5px] sm:text-[11.5px] tracking-wide text-ink-faint sm:grid-cols-[1fr_auto_120px]">
               <span>구성</span>
-              <span className="text-right">판매가</span>
+              <span className="text-right">실결제액</span>
               <span className="tnum col-span-2 text-right sm:col-span-1">{offerUnitLabel(category)}</span>
             </div>
             <ul>

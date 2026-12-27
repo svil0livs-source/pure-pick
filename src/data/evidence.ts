@@ -288,8 +288,8 @@ export function valueEvidence(
   const reason =
     entry.activeUnit > 0
       ? active.contentUnit === "mg"
-        ? `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""}인 제품의 총 ${activeShort(category)} ${formatAmount(active.activeTotal)}${totalUnit}을 기준으로 판매가를 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
-        : `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""} 기준으로 판매가를 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
+        ? `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""}인 제품의 총 ${activeShort(category)} ${formatAmount(active.activeTotal)}${totalUnit}을 기준으로 실결제액을 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
+        : `${category.content.label} ${formatAmount(active.contentValue)}${active.contentUnit}${active.caveatShort ? ` (${active.caveatShort})` : ""} 기준으로 실결제액을 환산하면 ${activeShort(category)} ${category.activeBasis.label} ${formatWon(entry.activeUnit)}원 — 같은 값이라도 실제 유효성분에 얼마를 내는지 보여 주는 숫자입니다.`
       : `${active.priceNote ?? "순수 유효성분량을 확인할 수 없어"} — 숫자 단가 대신 표기 근거를 함께 봅니다.`;
 
   return { chips, reason };
@@ -470,7 +470,7 @@ export function winnerCompareNote(
   // 최저가 카드 — 큰 숫자(판매 단가) 바로 아래에 유효성분 환산 단가
   if (mode === "price") return activeNote;
 
-  // 크라이오 쿨러는 고스펙·진짜가성비 카드의 큰 숫자도 1개 판매가라서 스펙 1점당을 붙인다
+  // 크라이오 쿨러는 고스펙·진짜가성비 카드의 큰 숫자도 1개 실결제액이라서 스펙 1점당을 붙인다
   if (category.id === "cryo-cooler") return activeNote;
 
   // 고함량·고스펙·진짜가성비 카드 — 큰 숫자(유효성분 기준 단가) 바로 아래에 판매 단가
