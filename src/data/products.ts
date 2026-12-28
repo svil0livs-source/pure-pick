@@ -31,9 +31,9 @@ const LINKPRICE_MEDIA_CODE = "A100712109";
 /**
  * 링크프라이스 제휴 딥링크.
  * 상품 상세 URL을 그대로 tu에 넣어 클릭 추적이 되는 주소로 감싼다.
- * G마켓·옥션은 lpweb.kr, 아이허브는 bestmore.net 클릭 도메인을 쓴다.
+ * 아이허브는 bestmore.net, 그 외(G마켓·옥션·롯데ON·H몰·11번가)는 lpweb.kr 클릭 도메인을 쓴다.
  */
-function linkprice(merchant: "gmarket" | "auction" | "iherb" | "lotteon" | "hmall", url: string): string {
+function linkprice(merchant: "gmarket" | "auction" | "iherb" | "lotteon" | "hmall" | "11st", url: string): string {
   const host = merchant === "iherb" ? "https://bestmore.net" : "https://lpweb.kr";
   return `${host}/click.php?m=${merchant}&a=${LINKPRICE_MEDIA_CODE}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(url)}`;
 }
@@ -4512,7 +4512,7 @@ export const products: Product[] = [
     offers: [{ label: "12g × 2개 (배송비 포함)", price: 17800, size: 24, primary: true }],
     note: "한스킨 브랜드를 만드는 셀트리온스킨큐어가 11번가에서 직접 파는 1+1 구성입니다. 1만원 이상이면 배송비가 없어 2개 17,800원이 그대로 총 결제금액이고, 집 스펀지 20매가 함께 옵니다. 네이버 셀트리온스킨큐어 공식스토어도 같은 17,800원입니다.",
     tags: ["bundle"],
-    buyUrl: "https://www.11st.co.kr/products/6171959226",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/6171959226"),
   },
   {
     id: "coupang-2pack",
@@ -4811,7 +4811,7 @@ export const products: Product[] = [
         price: 90250,
         shipping: "무료배송",
         note: "신세계몰 판매",
-        url: "https://www.11st.co.kr/products/9635235836",
+        url: linkprice("11st", "https://www.11st.co.kr/products/9635235836"),
       },
       {
         shop: "롯데ON",
@@ -5610,7 +5610,7 @@ export const products: Product[] = [
           price: 34900,
           shipping: "무료배송",
           note: "2026-12-25 다나와 기준 11번가 · 10m당 233원",
-          url: "https://www.11st.co.kr/products/7774272289"
+          url: linkprice("11st", "https://www.11st.co.kr/products/7774272289")
         },
         {
           shop: "에누리 최저가(엘라스토어83)",
@@ -5627,7 +5627,7 @@ export const products: Product[] = [
       specTier: 5,
       ply: 3,
       widthMm: 98,
-      buyUrl: "https://www.11st.co.kr/products/7774272289"
+      buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7774272289")
     },
       {
       id: "kleenex-deco-soothing-25",
@@ -5681,7 +5681,7 @@ export const products: Product[] = [
           price: 36200,
           shipping: "무료배송",
           note: "같은 구성 (24+6)롤 × 2팩 판매가",
-          url: "https://www.11st.co.kr/products/5079897030"
+          url: linkprice("11st", "https://www.11st.co.kr/products/5079897030")
         }
       ],
       note: "1롤이 25m라 2팩 60롤이면 1,500m입니다. 3겹·천연펄프 100%·무형광에 더마테스트까지 받았지만, 은은한 부케향과 색소를 넣은 라인이라 무향·무색인 ‘데코앤소프트 화이트 25m’와 다른 제품입니다(화이트 2팩 28,900원). 향과 색 대신 부드러움을 고른 쪽으로, 보습로션 0.8%에 알로에추출물 0.5ppm이 들어 있습니다. 에누리가 잡은 최저가는 롯데ON 33,120원 무료배송으로 10m당 221원이고, 3팩은 48,860원으로 217원입니다(2026.12.20 확인). 같은 구성이 롯데ON 32,570원, G마켓·옥션 32,580원(오늘출발), 티슈랜드(네이버페이) 33,900원에도 올라 있고, 모두다팔아2 셀러의 11번가·G마켓 상품은 36,200원입니다. 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다.",
@@ -5816,7 +5816,7 @@ export const products: Product[] = [
     specTier: 5,
     ply: 3,
     widthMm: 96,
-    buyUrl: "https://www.11st.co.kr/products/7259987478",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7259987478"),
   },
   {
     id: "kodi-soonsoo-30",
@@ -6182,7 +6182,7 @@ export const products: Product[] = [
           price: 28990,
           shipping: "무료배송",
           note: "2팩 60롤 판매가",
-          url: "https://www.11st.co.kr/products/686872034"
+          url: linkprice("11st", "https://www.11st.co.kr/products/686872034")
         }
       ],
       note: "이번 비교에서 10m당이 가장 낮은 4겹입니다. 30m×60롤이 1,800m로 21,350원, 10m당 119원이라 3겹 코디 순수(148원)보다 쌉니다. 4겹·천연펄프 100%·무형광·피부저자극 테스트는 확인되지만, 상품 정보에 무향·무색 표기가 없습니다. 후기 3,254건 평점 4.7로 ‘도톰하고 먼지가 적다’가 많지만, ‘보들보들하진 않고 단단하다’, ‘싼 만큼 양이 적다’는 평도 섞여 있습니다. 95mm로 98mm 제품보다 3mm 좁습니다.",
@@ -7092,7 +7092,7 @@ export const products: Product[] = [
           price: 46200,
           shipping: "무료배송",
           note: "같은 상품이 46,200원",
-          url: "https://www.11st.co.kr/products/3494469268"
+          url: linkprice("11st", "https://www.11st.co.kr/products/3494469268")
         },
         {
           shop: "롯데홈쇼핑",
@@ -7246,7 +7246,7 @@ export const products: Product[] = [
           price: 43620,
           shipping: "무료배송",
           note: "7,700원 비쌈",
-          url: "https://www.11st.co.kr/products/9621628671"
+          url: linkprice("11st", "https://www.11st.co.kr/products/9621628671")
         },
         {
           shop: "롯데ON",
@@ -7311,7 +7311,7 @@ export const products: Product[] = [
           price: 38820,
           shipping: "배송비 5,000원 포함",
           note: "상품가 33,820원(5% 할인) + 배송비 5,000원",
-          url: "https://www.11st.co.kr/products/9021068152"
+          url: linkprice("11st", "https://www.11st.co.kr/products/9021068152")
         },
         {
           shop: "신세계몰",
@@ -7340,7 +7340,7 @@ export const products: Product[] = [
       tags: [
         "long"
       ],
-      buyUrl: "https://www.11st.co.kr/products/9021068152",
+      buyUrl: linkprice("11st", "https://www.11st.co.kr/products/9021068152"),
       spine: {
         material: null,
         materialTier: 0,
@@ -7401,7 +7401,7 @@ export const products: Product[] = [
           price: 45950,
           shipping: "무료배송",
           note: "5,180원 비쌈",
-          url: "https://www.11st.co.kr/products/8980397032"
+          url: linkprice("11st", "https://www.11st.co.kr/products/8980397032")
         },
         {
           shop: "쿠팡",
@@ -7605,7 +7605,7 @@ export const products: Product[] = [
           price: 189000,
           shipping: "무료배송",
           note: "최대 16개월 무이자",
-          url: "https://www.11st.co.kr/products/8608763559"
+          url: linkprice("11st", "https://www.11st.co.kr/products/8608763559")
         }
       ],
       bundleNote: "GS SHOP이 175,120원으로 G마켓·옥션·11번가(189,000원)보다 13,880원 쌉니다. 모두 무료배송이고 묶음 구성은 없습니다. 후불·무이자 조건은 판매처마다 다릅니다.",
@@ -7663,7 +7663,7 @@ export const products: Product[] = [
         price: 30940,
         shipping: "배송비 4,500원 포함",
         note: "상품가 26,440원 + 배송비 4,500원",
-        url: "https://www.11st.co.kr/products/6106195256",
+        url: linkprice("11st", "https://www.11st.co.kr/products/6106195256"),
       },
       {
         shop: "쿠팡",
@@ -7740,7 +7740,7 @@ export const products: Product[] = [
         price: 54870,
         shipping: "무료배송",
         note: "가장 비쌈",
-        url: "https://www.11st.co.kr/products/8327425436",
+        url: linkprice("11st", "https://www.11st.co.kr/products/8327425436"),
       },
     ],
     bundleNote:
@@ -10983,7 +10983,7 @@ export const products: Product[] = [
         price: 30460,
         shipping: "배송비 4,500원 포함",
         note: "25,960원 + 배송비 4,500원 · 아이허브 공식스토어 (30,900원에서 15% 할인)",
-        url: "https://www.11st.co.kr/products/8607467472",
+        url: linkprice("11st", "https://www.11st.co.kr/products/8607467472"),
       },
       {
         shop: "아이허브",
@@ -11002,7 +11002,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐에 피세틴 500mg으로 이 품목에서 1회 함량이 가장 높습니다. 30캡슐이면 총 피세틴 15,000mg이고, 아이허브 페이지에도 ‘병당 15,000mg’으로 적혀 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 30,460원(25,960원 + 배송비 4,500원)으로 가장 싸고, 아이허브 35,159원(29,159원 + 배송비 6,000원), G마켓 유로드상점 52,900원(43,000원 + 배송비 9,900원, 쿠폰가 제외)입니다.",
     tags: ["capsule", "single"],
-    buyUrl: "https://www.11st.co.kr/products/8607467472",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/8607467472"),
     rating: { shop: "아이허브", score: 4.7, reviews: 436, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11055,7 +11055,7 @@ export const products: Product[] = [
         price: 68130,
         shipping: "무료배송",
         note: "81,100원에서 15% 할인 · 아이허브 공식스토어 (4만원 이상 무료배송)",
-        url: "https://www.11st.co.kr/products/8607303060",
+        url: linkprice("11st", "https://www.11st.co.kr/products/8607303060"),
       },
       {
         shop: "아이허브",
@@ -11067,7 +11067,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐 250mg · 60캡슐로 총 피세틴 15,000mg입니다. 라벨 권장량은 ‘한 달에 5일, 하루 6캡슐(1,500mg)’이라 매일 먹는 제품이 아니라 간헐 복용을 전제로 한 고용량 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어 68,130원(무료배송)이 아이허브 76,519원보다 쌉니다.",
     tags: ["capsule", "single"],
-    buyUrl: "https://www.11st.co.kr/products/8607303060",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/8607303060"),
     rating: { shop: "아이허브", score: 4.8, reviews: 147, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11118,7 +11118,7 @@ export const products: Product[] = [
         price: 29620,
         shipping: "배송비 4,500원 포함",
         note: "25,120원 + 배송비 4,500원 · 아이허브 공식스토어 (29,900원에서 15% 할인)",
-        url: "https://www.11st.co.kr/products/8614806269",
+        url: linkprice("11st", "https://www.11st.co.kr/products/8614806269"),
       },
       {
         shop: "G마켓",
@@ -11144,7 +11144,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 29,620원(25,120원 + 배송비 4,500원)으로 가장 싸고, G마켓 33,490원(27,990원 + 배송비 5,500원), 아이허브 34,262원(28,262원 + 배송비 6,000원), 옥션 34,500원(30,000원 + 배송비 4,500원)입니다.",
     tags: ["capsule", "single"],
-    buyUrl: "https://www.11st.co.kr/products/8614806269",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/8614806269"),
     rating: { shop: "아이허브", score: 4.7, reviews: 460, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11195,7 +11195,7 @@ export const products: Product[] = [
         price: 33890,
         shipping: "배송비 7,900원 포함",
         note: "25,990원 + 배송비 7,900원 · 해외 셀러",
-        url: "https://www.11st.co.kr/products/4926117734",
+        url: linkprice("11st", "https://www.11st.co.kr/products/4926117734"),
       },
       {
         shop: "아이허브",
@@ -11214,7 +11214,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 11번가가 25,990원으로 가장 싸지만 배송비가 7,900원이라 33,890원이고, 아이허브 36,146원, 롯데ON 48,520원입니다. 옥션에서 2통 묶음(45,360원 + 배송비 7,900원 = 53,260원, 통당 26,630원)을 팔아 통당 7,260원씩 싸니 두 통을 살 거면 묶음을 보세요.",
     tags: ["capsule", "single"],
-    buyUrl: "https://www.11st.co.kr/products/4926117734",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/4926117734"),
     rating: { shop: "에누리 상품평", score: 4.2, reviews: 4, source: "에누리 가격비교 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11316,7 +11316,7 @@ export const products: Product[] = [
         price: 33000,
         shipping: "배송비 4,500원 포함",
         note: "28,500원 + 배송비 4,500원 · 아이허브 공식스토어",
-        url: "https://www.11st.co.kr/products/2595381683",
+        url: linkprice("11st", "https://www.11st.co.kr/products/2595381683"),
       },
       {
         shop: "롯데ON",
@@ -11418,7 +11418,7 @@ export const products: Product[] = [
         price: 14330,
         shipping: "배송비 4,500원 포함",
         note: "9,830원 + 배송비 4,500원 · 아이허브 공식스토어 (11,700원에서 15% 할인)",
-        url: "https://www.11st.co.kr/products/5378574086",
+        url: linkprice("11st", "https://www.11st.co.kr/products/5378574086"),
       },
       {
         shop: "옥션",
@@ -11451,7 +11451,7 @@ export const products: Product[] = [
     ],
     note: "이름은 ‘바이오 피세틴’이지만 라벨의 44.5mg은 피세틴 고유혼합물 총량이고, 실제 피세틴은 그중 18%인 8mg입니다(나머지는 호로파 갈락토만난 15mg 등). 30캡슐이면 총 피세틴 240mg뿐이라 100mg당 5,971원으로 이 품목에서 가장 비쌉니다. 1통 가격은 14,330원으로 가장 싸 보이지만 실제 피세틴 양으로 나누면 반대입니다.",
     tags: ["capsule"],
-    buyUrl: "https://www.11st.co.kr/products/5378574086",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/5378574086"),
     rating: { shop: "아이허브", score: 4.7, reviews: 2269, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
 
@@ -11541,7 +11541,7 @@ export const products: Product[] = [
         price: 29620,
         shipping: "배송비 4,500원 포함",
         note: "25,120원(29,900원에서 15% 할인) + 배송비 4,500원 · 아이허브 공식스토어 · 40,000원 이상 무료배송",
-        url: "https://www.11st.co.kr/products/5351351772",
+        url: linkprice("11st", "https://www.11st.co.kr/products/5351351772"),
       },
       {
         shop: "아이허브",
@@ -11553,7 +11553,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐에 호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg · 60캡슐로 총 21,000mg입니다. 다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 25,120원 + 배송비 4,500원 = 29,620원으로 아이허브 34,241원보다 4,621원 싸고, 에누리 최저는 포포몬스클럽 46,780원(무료배송)입니다.",
     tags: ["capsule", "single"],
-    buyUrl: "https://www.11st.co.kr/products/5351351772",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/5351351772"),
     rating: { shop: "아이허브", score: 4.8, reviews: 2017, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11846,7 +11846,7 @@ export const products: Product[] = [
         price: 54200,
         shipping: "무료배송",
         note: "54,200원 무료배송(55,800원에서 2% 할인) · 웰스히어로",
-        url: "https://www.11st.co.kr/products/6628875025",
+        url: linkprice("11st", "https://www.11st.co.kr/products/6628875025"),
       },
     ],
     note: "이름에 ‘레스베라트롤’이 있어도 라벨의 222mg은 복합물 총량이고 실제 트랜스-레스베라트롤은 18%인 40mg뿐입니다(나머지는 호로파 갈락토만난 77mg 등). 60캡슐 총 2,400mg으로, 100mg당 1,789원이라 단일 성분 제품보다 10배 넘게 비쌉니다. 1통 42,926원(36,926원 + 배송비 6,000원)으로 가장 싸 보이지만 실제 트랜스-레스베라트롤 양으로 나누면 반대입니다.",
