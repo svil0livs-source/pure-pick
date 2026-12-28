@@ -22,7 +22,7 @@ import {
   evaluate,
   formatAmount,
   formatWon,
-  isLinkpriceUrl,
+  isAffiliateUrl,
   isPartnerLink,
   matchesFilter,
   mtsSafety,
@@ -330,7 +330,7 @@ function ShopPriceTable({
               <a
                 href={shop.url}
                 target="_blank"
-                rel={isLinkpriceUrl(shop.url) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
+                rel={isAffiliateUrl(shop.url) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
                 aria-label={`${product.name} ${shop.shop} 가격 보기`}
                 className="shrink-0 rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[10.5px] sm:text-[12.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
               >

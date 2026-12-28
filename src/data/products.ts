@@ -23,7 +23,7 @@ export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 export const PRICE_AS_OF = "2026년 12월";
 
 export const AFFILIATE_DISCLOSURE =
-  "이 포스팅은 쿠팡 파트너스 및 링크프라이스 등 제휴마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  "이 포스팅은 쿠팡 파트너스, 링크프라이스, 애드픽 쇼핑메이트 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
 
 /** 링크프라이스 매체 코드 — 진짜가성비 비교사이트 (A100712109) */
 const LINKPRICE_MEDIA_CODE = "A100712109";
@@ -31,9 +31,10 @@ const LINKPRICE_MEDIA_CODE = "A100712109";
 /**
  * 링크프라이스 제휴 딥링크.
  * 상품 상세 URL을 그대로 tu에 넣어 클릭 추적이 되는 주소로 감싼다.
- * 아이허브는 bestmore.net, 그 외(G마켓·옥션·롯데ON·H몰·11번가)는 lpweb.kr 클릭 도메인을 쓴다.
+ * 아이허브는 bestmore.net, 그 외(옥션·롯데ON·H몰)는 lpweb.kr 클릭 도메인을 쓴다.
+ * (G마켓·11번가·롯데홈쇼핑 상품은 애드픽 쇼핑메이트 단축 링크 bitl.bz를 쓴다.)
  */
-function linkprice(merchant: "gmarket" | "auction" | "iherb" | "lotteon" | "hmall" | "11st", url: string): string {
+function linkprice(merchant: "auction" | "iherb" | "lotteon" | "hmall", url: string): string {
   const host = merchant === "iherb" ? "https://bestmore.net" : "https://lpweb.kr";
   return `${host}/click.php?m=${merchant}&a=${LINKPRICE_MEDIA_CODE}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(url)}`;
 }
@@ -50,6 +51,55 @@ export function isLinkpriceUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * 애드픽 쇼핑메이트 홍보 단축 링크(bitl.bz)의 코드별 원본 판매처.
+ * 단축 주소만으로는 어느 쇼핑몰인지 알 수 없어 구매 버튼 문구·제휴 표시에 쓴다.
+ * 최신 목록: https://www.adpick.co.kr/?ac=offer&tac=shopping&view=links
+ */
+const ADPICK_SHORT_STORES: Record<string, "G마켓" | "11번가" | "롯데홈쇼핑"> = {
+  // G마켓 (2.6%)
+  AyVsPo: "G마켓", "0JLdUA": "G마켓", dzmU9o: "G마켓", xTcd8v: "G마켓", BZCVgS: "G마켓",
+  iOjdsa: "G마켓", eKveBG: "G마켓", FVsg5K: "G마켓", L81rOb: "G마켓", Ujwbva: "G마켓",
+  FurJBX: "G마켓", "0J0cjW": "G마켓", uv1fwN: "G마켓", ruSzSL: "G마켓", ELqeFx: "G마켓",
+  e5Pbgs: "G마켓", KzpiJC: "G마켓", va7j6R: "G마켓", yaHoxd: "G마켓", vZBhCz: "G마켓",
+  uuJQp1: "G마켓", Xqd5w5: "G마켓", VPgOUw: "G마켓", yGBWsm: "G마켓", xuHf33: "G마켓",
+  "3IOquq": "G마켓", TWkEdE: "G마켓", F23jNB: "G마켓", mTrazP: "G마켓", pNlMXv: "G마켓",
+  // 11번가 (2.1% PC·모바일웹 / 1.8% 앱)
+  Jse7b5: "11번가", "3TawSs": "11번가", pwiCP1: "11번가", "8dz58V": "11번가", HdnwWt: "11번가",
+  nnVCeY: "11번가", DiWUjL: "11번가", tbMl6u: "11번가", yJejRR: "11번가", iq4lIa: "11번가",
+  MxSeZl: "11번가", N2bJKB: "11번가", o8YBc4: "11번가", Usg9dx: "11번가", eBhyeE: "11번가",
+  GHcywF: "11번가", "1Ib90Z": "11번가", NeMame: "11번가", xyfJyI: "11번가", FLHJy3: "11번가",
+  HUGeWR: "11번가",
+  // 롯데홈쇼핑 (0.96%)
+  wAB3Bv: "롯데홈쇼핑",
+};
+
+/** 애드픽 쇼핑메이트 단축 링크인지 (bitl.bz) */
+export function isAdpickUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === "bitl.bz";
+  } catch {
+    return false;
+  }
+}
+
+/** 애드픽 단축 링크의 판매처 이름 — 모르는 코드면 빈 문자열 */
+function adpickStore(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== "bitl.bz") return "";
+    const code = parsed.pathname.replace(/^\//, "").split("/")[0];
+    return ADPICK_SHORT_STORES[code] ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** 제휴 수수료가 걸린 외부 링크인지 (링크프라이스 또는 애드픽 쇼핑메이트) */
+export function isAffiliateUrl(url: string): boolean {
+  return isLinkpriceUrl(url) || isAdpickUrl(url);
 }
 
 export type UnitKind = "volume" | "weight" | "count" | "length";
@@ -543,13 +593,15 @@ export function isCoupangPartnerLink(product: Product): boolean {
   return hostOf(product.buyUrl) === "link.coupang.com";
 }
 
-/** 수수료가 걸린 제휴 링크인지 (쿠팡 파트너스 또는 링크프라이스) */
+/** 수수료가 걸린 제휴 링크인지 (쿠팡 파트너스·링크프라이스·애드픽 쇼핑메이트) */
 export function isPartnerLink(product: Product): boolean {
-  return isCoupangPartnerLink(product) || isLinkpriceUrl(product.buyUrl);
+  return isCoupangPartnerLink(product) || isAffiliateUrl(product.buyUrl);
 }
 
 /** 판매처 이름 — 모르는 도메인이면 빈 문자열 */
 export function buyStore(product: Product): string {
+  const adpick = adpickStore(product.buyUrl);
+  if (adpick) return adpick;
   const host = hostOf(product.buyUrl);
   if (!host) return "";
   return STORES.find((store) => host === store.host || host.endsWith(`.${store.host}`))?.name ?? "";
@@ -566,6 +618,9 @@ export function buyButtonLabel(product: Product): string {
 export function buyCaption(product: Product): string {
   if (isCoupangPartnerLink(product)) return "쿠팡 파트너스 활동";
   const store = buyStore(product);
+  if (isAdpickUrl(product.buyUrl)) {
+    return store ? `${store} · 애드픽 쇼핑메이트 제휴` : "애드픽 쇼핑메이트 제휴";
+  }
   if (isLinkpriceUrl(product.buyUrl)) {
     return store ? `${store} · 링크프라이스 제휴` : "링크프라이스 제휴";
   }
@@ -3435,7 +3490,7 @@ export const products: Product[] = [
           price: 13560,
           shipping: "배송비 3,000원 포함",
           note: "10,560원 + 배송비 3,000원 · 판매자 코리원",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D2577189312"
+          url: "https://bitl.bz/AyVsPo"
         },
         {
           shop: "옥션",
@@ -3595,7 +3650,7 @@ export const products: Product[] = [
           price: 27250,
           shipping: "배송비 4,500원 포함",
           note: "22,750원 + 배송비 4,500원 · 아이허브 판매",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4804746088"
+          url: "https://bitl.bz/0JLdUA"
         },
         {
           shop: "옥션",
@@ -3945,7 +4000,7 @@ export const products: Product[] = [
       "NMN mg가 표기되지 않아 10g당 단가를 낼 수 없습니다. 14포에 39,500원(배송 포함)이라 1포가 2,800원 안팎인데, 그 값에 NMN이 얼마나 들어 있는지는 알 수 없습니다.",
     cautionLabel: "함량 미표기",
     tags: ["powder"],
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4751802821"),
+    buyUrl: "https://bitl.bz/dzmU9o",
     tone: "caution",
     rating: { shop: "다나와 판매처 평점", score: 4.72, reviews: 225, source: "다나와 통합검색 잠언헬스케어 평점", checkedOn: "2026-12-25" },
   },
@@ -4512,7 +4567,7 @@ export const products: Product[] = [
     offers: [{ label: "12g × 2개 (배송비 포함)", price: 17800, size: 24, primary: true }],
     note: "한스킨 브랜드를 만드는 셀트리온스킨큐어가 11번가에서 직접 파는 1+1 구성입니다. 1만원 이상이면 배송비가 없어 2개 17,800원이 그대로 총 결제금액이고, 집 스펀지 20매가 함께 옵니다. 네이버 셀트리온스킨큐어 공식스토어도 같은 17,800원입니다.",
     tags: ["bundle"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/6171959226"),
+    buyUrl: "https://bitl.bz/3TawSs",
   },
   {
     id: "coupang-2pack",
@@ -4637,7 +4692,7 @@ export const products: Product[] = [
       tags: [
         "bundle"
       ],
-      buyUrl: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4252856943"
+      buyUrl: "https://bitl.bz/xTcd8v"
     },
   {
     id: "lotteimall-single",
@@ -4658,7 +4713,7 @@ export const products: Product[] = [
     ],
     note: "11,000원에 배송비 2,500원이 붙어 1개는 13,500원(10g당 11,250원)입니다. 2개를 사면 15,000원을 넘어 무료배송이라 10g당 9,167원으로 내려갑니다.",
     tags: ["onepack"],
-    buyUrl: "https://m.lotteimall.com/goods/viewGoodsDetail.lotte?goods_no=2357498859",
+    buyUrl: "https://bitl.bz/wAB3Bv",
   },
       {
       id: "kurly-single",
@@ -4804,14 +4859,14 @@ export const products: Product[] = [
         price: 84640,
         shipping: "무료배송",
         note: "쿠폰 적용가 · 판매자 호아비",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=4826278231"),
+        url: "https://bitl.bz/BZCVgS",
       },
       {
         shop: "11번가",
         price: 90250,
         shipping: "무료배송",
         note: "신세계몰 판매",
-        url: linkprice("11st", "https://www.11st.co.kr/products/9635235836"),
+        url: "https://bitl.bz/pwiCP1",
       },
       {
         shop: "롯데ON",
@@ -5125,7 +5180,7 @@ export const products: Product[] = [
       specSource:
         "G마켓 상품정보 고시(브로키·다온무역) — 원산지·제조국·제조자 모두 ‘상세페이지 참조’로만 적혀 있고, 페이지 본문에도 재질·멸균 표기가 없습니다",
     },
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=1419934904"),
+    buyUrl: "https://bitl.bz/iOjdsa",
   },
   {
     id: "stk-titanium-roller",
@@ -5166,7 +5221,7 @@ export const products: Product[] = [
       specSource:
         "G마켓 상품정보 고시(에스티케이) — 품명 ‘티타늄 더마 롤러’, 제조국 ‘중국 OEM’ / 바늘 수·멸균·포장 단위는 표기 없음",
     },
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3776827274"),
+    buyUrl: "https://bitl.bz/eKveBG",
   },
       {
       id: "neria-face-mts-025",
@@ -5479,7 +5534,7 @@ export const products: Product[] = [
         price: 75050,
         shipping: "무료배송",
         note: "79,000원 → 5% 쿠폰 적용 75,050원 · 쿠폰가",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4730340778"),
+        url: "https://bitl.bz/FVsg5K",
       },
       {
         shop: "EM스토어",
@@ -5507,7 +5562,7 @@ export const products: Product[] = [
       specSource:
         "G마켓 상품정보 고시(공감만렙) — 제조국 대한민국·제조자 (주)앰티에스 / 다나와 pcode 18855893 ‘600니들·감마멸균·360회전헤드’ / EM스토어 모델명 CMR025 — 바늘 길이·소재 표기 없음",
     },
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4730340778"),
+    buyUrl: "https://bitl.bz/FVsg5K",
   },
 
   /* ── 두루마리 화장지 (3겹) ────────────────────────
@@ -5610,7 +5665,7 @@ export const products: Product[] = [
           price: 34900,
           shipping: "무료배송",
           note: "2026-12-25 다나와 기준 11번가 · 10m당 233원",
-          url: linkprice("11st", "https://www.11st.co.kr/products/7774272289")
+          url: "https://bitl.bz/8dz58V"
         },
         {
           shop: "에누리 최저가(엘라스토어83)",
@@ -5627,7 +5682,7 @@ export const products: Product[] = [
       specTier: 5,
       ply: 3,
       widthMm: 98,
-      buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7774272289")
+      buyUrl: "https://bitl.bz/8dz58V"
     },
       {
       id: "kleenex-deco-soothing-25",
@@ -5681,7 +5736,7 @@ export const products: Product[] = [
           price: 36200,
           shipping: "무료배송",
           note: "같은 구성 (24+6)롤 × 2팩 판매가",
-          url: linkprice("11st", "https://www.11st.co.kr/products/5079897030")
+          url: "https://bitl.bz/HdnwWt"
         }
       ],
       note: "1롤이 25m라 2팩 60롤이면 1,500m입니다. 3겹·천연펄프 100%·무형광에 더마테스트까지 받았지만, 은은한 부케향과 색소를 넣은 라인이라 무향·무색인 ‘데코앤소프트 화이트 25m’와 다른 제품입니다(화이트 2팩 28,900원). 향과 색 대신 부드러움을 고른 쪽으로, 보습로션 0.8%에 알로에추출물 0.5ppm이 들어 있습니다. 에누리가 잡은 최저가는 롯데ON 33,120원 무료배송으로 10m당 221원이고, 3팩은 48,860원으로 217원입니다(2026.12.20 확인). 같은 구성이 롯데ON 32,570원, G마켓·옥션 32,580원(오늘출발), 티슈랜드(네이버페이) 33,900원에도 올라 있고, 모두다팔아2 셀러의 11번가·G마켓 상품은 36,200원입니다. 평량은 이 25m·98mm 규격의 시험값도 실측값도 확인되지 않아 적지 않았습니다.",
@@ -5721,7 +5776,7 @@ export const products: Product[] = [
         price: 28490,
         shipping: "무료배송",
         note: "정가 29,990원 → 쿠폰가",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4728609777"),
+        url: "https://bitl.bz/L81rOb",
       },
       {
         shop: "로즈마트",
@@ -5816,7 +5871,7 @@ export const products: Product[] = [
     specTier: 5,
     ply: 3,
     widthMm: 96,
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7259987478"),
+    buyUrl: "https://bitl.bz/nnVCeY",
   },
   {
     id: "kodi-soonsoo-30",
@@ -5929,7 +5984,7 @@ export const products: Product[] = [
     specTier: 0,
     ply: 3,
     widthMm: 98,
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4538434928"),
+    buyUrl: "https://bitl.bz/Ujwbva",
   },
 
   /* ── 크리넥스 대안으로 추가한 프리미엄 라인 (2026-12-12 조사) ──
@@ -6182,7 +6237,7 @@ export const products: Product[] = [
           price: 28990,
           shipping: "무료배송",
           note: "2팩 60롤 판매가",
-          url: linkprice("11st", "https://www.11st.co.kr/products/686872034")
+          url: "https://bitl.bz/DiWUjL"
         }
       ],
       note: "이번 비교에서 10m당이 가장 낮은 4겹입니다. 30m×60롤이 1,800m로 21,350원, 10m당 119원이라 3겹 코디 순수(148원)보다 쌉니다. 4겹·천연펄프 100%·무형광·피부저자극 테스트는 확인되지만, 상품 정보에 무향·무색 표기가 없습니다. 후기 3,254건 평점 4.7로 ‘도톰하고 먼지가 적다’가 많지만, ‘보들보들하진 않고 단단하다’, ‘싼 만큼 양이 적다’는 평도 섞여 있습니다. 95mm로 98mm 제품보다 3mm 좁습니다.",
@@ -6817,14 +6872,14 @@ export const products: Product[] = [
         price: 5990,
         shipping: "배송비 3,000원 포함",
         note: "상품가 2,990원 + 배송비 3,000원 → 100ml당 599원 · 최저가 (DM메디칼)",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=3486439562"),
+        url: "https://bitl.bz/0J0cjW",
       },
       {
         shop: "G마켓",
         price: 6200,
         shipping: "배송비 3,000원 포함",
         note: "상품가 3,200원 + 배송비 3,000원 → 100ml당 620원 (메디건강)",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=3873321484"),
+        url: "https://bitl.bz/uv1fwN",
       },
     ],
     bundleNote:
@@ -6833,7 +6888,7 @@ export const products: Product[] = [
       "1L는 배송비가 값의 절반을 차지합니다. 2,990원짜리에 배송비 3,000원이 붙어 5,990원(100ml당 599원)이 되고, 같은 1L인 다나(롯데ON 무료배송 5,300원·530원)보다 690원 비쌉니다. 다나 1L처럼 무료배송으로 파는 판매처가 이 제품에는 없어, 한 병만 살 거면 다나 1L가, 여러 병을 쌓아 둘 거면 G마켓 묶음(3병 433원·5병 372원)이 낫습니다. ‘피부·의료용구용’ 표기는 상품 페이지에서 확인되지 않았습니다.",
     tags: ["bottle", "home"],
     specTier: 3,
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=3486439562"),
+    buyUrl: "https://bitl.bz/0J0cjW",
   },
       {
       id: "joeun-ethanol-spray-500",
@@ -7085,14 +7140,14 @@ export const products: Product[] = [
           price: 33920,
           shipping: "무료배송",
           note: "쿠폰 적용가 · 1개 값",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D2922578621"
+          url: "https://bitl.bz/ruSzSL"
         },
         {
           shop: "11번가",
           price: 46200,
           shipping: "무료배송",
           note: "같은 상품이 46,200원",
-          url: linkprice("11st", "https://www.11st.co.kr/products/3494469268")
+          url: "https://bitl.bz/tbMl6u"
         },
         {
           shop: "롯데홈쇼핑",
@@ -7169,7 +7224,7 @@ export const products: Product[] = [
           price: 47070,
           shipping: "무료배송",
           note: "정가 52,300원에서 10% 할인",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4900625237"
+          url: "https://bitl.bz/ELqeFx"
         },
         {
           shop: "옥션",
@@ -7239,14 +7294,14 @@ export const products: Product[] = [
           price: 35920,
           shipping: "무료배송",
           note: "옥션과 10원 차이",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4713482109"
+          url: "https://bitl.bz/e5Pbgs"
         },
         {
           shop: "11번가",
           price: 43620,
           shipping: "무료배송",
           note: "7,700원 비쌈",
-          url: linkprice("11st", "https://www.11st.co.kr/products/9621628671")
+          url: "https://bitl.bz/yJejRR"
         },
         {
           shop: "롯데ON",
@@ -7311,7 +7366,7 @@ export const products: Product[] = [
           price: 38820,
           shipping: "배송비 5,000원 포함",
           note: "상품가 33,820원(5% 할인) + 배송비 5,000원",
-          url: linkprice("11st", "https://www.11st.co.kr/products/9021068152")
+          url: "https://bitl.bz/Jse7b5"
         },
         {
           shop: "신세계몰",
@@ -7340,7 +7395,7 @@ export const products: Product[] = [
       tags: [
         "long"
       ],
-      buyUrl: linkprice("11st", "https://www.11st.co.kr/products/9021068152"),
+      buyUrl: "https://bitl.bz/Jse7b5",
       spine: {
         material: null,
         materialTier: 0,
@@ -7401,7 +7456,7 @@ export const products: Product[] = [
           price: 45950,
           shipping: "무료배송",
           note: "5,180원 비쌈",
-          url: linkprice("11st", "https://www.11st.co.kr/products/8980397032")
+          url: "https://bitl.bz/iq4lIa"
         },
         {
           shop: "쿠팡",
@@ -7591,7 +7646,7 @@ export const products: Product[] = [
           price: 189000,
           shipping: "무료배송",
           note: "최대 24개월 무이자",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3FgoodsCode%3D4518378352"
+          url: "https://bitl.bz/KzpiJC"
         },
         {
           shop: "옥션",
@@ -7605,7 +7660,7 @@ export const products: Product[] = [
           price: 189000,
           shipping: "무료배송",
           note: "최대 16개월 무이자",
-          url: linkprice("11st", "https://www.11st.co.kr/products/8608763559")
+          url: "https://bitl.bz/MxSeZl"
         }
       ],
       bundleNote: "GS SHOP이 175,120원으로 G마켓·옥션·11번가(189,000원)보다 13,880원 쌉니다. 모두 무료배송이고 묶음 구성은 없습니다. 후불·무이자 조건은 판매처마다 다릅니다.",
@@ -7663,7 +7718,7 @@ export const products: Product[] = [
         price: 30940,
         shipping: "배송비 4,500원 포함",
         note: "상품가 26,440원 + 배송비 4,500원",
-        url: linkprice("11st", "https://www.11st.co.kr/products/6106195256"),
+        url: "https://bitl.bz/N2bJKB",
       },
       {
         shop: "쿠팡",
@@ -7726,7 +7781,7 @@ export const products: Product[] = [
         price: 48600,
         shipping: "무료배송",
         note: "13,700원 비쌈",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4740967129"),
+        url: "https://bitl.bz/va7j6R",
       },
       {
         shop: "옥션",
@@ -7740,7 +7795,7 @@ export const products: Product[] = [
         price: 54870,
         shipping: "무료배송",
         note: "가장 비쌈",
-        url: linkprice("11st", "https://www.11st.co.kr/products/8327425436"),
+        url: "https://bitl.bz/o8YBc4",
       },
     ],
     bundleNote:
@@ -7866,7 +7921,7 @@ export const products: Product[] = [
         price: 63800,
         shipping: "무료배송",
         note: "2026 크리스마스 특가(~12/25)",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=3028769347"),
+        url: "https://bitl.bz/yaHoxd",
       },
     ],
     bundleNote:
@@ -8455,7 +8510,7 @@ export const products: Product[] = [
         price: 448000,
         shipping: "무료배송",
         note: "하나카드 446,000원",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=4671782282"),
+        url: "https://bitl.bz/vZBhCz",
       },
     ],
     bundleNote:
@@ -8908,7 +8963,7 @@ export const products: Product[] = [
           price: 15670,
           shipping: "배송비 3,000원 포함",
           note: "12,670원 + 배송비 3,000원(5만 원 이상 무료)",
-          url: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D943759046"
+          url: "https://bitl.bz/uuJQp1"
         }
       ],
       bundleNote: "옥션 12,660원에 배송비 3,000원이 붙어 15,660원입니다. G마켓은 15,670원입니다. 마타바 공식몰의 ‘호호바 오일(정제) 100ml 9,600원’은 정제(필터링) 제품이라 이 비정제 제품과 다릅니다.",
@@ -8917,7 +8972,7 @@ export const products: Product[] = [
         "pure",
         "nofragrance"
       ],
-      buyUrl: "https://lpweb.kr/click.php?m=gmarket&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D943759046",
+      buyUrl: "https://bitl.bz/uuJQp1",
       hair: {
         firstIngredient: "호호바씨오일",
         plantTier: 4,
@@ -9457,7 +9512,7 @@ export const products: Product[] = [
     cautionLabel: "전성분 미확인",
     holdReason: "확인 필요 — 전성분 미공개(100% 동백오일인지 확인 불가)",
     tags: ["check"],
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodscode=1827663115"),
+    buyUrl: "https://bitl.bz/Xqd5w5",
   },
   /* ── 감자칩 (오리지널·솔트만) — 2026-12-22 실측
      맛 시즈닝 제품은 제외하고 오리지널(솔트/씨솔트/클래식)만 담았다.
@@ -9483,7 +9538,7 @@ export const products: Product[] = [
         price: 25500,
         shipping: "무료배송",
         note: "66g×20봉 · 배송비 포함 최저",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4793916810"),
+        url: "https://bitl.bz/FurJBX",
       },
       {
         shop: "11번가",
@@ -9507,7 +9562,7 @@ export const products: Product[] = [
     note:
       "‘생감자 100%’ 문구와 달리 원재료명에는 생감자 90%로 적혀 있고, 팜올레인유에 고올레산해바라기유를 섞은 혼합식용유로 튀깁니다. 조미가공염 뒤에 합성향료가 있어 전성분 단순성 점수는 0점입니다. 그래도 생감자 90%에 해바라기유가 섞인 오리지널 중 가장 흔한 기준점입니다.",
     tags: ["fresh", "thin"],
-    buyUrl: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4793916810"),
+    buyUrl: "https://bitl.bz/FurJBX",
     chip: {
       form: "fresh",
       texture: "thin",
@@ -9732,7 +9787,7 @@ export const products: Product[] = [
         price: 12710,
         shipping: "무료배송",
         note: "1,810원 비쌈 · G마켓 베이비또",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3882237188"),
+        url: "https://bitl.bz/VPgOUw",
       },
       {
         shop: "현대Hmall",
@@ -10983,7 +11038,7 @@ export const products: Product[] = [
         price: 30460,
         shipping: "배송비 4,500원 포함",
         note: "25,960원 + 배송비 4,500원 · 아이허브 공식스토어 (30,900원에서 15% 할인)",
-        url: linkprice("11st", "https://www.11st.co.kr/products/8607467472"),
+        url: "https://bitl.bz/Usg9dx",
       },
       {
         shop: "아이허브",
@@ -10997,12 +11052,12 @@ export const products: Product[] = [
         price: 52900,
         shipping: "배송비 9,900원 포함",
         note: "43,000원 + 배송비 9,900원 · 유로드상점 · 쿠폰가(37,840원) 제외",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4754722027"),
+        url: "https://bitl.bz/yGBWsm",
       },
     ],
     note: "1캡슐에 피세틴 500mg으로 이 품목에서 1회 함량이 가장 높습니다. 30캡슐이면 총 피세틴 15,000mg이고, 아이허브 페이지에도 ‘병당 15,000mg’으로 적혀 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 30,460원(25,960원 + 배송비 4,500원)으로 가장 싸고, 아이허브 35,159원(29,159원 + 배송비 6,000원), G마켓 유로드상점 52,900원(43,000원 + 배송비 9,900원, 쿠폰가 제외)입니다.",
     tags: ["capsule", "single"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/8607467472"),
+    buyUrl: "https://bitl.bz/Usg9dx",
     rating: { shop: "아이허브", score: 4.7, reviews: 436, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11055,7 +11110,7 @@ export const products: Product[] = [
         price: 68130,
         shipping: "무료배송",
         note: "81,100원에서 15% 할인 · 아이허브 공식스토어 (4만원 이상 무료배송)",
-        url: linkprice("11st", "https://www.11st.co.kr/products/8607303060"),
+        url: "https://bitl.bz/eBhyeE",
       },
       {
         shop: "아이허브",
@@ -11067,7 +11122,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐 250mg · 60캡슐로 총 피세틴 15,000mg입니다. 라벨 권장량은 ‘한 달에 5일, 하루 6캡슐(1,500mg)’이라 매일 먹는 제품이 아니라 간헐 복용을 전제로 한 고용량 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어 68,130원(무료배송)이 아이허브 76,519원보다 쌉니다.",
     tags: ["capsule", "single"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/8607303060"),
+    buyUrl: "https://bitl.bz/eBhyeE",
     rating: { shop: "아이허브", score: 4.8, reviews: 147, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11118,14 +11173,14 @@ export const products: Product[] = [
         price: 29620,
         shipping: "배송비 4,500원 포함",
         note: "25,120원 + 배송비 4,500원 · 아이허브 공식스토어 (29,900원에서 15% 할인)",
-        url: linkprice("11st", "https://www.11st.co.kr/products/8614806269"),
+        url: "https://bitl.bz/GHcywF",
       },
       {
         shop: "G마켓",
         price: 33490,
         shipping: "배송비 5,500원 포함",
         note: "27,990원 + 배송비 5,500원 · 해외 셀러",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4335799317"),
+        url: "https://bitl.bz/xuHf33",
       },
       {
         shop: "아이허브",
@@ -11144,7 +11199,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 29,620원(25,120원 + 배송비 4,500원)으로 가장 싸고, G마켓 33,490원(27,990원 + 배송비 5,500원), 아이허브 34,262원(28,262원 + 배송비 6,000원), 옥션 34,500원(30,000원 + 배송비 4,500원)입니다.",
     tags: ["capsule", "single"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/8614806269"),
+    buyUrl: "https://bitl.bz/GHcywF",
     rating: { shop: "아이허브", score: 4.7, reviews: 460, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11195,7 +11250,7 @@ export const products: Product[] = [
         price: 33890,
         shipping: "배송비 7,900원 포함",
         note: "25,990원 + 배송비 7,900원 · 해외 셀러",
-        url: linkprice("11st", "https://www.11st.co.kr/products/4926117734"),
+        url: "https://bitl.bz/1Ib90Z",
       },
       {
         shop: "아이허브",
@@ -11214,7 +11269,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 11번가가 25,990원으로 가장 싸지만 배송비가 7,900원이라 33,890원이고, 아이허브 36,146원, 롯데ON 48,520원입니다. 옥션에서 2통 묶음(45,360원 + 배송비 7,900원 = 53,260원, 통당 26,630원)을 팔아 통당 7,260원씩 싸니 두 통을 살 거면 묶음을 보세요.",
     tags: ["capsule", "single"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/4926117734"),
+    buyUrl: "https://bitl.bz/1Ib90Z",
     rating: { shop: "에누리 상품평", score: 4.2, reviews: 4, source: "에누리 가격비교 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11302,7 +11357,7 @@ export const products: Product[] = [
         price: 31770,
         shipping: "무료배송",
         note: "31,770원 무료배송 · 2개 49,590원(통당 24,795원) 별도",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3304710755"),
+        url: "https://bitl.bz/3IOquq",
       },
       {
         shop: "아이허브",
@@ -11316,7 +11371,7 @@ export const products: Product[] = [
         price: 33000,
         shipping: "배송비 4,500원 포함",
         note: "28,500원 + 배송비 4,500원 · 아이허브 공식스토어",
-        url: linkprice("11st", "https://www.11st.co.kr/products/2595381683"),
+        url: "https://bitl.bz/NeMame",
       },
       {
         shop: "롯데ON",
@@ -11388,7 +11443,7 @@ export const products: Product[] = [
         price: 69350,
         shipping: "무료배송",
         note: "69,350원 무료배송",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3305135524"),
+        url: "https://bitl.bz/TWkEdE",
       },
     ],
     note: "한 통 60정에 피세틴 3,000mg(1정 50mg), 비타민C 1,500mg, 바이오페린 150mg이 들어 있습니다. 1일 2정이면 피세틴 100mg이라 30일분입니다. 피세틴 외 성분이 섞인 복합 제제이고, 100mg당 2,311원으로 해외 단일 성분 제품보다 10배 안팎 비쌉니다.",
@@ -11418,7 +11473,7 @@ export const products: Product[] = [
         price: 14330,
         shipping: "배송비 4,500원 포함",
         note: "9,830원 + 배송비 4,500원 · 아이허브 공식스토어 (11,700원에서 15% 할인)",
-        url: linkprice("11st", "https://www.11st.co.kr/products/5378574086"),
+        url: "https://bitl.bz/xyfJyI",
       },
       {
         shop: "옥션",
@@ -11432,7 +11487,7 @@ export const products: Product[] = [
         price: 15380,
         shipping: "배송비 4,500원 포함",
         note: "10,880원 + 배송비 4,500원 · 아이허브 판매 · G마켓삼성카드 할인가(10,120원) 제외",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=2900941719"),
+        url: "https://bitl.bz/F23jNB",
       },
       {
         shop: "아이허브",
@@ -11451,7 +11506,7 @@ export const products: Product[] = [
     ],
     note: "이름은 ‘바이오 피세틴’이지만 라벨의 44.5mg은 피세틴 고유혼합물 총량이고, 실제 피세틴은 그중 18%인 8mg입니다(나머지는 호로파 갈락토만난 15mg 등). 30캡슐이면 총 피세틴 240mg뿐이라 100mg당 5,971원으로 이 품목에서 가장 비쌉니다. 1통 가격은 14,330원으로 가장 싸 보이지만 실제 피세틴 양으로 나누면 반대입니다.",
     tags: ["capsule"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/5378574086"),
+    buyUrl: "https://bitl.bz/xyfJyI",
     rating: { shop: "아이허브", score: 4.7, reviews: 2269, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
 
@@ -11541,7 +11596,7 @@ export const products: Product[] = [
         price: 29620,
         shipping: "배송비 4,500원 포함",
         note: "25,120원(29,900원에서 15% 할인) + 배송비 4,500원 · 아이허브 공식스토어 · 40,000원 이상 무료배송",
-        url: linkprice("11st", "https://www.11st.co.kr/products/5351351772"),
+        url: "https://bitl.bz/FLHJy3",
       },
       {
         shop: "아이허브",
@@ -11553,7 +11608,7 @@ export const products: Product[] = [
     ],
     note: "1캡슐에 호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg · 60캡슐로 총 21,000mg입니다. 다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 25,120원 + 배송비 4,500원 = 29,620원으로 아이허브 34,241원보다 4,621원 싸고, 에누리 최저는 포포몬스클럽 46,780원(무료배송)입니다.",
     tags: ["capsule", "single"],
-    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/5351351772"),
+    buyUrl: "https://bitl.bz/FLHJy3",
     rating: { shop: "아이허브", score: 4.8, reviews: 2017, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -11706,7 +11761,7 @@ export const products: Product[] = [
         price: 46500,
         shipping: "무료배송",
         note: "46,500원 무료배송(판매가 기준) · 쿠폰가 40,920원 · 뉴트리픽",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=3034609473"),
+        url: "https://bitl.bz/mTrazP",
       },
       {
         shop: "롯데ON",
@@ -11750,7 +11805,7 @@ export const products: Product[] = [
         price: 44300,
         shipping: "배송비 5,800원 포함",
         note: "38,500원(판매가 기준) + 배송비 5,800원 · 쿠폰가 33,880원 + 5,800원 = 39,680원 · 비타상점",
-        url: linkprice("gmarket", "https://item.gmarket.co.kr/Item?goodsCode=4838167109"),
+        url: "https://bitl.bz/pNlMXv",
       },
     ],
     note: "ResVinol 고유혼합물 550mg(레드와인 매트릭스·포도·호장근)에서 트랜스-레스베라트롤 200mg과 폴리페놀 80mg을 제공합니다. 60캡슐 총 12,000mg으로, 2026-12-26 기준 아이허브 29,249원 + 배송비 6,000원 = 35,249원이 가장 싸고, G마켓은 38,500원 + 배송비 5,800원 = 44,300원(쿠폰가 적용 시 39,680원)입니다.",
@@ -11846,7 +11901,7 @@ export const products: Product[] = [
         price: 54200,
         shipping: "무료배송",
         note: "54,200원 무료배송(55,800원에서 2% 할인) · 웰스히어로",
-        url: linkprice("11st", "https://www.11st.co.kr/products/6628875025"),
+        url: "https://bitl.bz/HUGeWR",
       },
     ],
     note: "이름에 ‘레스베라트롤’이 있어도 라벨의 222mg은 복합물 총량이고 실제 트랜스-레스베라트롤은 18%인 40mg뿐입니다(나머지는 호로파 갈락토만난 77mg 등). 60캡슐 총 2,400mg으로, 100mg당 1,789원이라 단일 성분 제품보다 10배 넘게 비쌉니다. 1통 42,926원(36,926원 + 배송비 6,000원)으로 가장 싸 보이지만 실제 트랜스-레스베라트롤 양으로 나누면 반대입니다.",
