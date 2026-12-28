@@ -42,6 +42,11 @@ export const metadata: Metadata = {
     "콜라겐 1일 함량",
     "단위당 최저가",
     "전성분 비교",
+    "신용카드 추천",
+    "신용카드 피킹률",
+    "피킹률 높은 카드",
+    "12월 신규 발급 캐시백",
+    "무실적 신용카드",
   ],
   authors: [{ name: `${SITE_NAME} 편집실` }],
   openGraph: {

@@ -21,7 +21,14 @@ export function DropMark({
   );
 }
 
-export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string }) {
+export default function SiteHeader({
+  homePrefix = "",
+  active,
+}: {
+  homePrefix?: string;
+  /** 지금 보고 있는 코너 — 해당 메뉴를 강조한다 */
+  active?: "cards";
+}) {
   // 모바일에서는 헤더를 고정하지 않는다 — 순위표를 가리지 않도록 스크롤하면 위로 사라지고,
   // sm 이상에서만 상단에 붙는다.
   // 품목 개별 페이지에서는 homePrefix="/"를 넘겨 홈의 해당 섹션으로 이동하게 한다.
@@ -74,7 +81,33 @@ export default function SiteHeader({ homePrefix = "" }: { homePrefix?: string })
           <a href={`${homePrefix}#basis`} className="whitespace-nowrap transition-colors hover:text-forest">
             가격 기준
           </a>
+          <a
+            href={`${homePrefix}cards`}
+            aria-current={active === "cards" ? "page" : undefined}
+            className={[
+              "whitespace-nowrap transition-colors hover:text-forest",
+              active === "cards" ? "font-medium text-forest" : "",
+            ].join(" ")}
+          >
+            카드 피킹률
+          </a>
         </nav>
+
+        {/* 모바일에서는 탐색 메뉴가 숨겨져 있어 별도 배지로 ‘금융·카드 피킹률’ 코너를 안내한다 */}
+        <a
+          href={`${homePrefix}cards`}
+          aria-current={active === "cards" ? "page" : undefined}
+          className={[
+            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] sm:text-[12px] font-medium transition-colors md:hidden",
+            active === "cards"
+              ? "border-forest bg-forest text-paper"
+              : "border-forest/25 bg-mint/60 text-forest hover:border-forest hover:bg-mint",
+          ].join(" ")}
+        >
+          <span aria-hidden="true">💳</span>
+          <span className="sm:hidden">카드</span>
+          <span className="hidden sm:inline">카드 피킹률</span>
+        </a>
 
         <span className="tnum hidden shrink-0 rounded-full border border-forest/15 bg-mint/70 px-3 py-1 text-[11px] text-forest-deep sm:inline-flex sm:text-[13px]">
           {`2026.12 기준`}

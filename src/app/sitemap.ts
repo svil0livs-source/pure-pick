@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { CARDS_PAGE_PATH } from "@/data/cards";
 import { categoryPath } from "@/data/categoryPaths";
 import { categories } from "@/data/products";
 import { SITE_URL } from "@/data/site";
@@ -11,6 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
+    },
+    {
+      url: `${SITE_URL}${CARDS_PAGE_PATH}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     ...categories.map((category) => ({
       url: `${SITE_URL}${categoryPath(category.id)}`,

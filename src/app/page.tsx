@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Basis from "@/components/Basis";
+import CardsCorner from "@/components/CardsCorner";
 import CategoryHub from "@/components/CategoryHub";
 import CategoryNavigator from "@/components/CategoryNavigator";
 import { CategorySelectionProvider } from "@/components/CategorySelection";
@@ -98,6 +99,7 @@ export default function Home() {
           <CategoryNavigator />
           <ProductExplorer />
           <CategoryHub />
+          <CardsCorner />
           <Method />
           <UnitPriceCalculator />
 

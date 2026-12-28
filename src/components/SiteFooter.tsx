@@ -11,13 +11,17 @@ import {
 import { DropMark } from "./SiteHeader";
 
 /** 푸터 메뉴 — 두 묶음으로 나눠 오른쪽 영역이 빈칸 없이 채워지게 한다 */
-const FOOTER_NAV = [
+const FOOTER_NAV: {
+  group: string;
+  items: { hash?: string; href?: string; label: string }[];
+}[] = [
   {
     group: "둘러보기",
     items: [
       { hash: "#catalog", label: "비교 품목" },
       { hash: "#compare", label: "비교 목록" },
       { hash: "#calculator", label: "단가 계산기" },
+      { href: "/cards", label: "금융·카드 피킹률" },
     ],
   },
   {
@@ -75,9 +79,9 @@ export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string })
                   </p>
                   <ul className="space-y-2 text-[13px] text-ink-soft sm:text-[15px]">
                     {group.items.map((item) => (
-                      <li key={item.hash}>
+                      <li key={item.href ?? item.hash}>
                         <a
-                          href={`${homePrefix}${item.hash}`}
+                          href={item.href ?? `${homePrefix}${item.hash}`}
                           className="inline-block whitespace-nowrap transition-colors hover:text-forest"
                         >
                           {item.label}
