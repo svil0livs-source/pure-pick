@@ -395,11 +395,19 @@ function MvnoRow({
             {plan.dataLabel} · {plan.callLabel}
           </p>
           <p className="tnum mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] sm:text-[12px] text-ink-faint">
-            <span className="font-medium text-forest">
-              1~{plan.promoMonths > 0 ? `${plan.promoMonths}개월` : "평생"} {won(plan.promoPrice)}원
-            </span>
-            <span aria-hidden="true">→</span>
-            <span>{mvnoAfterLabel(plan)}</span>
+            {plan.lifetime ? (
+              <span className="font-medium text-forest">
+                평생 {won(plan.promoPrice)}원 (할인 종료 없음)
+              </span>
+            ) : (
+              <>
+                <span className="font-medium text-forest">
+                  1~{plan.promoMonths}개월 {won(plan.promoPrice)}원
+                </span>
+                <span aria-hidden="true">→</span>
+                <span>{mvnoAfterLabel(plan)}</span>
+              </>
+            )}
             {plan.listPrice && (
               <>
                 <span aria-hidden="true">·</span>
@@ -779,7 +787,7 @@ export default function TelecomExplorer() {
               프로모션 개월이 지나면 정상 요금으로 오르는 것을 반영해 {months}개월 동안의{" "}
               <span className="font-medium text-price-deep">월평균 실부담</span>으로 줄 세웠습니다. 유심비·eSIM
               발급비·가입비는 넣지 않았습니다.
-              {MVNO_SEGMENTS.find((item) => item.id === segment)?.hint &&
+              {segment !== "all" &&
                 ` ${MVNO_SEGMENTS.find((item) => item.id === segment)?.hint}.`}
             </p>
           </div>

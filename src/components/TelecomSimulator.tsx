@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import {
   MVNO_PLANS,
+  MVNO_SEGMENTS,
+  MVNO_SEGMENT_LABEL,
   TELECOM_CARDS,
   cardMonthlyDiscount,
   mvnoMonthlyAvg,
   tierForSpend,
   type MvnoNetwork,
   type MvnoPlan,
+  type MvnoSegmentId,
   type TelecomCarrierId,
 } from "@/data/telecom";
 
@@ -50,6 +53,7 @@ export default function TelecomSimulator() {
   const [bill, setBill] = useState(70000);
   const [spend, setSpend] = useState(500000);
   const [period, setPeriod] = useState<12 | 24>(12);
+  const [segment, setSegment] = useState<MvnoSegmentId>("large");
 
   const cardResult = useMemo<CardResult | null>(() => {
     const candidates = TELECOM_CARDS.filter((card) => card.carriers.includes(carrier));
@@ -77,17 +81,18 @@ export default function TelecomSimulator() {
   }, [carrier, spend, bill]);
 
   const mvnoResult = useMemo<{ plan: MvnoPlan; avg: number } | null>(() => {
-    const plans =
-      carrier === "mvno"
-        ? MVNO_PLANS
-        : MVNO_PLANS.filter((plan) => plan.network === NETWORK_BY_CARRIER[carrier]);
+    const plans = MVNO_PLANS.filter(
+      (plan) =>
+        plan.segment === segment &&
+        (carrier === "mvno" || plan.network === NETWORK_BY_CARRIER[carrier]),
+    );
     if (plans.length === 0) return null;
     const sorted = [...plans].sort(
       (a, b) => mvnoMonthlyAvg(a, period) - mvnoMonthlyAvg(b, period),
     );
     const plan = sorted[0];
     return { plan, avg: mvnoMonthlyAvg(plan, period) };
-  }, [carrier, period]);
+  }, [carrier, period, segment]);
 
   const cardAnnual = cardResult ? Math.max(cardResult.net, 0) * 12 : 0;
   const mvnoMonthlySaving = mvnoResult ? bill - mvnoResult.avg : 0;
@@ -207,8 +212,35 @@ export default function TelecomSimulator() {
           </div>
 
           <div className="mt-4 border-t border-line pt-3">
+            <p className="text-[10.5px] sm:text-[12px] text-ink-faint">
+              알뜰폰으로 바꿀 때 쓸 데이터 구간
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {MVNO_SEGMENTS.filter((item) => item.id !== "all").map((item) => {
+                const selected = item.id === segment;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSegment(item.id as MvnoSegmentId)}
+                    className={[
+                      "whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] sm:text-[13px] transition-colors",
+                      selected
+                        ? "border-forest bg-forest text-paper"
+                        : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
+                    ].join(" ")}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-3 border-t border-line pt-3">
             <p className="text-[10.5px] sm:text-[12px] text-ink-faint">알뜰폰 유지 기간</p>
-            <div className="mt-1.5 flex gap-1.5">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {([12, 24] as const).map((option) => {
                 const selected = option === period;
                 return (
@@ -218,7 +250,7 @@ export default function TelecomSimulator() {
                     aria-pressed={selected}
                     onClick={() => setPeriod(option)}
                     className={[
-                      "tnum rounded-full border px-3 py-1.5 text-[11.5px] sm:text-[13.5px] transition-colors",
+                      "tnum whitespace-nowrap rounded-full border px-3 py-1.5 text-[11.5px] sm:text-[13.5px] transition-colors",
                       selected
                         ? "border-forest bg-mint/70 text-forest"
                         : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
@@ -228,7 +260,7 @@ export default function TelecomSimulator() {
                   </button>
                 );
               })}
-              <span className="self-center text-[10px] sm:text-[11.5px] leading-snug text-ink-faint">
+              <span className="min-w-0 flex-1 text-[10px] sm:text-[11.5px] leading-snug text-ink-faint">
                 알뜰폰 요금제의 월평균을 이 기간으로 계산합니다
               </span>
             </div>
@@ -302,7 +334,7 @@ export default function TelecomSimulator() {
                     {fmt(Math.abs(mvnoMonthlySaving) * 12)}원
                   </p>
                   <p className="mt-1 text-[10px] sm:text-[11.5px] text-ink-faint">
-                    {period}개월 월평균 실부담 기준
+                    {MVNO_SEGMENT_LABEL[segment]} · {period}개월 월평균 실부담 기준
                   </p>
                   <ul className="tnum mt-3 space-y-1 border-t border-forest/20 pt-2.5 text-[10.5px] sm:text-[12.5px] text-ink-soft">
                     <li>{period}개월 월평균 실부담 {fmt(mvnoResult.avg)}원</li>
