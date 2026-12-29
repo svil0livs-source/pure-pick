@@ -1,6 +1,7 @@
 "use client";
 
-import { catalogGroups, type CatalogGroup, type CatalogGroupId } from "@/data/catalog";
+import Link from "next/link";
+import { cardsShortcut, catalogGroups, type CatalogGroup, type CatalogGroupId } from "@/data/catalog";
 import { categories, products } from "@/data/products";
 import { useSelection } from "./CategorySelection";
 
@@ -93,6 +94,27 @@ export default function CategoryHub() {
             );
           })}
         </div>
+
+        {/* 금융 코너(/cards) 바로가기 — 성분·단가 비교 품목과 섞지 않도록 파랑 톤의 별도 카드로 둔다 */}
+        <Link
+          href={cardsShortcut.href}
+          className="mt-3 flex flex-col gap-4 rounded-2xl border border-price-line bg-price-soft px-5 py-5 transition-colors hover:border-price-deep sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5"
+        >
+          <div className="min-w-0">
+            <p className="text-[9.5px] sm:text-[11.5px] tracking-[0.22em] uppercase text-price-deep">
+              Finance · 별도 코너
+            </p>
+            <h3 className="mt-1.5 font-serif text-[19px] sm:text-[23px] text-ink">{cardsShortcut.label}</h3>
+            <p className="mt-1.5 break-keep text-[11.5px] sm:text-[13.5px] leading-[1.75] text-ink-soft">
+              성분·단가 최저가 품목과는 별도로 운영하는 금융 코너입니다. 12월 신규 발급 캐시백 9종과 소비 패턴별
+              피킹률 순위를 연회비 차감 실수령액으로 비교합니다.
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-price-deep px-4 py-2 text-[12px] sm:self-auto sm:text-[13.5px] font-medium text-paper">
+            카드 피킹률 보기
+            <span aria-hidden="true">→</span>
+          </span>
+        </Link>
 
         <p className="mt-4 text-[11px] sm:text-[13px] leading-relaxed text-ink-faint">
           비교 데이터는 품목마다 성분·함량·용량을 직접 확인한 뒤에만 올립니다. 같은 기준으로 상품군을 계속

@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
+  cardsShortcut,
   catalogGroups,
   categoryInGroup,
   categoryKeywords,
@@ -83,6 +85,10 @@ const productEntries: ProductEntry[] = products.flatMap((product) => {
   ];
 });
 
+const cardsShortcutHay = normalize(
+  [cardsShortcut.label, cardsShortcut.detail, cardsShortcut.index, ...cardsShortcut.keywords].join(" "),
+);
+
 interface CategoryHit {
   category: Category;
   score: number;
@@ -99,9 +105,10 @@ function searchIndex(rawQuery: string) {
     .split(/\s+/)
     .map(normalize)
     .filter(Boolean);
-  if (tokens.length === 0) return { categoryHits: [], productHits: [] };
+  if (tokens.length === 0) return { categoryHits: [], productHits: [], cardsHit: false };
 
   const nq = tokens.join("");
+  const cardsHit = tokens.every((token) => cardsShortcutHay.includes(token));
 
   const categoryHits: CategoryHit[] = categories
     .map((category) => {
@@ -138,7 +145,7 @@ function searchIndex(rawQuery: string) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 8);
 
-  return { categoryHits, productHits };
+  return { categoryHits, productHits, cardsHit };
 }
 
 const groupCounts: Record<NavigatorGroupId, number> = {
@@ -157,7 +164,7 @@ export default function CategoryNavigator() {
   const trimmed = query.trim();
   const searching = trimmed.length > 0;
 
-  const { categoryHits, productHits } = useMemo(() => searchIndex(query), [query]);
+  const { categoryHits, productHits, cardsHit } = useMemo(() => searchIndex(query), [query]);
 
   const currentGroup = catalogGroups.find((item) => item.id === group) ?? null;
   const visibleGroups = group === "all" ? catalogGroups : catalogGroups.filter((item) => item.id === group);
@@ -202,7 +209,7 @@ export default function CategoryNavigator() {
     }
   }
 
-  const totalHits = categoryHits.length + productHits.length;
+  const totalHits = categoryHits.length + productHits.length + (cardsHit ? 1 : 0);
 
   return (
     <section id="catalog" className="relative z-10 border-b border-line bg-paper">
@@ -316,8 +323,39 @@ export default function CategoryNavigator() {
                 </div>
               )}
 
-              {productHits.length > 0 && (
+              {cardsHit && (
                 <div className={categoryHits.length > 0 ? "border-t border-line" : ""}>
+                  <p className="px-3.5 pt-2.5 text-[9.5px] sm:px-4 sm:text-[11.5px] font-medium tracking-[0.16em] text-price-deep">
+                    금융 코너
+                  </p>
+                  <ul className="mt-1 pb-1">
+                    <li className="px-1.5">
+                      <Link
+                        href={cardsShortcut.href}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-price-soft/70 sm:gap-3 sm:px-3"
+                      >
+                        <span className="tnum w-6 shrink-0 font-serif text-[10px] sm:text-[12px] tracking-[0.12em] text-price-deep">
+                          {cardsShortcut.index}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-keep font-serif text-[14px] sm:text-[16px] leading-snug text-ink">
+                            {cardsShortcut.label}
+                          </span>
+                          <span className="mt-0.5 block text-[10.5px] sm:text-[12px] text-ink-faint">
+                            {cardsShortcut.detail}
+                          </span>
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-price-deep/10 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-price-deep">
+                          바로 보기 →
+                        </span>
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+              )}
+
+              {productHits.length > 0 && (
+                <div className={categoryHits.length > 0 || cardsHit ? "border-t border-line" : ""}>
                   <p className="px-3.5 pt-2.5 text-[9.5px] sm:px-4 sm:text-[11.5px] font-medium tracking-[0.16em] text-forest">
                     상품
                   </p>
@@ -424,7 +462,7 @@ export default function CategoryNavigator() {
                   );
                 })}
                 <span className="ml-auto hidden text-[10.5px] sm:inline sm:text-[12px] text-ink-faint">
-                  품목을 누르면 아래 해당 품목 섹션으로 이동합니다
+                  품목을 누르면 아래 해당 품목 섹션으로, 💳 카드 피킹률은 전용 페이지로 이동합니다
                 </span>
               </div>
 
@@ -486,6 +524,27 @@ export default function CategoryNavigator() {
                     </button>
                   );
                 })}
+
+                {/* 금융 코너 바로가기 — 그룹과 무관하게 맨 끝에서 파랑 포인트로 눈에 띄게 */}
+                <Link
+                  href={cardsShortcut.href}
+                  className="flex min-w-0 flex-col items-start gap-0.5 rounded-xl border border-price-line bg-price-soft px-2.5 py-2 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:px-3 sm:py-2.5"
+                >
+                  <span className="flex w-full items-center justify-between gap-1">
+                    <span className="tnum font-serif text-[9px] sm:text-[11px] leading-none tracking-[0.12em] text-price-deep">
+                      {cardsShortcut.index}
+                    </span>
+                    <span className="rounded-full bg-price-deep px-1.5 py-[1px] text-[8px] sm:text-[9.5px] font-medium leading-none text-paper">
+                      바로가기
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block w-full break-keep font-serif text-[12px] sm:text-[14.5px] leading-[1.25] text-price-deep">
+                    {cardsShortcut.label}
+                  </span>
+                  <span className="block w-full truncate text-[9px] sm:text-[10.5px] leading-none text-price-deep/70">
+                    {cardsShortcut.subLabel}
+                  </span>
+                </Link>
               </div>
             </>
           )}

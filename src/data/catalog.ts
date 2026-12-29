@@ -254,6 +254,20 @@ export const catalogGroups: CatalogGroup[] = [
   },
 ];
 
+/**
+ * 품목 목록 끝에 붙는 별도 코너 바로가기.
+ * 성분·단가로 비교하는 품목이 아니라 금융 코너(/cards)라서 그룹·품목 수에는 넣지 않고,
+ * 탐색 바와 카테고리 영역에서 파랑(price) 포인트로 구분해 바로 연결한다.
+ */
+export const cardsShortcut = {
+  label: "💳 카드 피킹률",
+  index: "금융",
+  href: "/cards",
+  detail: "12월 신규 캐시백 9종 · 피킹률 순위",
+  subLabel: "캐시백·피킹률 순위",
+  keywords: ["카드", "피킹률", "신용카드", "체크카드", "캐시백", "연회비", "카드 추천"],
+};
+
 /** 검색에서 품목·상품에 함께 붙는 주요 성분·키워드 — 봄 님이 예시로 든 말을 포함한다 */
 export const categoryKeywords: Record<CategoryId, string[]> = {
   aloe: ["알로에", "수딩젤", "수딩", "정제수", "무정제수", "보습", "젤", "아로마티카", "시드물", "브링그린"],
