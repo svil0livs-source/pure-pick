@@ -32,9 +32,9 @@ export type CardPatternId = "fixed" | "online" | "noSpend";
 
 export const CARD_PATTERNS: { id: "all" | CardPatternId; label: string; short: string }[] = [
   { id: "all", label: "전체", short: "전체 카드" },
+  { id: "noSpend", label: "무실적", short: "무실적" },
   { id: "fixed", label: "고정비·생활비", short: "고정비·생활비" },
   { id: "online", label: "온라인·구독", short: "온라인·구독" },
-  { id: "noSpend", label: "무실적", short: "무실적" },
 ];
 
 export const CARD_PATTERN_LABEL: Record<CardPatternId, string> = {

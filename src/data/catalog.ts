@@ -280,14 +280,17 @@ export const cardsShortcut = {
  * 탐색 바·카테고리 영역에서 파랑(price) 포인트로 구분해 바로 연결한다.
  */
 export const telecomShortcut = {
-  label: "📱 통신비 제휴할인",
+  label: "📱 통신비 비교",
   index: "생활",
   href: "/telecom",
-  detail: "제휴카드 12종 실할인 · 알뜰폰 프로모션 12종 실부담",
-  subLabel: "제휴카드·알뜰폰 실익",
+  detail: "일반·알뜰폰 요금 · 제휴카드 · 인터넷+TV 결합",
+  subLabel: "일반·알뜰폰·카드·인터넷",
   keywords: [
     "통신비",
+    "통신비 비교",
     "통신요금",
+    "일반 요금제",
+    "다이렉트 요금제",
     "알뜰폰",
     "제휴카드",
     "통신사",
@@ -298,6 +301,9 @@ export const telecomShortcut = {
     "KT",
     "LG U+",
     "유플러스",
+    "인터넷 결합",
+    "인터넷 사은품",
+    "경품고시제",
   ],
 };
 

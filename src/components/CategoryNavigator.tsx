@@ -472,7 +472,7 @@ export default function CategoryNavigator() {
                   );
                 })}
                 <span className="ml-auto hidden text-[10.5px] sm:inline sm:text-[12px] text-ink-faint">
-                  품목을 누르면 아래 해당 품목 섹션으로, 💳 카드 피킹률·📱 통신비 제휴할인은 전용 페이지로 이동합니다
+                  품목을 누르면 아래 해당 품목 섹션으로, 💳 카드 피킹률·📱 통신비 비교는 전용 페이지로 이동합니다
                 </span>
               </div>
 

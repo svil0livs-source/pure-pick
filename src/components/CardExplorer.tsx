@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   CARD_PATTERNS,
@@ -284,29 +285,44 @@ export default function CardExplorer() {
           })}
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-line pt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-t border-line pt-2 sm:gap-x-2">
           <span className="mr-1 text-[10.5px] sm:text-[12.5px] font-medium tracking-wider text-ink-faint">
             소비 패턴
           </span>
-          {CARD_PATTERNS.map((item) => {
-            const selected = item.id === pattern;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setPattern(item.id)}
-                className={[
-                  "rounded-full border px-2.5 py-1 text-[11.5px] sm:text-[13.5px] transition-colors",
-                  selected
-                    ? "border-forest bg-mint/70 text-forest"
-                    : "border-line bg-paper text-ink-soft hover:border-forest/60 hover:text-forest",
-                ].join(" ")}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {CARD_PATTERNS.map((item) => {
+              const selected = item.id === pattern;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPattern(item.id)}
+                  className={[
+                    "whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] sm:text-[13.5px] transition-colors",
+                    selected
+                      ? "border-forest bg-mint/70 text-forest"
+                      : "border-line bg-paper text-ink-soft hover:border-forest/60 hover:text-forest",
+                  ].join(" ")}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px bg-line-strong sm:inline-block"
+          />
+          <Link
+            href="/telecom?tab=cards"
+            title="통신비 제휴카드 비교로 이동"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-price-line bg-price-soft px-2.5 py-1 text-[11.5px] sm:text-[13.5px] font-medium text-price-deep transition-colors hover:border-price-deep hover:bg-price-soft/70"
+          >
+            <span aria-hidden="true">📱</span>
+            <span>통신비</span>
+            <span aria-hidden="true">↗</span>
+          </Link>
           <span className="tnum ml-auto text-[10.5px] sm:text-[12.5px] text-ink-faint">
             {sorted.length}개 카드
           </span>

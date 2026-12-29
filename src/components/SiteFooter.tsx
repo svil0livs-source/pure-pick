@@ -22,7 +22,7 @@ const FOOTER_NAV: {
       { hash: "#compare", label: "비교 목록" },
       { hash: "#calculator", label: "단가 계산기" },
       { href: "/cards", label: "금융·카드 피킹률" },
-      { href: "/telecom", label: "통신비 제휴할인" },
+      { href: "/telecom", label: "📱 통신비 비교" },
     ],
   },
   {

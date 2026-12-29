@@ -5,13 +5,17 @@ import {
   MVNO_PLANS,
   MVNO_SEGMENTS,
   MVNO_SEGMENT_LABEL,
+  PLAN_BUCKETS,
+  PLAN_KIND_LABEL,
   TELECOM_CARDS,
+  bestCarrierPlan,
   cardMonthlyDiscount,
   mvnoMonthlyAvg,
   tierForSpend,
   type MvnoNetwork,
   type MvnoPlan,
   type MvnoSegmentId,
+  type PlanDataBucket,
   type TelecomCarrierId,
 } from "@/data/telecom";
 
@@ -54,6 +58,16 @@ export default function TelecomSimulator() {
   const [spend, setSpend] = useState(500000);
   const [period, setPeriod] = useState<12 | 24>(12);
   const [segment, setSegment] = useState<MvnoSegmentId>("large");
+  const [bucket, setBucket] = useState<PlanDataBucket>("mid");
+
+  /** ① 같은 통신사 일반 요금제(선택약정 25% 적용) 중 해당 데이터 구간 최저 */
+  const planResult = useMemo(() => {
+    if (carrier === "mvno") return null;
+    return bestCarrierPlan(carrier, bucket);
+  }, [carrier, bucket]);
+
+  // 요금제를 바꾸면 바뀐 통신요금 기준으로 카드 할인을 계산한다
+  const cardBaseBill = planResult ? Math.min(bill, planResult.fee) : bill;
 
   const cardResult = useMemo<CardResult | null>(() => {
     const candidates = TELECOM_CARDS.filter((card) => card.carriers.includes(carrier));
@@ -61,7 +75,7 @@ export default function TelecomSimulator() {
     for (const card of candidates) {
       const tier = tierForSpend(card, spend);
       if (!tier) continue;
-      const monthly = cardMonthlyDiscount(card, tier, bill);
+      const monthly = cardMonthlyDiscount(card, tier, cardBaseBill);
       results.push({
         id: card.id,
         name: card.name,
@@ -78,7 +92,7 @@ export default function TelecomSimulator() {
     }
     results.sort((a, b) => b.net - a.net);
     return results[0] ?? null;
-  }, [carrier, spend, bill]);
+  }, [carrier, spend, cardBaseBill]);
 
   const mvnoResult = useMemo<{ plan: MvnoPlan; avg: number } | null>(() => {
     const plans = MVNO_PLANS.filter(
@@ -94,17 +108,22 @@ export default function TelecomSimulator() {
     return { plan, avg: mvnoMonthlyAvg(plan, period) };
   }, [carrier, period, segment]);
 
-  const cardAnnual = cardResult ? Math.max(cardResult.net, 0) * 12 : 0;
+  const planSavingMonthly = planResult ? bill - planResult.fee : 0;
+  const planAnnual = planSavingMonthly * 12;
+  const cardAnnual = cardResult ? cardResult.net * 12 : 0;
+  const regularAnnual = (planResult ? planAnnual : 0) + cardAnnual;
+
   const mvnoMonthlySaving = mvnoResult ? bill - mvnoResult.avg : 0;
   const mvnoAnnual = Math.max(mvnoMonthlySaving, 0) * 12;
 
+  const bestAnnual = Math.max(regularAnnual, mvnoAnnual);
   const verdict =
-    cardAnnual <= 0 && mvnoAnnual <= 0
-      ? "지금 조건에서는 두 방법 모두 절약액이 없습니다."
-      : cardAnnual > mvnoAnnual
-        ? `제휴카드가 연 ${fmt(cardAnnual - mvnoAnnual)}원 더 절약합니다.`
-        : mvnoAnnual > cardAnnual
-          ? `알뜰폰 이동이 연 ${fmt(mvnoAnnual - cardAnnual)}원 더 절약합니다.`
+    bestAnnual <= 0
+      ? "지금 조건에서는 절약액이 없습니다."
+      : regularAnnual > mvnoAnnual
+        ? `일반 요금제${planResult ? " + 제휴카드" : " 제휴카드"} 조합이 연 ${fmt(regularAnnual - mvnoAnnual)}원 더 절약합니다.`
+        : mvnoAnnual > regularAnnual
+          ? `알뜰폰 이동이 연 ${fmt(mvnoAnnual - regularAnnual)}원 더 절약합니다.`
           : "두 방법의 연간 절약액이 같습니다.";
 
   return (
@@ -118,11 +137,13 @@ export default function TelecomSimulator() {
         id="telecom-simulator-title"
         className="mt-4 font-serif text-[1.5rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2rem]"
       >
-        제휴카드로 줄일까, 알뜰폰으로 옮길까
+        요금제를 바꿀까, 제휴카드를 붙일까, 알뜰폰으로 옮길까
       </h2>
       <p className="mt-3 max-w-2xl break-keep text-[13px] leading-[1.8] text-ink-soft sm:text-[15px]">
-        지금 쓰는 월 통신비와 카드로 채울 수 있는 전월 실적을 넣으면, 통신사 제휴카드의 연간 절약액과
-        알뜰폰으로 옮겼을 때의 연간 절약액을 나란히 계산해 드립니다.
+        지금 쓰는 통신사·월 통신비와 카드로 채울 수 있는 전월 실적을 넣으면, ① 같은 통신사 일반
+        요금제(선택약정 25% 적용)로 바꿀 때, ② 통신비 제휴카드를 붙일 때, ③ 알뜰폰으로 옮길 때의 연간
+        절약액을 나란히 계산해 드립니다. 일반 요금제와 제휴카드는 함께 쓸 수 있고, 알뜰폰 이동은 따로
+        비교합니다.
       </p>
 
       <div className="mt-6 grid gap-3 lg:grid-cols-[1fr_1.05fr]">
@@ -151,6 +172,37 @@ export default function TelecomSimulator() {
                     ].join(" ")}
                   >
                     {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-4 border-t border-line pt-3">
+            <p className="text-[10.5px] sm:text-[12px] text-ink-faint">
+              쓰는 데이터 구간
+              <span className="ml-1.5 text-[9.5px] sm:text-[11px] text-ink-faint">
+                (일반 요금제 선택약정 25% 후 최저 비교)
+              </span>
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {PLAN_BUCKETS.map((item) => {
+                const selected = item.id === bucket;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    title={item.hint}
+                    onClick={() => setBucket(item.id as PlanDataBucket)}
+                    className={[
+                      "whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] sm:text-[13px] transition-colors",
+                      selected
+                        ? "border-forest bg-forest text-paper"
+                        : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
+                    ].join(" ")}
+                  >
+                    {item.label}
                   </button>
                 );
               })}
@@ -270,10 +322,49 @@ export default function TelecomSimulator() {
         {/* 결과 */}
         <div className="flex flex-col gap-2.5">
           <div className="grid gap-2.5 sm:grid-cols-2">
-            {/* ① 제휴카드 */}
+            {/* ① 일반 통신사 요금제 */}
+            <div className="flex flex-col rounded-2xl border border-price-line bg-price-soft/60 px-4 py-4 sm:col-span-2 sm:px-5 sm:py-4">
+              <p className="text-[9.5px] sm:text-[11px] font-medium tracking-[0.14em] text-price-deep">
+                ① 일반 통신사 요금제 (선택약정 25% 적용)
+              </p>
+              {planResult ? (
+                <div className="mt-1.5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+                  <div className="min-w-0">
+                    <p className="break-keep font-serif text-[15px] sm:text-[17px] leading-snug text-ink">
+                      {planResult.plan.name}
+                      <span className="ml-1.5 text-[10px] sm:text-[11.5px] text-ink-faint">
+                        {PLAN_KIND_LABEL[planResult.plan.kind]}
+                      </span>
+                    </p>
+                    <p className="tnum mt-0.5 text-[10px] sm:text-[11.5px] text-ink-faint">
+                      {planResult.plan.dataLabel} · {planResult.plan.callLabel}
+                    </p>
+                  </div>
+                  <div className="shrink-0 sm:text-right">
+                    <p className="tnum font-serif text-[24px] sm:text-[30px] leading-none text-price-deep">
+                      월 {fmt(planResult.fee)}원
+                    </p>
+                    <p className="tnum mt-1 text-[10px] sm:text-[11.5px] text-ink-soft">
+                      {planSavingMonthly > 0
+                        ? `현재 통신비 대비 월 ${fmt(planSavingMonthly)}원 · 연 ${fmt(planAnnual)}원 절약`
+                        : planSavingMonthly === 0
+                          ? "지금 통신비와 같습니다"
+                          : `현재 통신비보다 월 ${fmt(-planSavingMonthly)}원 비쌉니다`}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 text-[11.5px] sm:text-[13px] leading-relaxed text-ink-soft">
+                  지금 알뜰폰을 쓰고 있다면 일반 통신사 요금제 비교는 지금 쓰는 통신사를 SKT·KT·LG U+로
+                  골라서 보세요.
+                </p>
+              )}
+            </div>
+
+            {/* ② 제휴카드 */}
             <div className="flex flex-col rounded-2xl border border-price-line bg-price-soft/70 px-4 py-4 sm:px-5 sm:py-5">
               <p className="text-[9.5px] sm:text-[11px] font-medium tracking-[0.14em] text-price-deep">
-                ① 통신비 제휴카드
+                ② 통신비 제휴카드
               </p>
               {cardResult ? (
                 <>
@@ -289,6 +380,7 @@ export default function TelecomSimulator() {
                   </p>
                   <p className="mt-1 text-[10px] sm:text-[11.5px] text-ink-faint">
                     연회비 차감 기준
+                    {planResult && planResult.fee < bill ? ` · 바뀐 요금 ${fmt(cardBaseBill)}원 기준` : ""}
                   </p>
                   <ul className="tnum mt-3 space-y-1 border-t border-price-line pt-2.5 text-[10.5px] sm:text-[12.5px] text-ink-soft">
                     <li>
@@ -316,10 +408,10 @@ export default function TelecomSimulator() {
               )}
             </div>
 
-            {/* ② 알뜰폰 */}
+            {/* ③ 알뜰폰 */}
             <div className="flex flex-col rounded-2xl border border-forest/25 bg-mint/40 px-4 py-4 sm:px-5 sm:py-5">
               <p className="text-[9.5px] sm:text-[11px] font-medium tracking-[0.14em] text-forest">
-                ② 알뜰폰 이동 ({period}개월 유지)
+                ③ 알뜰폰 이동 ({period}개월 유지)
               </p>
               {mvnoResult ? (
                 <>
@@ -368,10 +460,10 @@ export default function TelecomSimulator() {
               {verdict}
             </p>
             <p className="mt-2 break-keep text-[10.5px] sm:text-[12px] leading-relaxed text-ink-faint">
-              두 방법은 함께 쓸 수 없습니다 — 통신사 제휴카드는 해당 통신사 요금에만 적용되고,
-              알뜰폰으로 옮기면 알뜰폰 전용 카드(KT 마이알뜰폰 BC 바로카드, U+알뜰폰 파트너스 삼성카드 등)나
-              삼성 iD ON(일부 알뜰폰 5개사)을 따로 써야 합니다. 알뜰폰 전용 카드는 각 사업자(망)에 맞는
-              카드만 적용됩니다.
+              일반 요금제와 제휴카드는 함께 쓸 수 있습니다(카드 할인은 바뀐 요금제 기준으로 계산). 다만
+              통신사 제휴카드는 해당 통신사 요금에만 적용되고, 알뜰폰으로 옮기면 알뜰폰 전용 카드(KT
+              마이알뜰폰 BC 바로카드, U+알뜰폰 파트너스 삼성카드 등)나 삼성 iD ON(일부 알뜰폰
+              사업자)을 따로 써야 합니다.
             </p>
           </div>
         </div>

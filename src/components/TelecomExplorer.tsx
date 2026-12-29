@@ -1,13 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import TelecomBundlePanel from "./TelecomBundlePanel";
+import TelecomPlansPanel from "./TelecomPlansPanel";
 import {
+  CARRIER_PLANS,
+  INTERNET_BUNDLES,
   MVNO_PLANS,
   MVNO_SEGMENTS,
   MVNO_SEGMENT_LABEL,
-  TELECOM_CARRIERS,
   TELECOM_CARDS,
   TELECOM_CARD_BASIS,
+  TELECOM_CARD_FILTERS,
+  TELECOM_CARD_GROUP_LABEL,
   TELECOM_MVNO_BASIS,
   TELECOM_SPEND_OPTIONS,
   cardNetMonthly,
@@ -17,15 +22,23 @@ import {
   mvnoTotal,
   rankMvnoPlans,
   rankTelecomCards,
+  telecomCardGroup,
   tierForSpend,
   type MvnoPlan,
   type MvnoSegmentId,
   type TelecomCard,
+  type TelecomCardFilter,
   type TelecomCardTier,
-  type TelecomCarrierId,
 } from "@/data/telecom";
 
-type TabId = "cards" | "mvno";
+export type TelecomTabId = "plans" | "mvno" | "cards" | "bundle";
+
+const TABS: { id: TelecomTabId; no: string; emoji: string; label: string; count: number }[] = [
+  { id: "plans", no: "1", emoji: "📡", label: "일반 통신사 요금", count: CARRIER_PLANS.length },
+  { id: "mvno", no: "2", emoji: "📶", label: "알뜰폰 요금", count: MVNO_PLANS.length },
+  { id: "cards", no: "3", emoji: "💳", label: "제휴카드 비교", count: TELECOM_CARDS.length },
+  { id: "bundle", no: "4", emoji: "🏠", label: "인터넷+TV 결합", count: INTERNET_BUNDLES.length },
+];
 
 function won(value: number): string {
   return Math.round(value).toLocaleString("ko-KR");
@@ -108,8 +121,20 @@ function CardRow({
             <span className="text-[10.5px] sm:text-[12.5px] tracking-wide text-ink-faint">
               {card.issuer}
             </span>
-            <span className="whitespace-nowrap rounded-full border border-price-line bg-price-soft px-2 py-[1px] text-[9.5px] sm:text-[11px] font-medium text-price-deep">
+            <span className="whitespace-nowrap rounded-full border border-line bg-paper px-2 py-[1px] text-[9.5px] sm:text-[11px] text-ink-soft">
               {card.carrierLabel}
+            </span>
+            <span
+              className={[
+                "whitespace-nowrap rounded-full border px-2 py-[1px] text-[9.5px] sm:text-[11px] font-medium",
+                telecomCardGroup(card) === "mvno"
+                  ? "border-amber-line bg-amber-soft/70 text-clay"
+                  : telecomCardGroup(card) === "both"
+                    ? "border-forest/25 bg-mint/60 text-forest"
+                    : "border-price-line bg-price-soft text-price-deep",
+              ].join(" ")}
+            >
+              {TELECOM_CARD_GROUP_LABEL[telecomCardGroup(card)]}
             </span>
             {card.mode === "rate" && (
               <span className="whitespace-nowrap rounded-full border border-forest/20 bg-mint/50 px-2 py-[1px] text-[9.5px] sm:text-[11px] font-medium text-forest">
@@ -535,11 +560,16 @@ function MvnoRow({
 
 /* ────────────────────────────── 탐색기 본체 ────────────────────────────── */
 
-export default function TelecomExplorer() {
-  const [tab, setTab] = useState<TabId>("cards");
+export default function TelecomExplorer({
+  initialTab = "plans",
+}: {
+  /** URL의 ?tab= 값 — /telecom?tab=cards처럼 특정 탭으로 바로 들어온다 */
+  initialTab?: TelecomTabId;
+}) {
+  const [tab, setTab] = useState<TelecomTabId>(initialTab);
 
   // ① 제휴카드 필터
-  const [carrier, setCarrier] = useState<"all" | TelecomCarrierId>("all");
+  const [carrier, setCarrier] = useState<TelecomCardFilter>("all");
   const [spend, setSpend] = useState<number>(500000);
 
   // ② 알뜰폰 필터
@@ -566,68 +596,75 @@ export default function TelecomExplorer() {
   return (
     <section aria-labelledby="telecom-explorer-title" className="mx-auto max-w-6xl px-5 sm:px-8">
       <h2 id="telecom-explorer-title" className="sr-only">
-        2026년 12월 통신비 제휴카드 · 알뜰폰 프로모션 요금제 실익 비교
+        2026년 12월 통신비 비교 — 일반 통신사 요금 · 알뜰폰 요금 · 제휴카드 · 인터넷+TV 결합
       </h2>
 
       {/* 탭 */}
       <div
         role="tablist"
         aria-label="통신비 비교 탭"
-        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5"
+        className="grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-paper-card p-1.5 sm:grid-cols-4"
       >
-        <button
-          type="button"
-          role="tab"
-          id="telecom-tab-cards"
-          aria-selected={tab === "cards"}
-          aria-controls="telecom-panel-cards"
-          onClick={() => setTab("cards")}
-          className={[
-            "flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[12px] sm:text-[14.5px] font-medium transition-colors",
-            tab === "cards"
-              ? "bg-forest text-paper shadow-[0_10px_20px_-16px_rgba(23,33,28,0.8)]"
-              : "bg-paper text-ink-soft hover:bg-mint/50 hover:text-forest",
-          ].join(" ")}
-        >
-          <span aria-hidden="true">💳</span>
-          <span>① 통신비 제휴카드</span>
-          <span
-            className={[
-              "tnum rounded-full px-1.5 py-[1px] text-[9.5px] sm:text-[11px]",
-              tab === "cards" ? "bg-paper/20 text-paper" : "bg-paper-deep text-ink-faint",
-            ].join(" ")}
-          >
-            {TELECOM_CARDS.length}
-          </span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="telecom-tab-mvno"
-          aria-selected={tab === "mvno"}
-          aria-controls="telecom-panel-mvno"
-          onClick={() => setTab("mvno")}
-          className={[
-            "flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[12px] sm:text-[14.5px] font-medium transition-colors",
-            tab === "mvno"
-              ? "bg-forest text-paper shadow-[0_10px_20px_-16px_rgba(23,33,28,0.8)]"
-              : "bg-paper text-ink-soft hover:bg-mint/50 hover:text-forest",
-          ].join(" ")}
-        >
-          <span aria-hidden="true">📶</span>
-          <span>② 알뜰폰 요금제</span>
-          <span
-            className={[
-              "tnum rounded-full px-1.5 py-[1px] text-[9.5px] sm:text-[11px]",
-              tab === "mvno" ? "bg-paper/20 text-paper" : "bg-paper-deep text-ink-faint",
-            ].join(" ")}
-          >
-            {MVNO_PLANS.length}
-          </span>
-        </button>
+        {TABS.map((item) => {
+          const selected = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`telecom-tab-${item.id}`}
+              aria-selected={selected}
+              aria-controls={`telecom-panel-${item.id}`}
+              onClick={() => setTab(item.id)}
+              className={[
+                "flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[11.5px] sm:text-[13.5px] lg:text-[14.5px] font-medium transition-colors",
+                selected
+                  ? "bg-forest text-paper shadow-[0_10px_20px_-16px_rgba(23,33,28,0.8)]"
+                  : "bg-paper text-ink-soft hover:bg-mint/50 hover:text-forest",
+              ].join(" ")}
+            >
+              <span aria-hidden="true">{item.emoji}</span>
+              <span className="whitespace-nowrap">
+                {item.no}. {item.label}
+              </span>
+              <span
+                className={[
+                  "tnum rounded-full px-1.5 py-[1px] text-[9.5px] sm:text-[11px]",
+                  selected ? "bg-paper/20 text-paper" : "bg-paper-deep text-ink-faint",
+                ].join(" ")}
+              >
+                {item.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* ─────────────── ① 제휴카드 패널 ─────────────── */}
+      {/* ─────────────── 1. 일반 통신사 요금 패널 ─────────────── */}
+      {tab === "plans" && (
+        <div
+          role="tabpanel"
+          id="telecom-panel-plans"
+          aria-labelledby="telecom-tab-plans"
+          className="mt-2.5"
+        >
+          <TelecomPlansPanel />
+        </div>
+      )}
+
+      {/* ─────────────── 4. 인터넷+TV 결합 패널 ─────────────── */}
+      {tab === "bundle" && (
+        <div
+          role="tabpanel"
+          id="telecom-panel-bundle"
+          aria-labelledby="telecom-tab-bundle"
+          className="mt-2.5"
+        >
+          <TelecomBundlePanel />
+        </div>
+      )}
+
+      {/* ─────────────── 3. 제휴카드 패널 ─────────────── */}
       {tab === "cards" && (
         <div
           role="tabpanel"
@@ -640,7 +677,7 @@ export default function TelecomExplorer() {
               <span className="mr-1 text-[10.5px] sm:text-[12.5px] font-medium tracking-[0.18em] text-forest">
                 통신사
               </span>
-              {TELECOM_CARRIERS.map((item) => {
+              {TELECOM_CARD_FILTERS.map((item) => {
                 const selected = item.id === carrier;
                 return (
                   <button
@@ -649,7 +686,7 @@ export default function TelecomExplorer() {
                     aria-pressed={selected}
                     onClick={() => setCarrier(item.id)}
                     className={[
-                      "rounded-full border px-3 py-1.5 text-[12px] sm:text-[14px] transition-colors",
+                      "rounded-full border px-2.5 py-1.5 text-[11.5px] sm:text-[13.5px] transition-colors",
                       selected
                         ? "border-forest bg-forest text-paper"
                         : "border-line-strong bg-paper text-ink-soft hover:border-forest hover:text-forest",
@@ -720,7 +757,7 @@ export default function TelecomExplorer() {
         </div>
       )}
 
-      {/* ─────────────── ② 알뜰폰 패널 ─────────────── */}
+      {/* ─────────────── 2. 알뜰폰 패널 ─────────────── */}
       {tab === "mvno" && (
         <div
           role="tabpanel"

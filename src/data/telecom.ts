@@ -1,26 +1,35 @@
 /**
- * 생활비 · 통신비 제휴할인 코너(/telecom) 데이터.
+ * 생활비 · 📱 통신비 비교 코너(/telecom) 데이터.
  *
  * - 성분·단가 비교(products.ts), 카드 피킹률(cards.ts)과는 별도로 관리합니다.
- * - 기준 시점: 2026-12-29 (카드사·통신사·알뜰폰 사업자 공식 페이지, 2026-12-29 확인).
- * - 카드: 연회비 ÷ 12를 차감한 '진짜 월 체감 할인액'과 피킹률로 줄 세웁니다.
- * - 알뜰폰: 프로모션 개월 수와 종료 후 정상 요금을 반영한 12·24개월 월평균 실부담으로 줄 세웁니다.
- * - 카드 프로모션·알뜰폰 요금은 매월 바뀌므로, 갱신할 때 이 파일의 숫자만 갈아끼우면 됩니다.
+ * - 기준 시점: 2026-12-29 (카드사·통신사·알뜰폰 사업자·인터넷 공식 페이지, 2026-12-29 확인).
+ * - ① 일반 통신사 요금: SKT·KT·LG U+ 5G·LTE 통합 요금제와 온라인 전용 다이렉트 요금제를
+ *   선택약정 25% 적용가/정가로 같이 비교합니다.
+ * - ② 알뜰폰: 프로모션 개월 수와 종료 후 정상 요금을 반영한 12·24개월 월평균 실부담으로 줄 세웁니다.
+ * - ③ 카드: 연회비 ÷ 12를 차감한 '진짜 월 체감 할인액'과 피킹률로 줄 세웁니다.
+ * - ④ 인터넷+TV 결합: 36개월 총 요금 − 경품고시 상한 기준 사은품 = '진짜 월 체감 요금'으로 비교합니다.
+ * - 카드 프로모션·알뜰폰·통신사 요금은 매월 바뀌므로, 갱신할 때 이 파일의 숫자만 갈아끼우면 됩니다.
  */
 
 export const TELECOM_AS_OF = "2026-12-29";
 export const TELECOM_AS_OF_LABEL = "2026년 12월 29일 기준";
 export const TELECOM_PAGE_PATH = "/telecom";
 export const TELECOM_UPDATE_NOTICE =
-  "2026-12-29 실측 · 카드 프로모션과 알뜰폰 요금은 매월 바뀝니다";
+  "2026-12-29 실측 · 카드 프로모션·통신 요금·인터넷 사은품은 매월 바뀝니다";
 export const TELECOM_DISCLAIMER =
-  "이 페이지의 제휴카드·알뜰폰 정보는 카드사·통신사·알뜰폰 사업자의 공개 자료를 2026년 12월 29일 기준으로 정리한 참고 정보입니다. 프로모션 기간·금액·조건은 카드사와 통신사 사정으로 수시로 바뀌니 발급·가입 전 각 공식 페이지의 유의사항을 꼭 확인하세요.";
+  "이 페이지의 일반 통신사 요금·알뜰폰·제휴카드·인터넷+TV 결합 정보는 통신사·카드사·알뜰폰 사업자·판매점의 공개 자료를 2026년 12월 29일 기준으로 정리한 참고 정보입니다. 프로모션 기간·금액·조건은 사정으로 수시로 바뀌니 가입·발급 전 각 공식 페이지의 유의사항을 꼭 확인하세요.";
 
 export const TELECOM_CARD_BASIS =
   "진짜 월 체감 할인액 = 월 할인액(프로모션 포함, 각 실적 구간의 월 한도) − 연회비 ÷ 12. 피킹률(%) = (월 할인 − 연회비 ÷ 12) ÷ 전월 실적 × 100. 정률 카드(10%·25%)는 한도까지 채운 최대 기준이고, 실제 할인은 통신요금 × 할인율 안에서 한도까지만 붙습니다.";
 
 export const TELECOM_MVNO_BASIS =
   "12·24개월 월평균 실부담 = (프로모션 월 요금 × 프로모션 개월 + 정상 월 요금 × 남은 개월) ÷ 기간. 유심비·eSIM 발급비·가입비는 넣지 않았습니다. 알뜰폰 프로모션은 선착순·조기 종료가 잦으니 가입 전 각 사업자 공식 페이지에서 최신 요금을 확인하세요.";
+
+export const TELECOM_PLAN_BASIS =
+  "월정액은 부가세 포함 정가입니다. 선택약정 25% 할인가는 12·24개월 약정 시 월정액의 25%를 뺀 금액(원 단위 반올림)으로, 공시지원금(단말기 할인)과 중복 선택할 수 없습니다. 온라인 전용 다이렉트 요금제(다이렉트5G·요고·너겟)는 약정이 없는 대신 단말 지원금과 선택약정 25%를 받을 수 없어 정가 그대로 비교했습니다. 2026년 7월 SKT(베스트·라이트), 6월 LG U+(데이터플랜·플러스플랜), KT는 5G·LTE 통합 요금제로 개편되어 기존 5G 요금제 상당수는 신규 가입이 끝났습니다.";
+
+export const TELECOM_BUNDLE_BASIS =
+  "36개월 총 요금 = 인터넷+TV 3년 약정 월 요금 × 36(부가세·와이파이·기본 셋톱 포함, 설치비 제외). 진짜 월 체감 요금 = (36개월 총 요금 − 경품고시 상한 기준 사은품) ÷ 36. 사은품은 일회성 현금·상품권만 넣었고, 제휴카드 청구할인·휴대폰 지원금·가전 대여 같은 조건부 혜택은 뺐습니다. 요금·사은품은 가입 시점·판매점·TV 대수에 따라 달라집니다.";
 
 /* ─────────────────────────────────────────────────────────────
    공통 타입·필터
@@ -35,6 +44,34 @@ export const TELECOM_CARRIERS: { id: "all" | TelecomCarrierId; label: string }[]
   { id: "lgu", label: "LG U+" },
   { id: "mvno", label: "알뜰폰" },
 ];
+
+/** 제휴카드 탭 필터 — 일반 통신사(3사 묶음)와 알뜰폰을 한눈에 구분한다 */
+export type TelecomCardFilter = "all" | "regular" | TelecomCarrierId;
+
+export const TELECOM_CARD_FILTERS: { id: TelecomCardFilter; label: string }[] = [
+  { id: "all", label: "전체" },
+  { id: "regular", label: "일반 통신사" },
+  { id: "skt", label: "SKT" },
+  { id: "kt", label: "KT" },
+  { id: "lgu", label: "LG U+" },
+  { id: "mvno", label: "알뜰폰" },
+];
+
+/** 카드가 일반 통신사용인지 알뜰폰용인지 분류 */
+export type TelecomCardGroup = "regular" | "mvno" | "both";
+
+export function telecomCardGroup(card: TelecomCard): TelecomCardGroup {
+  const hasMvno = card.carriers.includes("mvno");
+  const hasRegular = card.carriers.some((id) => id !== "mvno");
+  if (hasMvno && hasRegular) return "both";
+  return hasMvno ? "mvno" : "regular";
+}
+
+export const TELECOM_CARD_GROUP_LABEL: Record<TelecomCardGroup, string> = {
+  regular: "일반 통신사 전용",
+  mvno: "알뜰폰 전용",
+  both: "일반+알뜰폰",
+};
 
 export const TELECOM_CARRIER_LABEL: Record<TelecomCarrierId, string> = {
   skt: "SKT",
@@ -704,12 +741,14 @@ export interface TelecomCardRanking {
 }
 
 export function rankTelecomCards(
-  carrier: "all" | TelecomCarrierId,
+  carrier: TelecomCardFilter,
   spend: number,
 ): TelecomCardRanking[] {
-  const list = TELECOM_CARDS.filter(
-    (card) => carrier === "all" || card.carriers.includes(carrier),
-  ).map((card) => {
+  const list = TELECOM_CARDS.filter((card) => {
+    if (carrier === "all") return true;
+    if (carrier === "regular") return card.carriers.some((id) => id !== "mvno");
+    return card.carriers.includes(carrier);
+  }).map((card) => {
     const tier = tierForSpend(card, spend);
     return {
       card,
@@ -1072,6 +1111,18 @@ export const TELECOM_TIPS: { title: string; body: string }[] = [
     title: "유지 조건·유심비도 함께 확인하세요",
     body: "찬스모바일 24개월 요금제는 개통일 기준 93일 내 해지·정지 시 할인 반환금이 청구됩니다. 일반유심 4,400~8,800원, eSIM 2,750원이 따로 붙는 경우가 있어 12·24개월 월평균에는 유심비를 넣지 않았습니다.",
   },
+  {
+    title: "일반 요금제는 선택약정 25%와 다이렉트를 같은 줄에 놓고",
+    body: "매장에서 가입하는 일반 요금제는 선택약정 25%(12·24개월 약정)를 적용한 금액으로, 온라인 전용 다이렉트(다이렉트5G·요고·너겟)는 약정 없는 정가 그대로 비교해야 합니다. 다이렉트는 선택약정과 단말 지원금이 없는 대신 약정이 없어, 데이터 24GB 안팎에서는 다이렉트가 더 싼 경우가 많고 무제한은 일반 요금제 25% 할인가가 더 싼 경우도 있습니다.",
+  },
+  {
+    title: "인터넷+TV 사은품은 ‘3년 총액에서 빼서’ 비교하세요",
+    body: "사은품이 커도 1G·프리미엄 TV·고가 요금제의 월 요금이 비싸면 3년 총액은 더 높아집니다. 36개월 총 요금(월 요금×36)에서 일회성 사은품을 빼고 36으로 나눈 ‘진짜 월 체감 요금’으로 비교하고, 제휴카드 청구할인·상품권·가전은 현금 사은품과 분리해 보세요.",
+  },
+  {
+    title: "현금 70~80만 원 사은품은 경품고시 밖일 수 있습니다",
+    body: "경품고시는 사업자 평균 경품액의 ±15%를 벗어난 차별 지급을 금지하고 현금 지급은 부당 차별로 추정합니다. 2026년 12월 인터넷+TV 사은품 상단은 45~47만 원대라, 70~80만 원대 광고는 ‘현금 아닌 혜택’을 합산했거나 고시 위반·먹튀 위험이 있습니다. 사전승낙서·보증보험과 사은품 지급일을 서면으로 확인하세요.",
+  },
 ];
 
 export const TELECOM_OFFICIAL_LINKS: { name: string; note: string; url: string }[] = [
@@ -1115,4 +1166,786 @@ export const TELECOM_OFFICIAL_LINKS: { name: string; note: string; url: string }
     note: "데이터 구간별·할인 기간별 요금제 비교 (2026-12-29 수집)",
     url: "https://ppakkomi.com/mvno-plans",
   },
+  {
+    name: "SKT T world 전체 요금제",
+    note: "베스트·라이트(5G·LTE 통합)와 다이렉트5G 요금제",
+    url: "https://m.tworld.co.kr/product/renewal/mobileplan/list?theme=all",
+  },
+  {
+    name: "KT닷컴 모바일 요금제",
+    note: "베이직·초이스 요금제와 온라인 전용 요고",
+    url: "https://product.kt.com/wDic/index.do?CateCode=6002",
+  },
+  {
+    name: "LG U+ 모바일 요금제",
+    note: "데이터플랜·플러스플랜(5G·LTE 통합)과 너겟",
+    url: "https://www.lguplus.com/mobile/plan/mplan/plan-list",
+  },
+  {
+    name: "SK브로드밴드 인터넷",
+    note: "인터넷·B tv 요금과 결합 상품",
+    url: "https://www.skbroadband.com/",
+  },
+  {
+    name: "KT 인터넷",
+    note: "인터넷 슬림·베이직·에센스 3년 약정 요금",
+    url: "https://product.kt.com/wDic/productDetail.do?ItemCode=1505",
+  },
+  {
+    name: "LG U+ 인터넷+IPTV 결합",
+    note: "인터넷+IPTV 결합 요금과 가입 혜택",
+    url: "https://www.lguplus.com/internet-iptv/internet-iptv-package/plan",
+  },
+  {
+    name: "KAIT 경품 가이드라인 안내",
+    note: "경품고시 위반 신고 기준·경제적 이익 범위 (방통위 고시)",
+    url: "https://www.fcss.or.kr/fcss/report/guidview.do",
+  },
 ];
+
+/* ─────────────────────────────────────────────────────────────
+   ① 일반 통신사 요금제 (SKT · KT · LG U+) — 2026-12-29 기준
+   ───────────────────────────────────────────────────────────── */
+
+export type GeneralCarrierId = "skt" | "kt" | "lgu";
+export type GeneralPlanKind = "regular" | "direct";
+export type PlanDataBucket = "small" | "mid" | "unlimited";
+
+export const GENERAL_CARRIERS: { id: "all" | GeneralCarrierId; label: string }[] = [
+  { id: "all", label: "전체" },
+  { id: "skt", label: "SKT" },
+  { id: "kt", label: "KT" },
+  { id: "lgu", label: "LG U+" },
+];
+
+export const GENERAL_CARRIER_LABEL: Record<GeneralCarrierId, string> = {
+  skt: "SKT",
+  kt: "KT",
+  lgu: "LG U+",
+};
+
+export const PLAN_KIND_LABEL: Record<GeneralPlanKind, string> = {
+  regular: "일반 요금제",
+  direct: "온라인 다이렉트",
+};
+
+export const PLAN_BUCKETS: { id: "all" | PlanDataBucket; label: string; hint: string }[] = [
+  { id: "small", label: "소량 ≤15GB", hint: "6~15GB · 소진 후 400Kbps~1Mbps" },
+  { id: "mid", label: "중간 20~150GB", hint: "24~120GB · 소진 후 1Mbps~5Mbps" },
+  { id: "unlimited", label: "완전 무제한", hint: "속도 제한 없음 · 공유 40~140GB" },
+];
+
+export interface CarrierPlan {
+  id: string;
+  carrier: GeneralCarrierId;
+  /** regular = 일반 요금제(선택약정 25% 가능), direct = 온라인 전용 무약정(선택약정 불가) */
+  kind: GeneralPlanKind;
+  name: string;
+  bucket: PlanDataBucket;
+  /** 데이터 제공량과 소진 후 속도 */
+  dataLabel: string;
+  /** 통화·문자 */
+  callLabel: string;
+  /** 월 정가 (부가세 포함) */
+  monthlyFee: number;
+  /** 선택약정 25% 적용 월 요금 — direct는 null(적용 불가) */
+  contractFee: number | null;
+  note?: string;
+  linkLabel: string;
+  linkUrl: string;
+  checkedAt: string;
+}
+
+const CALL_FULL = "통화·문자 무제한 (영상·부가통화 300분)";
+
+const SKT_PLAN_URL = "https://m.tworld.co.kr/product/renewal/mobileplan/list?theme=all";
+const SKT_DIRECT_URL = "https://shop.tworld.co.kr/exhibition/view?exhibitionId=P00000342";
+const KT_PLAN_URL = "https://product.kt.com/wDic/index.do?CateCode=6002";
+const KT_DIRECT_URL = "https://product.kt.com/wDic/productDetail.do?ItemCode=1567";
+const LGU_PLAN_URL = "https://www.lguplus.com/mobile/plan/mplan/plan-list";
+const LGU_DIRECT_URL = "https://www.lguplus.com/mobile/plan/mplan/direct";
+
+export const CARRIER_PLANS: CarrierPlan[] = [
+  /* ── SKT: 2026-07-02 5G·LTE 통합요금제 ‘베스트·라이트’ + 온라인 ‘다이렉트5G’ ── */
+  {
+    id: "skt-light-39",
+    carrier: "skt",
+    kind: "regular",
+    name: "라이트 39",
+    bucket: "small",
+    dataLabel: "6GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 39000,
+    contractFee: 29250,
+    note: "2026-07-02 개편 통합요금제. 1회성 데이터 충전(+3,000원)과 청소년·청년·시니어 자동 추가 혜택이 있습니다.",
+    linkLabel: "T world 전체 요금제",
+    linkUrl: SKT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-light-55",
+    carrier: "skt",
+    kind: "regular",
+    name: "라이트 55",
+    bucket: "small",
+    dataLabel: "15GB + 최대 1Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 55000,
+    contractFee: 41250,
+    note: "만 34세 이하 청년은 기본 데이터 21GB로 자동 증량됩니다.",
+    linkLabel: "T world 전체 요금제",
+    linkUrl: SKT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-light-69",
+    carrier: "skt",
+    kind: "regular",
+    name: "라이트 69",
+    bucket: "mid",
+    dataLabel: "110GB + 최대 5Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 69000,
+    contractFee: 51750,
+    note: "테더링·공유 48GB.",
+    linkLabel: "T world 전체 요금제",
+    linkUrl: SKT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-best-89",
+    carrier: "skt",
+    kind: "regular",
+    name: "베스트 89",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한 (테더링·공유 60GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 89000,
+    contractFee: 66750,
+    note: "T 멤버십 VIP · 스마트기기 1회선 요금 무료 · 선택형 OTT 혜택.",
+    linkLabel: "T world 전체 요금제",
+    linkUrl: SKT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-direct-34",
+    carrier: "skt",
+    kind: "direct",
+    name: "다이렉트5G 34",
+    bucket: "small",
+    dataLabel: "11GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 34000,
+    contractFee: null,
+    note: "T 다이렉트샵 온라인 전용 · 약정 없음 · 단말 지원금과 선택약정 25%를 받을 수 없습니다. 개통일 포함 15일 안에 가입해야 합니다.",
+    linkLabel: "T 다이렉트샵 다이렉트 플랜",
+    linkUrl: SKT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-direct-42",
+    carrier: "skt",
+    kind: "direct",
+    name: "다이렉트5G 42",
+    bucket: "mid",
+    dataLabel: "24GB + 최대 1Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 42000,
+    contractFee: null,
+    note: "온라인 전용 무약정. 한 번 다른 요금제로 바꾸면 다이렉트5G에 다시 가입할 수 없습니다(15일 내 변경 예외).",
+    linkLabel: "T 다이렉트샵 다이렉트 플랜",
+    linkUrl: SKT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-direct-62",
+    carrier: "skt",
+    kind: "direct",
+    name: "다이렉트5G 62",
+    bucket: "unlimited",
+    dataLabel: "무제한 (공유 60GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 62000,
+    contractFee: null,
+    note: "T 우주·넷플릭스 등 OTT 선택형 혜택 포함. 약정 없음.",
+    linkLabel: "T 다이렉트샵 다이렉트 플랜",
+    linkUrl: SKT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "skt-direct-69",
+    carrier: "skt",
+    kind: "direct",
+    name: "다이렉트5G 69",
+    bucket: "unlimited",
+    dataLabel: "무제한 (공유 80GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 69000,
+    contractFee: null,
+    note: "온라인 전용 무약정. T 멤버십 VIP · 스마트기기 2회선 무료.",
+    linkLabel: "T 다이렉트샵 다이렉트 플랜",
+    linkUrl: SKT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  /* ── KT: 베이직(구간형)·초이스(무제한) + 온라인 ‘요고’ ── */
+  {
+    id: "kt-basic-4gb",
+    carrier: "kt",
+    kind: "regular",
+    name: "베이직4GB",
+    bucket: "small",
+    dataLabel: "4GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 37000,
+    contractFee: 27750,
+    note: "5G·LTE 구분 없는 통합요금제. 남은 데이터를 다음 달로 넘기는 베이직4GB(이월)도 같은 요금입니다.",
+    linkLabel: "KT닷컴 모바일 요금제",
+    linkUrl: KT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-basic-21gb",
+    carrier: "kt",
+    kind: "regular",
+    name: "베이직21GB",
+    bucket: "mid",
+    dataLabel: "21GB + 최대 1Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 58000,
+    contractFee: 43500,
+    note: "21GB를 넘겨도 1Mbps로 계속 쓸 수 있는 중간 구간.",
+    linkLabel: "KT닷컴 모바일 요금제",
+    linkUrl: KT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-basic-110gb",
+    carrier: "kt",
+    kind: "regular",
+    name: "베이직110GB",
+    bucket: "mid",
+    dataLabel: "110GB + 최대 5Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 69000,
+    contractFee: 51750,
+    note: "만 34세 이하 Y덤 가입 시 데이터 2배.",
+    linkLabel: "KT닷컴 모바일 요금제",
+    linkUrl: KT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-basic-80",
+    carrier: "kt",
+    kind: "regular",
+    name: "베이직80",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한",
+    callLabel: CALL_FULL,
+    monthlyFee: 80000,
+    contractFee: 60000,
+    note: "KT 데이터 무제한 요금제 중 가장 낮은 월정액.",
+    linkLabel: "KT닷컴 모바일 요금제",
+    linkUrl: KT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-choice-basic",
+    carrier: "kt",
+    kind: "regular",
+    name: "초이스 베이직",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한 (스마트기기 공유 40GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 90000,
+    contractFee: 67500,
+    note: "초이스 혜택 1종(티빙·넷플릭스·유튜브 프리미엄·디즈니+ 등) 택1 · VIP 멤버십 · 데이터쉐어링 1회선. 초이스 스페셜 110,000원·프리미엄 130,000원도 있습니다.",
+    linkLabel: "KT 5G 초이스 안내",
+    linkUrl: KT_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-yogo-30",
+    carrier: "kt",
+    kind: "direct",
+    name: "요고 30",
+    bucket: "small",
+    dataLabel: "8GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 30000,
+    contractFee: null,
+    note: "KT 다이렉트샵 온라인 전용 · 약정 없음 · 만 34세 이하 Y덤 데이터 2배(16GB).",
+    linkLabel: "KT 요고 모바일",
+    linkUrl: KT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-yogo-38",
+    carrier: "kt",
+    kind: "direct",
+    name: "요고 38",
+    bucket: "mid",
+    dataLabel: "25GB + 최대 1Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 38000,
+    contractFee: null,
+    note: "온라인 전용 무약정. 단말 지원금·선택약정 25% 없음.",
+    linkLabel: "KT 요고 모바일",
+    linkUrl: KT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-yogo-49",
+    carrier: "kt",
+    kind: "direct",
+    name: "요고 49",
+    bucket: "mid",
+    dataLabel: "120GB + 최대 5Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 49000,
+    contractFee: null,
+    note: "온라인 전용 무약정. KT 멤버십 VIP · 초이스 혜택 제공.",
+    linkLabel: "KT 요고 모바일",
+    linkUrl: KT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "kt-yogo-61",
+    carrier: "kt",
+    kind: "direct",
+    name: "요고 61",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한 (공유 50GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 61000,
+    contractFee: null,
+    note: "온라인 전용 무약정. 초이스·플러스 혜택이나 포인트 캐시백 중 선택(24개월).",
+    linkLabel: "KT 요고 모바일",
+    linkUrl: KT_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  /* ── LG U+: 2026-06-01 5G·LTE 통합요금제 ‘데이터플랜·플러스플랜’ + 온라인 ‘너겟’ ── */
+  {
+    id: "lgu-data-9gb",
+    carrier: "lgu",
+    kind: "regular",
+    name: "데이터플랜9GB",
+    bucket: "small",
+    dataLabel: "9GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 47000,
+    contractFee: 35250,
+    note: "2026-06-01 개편 통합요금제. 만 19~34세 청년은 데이터가 자동으로 늘어납니다.",
+    linkLabel: "LG U+ 요금제 전체",
+    linkUrl: LGU_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-data-24gb",
+    carrier: "lgu",
+    kind: "regular",
+    name: "데이터플랜24GB",
+    bucket: "mid",
+    dataLabel: "24GB + 최대 1Mbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 59000,
+    contractFee: 44250,
+    note: "청년(유쓰)은 36GB.",
+    linkLabel: "LG U+ 요금제 전체",
+    linkUrl: LGU_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-data-95gb",
+    carrier: "lgu",
+    kind: "regular",
+    name: "데이터플랜95GB",
+    bucket: "mid",
+    dataLabel: "95GB + 최대 3Mbps (공유 50GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 68000,
+    contractFee: 51000,
+    note: "청년(유쓰)은 135GB.",
+    linkLabel: "LG U+ 요금제 전체",
+    linkUrl: LGU_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-data-max",
+    carrier: "lgu",
+    kind: "regular",
+    name: "데이터플랜MAX",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한",
+    callLabel: CALL_FULL,
+    monthlyFee: 85000,
+    contractFee: 63750,
+    note: "속도 제한 없는 무제한 중 가장 낮은 구간.",
+    linkLabel: "LG U+ 요금제 전체",
+    linkUrl: LGU_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-plus-95",
+    carrier: "lgu",
+    kind: "regular",
+    name: "플러스플랜95",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한 (테더링·공유 80GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 95000,
+    contractFee: 71250,
+    note: "넷플릭스 등 비통신 혜택이 붙는 무제한 구간. 플러스플랜 105·115·130도 운영합니다.",
+    linkLabel: "LG U+ 요금제 전체",
+    linkUrl: LGU_PLAN_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-nugget-26",
+    carrier: "lgu",
+    kind: "direct",
+    name: "너겟26",
+    bucket: "small",
+    dataLabel: "6GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 26000,
+    contractFee: null,
+    note: "U+ 공식온라인스토어 전용 · 약정 없음 · 선택약정·지원금 불가 · 신규가입·기기변경만 가능.",
+    linkLabel: "LG U+ 너겟 요금제",
+    linkUrl: LGU_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-nugget-33",
+    carrier: "lgu",
+    kind: "direct",
+    name: "너겟33",
+    bucket: "small",
+    dataLabel: "12GB + 최대 400Kbps",
+    callLabel: CALL_FULL,
+    monthlyFee: 33000,
+    contractFee: null,
+    note: "온라인 전용 무약정. 자급제폰은 U+ 공식온라인스토어에서 등록해야 가입됩니다.",
+    linkLabel: "LG U+ 너겟 요금제",
+    linkUrl: LGU_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-nugget-49",
+    carrier: "lgu",
+    kind: "direct",
+    name: "너겟49",
+    bucket: "mid",
+    dataLabel: "120GB + 최대 5Mbps (공유 60GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 49000,
+    contractFee: null,
+    note: "온라인 전용 무약정.",
+    linkLabel: "LG U+ 너겟 요금제",
+    linkUrl: LGU_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+  {
+    id: "lgu-nugget-59",
+    carrier: "lgu",
+    kind: "direct",
+    name: "너겟59",
+    bucket: "unlimited",
+    dataLabel: "완전 무제한 (공유 70GB)",
+    callLabel: CALL_FULL,
+    monthlyFee: 59000,
+    contractFee: null,
+    note: "온라인 전용 무약정. 너겟65·69·75(무제한·공유 80~100GB)도 있습니다.",
+    linkLabel: "LG U+ 너겟 요금제",
+    linkUrl: LGU_DIRECT_URL,
+    checkedAt: "2026-12-29",
+  },
+];
+
+/** 선택약정 25% 적용 여부에 따른 월 실부담액 — direct 요금제는 약정 할인이 없습니다 */
+export function planMonthlyWithContract(plan: CarrierPlan, applyContract: boolean): number {
+  if (applyContract && plan.contractFee != null) return plan.contractFee;
+  return plan.monthlyFee;
+}
+
+export function rankCarrierPlans(
+  carrier: "all" | GeneralCarrierId,
+  kind: "all" | GeneralPlanKind,
+  applyContract: boolean,
+): CarrierPlan[] {
+  return CARRIER_PLANS.filter(
+    (plan) => (carrier === "all" || plan.carrier === carrier) && (kind === "all" || plan.kind === kind),
+  ).sort((a, b) => {
+    const diff = planMonthlyWithContract(a, applyContract) - planMonthlyWithContract(b, applyContract);
+    if (diff !== 0) return diff;
+    const carrierOrder = { skt: 0, kt: 1, lgu: 2 } as const;
+    return carrierOrder[a.carrier] - carrierOrder[b.carrier] || a.name.localeCompare(b.name, "ko");
+  });
+}
+
+/** 시뮬레이터용 — 통신사·데이터 구간에서 선택약정 25% 반영 후 가장 싼 일반 요금제 */
+export function bestCarrierPlan(
+  carrier: GeneralCarrierId,
+  bucket: PlanDataBucket,
+): { plan: CarrierPlan; fee: number } | null {
+  const candidates = CARRIER_PLANS.filter(
+    (plan) => plan.carrier === carrier && plan.bucket === bucket,
+  ).sort((a, b) => planMonthlyWithContract(a, true) - planMonthlyWithContract(b, true));
+  const plan = candidates[0];
+  if (!plan) return null;
+  return { plan, fee: planMonthlyWithContract(plan, true) };
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ④ 인터넷 + TV 결합 (SK브로드밴드 · KT · LG U+) & 경품고시제
+   ───────────────────────────────────────────────────────────── */
+
+export type BundleCarrierId = "skb" | "kt" | "lgu";
+export type BundleSpeedId = "100m" | "500m" | "1g";
+
+export const BUNDLE_CONTRACT_MONTHS = 36;
+
+export const BUNDLE_CARRIERS: { id: "all" | BundleCarrierId; label: string }[] = [
+  { id: "all", label: "전체" },
+  { id: "skb", label: "SK브로드밴드" },
+  { id: "kt", label: "KT" },
+  { id: "lgu", label: "LG U+" },
+];
+
+export const BUNDLE_SPEEDS: { id: "all" | BundleSpeedId; label: string }[] = [
+  { id: "all", label: "전체" },
+  { id: "100m", label: "100M" },
+  { id: "500m", label: "500M" },
+  { id: "1g", label: "1G" },
+];
+
+export const BUNDLE_CARRIER_LABEL: Record<BundleCarrierId, string> = {
+  skb: "SK브로드밴드",
+  kt: "KT",
+  lgu: "LG U+",
+};
+
+export interface InternetTvBundle {
+  id: string;
+  carrier: BundleCarrierId;
+  speed: BundleSpeedId;
+  speedLabel: string;
+  internetName: string;
+  tvName: string;
+  tvChannels: string;
+  /** 3년 약정 월 요금 (부가세·와이파이·기본 셋톱 포함, 설치비 제외) */
+  monthlyFee: number;
+  /** 같은 통신사 휴대폰 결합 시 참고 월 요금 */
+  mobileFee: number;
+  /** 경품고시 상한 기준 사은품 (일회성 현금·상품권) */
+  giftCap: number;
+  /** 고가 TV·1G 등 사은품을 더 받더라도 총액이 큰 조합 */
+  premium?: boolean;
+  note?: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+export const BUNDLE_GIFT_CAP: Record<BundleCarrierId, number> = {
+  skb: 430000,
+  kt: 450000,
+  lgu: 470000,
+};
+
+export const GIFT_GUIDE_BASIS =
+  "경품고시(방송미디어통신위원회 고시 「경제적 이익 등 제공의 부당한 이용자 차별행위에 관한 세부기준」)는 고정된 금액 상한을 두지 않고, 사업자가 같은 상품에 평균적으로 준 경품액의 ±15%를 벗어나 차별 지급·광고하는 것을 막습니다. 평균 40만 원이면 34만~46만 원, 42만 원이면 35.7만~48.3만 원이 허용 범위로, 흔히 말하는 ‘법정 상한 48만 원’은 고시에 적힌 고정값이 아닙니다. 2026년 12월 업계에서 안내되는 인터넷+TV 사은품 상단은 SK브로드밴드 약 43만·KT 약 45만·LG유플러스 약 47만 원이라 이 상단값을 계산에 넣었습니다. 판매점마다 부르는 금액은 다르고, 52만~70만 원대 광고는 추가혜택을 합산했거나 고시 범위를 넘는 값일 수 있습니다.";
+
+const BUNDLE_SOURCE_LABEL = "기가팡 인터넷·TV 요금표 (2026-12-29 기준 · 3년 약정 · 부가세·와이파이 포함)";
+const BUNDLE_SOURCE_URL = "https://gigapang.com/data/prices";
+
+function bundle(
+  carrier: BundleCarrierId,
+  id: string,
+  speed: BundleSpeedId,
+  internetName: string,
+  tvName: string,
+  tvChannels: string,
+  monthlyFee: number,
+  mobileFee: number,
+  premium?: boolean,
+): InternetTvBundle {
+  return {
+    id: `${carrier}-${id}`,
+    carrier,
+    speed,
+    speedLabel: speed === "100m" ? "100M" : speed === "500m" ? "500M" : "1G",
+    internetName,
+    tvName,
+    tvChannels,
+    monthlyFee,
+    mobileFee,
+    giftCap: BUNDLE_GIFT_CAP[carrier],
+    premium,
+    sourceLabel: BUNDLE_SOURCE_LABEL,
+    sourceUrl: BUNDLE_SOURCE_URL,
+  };
+}
+
+export const INTERNET_BUNDLES: InternetTvBundle[] = [
+  // SK브로드밴드
+  bundle("skb", "100-standard", "100m", "광랜인터넷 100M", "B tv 스탠다드", "235채널", 39600, 35200),
+  bundle("skb", "500-standard", "500m", "기가라이트인터넷 500M", "B tv 스탠다드", "235채널", 46200, 39600),
+  bundle("skb", "1g-standard", "1g", "기가인터넷 1G", "B tv 스탠다드", "235채널", 51700, 42900),
+  bundle("skb", "1g-all", "1g", "기가인터넷 1G", "B tv ALL", "255채널", 55000, 46200, true),
+  // KT
+  bundle("kt", "100-basic", "100m", "인터넷 슬림 100M", "지니 TV 베이직", "239채널", 41800, 36300),
+  bundle("kt", "500-basic", "500m", "인터넷 베이직 500M", "지니 TV 베이직", "239채널", 47300, 41800),
+  bundle("kt", "1g-basic", "1g", "인터넷 에센스 1G", "지니 TV 베이직", "239채널", 51700, 46200),
+  bundle("kt", "1g-allg", "1g", "인터넷 에센스 1G", "지니 TV 모든G", "250채널", 59400, 53900, true),
+  // LG유플러스
+  bundle("lgu", "100-sil", "100m", "와이파이 광랜안심 100M", "U+tv 실속형", "217채널", 39600, 34100),
+  bundle("lgu", "500-sil", "500m", "와이파이 기가슬림안심 500M", "U+tv 실속형", "217채널", 45100, 35200),
+  bundle("lgu", "1g-sil", "1g", "와이파이 기가안심 1G", "U+tv 실속형", "217채널", 50600, 37400),
+  bundle("lgu", "1g-prem", "1g", "와이파이 기가안심 1G", "U+tv 프리미엄", "252채널", 53900, 40700, true),
+];
+
+/** 36개월 총 요금 (사은품 차감 전) */
+export function bundleTotal(bundleItem: InternetTvBundle): number {
+  return bundleItem.monthlyFee * BUNDLE_CONTRACT_MONTHS;
+}
+
+/** 36개월 총 요금 − 사은품 */
+export function bundleNetTotal(bundleItem: InternetTvBundle, gift = bundleItem.giftCap): number {
+  return bundleTotal(bundleItem) - gift;
+}
+
+/** 진짜 월 체감 요금 = (36개월 총 요금 − 사은품) ÷ 36 */
+export function bundleNetMonthly(bundleItem: InternetTvBundle, gift = bundleItem.giftCap): number {
+  return bundleNetTotal(bundleItem, gift) / BUNDLE_CONTRACT_MONTHS;
+}
+
+/** 사은품을 지정 금액(예: 70만 원)으로 가정했을 때의 월 체감 요금 */
+export function bundleNetMonthlyWithGift(bundleItem: InternetTvBundle, gift: number): number {
+  return bundleNetMonthly(bundleItem, gift);
+}
+
+export function rankInternetBundles(
+  carrier: "all" | BundleCarrierId,
+  speed: "all" | BundleSpeedId,
+): InternetTvBundle[] {
+  return INTERNET_BUNDLES.filter(
+    (item) => (carrier === "all" || item.carrier === carrier) && (speed === "all" || item.speed === speed),
+  ).sort((a, b) => bundleNetMonthly(a) - bundleNetMonthly(b));
+}
+
+/** 휴대폰 결합 할인 참고 (통신사 결합상품 공식 안내 기준) */
+export interface MobileBundleGuide {
+  carrier: BundleCarrierId;
+  carrierLabel: string;
+  productName: string;
+  internet: string;
+  phone: string;
+  extra: string;
+  caveat: string;
+  linkLabel: string;
+  linkUrl: string;
+}
+
+export const MOBILE_BUNDLE_GUIDES: MobileBundleGuide[] = [
+  {
+    carrier: "skb",
+    carrierLabel: "SK브로드밴드",
+    productName: "요즘가족결합",
+    internet: "인터넷 할인(3년 약정): 광랜 100M 월 4,400원 · 기가라이트 500M 월 11,000원 · 기가 1G 월 13,200원 (각 인터넷 회선당)",
+    phone: "인터넷 결합 시 휴대폰: 1회선 월 3,500원 · 2회선 7,000원 · 3회선 18,000원 · 4~5회선 24,000원 (가족 몫 합산, 나눠 받거나 한 회선에 몰아 받기)",
+    extra: "B tv 회선당 월 1,100원 추가 할인 · 인터넷+Btv를 함께 결합하면 월 2,200원 추가",
+    caveat: "인터넷과 같은 명의 휴대폰이 필요하고, 인터넷 개통일 포함 30일 안에 결합해야 합니다. 2년 약정은 3년 할인의 50%, 1년은 25%만 적용.",
+    linkLabel: "SK브로드밴드 공식",
+    linkUrl: "https://www.skbroadband.com/",
+  },
+  {
+    carrier: "kt",
+    carrierLabel: "KT",
+    productName: "총액결합할인",
+    internet: "휴대폰 월정액 합계별 총 할인액(에센스·베이직, 3년 약정): 22,000원 이상 5,500원 · 64,900원 이상 11,000원 · 108,900원 이상 22,110원 · 141,900원 이상 27,610원 · 174,900원 이상 33,110원",
+    phone: "위 총 할인액 중 인터넷 할인(최대 5,500원)을 뺀 나머지가 휴대폰 요금에서 빠집니다 (예: 64,900원 이상 → 인터넷 5,500원 + 휴대폰 5,500원)",
+    extra: "인터넷과 휴대폰을 함께 결합하면 인터넷에서 월 5,500원 추가 할인(에센스·베이직). 인터넷 슬림(100M)은 휴대폰 합계 64,900원 이상부터 총 8,800원~.",
+    caveat: "휴대폰 대수(회선 수)가 아니라 가족 휴대폰 월정액 합계로 구간이 정해집니다.",
+    linkLabel: "KT 총액결합할인 공식",
+    linkUrl: "https://product.kt.com/wDic/productDetail.do?ItemCode=1133",
+  },
+  {
+    carrier: "lgu",
+    carrierLabel: "LG유플러스",
+    productName: "참 쉬운 가족 결합",
+    internet: "인터넷 할인(3년 약정): 100·200M 월 5,500원 · 500M 월 9,900원 · 1G 월 13,200원",
+    phone: "결합한 U+ 휴대폰 2대부터 회선당 — 2대 2,200·3,300·4,400원 / 3대 3,300·5,500·6,600원 / 4~10대 4,400·6,600·8,800원 (월정액 69,000원 미만 / 69,000~88,000원 미만 / 88,000원 이상)",
+    extra: "알뜰폰 1회선을 함께 결합하면 U+ 휴대폰에 월 440원 추가 할인(U+ 자회사 알뜰폰 제외). 가족사랑 데이터 회선당 1,000MB.",
+    caveat: "휴대폰 할인은 선택약정 할인 후 월정액 기준이고, U+ 휴대폰 1대만 결합하면 인터넷 할인만 받습니다.",
+    linkLabel: "LG U+ 참 쉬운 가족 결합 공식",
+    linkUrl: "https://www.lguplus.com/benefit-uplus/combined-discount/B200000016",
+  },
+];
+
+/** 현금 사은품 과다 지급(경품고시제) 팩트체크 안내 */
+export const GIFT_FACTS: {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  points: { title: string; body: string }[];
+  redFlags: string[];
+  checklist: string[];
+  renewal: { title: string; body: string }[];
+  sourceLabel: string;
+  sourceUrl: string;
+} = {
+  eyebrow: "현금 사은품 팩트체크",
+  title: "현금 70~80만 원 사은품, 왜 조심해야 할까요?",
+  summary:
+    "고정된 ‘법정 상한 48만 원’이 법에 적힌 건 아닙니다. 다만 경품고시는 사업자 평균 경품액의 ±15%를 벗어난 차별 지급을 금지하고, 현금 지급은 부당 차별로 추정합니다. 2026년 12월 인터넷+TV의 현실적인 사은품 상단은 45~47만 원대라, 70~80만 원대 광고는 대개 ‘현금이 아닌 것’을 합산했거나 조건·먹튀 위험이 있는 경우입니다.",
+  points: [
+    {
+      title: "경품고시는 ‘고정 상한’이 아니라 ‘평균 ±15%’",
+      body: "방송미디어통신위원회 고시 「경제적 이익 등 제공의 부당한 이용자 차별행위에 관한 세부기준」은 같은 상품에 준 평균 경품액의 ±15%를 벗어나 차별 지급·광고하는 행위를 규제합니다. 평균이 40만 원이면 34만~46만 원, 42만 원이면 35.7만~48.3만 원이 허용 범위예요. 2019년에 고정 상한은 폐지됐고, ‘48만 원’은 어디까지나 평균 42만 원을 가정한 어림값입니다.",
+    },
+    {
+      title: "현금 지급은 특히 엄격하게 봅니다",
+      body: "고시는 현금 제공 사실이 확인되면 음성적 제공·유인성을 고려해 부당한 차별로 추정합니다. 현금·상품권·물품·약관 외 요금감면이 모두 ‘경제적 이익’에 들어갑니다. 실제 제재도 있었습니다 — 2022년 차별적 경품·요금감면으로 7개 사업자에 과징금 총 105억 6,470만 원(평균 위반율 47.5%), 2024년 5월 통신4사 광고물 465건(28.7%) 위반으로 과징금 14.71억 원이 부과됐습니다.",
+    },
+    {
+      title: "70~80만 원의 정체: 현금이 아닌 것의 합산",
+      body: "제휴카드 36개월 청구할인(월 5,000원×36개월=18만 원), ‘전월 30만~70만 원 실적’ 조건의 카드 할인, 가전 대여, 상품권, 휴대폰 번호이동 지원금을 사은품처럼 합산한 경우가 많습니다. 계좌로 실제 들어오는 일회성 현금·상품권은 45만 원 안팎인데 총혜택만 70~80만 원으로 보이는 구조입니다.",
+    },
+    {
+      title: "사은품을 키우려면 고가 요금제·긴 약정으로 몰아갑니다",
+      body: "1G·프리미엄 TV·고가 요금제에 사은품이 더 붙는 구조라 ‘사은품을 더 받는 선택’이 3년 총액을 낮춘다는 보장이 없습니다. 아래 계산에서 보듯 1G·고가 TV 조합에 70만 원 사은품을 얹어도, 100M·500M 적정 결합보다 3년 총액이 더 비쌀 수 있습니다.",
+    },
+    {
+      title: "먹튀·허위 광고 위험",
+      body: "사전승낙서 없는 업체가 ‘최대 현금 지급’으로 유인한 뒤 개통 후 일부만 지급하고 연락을 끊는 사례, ‘위약금 100% 해결’처럼 사실과 다른 문구(방통위가 든 허위광고 예시)가 문제가 됩니다. 방통위 2024년 적발 유형은 기만광고 82.7%·허위광고 15%·과장광고 2.3%였습니다.",
+    },
+  ],
+  redFlags: [
+    "인터넷+TV 사은품이라며 ‘현금 70~80만 원’을 조건 설명 없이 제시",
+    "제휴카드 월 청구할인(36개월)을 사은품 합계에 넣음 — 실적·연회비 조건 확인 필요",
+    "1G·프리미엄 TV·고가 요금제 가입을 사은품 조건으로 붙임",
+    "상품권·가전·휴대폰 지원금을 현금과 구분해 주지 않음",
+    "사전승낙서·보증보험·사은품 지급일을 서면으로 확인할 수 없음",
+  ],
+  checklist: [
+    "통신사 사전승낙서(판매점 등록)와 보증보험 가입 여부 확인",
+    "사은품 지급일·지급 주체·지급 조건을 계약서·문자로 남기기",
+    "‘현금 / 상품권 / 제휴카드 할인 / 추가혜택’을 항목별로 분리해 견적 받기",
+    "36개월 총 요금(월 요금×36 + 설치비) − 일회성 사은품으로 비교",
+  ],
+  renewal: [
+    {
+      title: "재약정",
+      body: "위약금·설치비가 없습니다. 대신 사은품은 신규 가입보다 적은 편(2022년 방통위가 ‘재약정 가입자에게 소극적으로 경품 제공’을 차별 사례로 지적). 약정 만료 전에 통신사에 요금 할인·사은품 조건을 협의해 보세요.",
+    },
+    {
+      title: "타사 이동(신규 가입)",
+      body: "신규 가입 사은품 상단은 45~47만 원대지만 설치비가 따로 붙습니다(인터넷+TV 동시 설치 기준 약 3.6만~5.6만 원, 통신사별). 남은 약정이 있으면 위약금을 먼저 확인하세요.",
+    },
+    {
+      title: "비교는 ‘3년 총액’으로",
+      body: "(월 요금×36 + 설치비 − 사은품)으로 같은 조건끼리 비교해야 합니다. 남은 약정 위약금이 큰데 사은품 차이가 작다면 재약정이 유리할 수 있습니다.",
+    },
+  ],
+  sourceLabel: "방송미디어통신위원회 경품고시 · KAIT 공정경쟁지원시스템 신고 안내",
+  sourceUrl: "https://www.fcss.or.kr/fcss/report/guidview.do",
+};

@@ -47,10 +47,12 @@ export const metadata: Metadata = {
     "피킹률 높은 카드",
     "12월 신규 발급 캐시백",
     "무실적 신용카드",
+    "통신비 비교",
     "통신비 제휴카드",
     "통신비 할인 카드",
     "알뜰폰 요금제 추천",
     "알뜰폰 프로모션",
+    "인터넷 TV 결합",
   ],
   authors: [{ name: `${SITE_NAME} 편집실` }],
   openGraph: {

@@ -132,12 +132,13 @@ export default function CategoryHub() {
               </p>
               <h3 className="mt-1.5 font-serif text-[19px] sm:text-[22px] text-ink">{telecomShortcut.label}</h3>
               <p className="mt-1.5 break-keep text-[11.5px] sm:text-[13.5px] leading-[1.75] text-ink-soft">
-                통신비 제휴카드 12종을 연회비 차감 실할인액으로, 알뜰폰 프로모션 요금제 12종을 12·24개월 월평균
-                실부담으로 비교합니다. 내 통신비로 절약액을 계산하는 시뮬레이터도 함께 있습니다.
+                
+                SKT·KT·LG U+ 일반 요금제와 온라인 다이렉트, 알뜰폰 프로모션 요금제, 통신비 제휴카드,
+                인터넷+TV 결합을 같은 기준으로 비교합니다. 내 통신비로 절약액을 계산하는 시뮬레이터도 함께 있습니다.
               </p>
             </div>
             <span className="mt-auto inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-price-deep px-4 py-2 text-[12px] sm:text-[13.5px] font-medium text-paper">
-              통신비 실익 비교 보기
+              📱 통신비 비교 보기
               <span aria-hidden="true">→</span>
             </span>
           </Link>

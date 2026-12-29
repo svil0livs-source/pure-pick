@@ -99,7 +99,7 @@ export default function SiteHeader({
               active === "telecom" ? "font-medium text-forest" : "",
             ].join(" ")}
           >
-            통신비 할인
+            통신비 비교
           </a>
         </nav>
 
@@ -131,7 +131,7 @@ export default function SiteHeader({
           >
             <span aria-hidden="true">📱</span>
             <span className="sm:hidden">통신비</span>
-            <span className="hidden sm:inline">통신비 할인</span>
+            <span className="hidden sm:inline">통신비 비교</span>
           </a>
         </div>
 
