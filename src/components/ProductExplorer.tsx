@@ -47,6 +47,7 @@ import {
   type RankModeId,
   type ScoredProduct,
 } from "@/data/products";
+import { AvocadoOilSpecDetail, AvocadoOilSpecSummary } from "./AvocadoOilSpecPanel";
 import BenefitsPanel from "./BenefitsPanel";
 import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FactCheckPanel from "./FactCheckPanel";
@@ -70,7 +71,8 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
   const scopeNote =
     (category.id === "potato-chips" ||
       category.id === "olive-oil-evoo" ||
-      category.id === "olive-oil-frying") &&
+      category.id === "olive-oil-frying" ||
+      category.id === "avocado-oil") &&
     filter !== "all"
       ? category.filterNotes[filter]
       : null;
@@ -95,7 +97,9 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
                 ? "성분·스펙 점수 1점당 결제금액(100g당 가격 ÷ 점수)이 낮은 순입니다."
                 : category.id === "olive-oil-evoo" || category.id === "olive-oil-frying"
                   ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
-                  : `${activePriceLabel(category)}가 낮은 순입니다.`;
+                  : category.id === "avocado-oil"
+                    ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
+                    : `${activePriceLabel(category)}가 낮은 순입니다.`;
     const valueText = category.valueNote ? `${base} ${category.valueNote}` : base;
     return scopeNote ? `${scopeNote} ${valueText}` : valueText;
   }
@@ -137,7 +141,11 @@ function rowMetric(
       if (value <= 0) return { value: "—", suffix: "", label: "스펙 미확인" };
       return { value: formatWon(value), suffix: "원", label: "스펙·정보 공개 점수 1점당" };
     }
-    if (category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") {
+    if (
+      category.id === "olive-oil-evoo" ||
+      category.id === "olive-oil-frying" ||
+      category.id === "avocado-oil"
+    ) {
       if (entry.activeUnit > 0) {
         return { value: formatWon(entry.activeUnit), suffix: "원", label: "100ml당 스펙 1점당" };
       }
@@ -587,6 +595,7 @@ function ProductRow({
           {(category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") && (
             <OliveOilSpecSummary product={product} />
           )}
+          {category.id === "avocado-oil" && <AvocadoOilSpecSummary product={product} />}
         </div>
 
         {/* 기준 값 + 구매 + 상세 */}
@@ -680,6 +689,7 @@ function ProductRow({
           {(category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") && (
             <OliveOilSpecDetail product={product} />
           )}
+          {category.id === "avocado-oil" && <AvocadoOilSpecDetail product={product} />}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">

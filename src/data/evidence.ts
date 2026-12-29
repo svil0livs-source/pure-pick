@@ -1,5 +1,7 @@
 import {
   activeShort,
+  avocadoOilKeySpecs,
+  avocadoOilScore,
   contentDisplay,
   cryoKeySpecs,
   cryoLine,
@@ -210,6 +212,24 @@ export function valueEvidence(
     };
   }
 
+  if (category.id === "avocado-oil") {
+    const { score, grade } = avocadoOilScore(product);
+    const specs = avocadoOilKeySpecs(product);
+    const chips = [
+      `성분·스펙 ${score}/10점`,
+      `100ml당 ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `스펙 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+      ...specs.slice(0, 2),
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `유형·원물·원산지·용기·인증을 ${score}/10점(${grade}등급)으로 매긴 아보카도유입니다. 100ml당 ${formatWon(entry.unit)}원이라 스펙 1점당 ${formatWon(entry.activeUnit)}원입니다. ${product.avocado?.summary ?? ""}`.trim()
+          : `성분·스펙 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${product.avocado?.summary ?? ""}`.trim(),
+    };
+  }
+
   if (category.id === "toilet-paper") {
     const chips = [
       product.ply ? `${product.ply}겹` : "겹수 미표기",
@@ -387,6 +407,18 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
 
   if (category.id === "olive-oil-frying") {
     const { score } = oliveOilFryScore(product);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 100ml당 스펙 1점" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `100ml당 ${formatWon(entry.unit)}원`,
+      basis: `성분·스펙 점수 ${score}/10점`,
+    };
+  }
+
+  if (category.id === "avocado-oil") {
+    const { score } = avocadoOilScore(product);
     return {
       primary:
         entry.activeUnit > 0

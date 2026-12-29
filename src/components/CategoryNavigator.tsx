@@ -250,7 +250,7 @@ export default function CategoryNavigator() {
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="예) 알로에, 비타민C, 콜라겐, NMN, 크레아틴, 감자칩, 올리브유"
+              placeholder="예) 알로에, 비타민C, 콜라겐, NMN, 크레아틴, 감자칩, 올리브유, 아보카도유"
               className="w-full rounded-2xl border-2 border-forest/25 bg-paper py-3 pl-11 pr-11 text-[14px] sm:pl-12 sm:py-3.5 sm:text-[16px] text-ink outline-none transition-colors placeholder:text-ink-faint/70 focus:border-forest focus:bg-paper-card"
             />
             {searching && (
@@ -534,50 +534,53 @@ export default function CategoryNavigator() {
                     </button>
                   );
                 })}
-
-                {/* 금융·생활 별도 코너 바로가기 — 그룹 '전체'에서만 보여 23개 품목 그리드 줄맞춤을 지킨다.
-                    카드 타일(1칸)이 24칸을 채우고, 통신비 타일은 한 줄 전체(col-span)를 써서 3열·4열·6열 모두 줄이 맞는다. */}
-                {group === "all" && (
-                  <>
-                    <Link
-                      href={cardsShortcut.href}
-                      className="flex min-w-0 flex-col items-start gap-0.5 rounded-xl border border-price-line bg-price-soft px-2.5 py-2 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:px-3 sm:py-2.5"
-                    >
-                      <span className="flex w-full items-center justify-between gap-1">
-                        <span className="tnum font-serif text-[9px] sm:text-[11px] leading-none tracking-[0.12em] text-price-deep">
-                          {cardsShortcut.index}
-                        </span>
-                        <span className="rounded-full bg-price-deep px-1.5 py-[1px] text-[8px] sm:text-[9.5px] font-medium leading-none text-paper">
-                          바로가기
-                        </span>
-                      </span>
-                      <span className="mt-0.5 block w-full break-keep font-serif text-[12px] sm:text-[14.5px] leading-[1.25] text-price-deep">
-                        {cardsShortcut.label}
-                      </span>
-                      <span className="block w-full truncate text-[9px] sm:text-[10.5px] leading-none text-price-deep/70">
-                        {cardsShortcut.subLabel}
-                      </span>
-                    </Link>
-                    <Link
-                      href={telecomShortcut.href}
-                      className="col-span-3 flex items-center justify-between gap-3 rounded-xl border border-price-line bg-price-soft px-3 py-2.5 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:col-span-4 sm:px-3.5 lg:col-span-6"
-                    >
-                      <span className="min-w-0">
-                        <span className="block break-keep font-serif text-[12.5px] sm:text-[15px] leading-tight text-price-deep">
-                          {telecomShortcut.label}
-                        </span>
-                        <span className="mt-1 block break-keep text-[9.5px] sm:text-[11.5px] leading-snug text-price-deep/70">
-                          {telecomShortcut.detail}
-                        </span>
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-price-deep px-2.5 py-1 text-[9.5px] sm:text-[11.5px] font-medium text-paper">
-                        바로가기
-                        <span aria-hidden="true">→</span>
-                      </span>
-                    </Link>
-                  </>
-                )}
               </div>
+
+              {/* 금융·생활 별도 코너 바로가기 — 그룹 '전체'에서만 보인다.
+                  24개 품목이 3열·4열·6열 모두에 꽉 나누어떨어지므로, 카드·통신비 타일은 품목 그리드 아래
+                  한 줄에 2열로 나란히 두어 빈 칸 없이 줄이 맞는다. */}
+              {group === "all" && (
+                <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                  <Link
+                    href={cardsShortcut.href}
+                    className="flex min-w-0 flex-col items-start gap-0.5 rounded-xl border border-price-line bg-price-soft px-2.5 py-2 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:px-3 sm:py-2.5"
+                  >
+                    <span className="flex w-full items-center justify-between gap-1">
+                      <span className="tnum font-serif text-[9px] sm:text-[11px] leading-none tracking-[0.12em] text-price-deep">
+                        {cardsShortcut.index}
+                      </span>
+                      <span className="rounded-full bg-price-deep px-1.5 py-[1px] text-[8px] sm:text-[9.5px] font-medium leading-none text-paper">
+                        바로가기
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block w-full break-keep font-serif text-[12px] sm:text-[14.5px] leading-[1.25] text-price-deep">
+                      {cardsShortcut.label}
+                    </span>
+                    <span className="block w-full break-keep text-[9px] sm:text-[10.5px] leading-tight text-price-deep/70">
+                      {cardsShortcut.subLabel}
+                    </span>
+                  </Link>
+                  <Link
+                    href={telecomShortcut.href}
+                    className="flex min-w-0 flex-col items-start gap-0.5 rounded-xl border border-price-line bg-price-soft px-2.5 py-2 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:px-3 sm:py-2.5"
+                  >
+                    <span className="flex w-full items-center justify-between gap-1">
+                      <span className="tnum font-serif text-[9px] sm:text-[11px] leading-none tracking-[0.12em] text-price-deep">
+                        {telecomShortcut.index}
+                      </span>
+                      <span className="rounded-full bg-price-deep px-1.5 py-[1px] text-[8px] sm:text-[9.5px] font-medium leading-none text-paper">
+                        바로가기
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block w-full break-keep font-serif text-[12px] sm:text-[14.5px] leading-[1.25] text-price-deep">
+                      {telecomShortcut.label}
+                    </span>
+                    <span className="block w-full break-keep text-[9px] sm:text-[10.5px] leading-tight text-price-deep/70">
+                      {telecomShortcut.subLabel}
+                    </span>
+                  </Link>
+                </div>
+              )}
             </>
           )}
         </div>

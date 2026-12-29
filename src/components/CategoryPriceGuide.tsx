@@ -24,6 +24,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isPotato = category.id === "potato-chips";
   const isEvoo = category.id === "olive-oil-evoo";
   const isFry = category.id === "olive-oil-frying";
+  const isAvocado = category.id === "avocado-oil";
   const isResveratrol = category.id === "resveratrol";
   const isFisetin = category.id === "fisetin";
 
@@ -56,7 +57,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -72,6 +73,8 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                         ? "산도(3점)·냉압착·저온 추출 표기(2점)·품종·원산지(2점)·용기(차광 유리 2 · 유리 1.5 · 플라스틱 0점)·유기농·PDO/IGP 인증(1점)을 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다. 생으로 먹는 엑스트라버진만 비교합니다."
                         : isFry
                           ? "등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점)·정제·추출 투명 표기(2점)·용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점)·원산지(2점)·HACCP 등 표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
+                          : isAvocado
+                            ? "유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점)·원물·가공 표기(2점)·원산지·품종(2점)·용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점)·인증·표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
                           : isMts
                             ? "바늘 수(핀)를 표기한 제품은 100핀당 단가로 환산하고, 바늘 수를 적지 않은 제품은 ‘—’로 둡니다. 스펙·정보 공개 점수(최대 16점)는 바늘 길이·소재·멸균·바늘 수·제조국·개별 포장 여섯 항목을 표기한 정도로 매기며, ‘진짜가성비’는 이 점수 1점당 결제금액이 낮은 순입니다."
                             : category.content.note}
@@ -226,6 +229,28 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                   원산지(단일 2 · 혼합 1점) · HACCP 등 표기(1점)를 더한 값(최대 10점)입니다. 발연점 수치는 제조사 표기가 아닌
                   일반 기준(퓨어·라이트·포마스 230~240°C 안팎, 엑스트라버진 190~210°C 안팎)이며, 제품 표기·정보 공개 충실도
                   기준입니다. 건강 효과를 보증하지 않습니다.
+                </dd>
+              </div>
+            </>
+          )}
+          {isAvocado && (
+            <>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  냉압착·비정제 엑스트라버진과 압착 후 정제한 퓨어(정제) 아보카도유를 같은 저울에 올렸습니다.
+                  이름만 아보카도유이고 아보카도 51%에 올리브유·해바라기유를 섞은 혼합유(블렌드)는 순위에서 빼고 맨 아래
+                  참고로만 두었고, 피부·모발용 비식용 아보카도 오일은 아예 비교하지 않았습니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  성분·스펙 점수는 유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점) · 원물·가공 표기(아보카도 100% +
+                  냉압착·비정제 또는 정제 표기 2 · 100%만 1.5 · 미표기 0.5점) · 원산지·품종(단일 품종 2 · 단일 원산지 1.5 ·
+                  혼합·미표기 1점) · 용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점) · 인증·표기(1점)를 더한
+                  값(최대 10점)입니다. ‘퓨어(Pure)’는 최상급이 아니라 정제유라는 뜻이고, 용기 색·품종(HASS)은 상품 사진·판매처
+                  표기로 확인한 값만 적었습니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.
                 </dd>
               </div>
             </>

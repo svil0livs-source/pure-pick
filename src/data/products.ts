@@ -127,7 +127,8 @@ export type CategoryId =
   | "olive-oil-evoo"
   | "olive-oil-frying"
   | "fisetin"
-  | "resveratrol";
+  | "resveratrol"
+  | "avocado-oil";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -298,6 +299,8 @@ export interface Product {
   evoo?: OliveOilEvooSpec;
   /** 올리브유(튀김·고열 조리용) 전용 스펙 — 등급·정제 비율·추출 방식·용기·원산지·인증만 적는다 */
   fry?: OliveOilFrySpec;
+  /** 아보카도유 전용 스펙 — 유형(엑스트라버진·정제)·원물·원산지·품종·용기·인증만 적는다 */
+  avocado?: AvocadoOilSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -530,6 +533,47 @@ export interface OliveOilFrySpec {
   /** 인증·표기 점수 — HACCP 등 1 · 없음 0 */
   labelTier: number;
   /** 한 줄 요약 (예: "퓨어 · 정제 80% + 압착 20% · 차광 유리병") */
+  summary: string;
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 아보카도유 스펙 — 포장·판매 페이지에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 이 값들로 성분·스펙 점수(avocadoOilScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ * 엑스트라버진(비정제·냉압착)과 정제(퓨어)를 같은 저울에 올리되 유형 점수에서 가르고,
+ * 혼합유(블렌드)는 순위에서 빼고 참고 카드로만 둔다.
+ */
+export interface AvocadoOilSpec {
+  /** 유형 — extra-virgin(엑스트라버진·비정제) · virgin(버진) · pure(정제·퓨어) · blend(혼합유) */
+  type: "extra-virgin" | "virgin" | "pure" | "blend";
+  /** 유형 표기 (예: "엑스트라버진(냉압착·비정제)", "퓨어(정제)") */
+  typeLabel: string;
+  /** 유형 점수 — 엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0 */
+  typeTier: number;
+  /** 원물·가공 표기 (예: "아보카도유 100% · 냉압착·비정제") */
+  processing: string;
+  /** 원물·가공 점수 — 100% + 냉압착/정제 표기 2 · 100%만 1.5 · 함량·등급 미표기 0.5 */
+  processingTier: number;
+  /** 아보카도 100% 여부 */
+  fullAvocado: boolean;
+  /** 품종 표기 (예: "HASS") — 미표기면 null */
+  variety: string | null;
+  /** 원산지 (예: "멕시코", "멕시코·케냐(혼합)") */
+  origin: string;
+  /** 원산지·품종 점수 — 단일 품종 2 · 단일 원산지 1.5 · 혼합·미표기 1 */
+  originTier: number;
+  /** 용기 — dark-glass(짙은 차광 유리) · glass(녹색·투명 유리) · can(캔·스프레이) · plastic(플라스틱) · unknown(미확인) */
+  container: "dark-glass" | "glass" | "can" | "plastic" | "unknown";
+  /** 용기 표기 (예: "차광 유리병(짙은 녹색)", "녹색 유리병", "투명 유리병", "플라스틱(PET)") */
+  containerLabel: string;
+  /** 용기 점수 — 짙은 차광 유리 2 · 유리(녹색·투명)·캔 1.5 · 플라스틱 0.5 · 미확인 0 */
+  containerTier: number;
+  /** 인증·표기 (예: "Non-GMO Project·Kosher", "무핵산 표기") — 없으면 null */
+  certification: string | null;
+  /** 인증·표기 점수 — 1 · 없음 0 */
+  certTier: number;
+  /** 한 줄 요약 (예: "엑스트라버진 · HASS 멕시코 · 냉압착·비정제 · 차광 유리병") */
   summary: string;
   /** 스펙을 확인한 근거 */
   source: string;
@@ -2159,6 +2203,177 @@ export function oliveOilFrySpecItems(product: Product): OliveOilSpecItem[] {
   ];
 }
 
+/* ──────────────────────────────────────────
+   아보카도유: 생식·드레싱용 엑스트라버진(비정제·냉압착)과 조리용 정제(퓨어)를
+   같은 저울에 올리되 유형 점수로 가른다. 이름만 아보카도유인 혼합유(블렌드)는
+   순위에서 빼고 참고 카드로만 둔다.
+   ────────────────────────────────────────── */
+
+const AVOCADO_OIL_GUIDE: FormGuide = {
+  title: "엑스트라버진 · 퓨어(정제) · 블렌드, 아보카도유는 어느 것을 골라야 하나요?",
+  summary:
+    "생식·드레싱에는 냉압착·비정제 엑스트라버진, 튀김·고열 조리에는 압착 후 정제한 퓨어 아보카도유가 맞습니다. 이름만 아보카도유인 혼합유(블렌드)는 순위에서 빼고 참고 카드로만 두었습니다.",
+  forms: [
+    {
+      name: "엑스트라버진 (비정제·냉압착)",
+      tag: "진한 초록색 · 아보카도 향",
+      points: [
+        "열을 가하지 않고 한 번만 짜낸 비정제 오일입니다. 진한 초록빛과 아보카도 고유의 향이 남고, 발연점은 190~270℃ 안팎입니다.",
+        "시중 제품 상당수는 멕시코 HASS(하스) 품종을 냉압착·저온압착해 ‘산도 0.04%~0.8% 이하’로 표기합니다. 냉압착·비정제 문구가 있어야 이 품목에서 2점을 받습니다.",
+        "샐러드·드레싱·공복 음용처럼 생으로 먹거나 마무리용으로 쓰는 등급입니다.",
+      ],
+      fit: "고소한 아보카도 향을 살려 샐러드·생식용으로 쓸 생각이라면 엑스트라버진.",
+    },
+    {
+      name: "퓨어 · 정제 아보카도유",
+      tag: "맑은 노란색 · 무향 · 발연점 260℃ 안팎",
+      points: [
+        "압착한 아보카도유를 정제·탈취해 향과 색을 걷어 낸 오일입니다. 초슨푸드 퓨어는 코스트코 상품 설명에 ‘압착 후 정제’, 아이허브 표기는 ‘Naturally Refined’이고 발연점은 500°F(약 260℃)입니다.",
+        "백설 유러피안(산도 0.1 이하)·사보르델수르(정제 아보카도오일 100%)·노브랜드 퓨어·만토바 스프레이 등이 해당합니다. 발연점이 높아 튀김·부침·에어프라이어 조리에 맞습니다.",
+        "이름의 ‘퓨어(Pure)’는 최상급이 아니라 정제유라는 뜻입니다. 같은 저울에 올리되 유형 점수는 엑스트라버진보다 1점 낮습니다.",
+      ],
+      fit: "튀김·부침·볶음 등 고온 조리용으로 매일 쓰고 아보카도 향이 강하지 않았으면 좋겠다면 퓨어(정제).",
+    },
+    {
+      name: "비식용(화장·모발용) — 비교 제외",
+      tag: "피부·머리카락에 바르는 오일",
+      points: [
+        "NOW Solutions ‘Avocado Oil for Skin’, Pura D’or Organic Avocado Oil처럼 피부·모발용으로 나온 제품은 식용이 아니어서 이 품목 순위에서 뺐습니다.",
+        "식용으로 파는 제품인지 확인하려면 식품 유형이 ‘기타식물성유지’로 적혀 있는지 보고, ‘For Skin/Hair’ 문구가 있으면 제외하세요.",
+      ],
+      fit: "먹으려고 산다면 ‘for Skin’ 문구가 없는 식품 전용 제품만 고르세요.",
+    },
+  ],
+  pick:
+    "배송비 포함 100ml당 최저가는 사보르델수르 1L(쿠팡 17,220원 로켓배송, 100ml당 1,722원)이고, 성분·스펙 1위는 산루카스 엑스트라버진 1L(HASS·냉압착·비정제·짙은 녹색 유리병, 10.0/10점)입니다. 진짜가성비는 산루카스가 100ml당 2,138원을 10점으로 나눈 213.8원으로 1위입니다.",
+  note:
+    "성분·스펙 점수는 ① 유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점) ② 원물·가공 표기(아보카도 100% + 냉압착·비정제 또는 정제 표기 2 · 100%만 1.5 · 미표기 0.5점) ③ 원산지·품종(단일 품종 2 · 단일 원산지 1.5 · 혼합·미표기 1점) ④ 용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점) ⑤ 인증·표기(1점)를 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+};
+
+/**
+ * 아보카도유 성분·스펙 점수 — 유형·원물·원산지·용기·인증을 점수로 바꾼다.
+ * 최대 10점(유형 3 · 원물·가공 2 · 원산지·품종 2 · 용기 2 · 인증 1).
+ * 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않는다.
+ */
+export function avocadoOilScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.avocado;
+  if (!spec) {
+    return { score: 0, grade: "D", missing: ["유형", "원물·가공", "원산지·품종", "용기", "인증"] };
+  }
+  const score =
+    Math.min(Math.max(spec.typeTier, 0), 3) +
+    Math.min(Math.max(spec.processingTier, 0), 2) +
+    Math.min(Math.max(spec.originTier, 0), 2) +
+    Math.min(Math.max(spec.containerTier, 0), 2) +
+    Math.min(Math.max(spec.certTier, 0), 1);
+
+  const missing: string[] = [];
+  if (spec.type === "blend") missing.push("혼합유(아보카도 100% 아님)");
+  if (spec.processingTier < 2) missing.push("원물·가공 표기");
+  if (!spec.variety) missing.push("품종");
+  if (spec.container !== "dark-glass") missing.push("차광 유리");
+  if (!spec.certification) missing.push("인증");
+
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5 ? "C" : "D";
+  return { score: Math.round(score * 10) / 10, grade, missing };
+}
+
+export function avocadoOilPoints(product: Product): OliveOilPoint[] {
+  const spec = product.avocado;
+  if (!spec) {
+    return [
+      { label: "유형", point: 0, detail: "미표기", missing: true },
+      { label: "원물·가공", point: 0, detail: "미표기", missing: true },
+      { label: "원산지·품종", point: 0, detail: "미표기", missing: true },
+      { label: "용기", point: 0, detail: "미표기", missing: true },
+      { label: "인증", point: 0, detail: "없음", missing: true },
+    ];
+  }
+  const originDetail = spec.variety ? `${spec.variety} · ${spec.origin}` : spec.origin;
+  return [
+    {
+      label: "유형",
+      point: Math.min(Math.max(spec.typeTier, 0), 3),
+      detail: spec.typeLabel,
+      missing: spec.type === "blend",
+    },
+    {
+      label: "원물·가공",
+      point: Math.min(Math.max(spec.processingTier, 0), 2),
+      detail: spec.processing,
+      missing: spec.processingTier < 2,
+    },
+    {
+      label: "원산지·품종",
+      point: Math.min(Math.max(spec.originTier, 0), 2),
+      detail: originDetail,
+      missing: !spec.variety,
+    },
+    {
+      label: "용기",
+      point: Math.min(Math.max(spec.containerTier, 0), 2),
+      detail: spec.containerLabel,
+      missing: spec.container !== "dark-glass",
+    },
+    {
+      label: "인증",
+      point: Math.min(Math.max(spec.certTier, 0), 1),
+      detail: spec.certification ?? "없음",
+      missing: !spec.certification,
+    },
+  ];
+}
+
+export function avocadoOilPointChips(
+  product: Product,
+): { label: string; point: number; missing: boolean }[] {
+  return avocadoOilPoints(product).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 (예: 엑스트라버진 · HASS 멕시코 · 냉압착·비정제 · 차광 유리병) */
+export function avocadoOilKeySpecs(product: Product): string[] {
+  const spec = product.avocado;
+  if (!spec) return [];
+  return [
+    spec.typeLabel,
+    spec.variety ? `${spec.variety} · ${spec.origin}` : spec.origin,
+    spec.processing,
+    spec.containerLabel,
+  ];
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function avocadoOilSpecItems(product: Product): OliveOilSpecItem[] {
+  const spec = product.avocado;
+  if (!spec) {
+    return [
+      { label: "유형", value: null },
+      { label: "원물·가공", value: null },
+      { label: "품종", value: null },
+      { label: "원산지", value: null },
+      { label: "용기", value: null },
+      { label: "인증·표기", value: null },
+    ];
+  }
+  return [
+    { label: "유형", value: spec.typeLabel },
+    { label: "원물·가공", value: spec.processing },
+    { label: "품종", value: spec.variety },
+    { label: "원산지", value: spec.origin },
+    { label: "용기", value: spec.containerLabel },
+    { label: "인증·표기", value: spec.certification },
+  ];
+}
+
 export const categories: Category[] = [
   {
     id: "aloe",
@@ -3257,6 +3472,59 @@ export const categories: Category[] = [
       value: "병당 총 트랜스-레스베라트롤 mg으로 환산한 100mg당 결제금액이 낮은 순",
     },
     benefits: BENEFITS_RESVERATROL,
+  },
+  {
+    id: "avocado-oil",
+    index: "24",
+    kicker: "비정제 엑스트라버진 · 정제",
+    title: "아보카도유 (엑스트라버진·정제)",
+    shortTitle: "아보카도유",
+    unit: "volume",
+    selling: { basis: 100, measure: "ml", label: "100ml당" },
+    activeBasis: { basis: 1, measure: "점", label: "점", short: "스펙" },
+    activeLabel: "성분·스펙 점수 1점당 결제금액",
+    content: {
+      label: "성분·스펙 점수",
+      short: "성분·스펙",
+      note: "아보카도유를 대상으로 ① 유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점) ② 원물·가공 표기(아보카도 100% + 냉압착·비정제 또는 정제 표기 2점) ③ 원산지·품종(단일 품종 2 · 단일 원산지 1.5 · 혼합·미표기 1점) ④ 용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점) ⑤ 인증·표기(1점)를 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+    },
+    intro:
+      "같은 아보카도유라도 냉압착·비정제 엑스트라버진과 압착 후 정제한 퓨어(정제)는 쓰임이 다릅니다. 엑스트라버진은 진한 초록빛과 아보카도 향이 남아 생식·드레싱용이고, 정제유는 맑고 무향이지만 발연점이 260~270℃로 높아 튀김·부침에 맞습니다. 이름의 ‘퓨어(Pure)’는 최상급이 아니라 정제유라는 뜻이고, ‘아보카도오일’ 이름으로 팔리면서 아보카도 51%에 올리브유·해바라기유를 섞은 혼합유(블렌드)도 있어 식품 유형부터 확인해야 합니다. 그래서 ① 유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점) ② 원물·가공 표기(아보카도 100% + 냉압착·비정제 또는 정제 표기 2 · 100%만 1.5 · 미표기 0.5점) ③ 원산지·품종(단일 품종 2 · 단일 원산지 1.5 · 혼합·미표기 1점) ④ 용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점) ⑤ 인증·표기(1점)를 더한 성분·스펙 점수(최대 10점)와 배송비 포함 100ml당 가격을 나란히 뒀습니다. 화장·모발용으로 나온 비식용 제품은 순위에서 뺐고, 혼합유는 맨 아래 참고 카드로만 두었습니다. 가격은 2026년 12월 29일 다나와·에누리·코스트코·아이허브·오아시스마켓에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘퓨어’는 정제유, ‘아보카도오일’ 이름이어도 51% 혼합유가 있습니다",
+      body: "초슨푸드 퓨어는 코스트코 상품 설명에 ‘압착 후 정제’, 아이허브 표기는 ‘Naturally Refined’이고 발연점이 500°F(약 260℃)입니다. 사보르델수르·백설 유러피안도 정제 아보카도유입니다. 반대로 아보케어 블렌드 프리미엄은 식품 유형이 혼합식용유이고 아보카도오일 51% + 올리브유 25% + 고올레산 해바라기유 24%를 섞은 제품입니다. 병이 짙은 녹색·갈색 유리인지, 원산지·품종(HASS)이 표기됐는지도 점수를 가릅니다.",
+      tone: "info",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "evoo", label: "엑스트라버진(비정제)" },
+      { id: "pure", label: "정제(퓨어)" },
+      { id: "darkglass", label: "차광 유리" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "엑스트라버진(비정제)과 정제(퓨어) 아보카도유를 모두 모아 배송비 포함 100ml당 가격이 낮은 순으로 정렬했습니다. 혼합유(블렌드)는 맨 아래 참고로 뺐습니다.",
+      evoo: "냉압착·저온압착·비정제 엑스트라버진 아보카도유만 남겼습니다. 정제(퓨어)는 빠집니다.",
+      pure: "압착 후 정제한 퓨어(정제) 아보카도유만 남겼습니다. 엑스트라버진은 빠집니다.",
+      darkglass: "짙은 녹색·갈색의 차광 유리병 제품만 남겼습니다. 녹색·투명 유리병은 빠집니다.",
+    },
+    valueNote:
+      "성분·스펙 점수 1점을 얻는 데 드는 결제금액(100ml당 가격 ÷ 점수)입니다. ① 유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점) ② 원물·가공 표기(2점 · 미표기 0.5점) ③ 원산지·품종(단일 품종 2 · 단일 원산지 1.5 · 혼합·미표기 1점) ④ 용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점) ⑤ 인증·표기(1점)를 더한 최대 10점입니다. 이 점수는 제품 표기·정보 공개 충실도 기준이며 건강 효과를 보증하지 않습니다.",
+    contentSortNote:
+      "성분·스펙 점수(최대 10점)가 높은 순입니다. 점수가 같으면 100ml당 값이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 100ml당 값이 낮은 순",
+      content: "유형·원물·원산지·용기·인증을 점수화한 성분·스펙 점수 순 (최대 10점)",
+      value: "성분·스펙 점수 1점당 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    cautionTitle: "참고 · 이름만 아보카도유인 혼합유(순위 제외)",
+    cautionNote:
+      "아보케어 블렌드 프리미엄은 ‘아보카도 오일’ 이름으로 팔리지만 식품 유형이 혼합식용유이고, 아보카도오일 51% + 올리브유 25% + 고올레산 해바라기유 24%를 섞은 제품입니다. 100ml당 1,980원(오아시스 1L 16,800원 + 배송비 3,000원)으로 싸 보이지만 아보카도 순도가 100%가 아니라 아보카도유 순위에서 뺐습니다. G마켓에서는 2L 29,900원 무료배송으로 팔립니다.",
+    cautionRowHint: "혼합식용유(아보카도 51%)라 순위에서 뺐습니다 ↓",
+    cautionRankLabel: "참고",
+    formGuide: AVOCADO_OIL_GUIDE,
   },
 ];
 
@@ -11909,6 +12177,527 @@ export const products: Product[] = [
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/life-extension-optimized-resveratrol-elite-60-vegetarian-capsules/82613"),
     rating: { shop: "아이허브", score: 4.7, reviews: 4497, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
+
+  /* ── 아보카도유 — 2026-12-29 실측
+     엑스트라버진(비정제·냉압착)과 정제(퓨어)를 같은 저울에 올리고, 혼합유는 참고 카드로만 둔다.
+     대표 가격은 배송비를 더한 실결제액, 단가는 100ml당. */
+  {
+    id: "sanlucas-ev-1l",
+    category: "avocado-oil",
+    name: "산루카스 엑스트라버진 아보카도 오일 1L",
+    maker: "산루카스(SAN-LUCAS)",
+    claims: ["멕시코산", "HASS 품종", "냉압착·비정제", "산도 0.04%", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 7405159 — 쿠팡 21,380원 무료배송(100ml당 2,138원), G마켓·옥션 23,850원 무료배송, 11번가 27,550원 무료배송 · 원재료: 아보카도유 100%(멕시코산) · 판매명 ‘HASS 품종 냉압착&비정제’·산도 0.04%·No핵산·No국내소분 · 짙은 녹색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "1L · 무료배송(쿠팡)", price: 21380, size: 1000, primary: true }],
+    note:
+      "판매 페이지에 멕시코 HASS 품종, 냉압착·비정제, 산도 0.04%, 무핵산·국내 소분 없는 수입 완제품으로 적혀 있습니다. 쿠팡 21,380원 무료배송(100ml당 2,138원)이 배송비 포함 최저가이고 G마켓·옥션 23,850원, 11번가 27,550원이며, 2개 구성은 39,680원(100ml당 1,984원)입니다. 다나와 원재료명은 ‘아보카도 100%’이지만 판매처 고시에는 산화방지제 TBHQ가 0.000019% 미량 표기되어 있습니다.",
+    tags: ["evoo", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=7405159",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(비정제·냉압착)",
+      typeTier: 3,
+      processing: "아보카도유 100% · 냉압착·비정제",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: "HASS",
+      origin: "멕시코",
+      originTier: 2,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: "무핵산 표기",
+      certTier: 1,
+      summary: "엑스트라버진 · HASS 멕시코 · 냉압착·비정제 · 차광 유리병 · 무핵산 표기",
+      source: "다나와 7405159 상품 정보(아보카도유 100%, 멕시코산) · 판매명 HASS·냉압착&비정제·산도 0.04%·No핵산 · 짙은 녹색 유리병(다나와 상품 사진 확인) · 2026-12-29 21,380원 무료배송",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.6, reviews: 94, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "chosen-foods-pure-1l",
+    category: "avocado-oil",
+    name: "초슨푸드 퓨어 아보카도오일 1L",
+    maker: "초슨푸드(Chosen Foods)",
+    claims: ["아보카도유 100%", "압착 후 정제", "멕시코·케냐산", "발연점 500°F", "녹색 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 코스트코 온라인몰 23,990원 배송비 포함(100ml당 2,399원) · 다나와 122713325 — 옥션 24,750원 무료배송, 쿠팡 26,860원, G마켓 27,500원 · 원재료: 아보카도유 100%(멕시코·케냐) · 코스트코 상품 설명 ‘100% 아보카도만을 압착 후 정제한 오일’ · 아이허브 표기 Naturally Refined·500°F · 녹색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "1L · 배송비 포함(코스트코 온라인 23,990원)", price: 23990, size: 1000, primary: true }],
+    note:
+      "이름의 ‘퓨어(Pure)’는 엑스트라버진이 아니라 압착 후 정제한 오일입니다. 코스트코 온라인몰 23,990원 배송비 포함(100ml당 2,399원)이 확인된 최저가이고, 다나와 기준 옥션 24,750원 무료배송(2,475원/100ml), 쿠팡 26,860원, G마켓 27,500원입니다. 2개 구성은 46,800원(100ml당 2,340원)입니다. 원산지는 멕시코·케냐로 표기되어 혼합 원산지입니다.",
+    tags: ["pure"],
+    buyUrl: "https://www.costco.co.kr/Foods/SaucesCondiments/SaucesDressings/Chosen-Foods-Avocado-Oil-1L/p/1270222",
+    avocado: {
+      type: "pure",
+      typeLabel: "퓨어(압착 후 정제)",
+      typeTier: 2,
+      processing: "아보카도유 100% · 압착 후 정제(Naturally Refined)",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "멕시코·케냐(혼합)",
+      originTier: 1,
+      container: "glass",
+      containerLabel: "녹색 유리병",
+      containerTier: 1.5,
+      certification: "Non-GMO Project·Kosher(아이허브 표기)",
+      certTier: 1,
+      summary: "퓨어(정제) · 멕시코·케냐 · 압착 후 정제 · 녹색 유리병 · Non-GMO·Kosher",
+      source: "코스트코 상품 페이지(100% 아보카도 압착 후 정제, SESAJAL SA DE CV 멕시코·케냐, 23,990원 배송비 포함) · 아이허브 Naturally Refined·500°F·Non-GMO Project·Kosher · 녹색 유리병(다나와 상품 사진 확인)",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.8, reviews: 41, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "sabordelsur-1l",
+    category: "avocado-oil",
+    name: "사보르델수르 아보카도오일 1L",
+    maker: "사보르델수르(ACEITES MALAGA)",
+    claims: ["스페인산", "정제 아보카도오일 100%", "산도 0.1", "어두운 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 123846593 — 쿠팡 17,220원 로켓배송(100ml당 1,722원), 옥션·G마켓 17,490원 무료배송, 11번가 20,300원, 롯데ON 21,410원 · 원재료: 정제 아보카도오일 100%(스페인산) · 병이 어두운 색 유리(에누리 리뷰 2026.11.19)",
+    },
+    offers: [{ label: "1L · 무료배송(쿠팡 로켓배송)", price: 17220, size: 1000, primary: true }],
+    note:
+      "원재료명이 ‘정제 아보카도오일 100%’인 스페인산 제품이고 산도는 0.1로 표기됩니다. 쿠팡 로켓배송 17,220원(100ml당 1,722원)이 배송비 포함 최저가이고 옥션·G마켓 17,490원 무료배송, 11번가 20,300원, 롯데ON 21,410원입니다. 에누리 리뷰에 병이 어두운 색 유리라 빛을 막아 준다고 적혀 있습니다.",
+    tags: ["pure", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=123846593",
+    avocado: {
+      type: "pure",
+      typeLabel: "정제 아보카도오일(퓨어)",
+      typeTier: 2,
+      processing: "정제 아보카도오일 100% · 산도 0.1",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "스페인",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(어두운 색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "정제 아보카도오일 100% · 스페인 · 산도 0.1 · 차광 유리병",
+      source: "다나와 123846593·에누리 148209068 상품 정보(정제 아보카도오일 100%, 스페인산) · 병 어두운 색 유리(에누리 리뷰) · 2026-12-29 17,220원 로켓배송",
+    },
+    rating: { shop: "에누리 상품평", score: 4.7, reviews: 627, source: "에누리 상품리뷰", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "baekseol-european-500",
+    category: "avocado-oil",
+    name: "백설 유러피안 아보카도유 500ml",
+    maker: "CJ제일제당",
+    claims: ["스페인산 아보카도 100%", "정제(향·색 제어)", "산도 0.1 이하", "투명 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 106775207 — 쿠팡 11,450원 로켓배송(100ml당 2,290원), 2개 22,900원 · 에누리 142950962 최저 15,460원 무료배송 · CJ더마켓 1개 12,595원 · 스페인산 아보카도 100% 착유 · 산도 0.1 이하 · 올레인산 70% 이상 · 향취·짙은 녹색 제어(정제) · 투명 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "500ml · 무료배송(쿠팡 로켓배송)", price: 11450, size: 500, primary: true }],
+    note:
+      "스페인산 아보카도 100%를 착유한 뒤 향취와 짙은 녹색을 제어한 정제형 제품입니다. 산도 0.1 이하, 올레인산 70% 이상이고 발연점이 높아 튀김에 쓸 수 있다고 안내합니다. 쿠팡 로켓배송 11,450원(100ml당 2,290원)이 배송비 포함 최저가이고 2개 구성은 22,900원입니다. 병이 투명 유리라 차광 점수는 낮게 봤습니다.",
+    tags: ["pure"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=106775207",
+    avocado: {
+      type: "pure",
+      typeLabel: "정제(향·색 제어)",
+      typeTier: 2,
+      processing: "아보카도 100% 착유 · 정제(산도 0.1 이하)",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "스페인",
+      originTier: 1.5,
+      container: "glass",
+      containerLabel: "투명 유리병",
+      containerTier: 1.5,
+      certification: null,
+      certTier: 0,
+      summary: "정제 · 스페인 · 산도 0.1 이하 · 투명 유리병",
+      source: "다나와 106775207·에누리 142950962 상품 정보(스페인산, 산도 0.1 이하, 향취·녹색 제어) · 투명 유리병(다나와 상품 사진 확인) · 2026-12-29 11,450원 로켓배송",
+    },
+    rating: { shop: "다나와 종합평점", score: 5.0, reviews: 410, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "nobrand-pure-1l",
+    category: "avocado-oil",
+    name: "노브랜드 퓨어 아보카도오일 1L",
+    maker: "이마트(노브랜드)",
+    claims: ["멕시코산", "퓨어(정제)", "짙은 갈색 유리병", "원재료명 미표기"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 90579959 — 옥션 18,980원 + 배송비 3,000원 = 21,980원(100ml당 2,198원), G마켓 18,990원 + 3,000원, 11번가 19,590원 + 3,000원, SSG·이마트몰 19,980원 + 3,000원, 쿠팡 25,240원 무료배송 · 원산지: 멕시코산 · 퓨어(정제) · 원재료명 표기 없음 · 짙은 갈색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "1L · 옥션 18,980원 + 배송비 3,000원", price: 21980, size: 1000, primary: true }],
+    note:
+      "이마트 노브랜드의 퓨어(정제) 아보카도오일로 멕시코산입니다. 옥션 18,980원 + 배송비 3,000원 = 21,980원(100ml당 2,198원)이 배송비 포함 최저가이고, 쿠팡 25,240원 무료배송, SSG·이마트몰 19,980원 + 3,000원입니다. 공개된 상품 정보에 원재료명 표기가 없어 ‘아보카도 100%’ 문구는 확인하지 못했습니다. 리뷰에 퓨어 등급은 엑스트라버진보다 맑지 않고 결정체(찌꺼기)가 보인다는 언급이 있습니다.",
+    tags: ["pure", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=90579959",
+    avocado: {
+      type: "pure",
+      typeLabel: "퓨어(정제)",
+      typeTier: 2,
+      processing: "퓨어(정제) · 원재료명 표기 없음",
+      processingTier: 1.5,
+      fullAvocado: false,
+      variety: null,
+      origin: "멕시코",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 갈색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "퓨어(정제) · 멕시코 · 원재료명 표기 없음 · 차광 유리병",
+      source: "다나와 90579959·에누리 134783779 상품 정보(멕시코산, 유리, 퓨어) · 원재료명 미표기 · 짙은 갈색 유리병(다나와 상품 사진 확인) · 2026-12-29 21,980원(배송비 포함)",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.9, reviews: 3909, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "grove-ev-500",
+    category: "avocado-oil",
+    name: "그로브 엑스트라버진 아보카도오일 500ml",
+    maker: "그로브(Grove)·동남상사",
+    claims: ["뉴질랜드산", "100% 비정제", "냉압착", "어두운 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 12889835 — 쿠팡 27,050원 무료배송(100ml당 5,410원), 2개 35,900원(100ml당 3,590원), 250ml 14,520원 · 원재료: 압착아보카도유 100%(뉴질랜드) · 공식 수입사 동남상사: 100% 비정제, 냉압착, 어두운 유리병, 발연점 270℃ 이상",
+    },
+    offers: [{ label: "500ml · 무료배송(쿠팡)", price: 27050, size: 500, primary: true }],
+    note:
+      "공식 수입사(동남상사)가 ‘100% 비정제, 열·화학 공정 없는 냉압착, 어두운 유리병(직사광선 차단), 발연점 270℃ 이상, 뉴질랜드’로 안내합니다. 다나와 기준 쿠팡 27,050원 무료배송(100ml당 5,410원)이지만 2개 구성 35,900원(100ml당 3,590원)이 100ml당 더 싸고, 250ml는 14,520원(100ml당 5,808원)입니다.",
+    tags: ["evoo", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=12889835",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(비정제·냉압착)",
+      typeTier: 3,
+      processing: "압착아보카도유 100% · 냉압착·비정제",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "뉴질랜드",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(어두운 색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "엑스트라버진 · 뉴질랜드 · 냉압착·비정제 · 차광 유리병",
+      source: "다나와 12889835 상품 정보(압착아보카도유 100%, 뉴질랜드) · 동남상사 공식 설명(비정제·냉압착·어두운 유리병) · 2026-12-29 27,050원 무료배송",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.8, reviews: 279, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "kirkland-avopacific-ev-1l",
+    category: "avocado-oil",
+    name: "커클랜드 아보퍼시픽 엑스트라버진 아보카도 오일 1L",
+    maker: "아보퍼시픽(AVOPACIFIC)·코스트코",
+    claims: ["페루산", "압착아보카도유 100%", "엑스트라버진·냉압착", "짙은 녹색 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 에누리 103398773 — 잡화T마켓 25,490원 + 배송비 3,000원 = 28,490원(100ml당 2,849원) · 다나와 32721959 — 쿠팡 24,080원 + 배송비 5,000원 = 29,080원, 11번가 31,450원 무료배송 · 원재료: 압착아보카도유 100%(페루) · 짙은 녹색 유리병(다나와 상품 사진 확인) · 코스트코 정상가 29,990원",
+    },
+    offers: [{ label: "1L · 잡화T마켓 25,490원 + 배송비 3,000원", price: 28490, size: 1000, primary: true }],
+    note:
+      "페루산 압착아보카도유 100% 엑스트라버진입니다. 2026-12-29 기준 에누리 최저가는 잡화T마켓 25,490원 + 배송비 3,000원 = 28,490원(100ml당 2,849원)이고, 다나와에서는 쿠팡 24,080원 + 배송비 5,000원 = 29,080원, 11번가 31,450원 무료배송입니다. 코스트코 정상가는 29,990원이며 12월 15일~27일 할인가 22,990원은 종료됐습니다.",
+    tags: ["evoo", "cold", "darkglass"],
+    buyUrl: "https://price.enuri.com/catalog/103398773",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(냉압착)",
+      typeTier: 3,
+      processing: "압착아보카도유 100% · 냉압착",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "페루",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "엑스트라버진 · 페루 · 냉압착 · 차광 유리병",
+      source: "다나와 32721959·에누리 103398773 상품 정보(압착아보카도유 100%, 페루, 냉압착) · 짙은 녹색 유리병(다나와 상품 사진 확인) · 2026-12-29 28,490원(배송비 포함)",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.2, reviews: 23, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "boto-ahuacatl-ev-250",
+    category: "avocado-oil",
+    name: "보뚜슈퍼푸드 아후카틀 엑스트라버진 아보카도 오일 250ml",
+    maker: "보뚜",
+    claims: ["멕시코산", "HASS 품종", "저온압착·비정제", "아보카도유 100%", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 4703931 — 쿠팡 12,220원 무료배송(100ml당 4,888원), G마켓 12,740원, 3개 25,810원, 6개 47,260원(100ml당 3,151원) · 원재료: 압착 아보카도유 100%(멕시코산) · 제조원 NB FOODS(멕시코)·소분원 내츄럴푸드(김포) · 오아시스 상품 정보: 저온압축·원심분리, HASS, 발연점 270℃ · 짙은 녹색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "250ml · 무료배송(쿠팡)", price: 12220, size: 250, primary: true }],
+    note:
+      "오아시스 상품 정보에 원재료 압착 아보카도유 100%, 저온압축·원심분리 물리적 추출, HASS 품종, 발연점 270℃, 1병에 아보카도 약 20개로 안내됩니다. 제조원은 멕시코 NB FOODS, 소분원은 내츄럴푸드(김포)로 표시됩니다. 쿠팡 12,220원 무료배송(100ml당 4,888원)이 최저가이고 6개 구성은 47,260원(100ml당 3,151원)입니다.",
+    tags: ["evoo", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=4703931",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(비정제·냉압착)",
+      typeTier: 3,
+      processing: "압착 아보카도유 100% · 저온압착·비정제",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: "HASS",
+      origin: "멕시코",
+      originTier: 2,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "엑스트라버진 · HASS 멕시코 · 저온압착·비정제 · 차광 유리병",
+      source: "다나와 4703931·오아시스마켓 상품 정보(압착 아보카도유 100%, 멕시코, HASS, 저온압축·원심분리) · 짙은 녹색 유리병(다나와 상품 사진 확인) · 2026-12-29 12,220원 무료배송",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.7, reviewsText: "999+", source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "gnm-ev-250",
+    category: "avocado-oil",
+    name: "GNM자연의품격 아보카도오일 엑스트라버진 250ml",
+    maker: "GNM자연의품격",
+    claims: ["멕시코산", "엑스트라버진", "저온압착", "아보카도유 100%", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 6213698 — 옥션 11,610원 무료배송(100ml당 4,644원), 현대Hmall 11,770원 무료, 3개 24,870원, 10개 75,840원(100ml당 3,034원) · 원재료: 압착 아보카도유 100%(멕시코산) · 판매명 ‘저온압착 아보카도 오일 엑스트라 버진’ · 짙은 갈색·녹색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "250ml · 무료배송(옥션)", price: 11610, size: 250, primary: true }],
+    note:
+      "판매명이 ‘저온압착 아보카도 오일 엑스트라 버진’이고 원재료는 압착 아보카도유 100%(멕시코산)입니다. 옥션 11,610원 무료배송(100ml당 4,644원)이 최저가이고 현대Hmall 11,770원, 3개 24,870원, 10개 75,840원(100ml당 3,034원)입니다. 품종 표기는 확인되지 않아 단일 원산지로만 점수를 줬습니다.",
+    tags: ["evoo", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=6213698",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(저온압착)",
+      typeTier: 3,
+      processing: "압착 아보카도유 100% · 저온압착",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "멕시코",
+      originTier: 1.5,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 갈색·녹색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "엑스트라버진 · 멕시코 · 저온압착 · 차광 유리병",
+      source: "다나와 6213698 상품 정보(압착 아보카도유 100%, 멕시코산) · 판매명 저온압착·엑스트라버진 · 짙은 갈색·녹색 유리병(다나와 상품 사진 확인) · 2026-12-29 11,610원 무료배송",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.7, reviewsText: "999+", source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "rizzleon-deepgreen-ev-250",
+    category: "avocado-oil",
+    name: "리즐온 엑스트라버진 딥그린 아보카도오일 250ml",
+    maker: "리즐온·아보에프엔씨",
+    claims: ["멕시코산", "HASS 품종", "냉압착·비정제", "산도 0.8% 이하", "녹색 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 105097187 — 1개 9,900원(100ml당 3,960원), 2개 15,730원, 6개 41,960원(100ml당 2,797원) · 원재료: 압착 아보카도유 100%(멕시코산) · 생산자 (주)아보에프엔씨(경기 안성) · 판매명 HASS품종 냉압착&비정제 딥그린·산도 0.8% 이하·발연점 271℃ · 녹색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "250ml · 1개", price: 9900, size: 250, primary: true }],
+    note:
+      "판매명에 ‘HASS품종 냉압착&비정제 추출 딥그린’, 산도 0.8% 이하, 발연점 271℃, 정제유·보존료 미혼합으로 적혀 있습니다. 생산자는 (주)아보에프엔씨(경기 안성)로 국내 제조·병입 제품입니다. 1개 9,900원(100ml당 3,960원)이 최저가이고 2개 15,730원, 6개 41,960원(100ml당 2,797원)입니다. 병이 밝은 녹색 유리라 짙은 차광 유리보다 한 단계 낮게 봤습니다.",
+    tags: ["evoo", "cold"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=105097187",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(비정제·냉압착)",
+      typeTier: 3,
+      processing: "압착 아보카도유 100% · 냉압착·비정제(산도 0.8% 이하)",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: "HASS",
+      origin: "멕시코",
+      originTier: 2,
+      container: "glass",
+      containerLabel: "녹색 유리병",
+      containerTier: 1.5,
+      certification: null,
+      certTier: 0,
+      summary: "엑스트라버진 · HASS 멕시코 · 냉압착·비정제 · 녹색 유리병",
+      source: "다나와 105097187 상품 정보(압착 아보카도유 100%, 멕시코산) · 판매명 HASS·냉압착&비정제·산도 0.8% 이하 · 녹색 유리병(다나와 상품 사진 확인) · 2026-12-29 9,900원",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.9, reviewsText: "999+", source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "ckd-earth-us-ev-250",
+    category: "avocado-oil",
+    name: "종근당건강 어스투어스 100% 엑스트라버진 아보카도 오일 250ml",
+    maker: "종근당건강",
+    claims: ["멕시코산", "HASS 품종", "냉압착", "압착 아보카도유 100%", "차광 유리병"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 다나와 112730153 — G마켓 9,590원 + 배송비 3,000원 = 12,590원(100ml당 5,036원), 쿠팡 12,400원 + 3,300원 = 15,700원, 9개 77,630원 무료(100ml당 3,450원) · 원재료: 압착 아보카도유 100%(멕시코산) · 판매 페이지 FAQ: 원과 1회 압착 엑스트라버진·냉/저온·HASS·발연점 271℃ · 제조원 NB FOODS(멕시코)·소분원 내츄럴푸드(김포) · 짙은 녹색 유리병(다나와 상품 사진 확인)",
+    },
+    offers: [{ label: "250ml · G마켓 9,590원 + 배송비 3,000원", price: 12590, size: 250, primary: true }],
+    note:
+      "판매 페이지 FAQ에 원과를 한 번만 압착한 엑스트라버진, 냉·저온 방식, 멕시코 HASS 품종, 발연점 271℃로 안내됩니다. 제조원은 멕시코 NB FOODS, 소분원은 내츄럴푸드(김포)입니다. G마켓 9,590원 + 배송비 3,000원 = 12,590원(100ml당 5,036원)이 배송비 포함 최저가이고, 쿠팡 12,400원 + 3,300원 = 15,700원, 9개 77,630원 무료(100ml당 3,450원)입니다.",
+    tags: ["evoo", "cold", "darkglass"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=112730153",
+    avocado: {
+      type: "extra-virgin",
+      typeLabel: "엑스트라버진(냉압착)",
+      typeTier: 3,
+      processing: "압착 아보카도유 100% · 냉압착(원과 1회 압착)",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: "HASS",
+      origin: "멕시코",
+      originTier: 2,
+      container: "dark-glass",
+      containerLabel: "차광 유리병(짙은 녹색)",
+      containerTier: 2,
+      certification: null,
+      certTier: 0,
+      summary: "엑스트라버진 · HASS 멕시코 · 냉압착 · 차광 유리병",
+      source: "다나와 112730153 상품 정보(압착 아보카도유 100%, 멕시코산) · 판매 FAQ(HASS, 냉·저온, 발연점 271℃) · 짙은 녹색 유리병(다나와 상품 사진 확인) · 2026-12-29 12,590원(배송비 포함)",
+    },
+    rating: { shop: "다나와 종합평점", score: 4.8, reviews: 980, source: "다나와 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "chosen-foods-pure-500-herb",
+    category: "avocado-oil",
+    name: "초슨푸드 100% 퓨어 아보카도 오일 500ml",
+    maker: "초슨푸드(Chosen Foods)",
+    claims: ["아보카도유 100%", "정제(Naturally Refined)", "발연점 500°F", "유색 유리병", "Non-GMO·Kosher"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 아이허브 110116 — 22,432원 + 배송비 6,000원 = 28,432원(100ml당 5,686원) · 800ml 40,171원 무료배송(100ml당 5,021원) · Naturally Refined, 500°F smoke point, Non-GMO Project Verified, Glyphosate Residue Free, Kosher · 원산지 페이지 미표기 · 유색 유리병(iHerb Q&A)",
+    },
+    offers: [{ label: "500ml · 아이허브 22,432원 + 배송비 6,000원", price: 28432, size: 500, primary: true }],
+    shops: [
+      {
+        shop: "아이허브",
+        price: 28432,
+        shipping: "4만원 미만 배송비 6,000원 포함",
+        note: "22,432원 + 배송비 6,000원 · 800ml는 40,171원 무료배송(100ml당 5,021원)",
+        url: linkprice("iherb", "https://kr.iherb.com/pr/chosen-foods-100-pure-avocado-oil-16-9-fl-oz-500-ml/110116"),
+      },
+    ],
+    note:
+      "아이허브 판매 페이지에 ‘Naturally Refined’, ‘500°F smoke point’, ‘Non-GMO Project Verified’, ‘Glyphosate Residue Free’, ‘Kosher’로 적혀 있는 정제 아보카도유입니다. 22,432원에 배송비 6,000원(4만원 미만)을 더한 28,432원이 100ml당 5,686원으로, 같은 브랜드 1L를 국내 코스트코에서 23,990원(100ml당 2,399원)에 사는 것보다 비쌉니다. 원산지는 페이지에 표기되어 있지 않습니다.",
+    tags: ["pure"],
+    buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/chosen-foods-100-pure-avocado-oil-16-9-fl-oz-500-ml/110116"),
+    avocado: {
+      type: "pure",
+      typeLabel: "퓨어(정제·Naturally Refined)",
+      typeTier: 2,
+      processing: "아보카도유 100% · 정제(Naturally Refined)",
+      processingTier: 2,
+      fullAvocado: true,
+      variety: null,
+      origin: "미표기",
+      originTier: 1,
+      container: "glass",
+      containerLabel: "유색 유리병",
+      containerTier: 1.5,
+      certification: "Non-GMO Project·Kosher",
+      certTier: 1,
+      summary: "퓨어(정제) · 원산지 미표기 · Naturally Refined · 유색 유리병 · Non-GMO·Kosher",
+      source: "아이허브 110116 상품 페이지(Naturally Refined, 500°F, Non-GMO Project, Kosher) · 유색 유리병(iHerb Q&A) · 2026-12-29 28,432원(배송비 포함)",
+    },
+    rating: { shop: "아이허브", score: 4.8, reviews: 2645, source: "아이허브 상품평", checkedOn: "2026-12-29" },
+  },
+  {
+    id: "abocare-blend-1l",
+    category: "avocado-oil",
+    name: "아보케어 블렌드 프리미엄 아보카도 오일 1L",
+    maker: "아보케어(GRUPO OLEO-LAB)",
+    claims: ["혼합식용유", "아보카도오일 51%", "올리브유 25%", "고올레산 해바라기유 24%", "멕시코산"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-29 확인 · 오아시스마켓 34484 — 1L 16,800원 + 배송비 3,000원(30,000원 이상 무료) = 19,800원(100ml당 1,980원) · 식품 유형: 혼합식용유 · 원재료: 아보카도오일 51%, 올리브유 25%, 고올레산 해바라기유 24% · 제조사 GRUPO OLEO-LAB SA DE CV(멕시코) · G마켓 2L 29,900원 무료배송(100ml당 1,495원)",
+    },
+    offers: [{ label: "1L · 오아시스 16,800원 + 배송비 3,000원", price: 19800, size: 1000, primary: true }],
+    note:
+      "제품 이름은 ‘아보케어 블렌드 프리미엄 아보카도 오일’이지만 식품 유형이 혼합식용유이고, 원재료는 아보카도오일 51% + 올리브유 25% + 고올레산 해바라기유 24%입니다. 오아시스 1L 16,800원 + 배송비 3,000원 = 19,800원(100ml당 1,980원), G마켓 2L 29,900원 무료배송(100ml당 1,495원)입니다. 아보카도 순도가 100%가 아니어서 아보카도유 순위에서 빼고 참고로만 두었습니다.",
+    tags: ["blend"],
+    tone: "caution",
+    buyUrl: "https://www.oasis.co.kr/product/detail/34484",
+    avocado: {
+      type: "blend",
+      typeLabel: "혼합식용유(아보카도 51%)",
+      typeTier: 0,
+      processing: "아보카도오일 51% + 올리브유 25% + 고올레산 해바라기유 24%",
+      processingTier: 0,
+      fullAvocado: false,
+      variety: null,
+      origin: "멕시코",
+      originTier: 1,
+      container: "unknown",
+      containerLabel: "용기 미확인",
+      containerTier: 0,
+      certification: null,
+      certTier: 0,
+      summary: "혼합식용유 · 아보카도 51%·올리브 25%·해바라기 24% · 멕시코",
+      source: "오아시스마켓 34484 상품 고시(혼합식용유, 아보카도오일 51%·올리브유 25%·고올레산 해바라기유 24%, GRUPO OLEO-LAB 멕시코) · 2026-12-29 1L 16,800원 + 배송비 3,000원",
+    },
+    rating: { shop: "오아시스 상품평", score: 4.6, reviews: 22, source: "오아시스마켓 상품평", checkedOn: "2026-12-29" },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -11962,6 +12751,13 @@ export function activeUnitPrice(product: Product, category: Category): number {
       category.id === "olive-oil-evoo"
         ? oliveOilEvooScore(product).score
         : oliveOilFryScore(product).score;
+    if (!score || !offer.price) return 0;
+    const per100 = sellingUnit(product, category);
+    return per100 > 0 ? Math.round((per100 / score) * 10) / 10 : 0;
+  }
+  // 아보카도유도 ‘100ml당 값 ÷ 성분·스펙 점수’로 1점당 값을 낸다
+  if (category.id === "avocado-oil") {
+    const score = avocadoOilScore(product).score;
     if (!score || !offer.price) return 0;
     const per100 = sellingUnit(product, category);
     return per100 > 0 ? Math.round((per100 / score) * 10) / 10 : 0;
@@ -12312,6 +13108,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "olive-oil-frying") {
     return [-oliveOilFryScore(product).score, product.fry?.grade === "pomace" ? 1 : 0];
   }
+  // 아보카도유는 유형·원물·원산지·용기·인증 점수를 먼저 보고, 같으면 100ml당 값(정렬 마지막 축)을 본다
+  if (category.id === "avocado-oil") {
+    return [-avocadoOilScore(product).score];
+  }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
   if (category.id === "toilet-paper") {
@@ -12397,6 +13197,9 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "olive-oil-frying") {
     return `100ml당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(oliveOilFryScore(product).score)}점`;
+  }
+  if (category.id === "avocado-oil") {
+    return `100ml당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(avocadoOilScore(product).score)}점`;
   }
   if (category.unit === "length") {
     return `실결제액 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -12566,6 +13369,11 @@ export function contentDisplay(
     const { score } = oliveOilFryScore(product);
     return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
   }
+  // 아보카도유의 고스펙 칸은 유형·원물·원산지·용기·인증을 점수화한 성분·스펙 점수
+  if (category.id === "avocado-oil") {
+    const { score } = avocadoOilScore(product);
+    return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
+  }
   if (product.active.contentValue > 0) {
     return {
       value: formatAmount(product.active.contentValue),
@@ -12609,7 +13417,11 @@ export function winnerValue(
         unit: "원 / 100g당 스펙 1점",
       };
     }
-    if (category.id === "olive-oil-evoo" || category.id === "olive-oil-frying") {
+    if (
+      category.id === "olive-oil-evoo" ||
+      category.id === "olive-oil-frying" ||
+      category.id === "avocado-oil"
+    ) {
       return {
         value: formatWon(entry.activeUnit),
         unit: "원 / 100ml당 스펙 1점",

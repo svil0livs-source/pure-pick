@@ -22,6 +22,7 @@ import { products, type Product } from "./products";
  * WSLEPORTS·아이와너 척추 교정기, 브링그린 알로에 97%, 나리아 MTS)은 새 실측가로 고쳤다.
  * 확인하지 못한 상품(다나와 품절·가격 미표기 2종 포함)은 이전 확인일을 그대로 둔다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
+ * 2026-12-29에는 24번 아보카도유(엑스트라버진·정제 12종 + 참고 혼합유 1종)를 다나와·에누리·코스트코·아이허브·오아시스마켓에서 확인해 추가했다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -215,6 +216,19 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "solgar-resveratrol-500": "2026-12-26",
   "cgn-trans-resveratrol-200": "2026-12-26",
   "life-extension-optimized-resveratrol-elite": "2026-12-26",
+  "sanlucas-ev-1l": "2026-12-29",
+  "chosen-foods-pure-1l": "2026-12-29",
+  "sabordelsur-1l": "2026-12-29",
+  "baekseol-european-500": "2026-12-29",
+  "nobrand-pure-1l": "2026-12-29",
+  "grove-ev-500": "2026-12-29",
+  "kirkland-avopacific-ev-1l": "2026-12-29",
+  "boto-ahuacatl-ev-250": "2026-12-29",
+  "gnm-ev-250": "2026-12-29",
+  "rizzleon-deepgreen-ev-250": "2026-12-29",
+  "ckd-earth-us-ev-250": "2026-12-29",
+  "chosen-foods-pure-500-herb": "2026-12-29",
+  "abocare-blend-1l": "2026-12-29",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */
