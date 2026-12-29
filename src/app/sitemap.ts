@@ -3,6 +3,7 @@ import { CARDS_PAGE_PATH } from "@/data/cards";
 import { categoryPath } from "@/data/categoryPaths";
 import { categories } from "@/data/products";
 import { SITE_URL } from "@/data/site";
+import { TELECOM_PAGE_PATH } from "@/data/telecom";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
@@ -15,6 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}${CARDS_PAGE_PATH}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}${TELECOM_PAGE_PATH}`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,

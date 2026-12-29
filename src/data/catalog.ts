@@ -268,6 +268,35 @@ export const cardsShortcut = {
   keywords: ["카드", "피킹률", "신용카드", "체크카드", "캐시백", "연회비", "카드 추천"],
 };
 
+/**
+ * 생활비 코너(/telecom) 바로가기 — 성분·단가 품목 23개와 섞지 않도록
+ * 탐색 바·카테고리 영역에서 파랑(price) 포인트로 구분해 바로 연결한다.
+ */
+export const telecomShortcut = {
+  label: "📱 통신비 제휴할인",
+  index: "생활",
+  href: "/telecom",
+  detail: "제휴카드 12종 실할인 · 알뜰폰 프로모션 12종 실부담",
+  subLabel: "제휴카드·알뜰폰 실익",
+  keywords: [
+    "통신비",
+    "통신요금",
+    "알뜰폰",
+    "제휴카드",
+    "통신사",
+    "요금제",
+    "할인카드",
+    "MVNO",
+    "SKT",
+    "KT",
+    "LG U+",
+    "유플러스",
+  ],
+};
+
+/** 탐색 바 검색·바로가기에 쓰는 별도 코너 목록 */
+export const cornerShortcuts = [cardsShortcut, telecomShortcut] as const;
+
 /** 검색에서 품목·상품에 함께 붙는 주요 성분·키워드 — 봄 님이 예시로 든 말을 포함한다 */
 export const categoryKeywords: Record<CategoryId, string[]> = {
   aloe: ["알로에", "수딩젤", "수딩", "정제수", "무정제수", "보습", "젤", "아로마티카", "시드물", "브링그린"],

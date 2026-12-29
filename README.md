@@ -136,6 +136,16 @@ public/
   og.png              # 공유 썸네일(1200×630)
 ```
 
+## 금융·생활 코너 (`/cards` · `/telecom`)
+
+성분·단가 비교 품목과 분리해 운영하는 별도 코너입니다. 홈 탐색 바·카테고리 영역의 파랑(price) 바로가기와 헤더·푸터·사이트맵으로 연결됩니다.
+
+- **`/cards` — 금융·카드 피킹률**: 데이터 `src/data/cards.ts`, 컴포넌트 `CardExplorer.tsx`·`CardPickingCalculator.tsx`, 페이지 `src/app/cards/page.tsx`.
+- **`/telecom` — 통신비 제휴할인**: 데이터 `src/data/telecom.ts`, 컴포넌트 `TelecomExplorer.tsx`(제휴카드·알뜰폰 탭)·`TelecomSimulator.tsx`(절약 시뮬레이터), 페이지 `src/app/telecom/page.tsx`.
+  - 카드: 진짜 월 체감 할인액 = 월 할인 − 연회비 ÷ 12, 피킹률 = (월 할인 − 연회비 ÷ 12) ÷ 전월 실적 × 100.
+  - 알뜰폰: 12·24개월 월평균 실부담 = (프로모션 요금 × 프로모션 개월 + 정상 요금 × 남은 개월) ÷ 기간.
+  - 기준 시점은 `TELECOM_AS_OF`(2026-12-29) — 프로모션·요금이 바뀌면 `TELECOM_CARDS`·`MVNO_PLANS` 숫자만 갈아끼우면 됩니다.
+
 ## 배포 (Vercel)
 
 현재 배포 주소는 https://pure-pick-seven.vercel.app 이고, `main` 브랜치에 푸시하면 Vercel이 자동으로 다시 배포합니다.

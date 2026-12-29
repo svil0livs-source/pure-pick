@@ -27,7 +27,7 @@ export default function SiteHeader({
 }: {
   homePrefix?: string;
   /** 지금 보고 있는 코너 — 해당 메뉴를 강조한다 */
-  active?: "cards";
+  active?: "cards" | "telecom";
 }) {
   // 모바일에서는 헤더를 고정하지 않는다 — 순위표를 가리지 않도록 스크롤하면 위로 사라지고,
   // sm 이상에서만 상단에 붙는다.
@@ -63,7 +63,7 @@ export default function SiteHeader({
         </a>
 
         <nav
-          className="hidden items-center gap-4 text-[13px] text-ink-soft md:flex lg:gap-5 lg:text-[15px]"
+          className="hidden items-center gap-4 text-[13px] text-ink-soft lg:flex lg:gap-5 lg:text-[15px]"
           aria-label="주요 섹션"
         >
           <a href={`${homePrefix}#catalog`} className="whitespace-nowrap transition-colors hover:text-forest">
@@ -91,23 +91,49 @@ export default function SiteHeader({
           >
             카드 피킹률
           </a>
+          <a
+            href={`${homePrefix}telecom`}
+            aria-current={active === "telecom" ? "page" : undefined}
+            className={[
+              "whitespace-nowrap transition-colors hover:text-forest",
+              active === "telecom" ? "font-medium text-forest" : "",
+            ].join(" ")}
+          >
+            통신비 할인
+          </a>
         </nav>
 
-        {/* 모바일에서는 탐색 메뉴가 숨겨져 있어 별도 배지로 ‘금융·카드 피킹률’ 코너를 안내한다 */}
-        <a
-          href={`${homePrefix}cards`}
-          aria-current={active === "cards" ? "page" : undefined}
-          className={[
-            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] sm:text-[12px] font-medium transition-colors md:hidden",
-            active === "cards"
-              ? "border-forest bg-forest text-paper"
-              : "border-forest/25 bg-mint/60 text-forest hover:border-forest hover:bg-mint",
-          ].join(" ")}
-        >
-          <span aria-hidden="true">💳</span>
-          <span className="sm:hidden">카드</span>
-          <span className="hidden sm:inline">카드 피킹률</span>
-        </a>
+        {/* 모바일·태블릿에서는 탐색 메뉴 대신 별도 배지로 ‘카드’·‘통신비’ 코너를 나란히 안내한다 */}
+        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+          <a
+            href={`${homePrefix}cards`}
+            aria-current={active === "cards" ? "page" : undefined}
+            className={[
+              "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-medium transition-colors",
+              active === "cards"
+                ? "border-forest bg-forest text-paper"
+                : "border-forest/25 bg-mint/60 text-forest hover:border-forest hover:bg-mint",
+            ].join(" ")}
+          >
+            <span aria-hidden="true">💳</span>
+            <span className="sm:hidden">카드</span>
+            <span className="hidden sm:inline">카드 피킹률</span>
+          </a>
+          <a
+            href={`${homePrefix}telecom`}
+            aria-current={active === "telecom" ? "page" : undefined}
+            className={[
+              "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-medium transition-colors",
+              active === "telecom"
+                ? "border-forest bg-forest text-paper"
+                : "border-forest/25 bg-mint/60 text-forest hover:border-forest hover:bg-mint",
+            ].join(" ")}
+          >
+            <span aria-hidden="true">📱</span>
+            <span className="sm:hidden">통신비</span>
+            <span className="hidden sm:inline">통신비 할인</span>
+          </a>
+        </div>
 
         <span className="tnum hidden shrink-0 rounded-full border border-forest/15 bg-mint/70 px-3 py-1 text-[11px] text-forest-deep sm:inline-flex sm:text-[13px]">
           {`2026.12 기준`}

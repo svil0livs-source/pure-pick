@@ -7,9 +7,11 @@ import {
   catalogGroups,
   categoryInGroup,
   categoryKeywords,
+  cornerShortcuts,
   featuredCategories,
   groupForCategory,
   popularKeywords,
+  telecomShortcut,
   type NavigatorGroupId,
 } from "@/data/catalog";
 import {
@@ -85,9 +87,12 @@ const productEntries: ProductEntry[] = products.flatMap((product) => {
   ];
 });
 
-const cardsShortcutHay = normalize(
-  [cardsShortcut.label, cardsShortcut.detail, cardsShortcut.index, ...cardsShortcut.keywords].join(" "),
-);
+const shortcutEntries = cornerShortcuts.map((shortcut) => ({
+  shortcut,
+  hay: normalize(
+    [shortcut.label, shortcut.detail, shortcut.index, shortcut.subLabel, ...shortcut.keywords].join(" "),
+  ),
+}));
 
 interface CategoryHit {
   category: Category;
@@ -105,10 +110,13 @@ function searchIndex(rawQuery: string) {
     .split(/\s+/)
     .map(normalize)
     .filter(Boolean);
-  if (tokens.length === 0) return { categoryHits: [], productHits: [], cardsHit: false };
+  if (tokens.length === 0)
+    return { categoryHits: [], productHits: [], shortcutHits: [] as (typeof cornerShortcuts)[number][] };
 
   const nq = tokens.join("");
-  const cardsHit = tokens.every((token) => cardsShortcutHay.includes(token));
+  const shortcutHits = shortcutEntries
+    .filter((entry) => tokens.every((token) => entry.hay.includes(token)))
+    .map((entry) => entry.shortcut);
 
   const categoryHits: CategoryHit[] = categories
     .map((category) => {
@@ -145,7 +153,7 @@ function searchIndex(rawQuery: string) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 8);
 
-  return { categoryHits, productHits, cardsHit };
+  return { categoryHits, productHits, shortcutHits };
 }
 
 const groupCounts: Record<NavigatorGroupId, number> = {
@@ -164,7 +172,7 @@ export default function CategoryNavigator() {
   const trimmed = query.trim();
   const searching = trimmed.length > 0;
 
-  const { categoryHits, productHits, cardsHit } = useMemo(() => searchIndex(query), [query]);
+  const { categoryHits, productHits, shortcutHits } = useMemo(() => searchIndex(query), [query]);
 
   const currentGroup = catalogGroups.find((item) => item.id === group) ?? null;
   const visibleGroups = group === "all" ? catalogGroups : catalogGroups.filter((item) => item.id === group);
@@ -209,7 +217,7 @@ export default function CategoryNavigator() {
     }
   }
 
-  const totalHits = categoryHits.length + productHits.length + (cardsHit ? 1 : 0);
+  const totalHits = categoryHits.length + productHits.length + shortcutHits.length;
 
   return (
     <section id="catalog" className="relative z-10 border-b border-line bg-paper">
@@ -323,39 +331,41 @@ export default function CategoryNavigator() {
                 </div>
               )}
 
-              {cardsHit && (
+              {shortcutHits.length > 0 && (
                 <div className={categoryHits.length > 0 ? "border-t border-line" : ""}>
                   <p className="px-3.5 pt-2.5 text-[9.5px] sm:px-4 sm:text-[11.5px] font-medium tracking-[0.16em] text-price-deep">
-                    금융 코너
+                    금융·생활 코너
                   </p>
                   <ul className="mt-1 pb-1">
-                    <li className="px-1.5">
-                      <Link
-                        href={cardsShortcut.href}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-price-soft/70 sm:gap-3 sm:px-3"
-                      >
-                        <span className="tnum w-6 shrink-0 font-serif text-[10px] sm:text-[12px] tracking-[0.12em] text-price-deep">
-                          {cardsShortcut.index}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block break-keep font-serif text-[14px] sm:text-[16px] leading-snug text-ink">
-                            {cardsShortcut.label}
+                    {shortcutHits.map((shortcut) => (
+                      <li key={shortcut.href} className="px-1.5">
+                        <Link
+                          href={shortcut.href}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-price-soft/70 sm:gap-3 sm:px-3"
+                        >
+                          <span className="tnum w-6 shrink-0 font-serif text-[10px] sm:text-[12px] tracking-[0.12em] text-price-deep">
+                            {shortcut.index}
                           </span>
-                          <span className="mt-0.5 block text-[10.5px] sm:text-[12px] text-ink-faint">
-                            {cardsShortcut.detail}
+                          <span className="min-w-0 flex-1">
+                            <span className="block break-keep font-serif text-[14px] sm:text-[16px] leading-snug text-ink">
+                              {shortcut.label}
+                            </span>
+                            <span className="mt-0.5 block text-[10.5px] sm:text-[12px] text-ink-faint">
+                              {shortcut.detail}
+                            </span>
                           </span>
-                        </span>
-                        <span className="shrink-0 whitespace-nowrap rounded-full bg-price-deep/10 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-price-deep">
-                          바로 보기 →
-                        </span>
-                      </Link>
-                    </li>
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-price-deep/10 px-2.5 py-1 text-[10.5px] sm:text-[12.5px] font-medium text-price-deep">
+                            바로 보기 →
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               )}
 
               {productHits.length > 0 && (
-                <div className={categoryHits.length > 0 || cardsHit ? "border-t border-line" : ""}>
+                <div className={categoryHits.length > 0 || shortcutHits.length > 0 ? "border-t border-line" : ""}>
                   <p className="px-3.5 pt-2.5 text-[9.5px] sm:px-4 sm:text-[11.5px] font-medium tracking-[0.16em] text-forest">
                     상품
                   </p>
@@ -462,7 +472,7 @@ export default function CategoryNavigator() {
                   );
                 })}
                 <span className="ml-auto hidden text-[10.5px] sm:inline sm:text-[12px] text-ink-faint">
-                  품목을 누르면 아래 해당 품목 섹션으로, 💳 카드 피킹률은 전용 페이지로 이동합니다
+                  품목을 누르면 아래 해당 품목 섹션으로, 💳 카드 피킹률·📱 통신비 제휴할인은 전용 페이지로 이동합니다
                 </span>
               </div>
 
@@ -525,26 +535,48 @@ export default function CategoryNavigator() {
                   );
                 })}
 
-                {/* 금융 코너 바로가기 — 그룹과 무관하게 맨 끝에서 파랑 포인트로 눈에 띄게 */}
-                <Link
-                  href={cardsShortcut.href}
-                  className="flex min-w-0 flex-col items-start gap-0.5 rounded-xl border border-price-line bg-price-soft px-2.5 py-2 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:px-3 sm:py-2.5"
-                >
-                  <span className="flex w-full items-center justify-between gap-1">
-                    <span className="tnum font-serif text-[9px] sm:text-[11px] leading-none tracking-[0.12em] text-price-deep">
-                      {cardsShortcut.index}
-                    </span>
-                    <span className="rounded-full bg-price-deep px-1.5 py-[1px] text-[8px] sm:text-[9.5px] font-medium leading-none text-paper">
-                      바로가기
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block w-full break-keep font-serif text-[12px] sm:text-[14.5px] leading-[1.25] text-price-deep">
-                    {cardsShortcut.label}
-                  </span>
-                  <span className="block w-full truncate text-[9px] sm:text-[10.5px] leading-none text-price-deep/70">
-                    {cardsShortcut.subLabel}
-                  </span>
-                </Link>
+                {/* 금융·생활 별도 코너 바로가기 — 그룹 '전체'에서만 보여 23개 품목 그리드 줄맞춤을 지킨다.
+                    카드 타일(1칸)이 24칸을 채우고, 통신비 타일은 한 줄 전체(col-span)를 써서 3열·4열·6열 모두 줄이 맞는다. */}
+                {group === "all" && (
+                  <>
+                    <Link
+                      href={cardsShortcut.href}
+                      className="flex min-w-0 flex-col items-start gap-0.5 rounded-xl border border-price-line bg-price-soft px-2.5 py-2 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:px-3 sm:py-2.5"
+                    >
+                      <span className="flex w-full items-center justify-between gap-1">
+                        <span className="tnum font-serif text-[9px] sm:text-[11px] leading-none tracking-[0.12em] text-price-deep">
+                          {cardsShortcut.index}
+                        </span>
+                        <span className="rounded-full bg-price-deep px-1.5 py-[1px] text-[8px] sm:text-[9.5px] font-medium leading-none text-paper">
+                          바로가기
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block w-full break-keep font-serif text-[12px] sm:text-[14.5px] leading-[1.25] text-price-deep">
+                        {cardsShortcut.label}
+                      </span>
+                      <span className="block w-full truncate text-[9px] sm:text-[10.5px] leading-none text-price-deep/70">
+                        {cardsShortcut.subLabel}
+                      </span>
+                    </Link>
+                    <Link
+                      href={telecomShortcut.href}
+                      className="col-span-3 flex items-center justify-between gap-3 rounded-xl border border-price-line bg-price-soft px-3 py-2.5 text-left transition-colors hover:border-price-deep hover:bg-price-soft/70 sm:col-span-4 sm:px-3.5 lg:col-span-6"
+                    >
+                      <span className="min-w-0">
+                        <span className="block break-keep font-serif text-[12.5px] sm:text-[15px] leading-tight text-price-deep">
+                          {telecomShortcut.label}
+                        </span>
+                        <span className="mt-1 block break-keep text-[9.5px] sm:text-[11.5px] leading-snug text-price-deep/70">
+                          {telecomShortcut.detail}
+                        </span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-price-deep px-2.5 py-1 text-[9.5px] sm:text-[11.5px] font-medium text-paper">
+                        바로가기
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </Link>
+                  </>
+                )}
               </div>
             </>
           )}
