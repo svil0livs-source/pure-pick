@@ -2,17 +2,33 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import PerformanceCriteriaGrid, {
+  PerformanceStatusChip,
+} from "@/components/PerformanceCriteriaGrid";
 import {
   CARD_PATTERNS,
   CARD_PATTERN_LABEL,
   CARDS_CASHBACK_BASIS,
+  CARDS_PERFORMANCE_BASIS,
   CARDS_PICKING_BASIS,
   CREDIT_CARDS,
   type CardPatternId,
   type CreditCard,
+  type PerformanceStatus,
 } from "@/data/cards";
 
 type SortMode = "picking" | "cashback";
+
+/** 카드 목록의 눌린 상태 배지에 쓰는 할인건 실적 짧은 라벨 */
+const DISCOUNT_TX_LABEL: Record<PerformanceStatus, string> = {
+  included: "할인건 실적 포함",
+  partial: "할인건 일부 포함",
+  excluded: "할인건 실적 제외",
+  unlisted: "할인건 제외 미명시",
+  noSpend: "",
+};
+
+const CASHBACK_COUNT = CREDIT_CARDS.filter((card) => card.cashback).length;
 
 const SORT_OPTIONS: { id: SortMode; label: string; hint: string }[] = [
   {
@@ -93,6 +109,17 @@ function CardRow({
                 {CARD_PATTERN_LABEL[pattern]}
               </span>
             ))}
+            {card.performance.discountTx !== "noSpend" && (
+              <PerformanceStatusChip
+                status={card.performance.discountTx}
+                label={DISCOUNT_TX_LABEL[card.performance.discountTx]}
+              />
+            )}
+            {card.availability && (
+              <span className="whitespace-nowrap rounded-full border border-amber-line bg-amber-soft/70 px-2 py-[1px] text-[9.5px] sm:text-[11px] font-medium text-clay">
+                <span aria-hidden="true">⚠</span> {card.availability}
+              </span>
+            )}
             {card.tier && (
               <span className="whitespace-nowrap rounded-full border border-price-line bg-price-soft px-2 py-[1px] text-[9.5px] sm:text-[11px] font-medium text-price-deep">
                 피킹률 {card.tier}
@@ -175,7 +202,16 @@ function CardRow({
           id={`card-detail-${card.id}`}
           className="border-t border-line/70 bg-paper-deep/30 px-3 py-3 text-[11.5px] leading-[1.7] sm:px-4 sm:py-4 sm:text-[13.5px]"
         >
-          <ul className="space-y-1.5 text-ink-soft">
+          <div className="rounded-xl border border-line bg-paper-card px-3 py-2.5">
+            <p className="text-[9.5px] sm:text-[11px] font-medium tracking-[0.14em] text-forest">
+              전월 실적 인정 조건
+            </p>
+            <div className="mt-2">
+              <PerformanceCriteriaGrid criteria={card.performance} />
+            </div>
+          </div>
+
+          <ul className="mt-3 space-y-1.5 text-ink-soft">
             {card.benefits.map((benefit) => (
               <li key={benefit} className="flex gap-1.5">
                 <span aria-hidden="true" className="mt-[2px] shrink-0 text-forest">
@@ -223,7 +259,8 @@ function CardRow({
                 </>
               ) : (
                 <p className="mt-1 text-[11px] sm:text-[12.5px] text-ink-faint">
-                  12월 신규 발급 캐시백 목록(9종)에는 없는 카드입니다. 상품 자체 혜택 기준으로 비교했습니다.
+                  12월 신규 발급 캐시백 목록({CASHBACK_COUNT}종)에는 없는 카드입니다. 상품 자체 혜택 기준으로
+                  비교했습니다.
                 </p>
               )}
             </div>
@@ -247,10 +284,16 @@ function CardRow({
 export default function CardExplorer() {
   const [sort, setSort] = useState<SortMode>("picking");
   const [pattern, setPattern] = useState<"all" | CardPatternId>("all");
+  const [discountOnly, setDiscountOnly] = useState(false);
 
   const filtered = useMemo(
-    () => (pattern === "all" ? CREDIT_CARDS : CREDIT_CARDS.filter((card) => card.patterns.includes(pattern))),
-    [pattern],
+    () =>
+      CREDIT_CARDS.filter((card) => {
+        if (pattern !== "all" && !card.patterns.includes(pattern)) return false;
+        if (discountOnly && card.performance.discountTx !== "included") return false;
+        return true;
+      }),
+    [pattern, discountOnly],
   );
   const sorted = useMemo(() => sortCards(filtered, sort), [filtered, sort]);
   const sortHint = SORT_OPTIONS.find((item) => item.id === sort)?.hint ?? "";
@@ -314,6 +357,21 @@ export default function CardExplorer() {
             aria-hidden="true"
             className="hidden h-4 w-px bg-line-strong sm:inline-block"
           />
+          <button
+            type="button"
+            aria-pressed={discountOnly}
+            title="카드 할인·적립을 받은 결제금액도 다음 달 전월 실적에 포함되는 카드만 보기 (공식 제외 목록에 할인건이 없는 카드)"
+            onClick={() => setDiscountOnly((prev) => !prev)}
+            className={[
+              "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] sm:text-[13.5px] font-medium transition-colors",
+              discountOnly
+                ? "border-forest bg-forest text-paper"
+                : "border-forest/30 bg-paper text-forest hover:border-forest hover:bg-mint/50",
+            ].join(" ")}
+          >
+            <span aria-hidden="true">✅</span>
+            <span>할인건 실적포함</span>
+          </button>
           <Link
             href="/telecom?tab=cards"
             title="통신비 제휴카드 비교로 이동"
@@ -339,9 +397,14 @@ export default function CardExplorer() {
 
       {/* 카드 목록 */}
       <div className="mt-2.5 flex flex-col gap-1.5">
+        {sorted.length === 0 && (
+          <p className="rounded-xl border border-line bg-paper-card px-4 py-6 text-center text-[11.5px] sm:text-[13.5px] text-ink-soft">
+            선택한 조건에 맞는 카드가 없습니다. 다른 소비 패턴이나 필터를 선택해 보세요.
+          </p>
+        )}
         {sorted.map((card, index) => (
           <CardRow
-            key={`${sort}-${pattern}-${card.id}`}
+            key={`${sort}-${pattern}-${discountOnly ? "disc" : "all"}-${card.id}`}
             card={card}
             rank={index + 1}
             top={index === 0}
@@ -351,6 +414,7 @@ export default function CardExplorer() {
       </div>
 
       <div className="mt-3 space-y-1.5 rounded-xl border border-line bg-paper-deep/40 px-3 py-2.5 text-[10px] sm:px-4 sm:text-[11.5px] leading-relaxed text-ink-faint">
+        <p>{CARDS_PERFORMANCE_BASIS}</p>
         <p>{CARDS_PICKING_BASIS}</p>
         <p>{CARDS_CASHBACK_BASIS}</p>
       </div>

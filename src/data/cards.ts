@@ -1,18 +1,20 @@
 /**
  * 금융·카드 피킹률 코너 데이터 — 성분·단가 비교 품목(products.ts)과는 별도로 관리합니다.
  *
- * - 기준 시점: 2026-12-28 (12월 신규 발급 캐시백은 12/31 응모 마감)
+ * - 기준 시점: 2026-12-29 (12월 신규 발급 캐시백은 12/31 응모 마감)
  * - 수치는 티스토리 12월 카드 글(https://vsil0lisv.tistory.com/29)과 통일했습니다.
  * - 피킹률은 카드티라노 '혜택최대'(월 70만 원 결제·조건 충족·연회비 반영) 기준이며,
  *   카드별 최고 구간 수치는 pickingPeak에 따로 적습니다.
+ * - 전월 실적 인정 조건(할인건·무이자할부·국세/지방세·아파트 관리비·공과금)은
+ *   2026-12-29 카드사 공식 상품 페이지·상품설명서 원문 기준으로 확인했습니다.
  * - 2027년 1월 이벤트가 열리면 이 파일의 숫자만 갈아끼우면 됩니다.
  */
 
-export const CARDS_AS_OF = "2026-12-28";
-export const CARDS_AS_OF_LABEL = "2026년 12월 28일 기준";
+export const CARDS_AS_OF = "2026-12-29";
+export const CARDS_AS_OF_LABEL = "2026년 12월 29일 기준";
 export const CARDS_DEADLINE_LABEL = "12월 31일 응모 마감";
 export const CARDS_UPDATE_NOTICE =
-  "2026-12-28 기준 · 2027년 1월 이벤트 오픈 시 업데이트 예정";
+  "2026-12-29 기준 · 2027년 1월 이벤트 오픈 시 업데이트 예정";
 
 export const CARDS_PAGE_PATH = "/cards";
 export const CARDS_BLOG_URL = "https://vsil0lisv.tistory.com/29";
@@ -20,13 +22,16 @@ export const CARDS_BLOG_TITLE =
   "2026년 12월 신용카드 추천 · 피킹률 순위 & 신규 발급 캐시백 총정리 (12/31 마감)";
 
 export const CARDS_DISCLAIMER =
-  "이 페이지의 카드 정보는 카드사·제휴 플랫폼 공개 자료를 2026년 12월 28일 기준으로 정리한 참고 정보입니다. 카드사 사정으로 기간·금액·조건이 변경될 수 있으니 발급 전 각 공식 이벤트 페이지의 유의사항을 꼭 확인하세요.";
+  "이 페이지의 카드 정보는 카드사·제휴 플랫폼 공개 자료를 2026년 12월 29일 기준으로 정리한 참고 정보입니다. 카드사 사정으로 기간·금액·조건이 변경될 수 있으니 발급 전 각 공식 이벤트 페이지의 유의사항을 꼭 확인하세요.";
+
+export const CARDS_PERFORMANCE_BASIS =
+  "실적 인정 조건은 2026-12-29 카드사 공식 상품 페이지·상품설명서 원문 기준입니다. ✅ 포함 = 공식 제외 목록에 없거나 포함 문구 확인 · ◐ 일부 = 조건부(할인건 전체 제외·할인 후 금액 기준 등) · ❌ 제외 = 공식 제외 항목 명시 · △ 제외 미명시 = 공식 제외 목록에 항목 자체가 없어 포함으로 해석(결제 전 카드사 확인 권장) · — 무실적 = 전월 실적 조건 없는 카드. 지출 전 카드사 고객센터·최신 상품설명서에서 한 번 더 확인하세요.";
 
 export const CARDS_PICKING_BASIS =
   "피킹률 = (월 혜택 − 연회비 ÷ 12) ÷ 월 결제액 × 100. 표의 피킹률은 카드티라노 ‘혜택최대’(월 70만 원 결제·조건 충족·연회비 반영, 2026-12-27~28 기준)이며, 카드 사용 금액과 업종에 따라 실제 피킹률은 달라집니다.";
 
 export const CARDS_CASHBACK_BASIS =
-  "실수령 = 신규 발급 캐시백 − 연회비. 12월 신규 발급 캐시백은 2026년 12월 31일까지 사전 응모 마감이며, 해당 카드사 개인 신용카드 이용 이력이 직전 6개월(2026년 6월 1일~11월 30일) 동안 없는 분이 대상입니다.";
+  "실수령 = 신규 발급 캐시백 − 연회비. 12월 신규 발급 캐시백은 2026년 12월 31일까지 사전 응모 마감이며, 해당 카드사 개인 신용카드 이용 이력이 직전 6개월(2026년 6월 1일~11월 30일) 동안 없는 분이 대상입니다(BC 바로 케이뱅크 히든카드는 BC바로 신용카드 결제 이력 기준).";
 
 export type CardPatternId = "fixed" | "online" | "noSpend";
 
@@ -41,6 +46,76 @@ export const CARD_PATTERN_LABEL: Record<CardPatternId, string> = {
   fixed: "고정비·생활비",
   online: "온라인·구독",
   noSpend: "무실적",
+};
+
+/** 전월 실적 인정 상태 — included 포함(✅) / partial 일부·조건부(◐) / excluded 제외(❌) / unlisted 제외 미명시·확인 권장(△) / noSpend 무실적(—) */
+export type PerformanceStatus = "included" | "partial" | "excluded" | "unlisted" | "noSpend";
+
+export interface PerformanceCriteria {
+  /** 할인·적립이 적용된 결제(할인건)의 전월 실적 포함 여부 */
+  discountTx: PerformanceStatus;
+  /** 무이자할부(부분 무이자 포함) 이용금액의 전월 실적 포함 여부 */
+  interestFree: PerformanceStatus;
+  /** 국세 납부금액의 전월 실적 포함 여부 */
+  nationalTax: PerformanceStatus;
+  /** 지방세 납부금액의 전월 실적 포함 여부 */
+  localTax: PerformanceStatus;
+  /** 아파트 관리비의 전월 실적 포함 여부 */
+  apartmentFee: PerformanceStatus;
+  /** 공과금(전기·가스·수도)의 전월 실적 포함 여부 */
+  utility: PerformanceStatus;
+  /** 이 카드만의 한 줄 메모 (조건·예외) */
+  note?: string;
+}
+
+export const PERFORMANCE_ITEMS: { key: keyof Omit<PerformanceCriteria, "note">; label: string; short: string; hint: string }[] = [
+  { key: "discountTx", label: "할인건 실적", short: "할인건", hint: "카드 할인·적립을 받은 결제금액이 다음 달 전월 실적에 잡히는지" },
+  { key: "interestFree", label: "무이자할부", short: "무이자", hint: "무이자·부분 무이자할부 이용금액이 전월 실적에 잡히는지" },
+  { key: "nationalTax", label: "국세", short: "국세", hint: "종합소득세·부가가치세 등 국세 납부금액이 전월 실적에 잡히는지" },
+  { key: "localTax", label: "지방세", short: "지방세", hint: "재산세·자동차세 등 지방세 납부금액이 전월 실적에 잡히는지" },
+  { key: "apartmentFee", label: "아파트 관리비", short: "관리비", hint: "아파트 관리비 자동납부 금액이 전월 실적에 잡히는지" },
+  { key: "utility", label: "공과금(전기·가스·수도)", short: "공과금", hint: "전기·도시가스·수도요금이 전월 실적에 잡히는지" },
+];
+
+export const PERFORMANCE_STATUS_META: Record<
+  PerformanceStatus,
+  { symbol: string; label: string; chipClass: string; textClass: string; boxClass: string }
+> = {
+  included: {
+    symbol: "✅",
+    label: "포함",
+    chipClass: "border-forest/25 bg-mint/60 text-forest",
+    textClass: "text-forest",
+    boxClass: "border-forest/25 bg-mint/40",
+  },
+  partial: {
+    symbol: "◐",
+    label: "일부·조건부",
+    chipClass: "border-amber-line bg-amber-soft/70 text-clay",
+    textClass: "text-clay",
+    boxClass: "border-amber-line bg-amber-soft/50",
+  },
+  excluded: {
+    symbol: "❌",
+    label: "제외",
+    chipClass: "border-line-strong bg-paper-deep/70 text-ink-soft",
+    textClass: "text-ink-soft",
+    boxClass: "border-line bg-paper-deep/50",
+  },
+  unlisted: {
+    symbol: "△",
+    label: "제외 미명시",
+    chipClass: "border-price-line bg-price-soft/70 text-price-deep",
+    textClass: "text-price-deep",
+    boxClass: "border-price-line bg-price-soft/50",
+  },
+  noSpend: {
+    symbol: "—",
+    label: "무실적",
+    chipClass: "border-line bg-paper text-ink-faint",
+    textClass: "text-ink-faint",
+    boxClass: "border-line bg-paper-deep/30",
+  },
 };
 
 export interface CardCashback {
@@ -88,6 +163,12 @@ export interface CreditCard {
   annualFeeLabel: string;
   /** 전월 실적 조건 */
   spendRequirement: string;
+  /** 전월 실적 인정 조건 (할인건·무이자·세금·관리비·공과금) */
+  performance: PerformanceCriteria;
+  /** 발급 상태 배지 (예: "발급 가능 여부 카드사 확인") */
+  availability?: string;
+  /** 단종·신규 발급 중단 카드 (기존 보유자 참고용 — 별도 섹션) */
+  discontinued?: boolean;
   /** 한 줄 핵심 혜택 */
   headline: string;
   /** 상세 혜택 (펼침 영역) */
@@ -119,6 +200,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 10000,
     annualFeeLabel: "1만 원 (국내전용) / 1.3만 원 (해외겸용)",
     spendRequirement: "전월 이용금액 30만 원 이상 (주유·LPG 이용금액은 실적 제외)",
+    performance: {
+      discountTx: "included",
+      interestFree: "unlisted",
+      nationalTax: "unlisted",
+      localTax: "unlisted",
+      apartmentFee: "unlisted",
+      utility: "unlisted",
+      note: "공식 실적 제외 목록엔 대출·연회비·수수료·이자·취소·기프트/선불카드·모든 주유·LPG만 있음 → 할인건·무이자·세금·관리비·공과금 모두 제외 목록에 없어 실적 포함으로 해석. 단 할인 대상에서는 무이자·슬림할부·당사 할인 거래가 빠집니다.",
+    },
     headline: "고른 정유사 주유 10% · 정비·주차 10% · 편의점·카페·택시 5%",
     benefits: [
       "GS칼텍스·SK에너지·S-OIL·HD현대오일뱅크 중 직접 고른 1곳에서 주유 금액 10% 결제일 할인 (휘발유·경유·등유, LPG 제외)",
@@ -150,6 +240,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 20000,
     annualFeeLabel: "2만 원 (국내전용·해외겸용 모두)",
     spendRequirement: "기본 적립은 전월 실적 없음 · AI·OTT 등 50% 적립은 전월 50만 원 이상",
+    performance: {
+      discountTx: "included",
+      interestFree: "unlisted",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "excluded",
+      utility: "excluded",
+      note: "ONLINE 모드로 적립받은 매출은 실적에 포함(공식). 무이자할부는 적립에서만 제외되고 실적 제외 목록엔 없음(확인 권장). 국세·지방세·전기/수도·도시가스·아파트관리비·4대보험·등록금·상품권은 실적 제외.",
+    },
     headline: "온라인 간편결제 3일 연속 3% 적립 · 전월 50만 원 시 AI 구독·OTT 50%",
     benefits: [
       "전월 실적 없이 온라인 간편결제(네이버페이·카카오페이·삼성페이·하나페이·페이코) 기본 1.5% → 3일 연속 결제 시 3.0% 적립 (월 3만 P 한도 = 월 100만 원까지)",
@@ -182,6 +281,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 20000,
     annualFeeLabel: "2만 원 (국내전용·해외겸용 모두)",
     spendRequirement: "전월 50만 원 이상 · 건당 2만 원 이상",
+    performance: {
+      discountTx: "included",
+      interestFree: "excluded",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "included",
+      utility: "included",
+      note: "모든 무이자할부는 실적·할인 모두 제외. 아파트관리비·도시가스·전기료는 실적도 포함(할인 대상). 할인받은 결제가 실적에서 빠진다는 규정은 없습니다.",
+    },
     headline: "아파트관리비·공과금·통신·교통·보험료·학습지·배달앱 10% · 스트리밍 1,500원",
     benefits: [
       "아파트관리비·도시가스·전기료·이동통신·대중교통·보험료·학습지·배달앱(배민·요기요·쿠팡이츠) 각 10% 할인 (영역별 월 5,000원, 통합 월 3.5만 원)",
@@ -206,6 +314,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 15000,
     annualFeeLabel: "1.5만 원 (국내전용) / 1.8만 원 (Visa)",
     spendRequirement: "전월 30만 원 이상 (구간별 한도 차등)",
+    performance: {
+      discountTx: "included",
+      interestFree: "unlisted",
+      nationalTax: "unlisted",
+      localTax: "unlisted",
+      apartmentFee: "unlisted",
+      utility: "unlisted",
+      note: "공식 상품 페이지 실적 제외 목록은 대출·연회비·수수료·이자·기프트카드·선불카드·취소금액뿐 — 세금·관리비·공과금은 제외 목록에 없어 포함으로 해석(일부 매체는 세금·4대보험 제외로 기재 → 카드사 확인 권장).",
+    },
     headline: "전기·가스·통신 10% · 편의점·병원·세탁 24시간 10% · 야간 온라인쇼핑·택시·식음료 10%",
     benefits: [
       "전기·도시가스·통신요금 10% 할인 (1회 최대 5천 원, 월 한도 3천~1만 원)",
@@ -237,6 +354,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 28000,
     annualFeeLabel: "2.8만 원 (모바일 단독 2.2만 원)",
     spendRequirement: "전월 50만 원 이상 (할인받은 결제도 실적에 포함)",
+    performance: {
+      discountTx: "included",
+      interestFree: "excluded",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "included",
+      utility: "excluded",
+      note: "아파트관리비는 할인 전 청구금액이 실적에 포함(공식 FAQ). 전기·가스·수도 공과금, 무이자할부, 국세·지방세는 실적 제외.",
+    },
     headline: "생활·통신 15% · 디지털구독·멤버십 30% — 조건 충족 시 피킹률 5% 이상",
     benefits: [
       "아파트관리비·전기·도시가스·통신비 15% 청구할인 (영역별 월 5천 원, 100만 원 이상 시 1만 원)",
@@ -262,6 +388,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 19000,
     annualFeeLabel: "1.9만 원 (국내전용) / 2.2만 원 (Visa)",
     spendRequirement: "전월 40만 원 이상 (40만·80만·120만 원 구간별 한도)",
+    performance: {
+      discountTx: "included",
+      interestFree: "unlisted",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "unlisted",
+      utility: "partial",
+      note: "수도요금·4대보험·국세·지방세는 실적 제외. 전기·도시가스와 아파트관리비는 제외 목록에 없어 포함으로 해석. 무이자할부는 적립에서만 제외(실적 제외 목록 미명시).",
+    },
     headline: "요일별 주중 5% · OTT·멤버십·스타벅스 10% · 주말 카카오페이 3천 P",
     benefits: [
       "주중 요일별 서비스(음식점·배달앱·온라인쇼핑·영화) 5% 카카오페이포인트 적립 (건당 1만 원 이상, 월 통합 1만~4만 P)",
@@ -294,6 +429,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 18000,
     annualFeeLabel: "1.8만 원 (국내전용·Visa 모두)",
     spendRequirement: "전월 50만 원 이상 (국내 0.5%·쇼핑 1%·여가 2%는 실적 무관)",
+    performance: {
+      discountTx: "partial",
+      interestFree: "unlisted",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "included",
+      utility: "excluded",
+      note: "SELECT 서비스(의료 20%·생활 10%) 할인을 받은 결제는 전체 실적 제외, 기본 서비스(국내 0.5%·쇼핑 1%·여가 2%) 할인건은 실적 포함. 아파트관리비는 실적 포함(공식). 무이자할부는 할인만 제외.",
+    },
     headline: "의료 20% 또는 생활(주유·통신) 10% 택 1 · 쇼핑 1% · 여가 2%",
     benefits: [
       "전월 50만 원 이상 시 의료 20% 할인 또는 생활 영역(주유·이동통신) 10% 할인 중 하나 선택",
@@ -332,6 +476,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 15000,
     annualFeeLabel: "1.5만 원 (기본 1만 + 제휴 5천)",
     spendRequirement: "전월 40만 원 이상",
+    performance: {
+      discountTx: "included",
+      interestFree: "excluded",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "excluded",
+      utility: "excluded",
+      note: "국세·지방세·공과금(상하수도·전기·도시가스·TV수신료)·아파트관리비·무이자할부 모두 실적 제외. 이 카드 혜택으로 적립받은 결제는 실적에 포함(적립 제외 기준에만 명시).",
+    },
     headline: "네이버플러스 스토어 최대 15% 적립 · 월 최대 4.2만 P · 네이버 쇼핑 특화",
     benefits: [
       "네이버플러스 스토어 결제 시 최대 15% 적립 (카드 최대 10% + 네이버 멤버십 최대 5%)",
@@ -355,6 +508,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 5000,
     annualFeeLabel: "5천 원 (국내전용) / 1만 원 (해외겸용)",
     spendRequirement: "전월 결제회수실적 30만 원 / 60만 원 / 120만 원 구간",
+    performance: {
+      discountTx: "excluded",
+      interestFree: "unlisted",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "excluded",
+      utility: "excluded",
+      note: "굿데이카드로 할인받은 이용 건은 매출 전체가 결제회수실적에서 제외. 무이자할부는 할인만 제외(납부 원금은 실적 인정). 세금·공과금·아파트관리비·등록금 실적 제외.",
+    },
     headline: "주유 리터당 60원 · 통신·교통 10% · 음식·커피·편의점·약국 10% · 학원 10%",
     benefits: [
       "1구간(30만 원): 주유 리터당 60원, 통신 10%(월 3천 원), 대중교통 10%(월 5천 원)",
@@ -386,6 +548,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 15000,
     annualFeeLabel: "1.5만 원 (모바일 단독 9천 원 · Visa 2만 원)",
     spendRequirement: "전월 실적 없음",
+    performance: {
+      discountTx: "included",
+      interestFree: "unlisted",
+      nationalTax: "included",
+      localTax: "excluded",
+      apartmentFee: "included",
+      utility: "included",
+      note: "지방세만 실적 제외 명시 — 국세는 제외 목록에 없어 실적·적립 인정. 아파트관리비·공과금도 실적 제외 목록에 없음. 무이자할부는 적립에서만 제외.",
+    },
     headline: "무실적 국내 0.7% 기본 + 주말·음식·커피·교통·통신 0.5% 추가 (최대 1.2%) · 해외 1.7%",
     benefits: [
       "전월 실적 조건 없이 국내 가맹점 0.7% 기본 적립",
@@ -417,6 +588,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 30000,
     annualFeeLabel: "3만 원 (국내전용·해외겸용 모두)",
     spendRequirement: "전월 실적 없음",
+    performance: {
+      discountTx: "noSpend",
+      interestFree: "noSpend",
+      nationalTax: "noSpend",
+      localTax: "noSpend",
+      apartmentFee: "noSpend",
+      utility: "noSpend",
+      note: "전월 실적 조건 없음. 세금·공과금·아파트관리비·무이자할부는 2% 할인 제외 대상.",
+    },
     headline: "무실적 국내외 가맹점 2% 청구할인 (월 한도 10만 원·월 500만 원까지)",
     benefits: [
       "전월 실적 없이 국내외 가맹점 2% 청구할인 (월 할인한도 10만 원 → 월 500만 원까지)",
@@ -441,6 +621,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 10000,
     annualFeeLabel: "1만 원 (국내전용·해외겸용 모두)",
     spendRequirement: "전월 실적 없음",
+    performance: {
+      discountTx: "noSpend",
+      interestFree: "noSpend",
+      nationalTax: "noSpend",
+      localTax: "noSpend",
+      apartmentFee: "noSpend",
+      utility: "noSpend",
+      note: "전월 실적 조건 없음. 세금·공과금(전기·가스·수도)·아파트관리비·대중교통·무이자할부는 할인 제외 대상.",
+    },
     headline: "무실적 국내 0.8% · 해외 1.5% 무한도 할인",
     benefits: [
       "전월 실적·할인 한도 없이 국내 모든 가맹점 0.8% 할인",
@@ -473,6 +662,15 @@ export const CREDIT_CARDS: CreditCard[] = [
     annualFee: 15000,
     annualFeeLabel: "1.5만 원 (브랜드 무관)",
     spendRequirement: "전월 실적 없음",
+    performance: {
+      discountTx: "noSpend",
+      interestFree: "noSpend",
+      nationalTax: "noSpend",
+      localTax: "noSpend",
+      apartmentFee: "noSpend",
+      utility: "noSpend",
+      note: "전월 실적 조건 없음. 세금·공과금·전기·가스·아파트관리비·무이자할부는 0.8% 할인 제외 대상.",
+    },
     headline: "전월 실적·한도 없이 국내외 가맹점 0.8% 청구할인",
     benefits: [
       "전월 실적 조건 없이 국내외 가맹점 0.8% 청구할인 (할인 한도 없음)",
@@ -492,9 +690,158 @@ export const CREDIT_CARDS: CreditCard[] = [
     applyUrl: "https://www.hyundaicard.com/",
     applyNote: "현대카드 공식 홈페이지",
   },
+  {
+    id: "samsung-id-daldal",
+    name: "삼성 iD 달달할인 카드",
+    issuer: "삼성카드",
+    patterns: ["fixed"],
+    pickingRate: 2.8,
+    pickingLabel: "2.80%",
+    pickingPeak: "월 50만 원 3.92% · 월 100만 원 3.56%",
+    annualFee: 29000,
+    annualFeeLabel: "2.9만 원 (국내전용·VISA·Mastercard 모두 · 2년 차부터 직전 1년 무실적이면 면제)",
+    spendRequirement: "전월 50만 원 이상 (50만·100만·150만 원 구간)",
+    performance: {
+      discountTx: "included",
+      interestFree: "unlisted",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "included",
+      utility: "excluded",
+      note: "아파트 관리비는 할인 대상이면서 실적에도 포함(제외 목록에 없음). 무이자할부는 할인만 제외 — 실적 제외 목록에 미명시. 국세·지방세·공과금(전기·가스·수도)·대중교통·택시·4대보험·대학 등록금은 실적 제외.",
+    },
+    availability: "발급 가능 여부 카드사 확인",
+    headline: "아파트관리비·통신·렌탈·보험 정기결제 10% · 할인점·주유·의료 5% · 스트리밍·멤버십 50%",
+    benefits: [
+      "생활요금 정기결제 10% 할인 — 아파트 관리비, 이동통신(SKT·KT·LG U+), 렌탈(코웨이·SK매직·웰스), 보험, 학습지(웅진씽크빅·교원·대교·한솔교육), 초·중·고 학교납입금 (건당 1만 원 이상 정기결제; 통합 월 한도 1건 이하 1만/2만/3만 원, 2건 이상 1.2만/2.3만/3.5만 원)",
+      "할인점(이마트·트레이더스·롯데마트·홈플러스 오프라인)·주유(SK에너지·GS칼텍스·S-OIL, LPG 제외)·의료(병·의원·약국·동물병원) 5% 결제일 할인 (월 5천/1만/1.5만 원)",
+      "스트리밍(넷플릭스·웨이브·티빙·왓챠·멜론·FLO)·쿠팡 와우·컬리 멤버스 정기결제 50% 할인 (월 5,000원, 전월 50만 원 이상; 간편결제·인앱결제 제외)",
+      "아파트 관리비가 할인 대상이면서 전월 실적에도 포함 — 관리비·통신비 자동납부로 실적을 함께 채울 수 있습니다",
+      "발급월+1개월까지는 전월 50만 원 미만이어도 50~100만 원 구간 혜택 제공",
+    ],
+    caveat: "무이자할부·삼성카드 다른 행사 혜택 적용 결제는 할인에서 빠지고, 국세·지방세·공과금(전기·가스·수도)·대중교통·택시·4대보험·대학 등록금·상품권·선불카드는 전월 실적에서 제외됩니다. 공식 신청 페이지는 열려 있으나 비교 사이트 일부는 '신규 발급 중단'으로 표기 — 발급 가능 여부는 삼성카드(1688-1133)에서 확인하세요.",
+    applyLabel: "삼성카드에서 확인",
+    applyUrl: "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1719",
+    applyNote: "삼성 iD 달달할인 카드 공식 상세 페이지 (발급 가능 여부 카드사 확인)",
+  },
+  {
+    id: "bc-kbank-hidden",
+    name: "BC 바로 케이뱅크 히든카드",
+    issuer: "BC카드 · 케이뱅크",
+    brand: "케이뱅크 PLCC",
+    patterns: ["online"],
+    pickingRate: 1.25,
+    pickingLabel: "1.25%",
+    pickingPeak: "월 150만 원 이상 4만 원 한도 · 해외 2% 포함 시 2.65%",
+    annualFee: 25000,
+    annualFeeLabel: "2.5만 원 (국내전용·해외겸용 Mastercard 모두)",
+    spendRequirement: "전월 40만 원 이상 (40만·100만·150만 원 구간)",
+    performance: {
+      discountTx: "included",
+      interestFree: "excluded",
+      nationalTax: "excluded",
+      localTax: "excluded",
+      apartmentFee: "excluded",
+      utility: "excluded",
+      note: "자사 6%·2% 할인 결제는 실적 포함 — 다른 BC카드 프로모션·이벤트 할인 결제만 실적 제외. 무이자할부·국세·지방세·아파트관리비·공과금(전기·가스·수도·TV수신료)·대중교통은 실적 제외.",
+    },
+    headline: "네이버·카카오·쿠팡페이 온라인 6% · 해외 2% 무실적 할인 · 2~3개월 무이자할부",
+    benefits: [
+      "네이버페이·카카오페이·쿠팡페이에 카드를 등록하고 국내 온라인 결제 시 6% 결제일 할인 (건당 1만 원 이상, 건당 최대 3,000원; 월 한도 40만↑ 1만 / 100만↑ 3만 / 150만↑ 4만 원)",
+      "해외 가맹점·해외 직접 구매 결제 2% 결제일 할인 — 전월 실적·할인 한도 없음 (Mastercard 해외겸용 카드)",
+      "국내 가맹점 2~3개월 상시 무이자할부 (건당 5만 원 이상, 전월 실적 조건 없음)",
+      "최초 사용 등록일부터 다음달 말일까지는 전월 40만 원 미만이어도 40~100만 원 구간 혜택 제공",
+      "실적에서 무이자할부·세금·아파트관리비·공과금·대중교통이 빠지므로 일반 소비로 40만 원을 채워야 합니다",
+    ],
+    caveat: "무이자할부·국세·지방세·아파트 관리비·공과금(전기·가스·수도)·대중교통은 전월 실적에서 빠지고, 다른 BC카드 프로모션으로 할인받은 결제도 실적 제외입니다. 결제계좌는 케이뱅크 계좌만 가능합니다.",
+    cashback: {
+      channel: "케이뱅크 · BC 바로카드",
+      amountLabel: "23만 원",
+      net: 205000,
+      netLabel: "20.5만 원",
+      requireLabel: "응모 후 25만 원 이상 이용 (2026-12-01 ~ 2027-01-31)",
+      note: "응모 12/31 마감 · 지급 2027년 2월 말 · 최대 108만 원(해외 80만 + 리볼빙 1.5만 + 생활요금 자동납부 3.5만) · BC바로 신용카드 직전 6개월 결제 이력 없어야 함",
+    },
+    applyLabel: "케이뱅크에서 신청",
+    applyUrl: "https://www.kbanknow.com/web/product/card/credit-card-details/105000",
+    applyNote: "케이뱅크 히든카드 공식 상품 페이지",
+  },
 ];
 
-/** 2026-12-28 기준 13개 카드 — 특정 소비 패턴만 보기 */
+/** 단종·신규 발급 중단 카드 — 메인 순위·캐시백 비교와 섞이지 않도록 별도 섹션에서 기존 보유자 참고용으로만 수록 */
+export const DISCONTINUED_CARDS: CreditCard[] = [
+  {
+    id: "shinhan-love",
+    name: "신한카드 LOVE",
+    issuer: "신한카드",
+    patterns: ["fixed"],
+    pickingRate: 3.4,
+    pickingLabel: "3.40%",
+    pickingPeak: "월 70만 원 기준 · 통합할인한도 5만 원 구간",
+    annualFee: 8000,
+    annualFeeLabel: "8,000원 (가족카드 무료)",
+    spendRequirement: "전월 20만 원 이상 (통합할인한도 5천~5만 원)",
+    performance: {
+      discountTx: "partial",
+      interestFree: "unlisted",
+      nationalTax: "included",
+      localTax: "included",
+      apartmentFee: "included",
+      utility: "included",
+      note: "공식 문구 '신한카드 Love 할인 적용 후 승인금액 기준으로 실적이 합산' — 할인 후 금액이 실적에 반영. 실적 합산 제외는 대출·연회비·제수수료·이자·무승인 거래뿐이라 국세·지방세·아파트 관리비·공과금도 실적에 포함(무이자할부는 포인트 적립만 제외·실적 제외 목록 미명시).",
+    },
+    availability: "2021-07-30 신규 발급 중단 · 기존 보유자용",
+    discontinued: true,
+    headline: "백화점·할인점 5% · GS칼텍스 리터당 60원 · 스타벅스 20% · 영화 최대 7천원 · 테마파크 50%",
+    benefits: [
+      "백화점(현대·롯데·신세계·갤러리아)·할인점(이마트·롯데마트·홈플러스)·GS홈쇼핑 5% 청구할인 (월 2회, 1회 10만 원까지·최대 5천 원)",
+      "백화점·할인점 2~3개월 무이자할부 / GS칼텍스 리터당 60원 할인",
+      "패밀리레스토랑 20~30% · 스타벅스 20% · CGV·메가박스 최대 7천 원 · LG전자 5% · 뷰티플렉스 10% · 테마파크 자유이용권 50% 할인",
+      "LOVE 포인트 기본 0.2% 적립 (신한은행·신한투자증권 CMA 결제계좌 연결 시) + 신한은행 금융상품 실적에 따라 0.1~0.5% 추가 적립",
+      "전월 20만/30만/50만/80만/150만 원 구간 통합할인한도 5천/1만/2만/3만/5만 원",
+    ],
+    caveat: "신규 발급·유효기간 연장이 중단된 단종 카드입니다(기존 보유자는 재발급만 가능, 유효기간은 기존과 동일). 실적은 할인 후 승인금액 기준으로 합산되며, 국세·지방세·아파트 관리비·공과금이 실적에 포함되는 대신 지방세·수도요금 등은 포인트 적립·할인에서 빠집니다.",
+    applyLabel: "신한카드 상품 안내",
+    applyUrl: "https://www.shinhancard.com/pconts/html/card/apply/credit/1187900_2207.html",
+    applyNote: "신한카드 LOVE 공식 상품 페이지 (단종 안내)",
+  },
+  {
+    id: "bc-kbank-simple",
+    name: "BC 바로 케이뱅크 SIMPLE 카드",
+    issuer: "BC카드 · 케이뱅크",
+    brand: "케이뱅크 PLCC",
+    patterns: ["noSpend"],
+    pickingRate: 1.38,
+    pickingLabel: "1.38%",
+    pickingPeak: "전월 실적 없음 · 국내외 0.8% / 생활 밀착 1.5%",
+    annualFee: 10000,
+    annualFeeLabel: "1만 원 (국내전용) / 1.2만 원 (VISA)",
+    spendRequirement: "전월 실적 없음 (할인 한도 없음)",
+    performance: {
+      discountTx: "noSpend",
+      interestFree: "noSpend",
+      nationalTax: "noSpend",
+      localTax: "noSpend",
+      apartmentFee: "noSpend",
+      utility: "noSpend",
+      note: "전월 실적 조건이 없는 무실적 카드. 세금·공과금(전기·가스·수도)·아파트 관리비·무이자할부는 할인 제외 대상.",
+    },
+    availability: "2026-09-01 신규 발급 종료 · 기존 보유자용",
+    discontinued: true,
+    headline: "무실적 국내외 0.8% · 온라인 간편결제·편의점·커피·교통·통신·OTT 1.5%",
+    benefits: [
+      "전월 실적·할인 한도 없이 국내외 가맹점 0.8% 청구할인",
+      "생활 밀착 영역 1.5% 청구할인 — 온라인 간편결제(삼성페이·네이버페이·카카오페이·페이코 등), 편의점, 커피, 후불교통·택시, 이동통신 자동납부, OTT(넷플릭스·유튜브 프리미엄 등)",
+      "기본 할인과 플러스 할인은 중복 적용 불가",
+    ],
+    caveat: "2026년 9월 1일부터 신규 발급이 종료된 카드입니다(기존 보유자는 유효기간까지 기존 혜택 유지). 세금·공과금·아파트 관리비·무이자할부 등은 할인 제외 대상입니다.",
+    applyLabel: "BC카드 상품설명서",
+    applyUrl: "https://www.bccard.com/down/individual/customer/100972.pdf",
+    applyNote: "BC 바로 케이뱅크 SIMPLE 카드 상품설명서 (발급 종료 안내)",
+  },
+];
+
+/** 2026-12-29 기준 15종 카드 — 특정 소비 패턴만 보기 (단종 카드는 DISCONTINUED_CARDS) */
 export function cardsForPattern(pattern: "all" | CardPatternId): CreditCard[] {
   if (pattern === "all") return CREDIT_CARDS;
   return CREDIT_CARDS.filter((card) => card.patterns.includes(pattern));
@@ -514,6 +861,7 @@ export const CARD_PATTERN_GUIDE: {
     picks: [
       "우리 카드의정석2 ROUTINE — 생활·통신 15%, 디지털구독 30%, 할인건 실적 포함",
       "롯데 LOCA 365 — 공과금·관리비·배달 등 10%, 월 최대 3.65만 원 할인, 피킹률 5~7%대",
+      "삼성 iD 달달할인 카드 — 아파트관리비·통신·보험 정기결제 10%, 관리비도 실적 포함 (발급 가능 여부 카드사 확인)",
       "신한 Mr.Life — 공과금·편의점·세탁 10%, 피킹률 4.8%대",
     ],
   },
@@ -523,6 +871,7 @@ export const CARD_PATTERN_GUIDE: {
     lead: "간편결제 적립률과 AI·OTT 구독 할인, 네이버 쇼핑 적립을 비교하세요.",
     picks: [
       "하나 MOVING카드 ONLINE모드 — 실적 없이 온라인 간편결제 3일 연속 3%, 전월 50만 원 시 AI·OTT 50%",
+      "BC 바로 케이뱅크 히든카드 — 네이버·카카오·쿠팡페이 온라인 6%, 해외 2%, 12월 캐시백 실수령 20.5만 원",
       "신한 KaPick — 요일별 주중 5%, OTT·멤버십·스타벅스 10%",
       "네이버 현대카드 Edition3 — 네이버쇼핑 최대 15% 적립, 월 최대 4.2만 P (전월 40만)",
     ],
@@ -553,8 +902,8 @@ export const CARD_CAUTIONS: { title: string; body: string }[] = [
     body: "개인(신용)정보 수집·이용과 광고성 정보 수신 동의를 전체 동의한 상태로 혜택 지급일까지 유지해야 합니다. 일부 항목을 빼거나 중간에 해지하면 캐시백을 받을 수 없습니다. 캐시백을 받은 뒤 12개월 안에 카드를 해지하거나 탈회하면 받은 혜택이 환수될 수 있으니 주의하세요.",
   },
   {
-    title: "4. 실적 제외 항목 확인",
-    body: "세금(국세·지방세), 상품권·기프트카드 구매나 선불카드 충전, 아파트 관리비, 대학 등록금, 카드론·현금서비스, 무이자할부, 연회비, 후불교통·하이패스 같은 무승인 거래 등은 캐시백 실적에서 빠집니다. 카드마다 제외 항목이 조금씩 다르므로 결제 전 이벤트 페이지에서 꼭 확인하세요.",
+    title: "4. 캐시백 이벤트 실적 ≠ 카드 전월 실적",
+    body: "신규 발급 캐시백 이벤트의 이용 실적은 대개 이벤트 페이지 기준이라 세금(국세·지방세), 상품권·선불카드 충전, 아파트 관리비, 등록금, 무이자할부, 현금서비스 등을 제외합니다. 반면 카드 자체의 전월 실적은 카드마다 달라 — 신한 Deep Oil·Mr.Life, 롯데 LOCA 365, KB국민 ALL point 등은 세금·관리비가 실적 제외 목록에 없고, KB국민 굿데이는 할인받은 매출 전체가 실적에서 빠집니다. 카드 상세의 ‘실적 인정 조건’(✅ 포함 · ◐ 일부 · ❌ 제외 · △ 제외 미명시)을 꼭 확인하세요.",
   },
 ];
 
@@ -584,6 +933,7 @@ export const CARD_APPLY_CHANNELS: { name: string; note: string; url: string }[] 
   { name: "롯데카드", note: "LOCA LIKIT·LOCA 365", url: "https://www.lottecard.co.kr/" },
   { name: "하나카드", note: "MOVING카드 17만 원 캐시백", url: "https://www.hanacard.co.kr/" },
   { name: "신한카드", note: "KaPick·Deep Oil·Mr.Life", url: "https://www.shinhancard.com/" },
+  { name: "케이뱅크", note: "BC 바로 케이뱅크 히든카드 23만 원 캐시백", url: "https://www.kbanknow.com/web/product/card/credit-card-details/105000" },
   { name: "카카오페이", note: "신한 KaPick 25만 원 캐시백", url: "https://pay.kakao.com/" },
   { name: "토스", note: "채널별 카드 발급 캐시백", url: "https://toss.im/" },
   { name: "우리카드", note: "카드의정석2 ROUTINE·SUPER", url: "https://www.wooricard.com/" },

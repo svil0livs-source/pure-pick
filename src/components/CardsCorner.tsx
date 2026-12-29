@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CARDS_AS_OF_LABEL, CARDS_UPDATE_NOTICE, CREDIT_CARDS } from "@/data/cards";
 
+const CASHBACK_COUNT = CREDIT_CARDS.filter((card) => card.cashback).length;
+
 /**
  * 홈의 ‘금융·카드 피킹률’ 코너 안내.
  * 성분·단가 최저가 품목과 섞이지 않도록 별도 배경·파랑(price) 포인트로 구분하고,
@@ -28,12 +30,13 @@ export default function CardsCorner() {
             </h2>
             <p className="mt-3 max-w-xl break-keep text-[12.5px] leading-[1.8] text-ink-soft sm:text-[14.5px]">
               성분·단가 최저가 품목과는 별도로 운영하는 금융 코너입니다. 12월 31일 응모 마감인 신규 발급
-              캐시백 9종과 소비 패턴별 피킹률 상위 카드를 연회비 차감 실수령액으로 비교했습니다.
+              캐시백 {CASHBACK_COUNT}종과 소비 패턴별 피킹률 상위 카드를 연회비 차감 실수령액으로 비교했습니다.
+              할인건·무이자할부·세금·관리비·공과금의 전월 실적 인정 조건도 함께 볼 수 있습니다.
             </p>
 
             <div className="mt-4 flex flex-wrap gap-1.5 text-[10.5px] sm:text-[12.5px]">
               <span className="rounded-full border border-price-line bg-price-soft px-2.5 py-1 font-medium text-price-deep">
-                12월 신규 캐시백 9종
+                12월 신규 캐시백 {CASHBACK_COUNT}종
               </span>
               <span className="rounded-full border border-line bg-paper-card px-2.5 py-1 text-ink-soft">
                 고정비·생활비

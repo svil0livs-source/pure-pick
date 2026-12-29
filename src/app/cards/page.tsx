@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CardExplorer from "@/components/CardExplorer";
 import CardPickingCalculator from "@/components/CardPickingCalculator";
+import PerformanceCriteriaGrid from "@/components/PerformanceCriteriaGrid";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import {
@@ -16,15 +17,18 @@ import {
   CARDS_DEADLINE_LABEL,
   CARDS_DISCLAIMER,
   CARDS_PAGE_PATH,
+  CARDS_PERFORMANCE_BASIS,
   CARDS_PICKING_BASIS,
   CARDS_UPDATE_NOTICE,
   CREDIT_CARDS,
+  DISCONTINUED_CARDS,
 } from "@/data/cards";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 
+const CASHBACK_COUNT = CREDIT_CARDS.filter((card) => card.cashback).length;
+
 const PAGE_TITLE = "2026년 12월 신용카드 피킹률 순위 · 신규 발급 캐시백 총정리";
-const PAGE_DESCRIPTION =
-  "2026년 12월 28일 기준 신용카드 피킹률 상위 카드와 12월 31일 응모 마감인 신규 발급 캐시백 9종을 연회비 차감 실수령액으로 비교합니다. 고정비·생활비, 온라인·구독, 무실적 소비 패턴별 추천과 피킹률 계산법까지.";
+const PAGE_DESCRIPTION = `2026년 12월 29일 기준 신용카드 피킹률 상위 카드와 12월 31일 응모 마감인 신규 발급 캐시백 ${CASHBACK_COUNT}종을 연회비 차감 실수령액으로 비교합니다. 할인건·무이자할부·국세/지방세·아파트 관리비·공과금의 전월 실적 인정 조건과 소비 패턴별 추천, 피킹률 계산법까지.`;
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -38,6 +42,10 @@ export const metadata: Metadata = {
     "무실적 신용카드",
     "2026년 12월 카드 이벤트",
     "카드 피킹률 계산",
+    "할인건 실적 포함 카드",
+    "무이자할부 실적 포함",
+    "카드 전월 실적 제외 항목",
+    "아파트 관리비 실적 인정 카드",
   ],
   alternates: { canonical: CARDS_PAGE_PATH },
   openGraph: {
@@ -83,7 +91,7 @@ function cardsStructuredData() {
         "@id": `${pageUrl}#card-list`,
         name: "2026년 12월 신용카드 피킹률 순위",
         description:
-          "2026년 12월 28일 기준 피킹률(연회비 반영)과 12월 신규 발급 캐시백 실수령액으로 비교한 신용카드 목록입니다.",
+          "2026년 12월 29일 기준 피킹률(연회비 반영)과 12월 신규 발급 캐시백 실수령액, 전월 실적 인정 조건으로 비교한 신용카드 목록입니다.",
         numberOfItems: byPicking.length,
         itemListElement: byPicking.map((card, index) => ({
           "@type": "ListItem",
@@ -122,6 +130,22 @@ function cardsStructuredData() {
             acceptedAnswer: {
               "@type": "Answer",
               text: "2026년 12월 31일까지 이벤트 페이지에서 사전 응모해야 하며, 해당 카드사 개인 신용카드 이용 이력이 직전 6개월(2026년 6월 1일~11월 30일) 동안 없는 분이 대상입니다. 응모 없이 사용하면 캐시백은 지급되지 않습니다.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "할인받은 결제금액도 전월 실적에 포함되나요?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "카드마다 다릅니다. 우리 카드의정석2 ROUTINE·하나 MOVING카드 ONLINE모드·신한 Deep Oil·KB국민 ALL point·삼성 iD 달달할인·BC 바로 케이뱅크 히든카드는 할인받은 결제도 실적에 포함되지만, KB국민 굿데이는 할인받은 매출 전체가 실적에서 제외되고 삼성 iD SELECT UP은 선택 서비스 할인분만 전액 제외됩니다. 카드 상세의 '실적 인정 조건' 표를 확인하세요.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "무이자할부·세금·아파트 관리비는 전월 실적에 들어가나요?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "카드별로 다릅니다. 무이자할부는 롯데 LOCA 365·우리 카드의정석2 ROUTINE·네이버 현대카드 Edition3·BC 바로 케이뱅크 히든카드가 실적에서 제외하고, 그 외 카드는 공식 실적 제외 목록에 없습니다. KB국민 ALL point는 지방세만 제외하고 국세는 실적에 포함합니다. 카드 상세 표의 포함·제외·제외 미명시 표기를 확인하세요.",
             },
           },
         ],
@@ -172,10 +196,13 @@ export default function CardsPage() {
             </h1>
             <p className="mt-3 max-w-3xl break-keep text-[13px] leading-[1.8] text-ink-soft sm:text-[15px]">
               성분·단가 최저가 품목과는 별도로 운영하는 금융 코너입니다. 12월 31일 응모 마감인{" "}
-              <strong className="font-medium text-ink">신규 발급 캐시백 9종</strong>과{" "}
+              <strong className="font-medium text-ink">신규 발급 캐시백 {CASHBACK_COUNT}종</strong>과{" "}
               <strong className="font-medium text-ink">소비 패턴별 피킹률 상위 카드</strong>를
-              실수령액(캐시백 − 연회비) 기준으로 비교했습니다. 정렬과 필터로 내 소비 패턴에 맞는 카드를
-              골라보세요.
+              실수령액(캐시백 − 연회비) 기준으로 비교했습니다. 카드마다{" "}
+              <strong className="font-medium text-ink">
+                할인건·무이자할부·국세/지방세·아파트 관리비·공과금
+              </strong>
+              이 전월 실적에 잡히는지까지 한눈에 확인하고, ‘✅ 할인건 실적포함’ 필터로 바로 추려 보세요.
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-1.5 text-[10.5px] sm:text-[12.5px] text-ink-soft">
@@ -190,6 +217,9 @@ export default function CardsPage() {
               </span>
               <span className="tnum rounded-full border border-line bg-paper-card px-2.5 py-1">
                 카드 {CREDIT_CARDS.length}종 비교
+              </span>
+              <span className="rounded-full border border-line bg-paper-card px-2.5 py-1">
+                실적 인정 조건 6항목
               </span>
             </div>
 
@@ -316,6 +346,100 @@ export default function CardsPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* 단종·기존 보유자 참고 */}
+        <section aria-labelledby="discontinued-card-title" className="mx-auto max-w-6xl px-5 pb-10 sm:px-8">
+          <div className="border-t border-line pt-10">
+            <p className="eyebrow">단종 · 기존 보유자 참고</p>
+            <h2
+              id="discontinued-card-title"
+              className="mt-4 font-serif text-[1.5rem] leading-tight tracking-[-0.01em] text-ink sm:text-[2rem]"
+            >
+              신규 발급이 중단된 카드
+            </h2>
+            <p className="mt-3 max-w-2xl break-keep text-[13px] leading-[1.8] text-ink-soft sm:text-[15px]">
+              아래 카드는 신규 발급(또는 유효기간 연장)이 중단된 카드입니다. 위 발급 순위·캐시백 비교에는 넣지
+              않았고, 이미 가지고 계신 분들이 조건을 확인할 수 있도록 상세 스펙과 실적 인정 조건만 정리했습니다.
+            </p>
+
+            <div className="mt-6 grid gap-3 lg:grid-cols-2">
+              {DISCONTINUED_CARDS.map((card) => (
+                <article
+                  key={card.id}
+                  id={`card-${card.id}`}
+                  className="flex flex-col rounded-2xl border border-line bg-paper-card px-4 py-4 sm:px-5 sm:py-5"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10.5px] sm:text-[12.5px] tracking-wide text-ink-faint">
+                      {card.issuer}
+                    </span>
+                    {card.brand && (
+                      <span className="whitespace-nowrap rounded-full border border-line bg-paper px-2 py-[1px] text-[9.5px] sm:text-[11px] text-ink-soft">
+                        {card.brand}
+                      </span>
+                    )}
+                    <span className="whitespace-nowrap rounded-full border border-amber-line bg-amber-soft/70 px-2 py-[1px] text-[9.5px] sm:text-[11px] font-medium text-clay">
+                      단종 · {card.availability}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-1.5 font-serif text-[18px] sm:text-[21px] leading-snug text-ink">
+                    {card.name}
+                  </h3>
+                  <p className="mt-1 break-keep text-[11.5px] sm:text-[13px] leading-[1.65] text-ink-soft">
+                    {card.headline}
+                  </p>
+                  <p className="mt-1.5 text-[10px] sm:text-[12px] text-ink-faint">
+                    전월 실적: {card.spendRequirement} · 연회비 {card.annualFeeLabel}
+                  </p>
+
+                  <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-[11.5px] sm:text-[13px] leading-[1.7] text-ink-soft">
+                    {card.benefits.map((benefit) => (
+                      <li key={benefit} className="flex gap-1.5">
+                        <span aria-hidden="true" className="mt-[3px] shrink-0 text-forest">
+                          ·
+                        </span>
+                        <span className="break-keep">{benefit}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-3 rounded-xl border border-line bg-paper-deep/30 px-3 py-2.5">
+                    <p className="text-[9.5px] sm:text-[11px] font-medium tracking-[0.14em] text-forest">
+                      전월 실적 인정 조건
+                    </p>
+                    <div className="mt-2">
+                      <PerformanceCriteriaGrid criteria={card.performance} showLegend={false} />
+                    </div>
+                  </div>
+
+                  {card.caveat && (
+                    <p className="mt-2 break-keep rounded-xl border border-amber-line bg-amber-soft/60 px-3 py-2 text-[10.5px] sm:text-[12.5px] text-clay">
+                      참고 · {card.caveat}
+                    </p>
+                  )}
+
+                  <div className="mt-3">
+                    <a
+                      href={card.applyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={card.applyNote}
+                      className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-paper px-3 py-1.5 text-[11px] sm:text-[12.5px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
+                    >
+                      {card.applyLabel}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <p className="mt-3 text-[10.5px] sm:text-[12px] leading-relaxed text-ink-faint">
+              {CARDS_PERFORMANCE_BASIS}
+            </p>
           </div>
         </section>
 

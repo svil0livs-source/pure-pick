@@ -113,8 +113,9 @@ export default function CategoryHub() {
               </p>
               <h3 className="mt-1.5 font-serif text-[19px] sm:text-[22px] text-ink">{cardsShortcut.label}</h3>
               <p className="mt-1.5 break-keep text-[11.5px] sm:text-[13.5px] leading-[1.75] text-ink-soft">
-                성분·단가 최저가 품목과는 별도로 운영하는 금융 코너입니다. 12월 신규 발급 캐시백 9종과 소비 패턴별
-                피킹률 순위를 연회비 차감 실수령액으로 비교합니다.
+                성분·단가 최저가 품목과는 별도로 운영하는 금융 코너입니다. 12월 신규 발급 캐시백 10종과 소비 패턴별
+                피킹률 순위를 연회비 차감 실수령액으로 비교하고, 할인건·무이자할부·세금·관리비·공과금이 전월
+                실적에 잡히는지도 함께 보여 드립니다.
               </p>
             </div>
             <span className="mt-auto inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-price-deep px-4 py-2 text-[12px] sm:text-[13.5px] font-medium text-paper">
