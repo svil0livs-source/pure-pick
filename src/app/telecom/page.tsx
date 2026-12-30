@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlogMiniBanner } from "@/components/BlogBanner";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import TelecomExplorer, { type TelecomTabId } from "@/components/TelecomExplorer";
@@ -348,6 +349,11 @@ export default async function TelecomPage({
         {/* 1. 일반 통신사 요금 · 2. 알뜰폰 · 3. 제휴카드 · 4. 인터넷+TV 결합 탐색 (탭) */}
         <div className="pt-5 sm:pt-7">
           <TelecomExplorer initialTab={initialTab} />
+        </div>
+
+        {/* 통신비 비교 목록 바로 아래 — 블로그 미니 배너 */}
+        <div className="mx-auto max-w-6xl px-5 pt-4 sm:px-8">
+          <BlogMiniBanner />
         </div>
 
         {/* 통신비 절약 시뮬레이터 */}

@@ -49,6 +49,7 @@ import {
 } from "@/data/products";
 import { AvocadoOilSpecDetail, AvocadoOilSpecSummary } from "./AvocadoOilSpecPanel";
 import BenefitsPanel from "./BenefitsPanel";
+import { BlogMiniBanner } from "./BlogBanner";
 import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FactCheckPanel from "./FactCheckPanel";
 import FormGuidePanel from "./FormGuidePanel";
@@ -1141,6 +1142,9 @@ function CategorySection({ category, single }: { category: Category; single: boo
             구매 버튼을 누르면 판매처 페이지로 이동합니다. 가격은 {PRICE_AS_OF} 확인 값이라 결제 전에 한 번 더
             확인하세요.
           </p>
+
+          {/* 품목 상세(단일 품목 페이지)에서만 — 비교 목록 바로 아래 얇은 블로그 미니 배너 */}
+          {single && <BlogMiniBanner className="mt-4" />}
 
           {/* 이 품목을 읽는 법 — 스크롤을 막지 않도록 순위표 뒤에 둔다 */}
           <div className="mt-6 grid gap-3 border-t border-line pt-5 lg:grid-cols-[1.05fr_0.95fr]">

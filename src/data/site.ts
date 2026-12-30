@@ -9,6 +9,32 @@ export const SITE_NAME_EN = "PURE PICK";
 export const SITE_SUBTITLE = "진짜가성비 비교사이트";
 export const SITE_URL = "https://pure-pick-seven.vercel.app";
 
+/**
+ * 순수픽 블로그 두 곳 — 사이트 하단(푸터) 카드 배너와 비교 목록 아래 미니 배너에서 함께 쓴다.
+ * · 티스토리: 상세 약관·카드/통신비 분석·심층 비교 글 아카이브
+ * · 네이버 블로그: 실사용 후기·생활 리뷰·꿀팁
+ */
+export const SITE_BLOGS = [
+  {
+    id: "tistory",
+    name: "티스토리",
+    mark: "T",
+    url: "https://vsil0lisv.tistory.com",
+    host: "vsil0lisv.tistory.com",
+    tag: "심층 분석 아카이브",
+    desc: "상세 약관 · 카드·통신비 분석 · 심층 비교 글",
+  },
+  {
+    id: "naver",
+    name: "네이버 블로그",
+    mark: "N",
+    url: "https://blog.naver.com/vsil0lisv",
+    host: "blog.naver.com/vsil0lisv",
+    tag: "실사용 후기",
+    desc: "실사용 후기 · 생활 리뷰 · 꿀팁",
+  },
+] as const;
+
 /* 확정 슬로건 — 봄 님이 정한 공식 브랜드 문구 */
 export const SLOGAN_MAIN = "좋은 성분, 합리적인 선택";
 export const SLOGAN_SUB = "성분함량 비교 · 진짜 가성비 추천";

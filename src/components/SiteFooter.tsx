@@ -8,6 +8,7 @@ import {
   SLOGAN_BODY,
   SLOGAN_MAIN,
 } from "@/data/site";
+import BlogBanner from "./BlogBanner";
 import { DropMark } from "./SiteHeader";
 
 /** 푸터 메뉴 — 두 묶음으로 나눠 오른쪽 영역이 빈칸 없이 채워지게 한다 */
@@ -38,6 +39,9 @@ export default function SiteFooter({ homePrefix = "" }: { homePrefix?: string })
   return (
     <footer className="mt-24 border-t border-line bg-paper-deep/60">
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        {/* 푸터 맨 위: 순수픽 블로그(티스토리 · 네이버 블로그) 2장 카드 배너 */}
+        <BlogBanner />
+
         {/* 상단: 왼쪽 브랜드·소개 / 오른쪽 메뉴 — 좌우 높이를 비슷하게 맞춘다 */}
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between md:gap-10">
           <div className="max-w-xl">

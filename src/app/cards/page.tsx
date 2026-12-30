@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlogMiniBanner } from "@/components/BlogBanner";
 import CardExplorer from "@/components/CardExplorer";
 import CardPickingCalculator from "@/components/CardPickingCalculator";
 import PerformanceCriteriaGrid from "@/components/PerformanceCriteriaGrid";
@@ -246,6 +247,11 @@ export default function CardsPage() {
         {/* 정렬·필터 탐색 + 카드 목록 */}
         <div className="pt-5 sm:pt-7">
           <CardExplorer />
+        </div>
+
+        {/* 카드 비교 목록 바로 아래 — 블로그 미니 배너 */}
+        <div className="mx-auto max-w-6xl px-5 pt-4 sm:px-8">
+          <BlogMiniBanner />
         </div>
 
         {/* 피킹률 계산 안내 */}
