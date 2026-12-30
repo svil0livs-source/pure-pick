@@ -4,6 +4,8 @@ import {
   avocadoOilScore,
   humidifierKeySpecs,
   humidifierScore,
+  keyboardKeySpecs,
+  keyboardScore,
   contentDisplay,
   cryoKeySpecs,
   cryoLine,
@@ -250,6 +252,24 @@ export function valueEvidence(
     };
   }
 
+  if (category.id === "keyboard") {
+    const { score, grade } = keyboardScore(product);
+    const specs = keyboardKeySpecs(product);
+    const chips = [
+      `완성도 ${score}/10점`,
+      `1개 ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `완성도 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+      ...specs.slice(0, 2),
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `타건·구조·하우징·연결·키캡·소프트웨어·기능·보증을 ${score}/10점(${grade}등급)으로 매긴 키보드입니다. 실결제액 ${formatWon(entry.unit)}원이라 완성도 1점을 얻는 값이 ${formatWon(entry.activeUnit)}원입니다. ${product.keyboard?.summary ?? ""}`.trim()
+          : `완성도 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${product.keyboard?.summary ?? ""}`.trim(),
+    };
+  }
+
   if (category.id === "toilet-paper") {
     const chips = [
       product.ply ? `${product.ply}겹` : "겹수 미표기",
@@ -461,6 +481,18 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
     };
   }
 
+  if (category.id === "keyboard") {
+    const { score } = keyboardScore(product);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 완성도 1점" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `1개 ${formatWon(entry.unit)}원`,
+      basis: `완성도 점수 ${score}/10점`,
+    };
+  }
+
   // 그 밖의 품목 — 진짜가성비 카드와 같은 유효성분 기준 단가를 그대로 보여 준다
   const primary =
     entry.activeUnit > 0
@@ -507,6 +539,7 @@ function activeUnitName(category: Category): string {
 function activeNoteLabel(category: Category): string {
   if (category.id === "mts-roller") return "바늘 기준";
   if (category.id === "humidifier") return "품질 환산";
+  if (category.id === "keyboard") return "완성도 환산";
   if (category.activeBasis.measure === "점") return "스펙 환산";
   return "성분 환산";
 }

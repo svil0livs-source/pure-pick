@@ -24,6 +24,7 @@ import { products, type Product } from "./products";
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  * 2026-12-29에는 24번 아보카도유(엑스트라버진·정제 12종 + 참고 혼합유 1종)를 다나와·에누리·코스트코·아이허브·오아시스마켓에서 확인해 추가했다.
  * 2026-12-30에는 25번 가습기(가열식·자연기화식·복합식·초음파식 18종)를 다나와·에누리(배송비 포함 실결제액, 카드·멤버십·쿠폰 조건가 제외)와 제조사 안내에서 확인해 추가했다.
+ * 같은 날 26번 키보드(사무/무선·타건/기계식·디자인/감성 15종)를 다나와·에누리와 제조사 공식 상세(가스켓·흡음재·VIA·QMK·핫스왑 확인)에서 실측해 추가했다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -248,6 +249,21 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "winix-wl4m400-nwk": "2026-12-30",
   "winix-wlte750-jkk": "2026-12-30",
   "lumena-mist-tower-max-eco": "2026-12-30",
+  "abko-k561": "2026-12-30",
+  "logitech-k380s": "2026-12-30",
+  "aula-f99": "2026-12-30",
+  "aula-f87-pro": "2026-12-30",
+  "logitech-pop-keys": "2026-12-30",
+  "logitech-mx-keys-s": "2026-12-30",
+  "lofree-flow2-84": "2026-12-30",
+  "leopold-fc750rbt-pd": "2026-12-30",
+  "logitech-mx-mechanical": "2026-12-30",
+  "keychron-v1-ultra-8k": "2026-12-30",
+  "nuphy-air75-v2": "2026-12-30",
+  "razer-huntsman-v3-pro-tkl-8k": "2026-12-30",
+  "wooting-80he": "2026-12-30",
+  "realforce-r3-bt": "2026-12-30",
+  "hhkb-hybrid-type-s": "2026-12-30",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

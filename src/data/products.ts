@@ -129,7 +129,8 @@ export type CategoryId =
   | "fisetin"
   | "resveratrol"
   | "avocado-oil"
-  | "humidifier";
+  | "humidifier"
+  | "keyboard";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -304,6 +305,8 @@ export interface Product {
   avocado?: AvocadoOilSpec;
   /** 가습기 전용 스펙 — 방식·물통·가습량·수조 소재·세척·살균·필터·소음·안전장치만 적는다 */
   humidifier?: HumidifierSpec;
+  /** 키보드 전용 스펙 — 스위치·배열·연결·하우징·타건·키캡·기능·소프트웨어·보증만 확인한 값으로 적는다 */
+  keyboard?: KeyboardSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -626,6 +629,74 @@ export interface HumidifierSpec {
   /** 인증 표기 (예: "KC R-R-ONH-HUMIDH8 · 안전확인 JU07138-26002") — 없으면 null */
   certLabel: string | null;
   /** 한 줄 요약 (예: "가열식 · 4L · 510cc · 316 스테인리스 · 완벽세척+자동세척") */
+  summary: string;
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 키보드 스펙 — 다나와 상품 스펙·제조사 공식 안내에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 이 값들로 완성도 점수(keyboardScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ * 판매 단가는 1개 실결제액(개당), 완성도 점수는 ① 타건·구조(4) ② 하우징 재질(1) ③ 연결 방식(1.5)
+ * ④ 키캡(1) ⑤ 소프트웨어·리맵(1) ⑥ 기능·확장(1) ⑦ 보증(0.5)을 더한 최대 10점이다.
+ */
+export interface KeyboardSpec {
+  /** 분류 — mechanical(기계식) · capacitive(정전용량 무접점) · optical(광축) · hall(자석축) · scissor(펜타그래프) */
+  kind: "mechanical" | "capacitive" | "optical" | "hall" | "scissor";
+  /** 분류·스위치 표기 (예: "기계식 · REOBOG 황축 V3 (리니어 34g)") */
+  kindLabel: string;
+  /** 배열·키 수 표기 (예: "텐키리스 87키") */
+  layoutLabel: string;
+  /** 키 수 — 미표기면 null */
+  keys: number | null;
+  /** 연결 표기 (예: "3모드(유선+2.4GHz+BT 5.0)") */
+  connectLabel: string;
+  /** 연결 방식 — 유선(wired) · 2.4GHz·전용동글(2.4g) · 블루투스(bt) */
+  modes: ("wired" | "2.4g" | "bt")[];
+  /** 하우징 재질 표기 (예: "CNC 풀알루미늄 유니바디", "플라스틱(ABS)") */
+  housingLabel: string;
+  /** 하우징 점수 (최대 1점): CNC 풀알루미늄 1 · 알루미늄 프레임·상판 0.75 · 플라스틱 0.25 */
+  housingTier: number;
+  /** 타건·구조 표기 (예: "가스켓 마운트 · 5층 흡음재") */
+  structureLabel: string;
+  /**
+   * 타건·구조 점수 (최대 4점): 정전용량 무접점 또는 CNC 풀알루미늄+가스켓+다층 흡음재 4.0 ·
+   * 가스켓 마운트+흡음재 3.25 · 로우프로파일 전용 설계(알루미늄 프레임·사무용 최상급 펜타그래프) 2.75 ·
+   * 광축·로우프로파일 기계식 등 정밀 스위치 설계 2.25 · 스텝스컬쳐2·스테빌라이저·흡음재 보강 표준 기계식 1.75 ·
+   * 기본 구조 1.25
+   */
+  structureTier: number;
+  /** 키캡 표기 (예: "PBT 이중사출", "ABS 이중사출", "미표기") */
+  keycapLabel: string;
+  /** 키캡 점수 (최대 1점): PBT 이중사출·염료승화 1 · ABS·미표기 0.5 */
+  keycapTier: number;
+  /** 핫스왑(스위치 교체) 가능 여부 */
+  hotswap: boolean;
+  /** 최대 폴링레이트(Hz) — 미표기면 null */
+  pollingHz: number | null;
+  /** 래피드트리거·아날로그 감도 조절 지원 */
+  rapidTrigger: boolean;
+  /** 노브·다이얼·터치바 있음 */
+  knob: boolean;
+  /** 백라이트 표기 (예: "RGB 백라이트", "단색 백라이트") — 없으면 null */
+  backlightLabel: string | null;
+  /** 소프트웨어·리맵 표기 (예: "QMK/VIA", "제조사 소프트웨어(AULA 드라이버)", "없음") */
+  softwareLabel: string;
+  /** 소프트웨어·리맵 점수 (최대 1점): QMK/VIA·ZMK 또는 아날로그 감도까지 설정하는 전용 SW 1 · 제조사 리맵·매크로 SW 0.5 · 없음 0 */
+  softwareTier: number;
+  /** 배터리 표기 (예: "내장 4000mAh", "AAA형 2개", "유선 전용") */
+  batteryLabel: string;
+  /** 보증 표기 (예: "2년 보증", "1년 보증") — 미표기면 null */
+  warrantyLabel: string | null;
+  /** 보증 점수 (최대 0.5점): 2년 0.5 · 1년 0.25 · 미표기 0 */
+  warrantyTier: number;
+  /** 정품 구분 — domestic(국내 정품) · overseas(해외구매) · parallel(병행수입) */
+  origin: "domestic" | "overseas" | "parallel";
+  /** 정품 구분 표기 (예: "국내 정품", "해외구매(국내 정품 A/S 제한)") */
+  originLabel: string;
+  /** 무게(g) — 미표기면 null */
+  weightG: number | null;
+  /** 한 줄 요약 (예: "기계식 · 87키 · 3모드 · 가스켓 · 핫스왑 · 4000mAh") */
   summary: string;
   /** 스펙을 확인한 근거 */
   source: string;
@@ -2654,6 +2725,249 @@ export function humidifierSpecItems(product: Product): OliveOilSpecItem[] {
   ];
 }
 
+const KEYBOARD_GUIDE: FormGuide = {
+  title: "키보드 입력 방식 4가지",
+  summary: "기계식 · 정전용량 무접점 · 광축/자석축 · 로우프로파일 펜타그래프",
+  forms: [
+    {
+      name: "기계식 (가스켓·핫스왑·3모드)",
+      tag: "축 교체 가능 · 가스켓 · 1000~8000Hz",
+      points: [
+        "금속 접점이 닿는 스위치(체리 MX·게이트론·카일·REOBOG 등)를 축마다 갈아 끼우는 방식입니다. 핫스팍(RGB)과 가스켓 마운트·다층 흡음재를 갖춘 커스텀 계열은 타건감과 소리를 다듬을 수 있습니다.",
+        "3모드(유선+2.4GHz+BT)와 핫스펍을 갖춘 AULA F87 Pro·F99·Keychron V1 Ultra 8K는 6만~16만원대, CNC 풀알루미늄+가스켓+5층 흡음재를 갖춘 로프리 FLOW 2는 14만원대, 게이트론 로우프로파일 알루미늄 프레임 NuPhy AIR75는 18만원대입니다.",
+        "스위치 취향을 타지 않는 기본형은 삭제가링 기성품(레오폴드 FC750RBT·앱코 K561·로지텍 POP Keys·MX Mechanical)입니다.",
+      ],
+      fit: "타건 맛을 보고 축을 바꿔가며 쓰거나, 기계식·가스켓을 가성비로 입문하려면 기계식.",
+    },
+    {
+      name: "정전용량 무접점 (Topre)",
+      tag: "30~45g 균등 · 정숙 · PBT 염료승화",
+      points: [
+        "접점이 금속이 아니라 전기 용량 변화를 읽어 인식하는Topre 방식입니다. 순간 반발과 부드러운 타건이 특징이고, Type-S·저소음 모델은 기대 윤활과 흡음으로 소리를 더 줄입니다.",
+        "REALFORCE R3 BT(30g 균등·108키 한글·블루투스 5.0·APC)와 HHKB Professional HYBRID Type-S(45g·60키 컴팩트·BT 4.2)가 대표적이고, 둘 다 PBT 염료승화 키캡을 씁니다.",
+        "백라이트·핫스팍·2.4GHz가 없는 대신 타건·내구성에 값이 쏠려 있어, 타건 부문 만점(4.0)을 주되 기능 개수의 손해는 그대로 받습니다.",
+      ],
+      fit: "조용하고 눌러 주는 타건감과 긴 수명을 원하고, 화려한 기능을 원치 않는다면 정전용량 무접점.",
+    },
+    {
+      name: "광축·자석축 (래피드트리거)",
+      tag: "0.1~4.0mm 감도 · 래피드트리거 · 8000Hz",
+      points: [
+        "빛이나 자석을 이용해 스위치와 접점이 닿지 않는 무접점 입력입니다. 누르는 깊이를 0.1~4.0mm로 바꿀 수 있고, 손을 바로 때면 입력이 바로 끊기는 래피드트리거를 지원합니다.",
+        "Razer Huntsman V3 Pro TKL 8K(알루미늄 상판·광축 Gen-2·8000Hz·2년 보증)와 Wooting 80HE(자석축 Lekker·가스켓·8000Hz·핫스펍)가 대표적이며 둘 다 유선 전용입니다.",
+        "게이밍에 최적화된 대신 사무용 무선·멀티페어링은 없어, 유선 전용은 연결 점수에서 낮게 계산됩니다.",
+      ],
+      fit: "FPS·경쟁 게이밍에서 입력 지연을 줄이고 감도를 직접 조절하고 싶다면 광축·자석축.",
+    },
+    {
+      name: "로우프로파일 펜타그래프 (사무용)",
+      tag: "얇음 · 멀티페어링 · 저소음",
+      points: [
+        "노트북처럼 얇은 키가 지지대(가위식)로 누르는 방식입니다. 키행이 짧고 소음이 적으며, 한다으로 키보드 두께가 16~21mm라 손목 부담이 작습니다.",
+        "로지텍 MX Keys S(108키·단색 백라이트·로지볼트·스마트 액션)와 K380S(79키 미니·블루투스 3대)가 대표적인 사무용 라인입니다.",
+        "타건 맛은 기계식보다 밋밋하지만, 멀티페어링·배터리·소프트웨어가 완성형이라 문서·업무용으로는 이 숫자가 중요합니다.",
+      ],
+      fit: "회사·서재에서 문서 작업과 멀티기기 전환이 많고 소음·두께가 중요하면 로우프로파일 펜타그래프.",
+    },
+  ],
+  pick:
+    "1개 최저가는 앱코 K561(28,600원, 완성도 4.5점)이지만 완성도 1위는 로프리 FLOW 2 84(144,540원, 9.25점 — CNC 알루미늄·가스켓·VIA·3모드)입니다. 가성비는 1점당 앱코 K561(6,356원)·AULA F99(7,873원)·F87 Pro(8,857원)·K380S(8,980원) 순이고, 프리미엄은 Keychron V1 Ultra 8K(8.5점·158,500원)·NuPhy AIR75 V2(7.5점)·Realforce R3(7.0점)·MX Keys S(5.75점)·Wooting 80HE(7.0점)·Razer Huntsman V3 Pro TKL 8K(7.0점)로 용도에 따라 나섭니다.",
+  note: "완성도 점수는 ① 타건·구조(4) ② 하우징 재질(1) ③ 연결 방식(1.5) ④ 키캡(1) ⑤ 소프트웨어·리맵(1) ⑥ 기능·확장(1) ⑦ 보증(0.5)의 최대 10점입니다. 배터리 용량은 스펙 표에만 적고 점수에는 넣지 않았습니다.",
+};
+
+/**
+ * 키보드 완성도 점수 — 타건·구조·하우징·연결·키캡·소프트웨어·기능·보증을 점수로 바꾼다.
+ * 최대 10점. 기계식(가스켓·핫스팍)에 치우치지 않도록 정전용량 무접점, 사무용 로우프로파일 펜타그래프,
+ * 광축·자석축 게이밍, CNC 풀알루미늄 디자인이 각각 타건·구조와 하우징·기능에서 최상급 배점을 받는다.
+ */
+export function keyboardConnectTier(modes: KeyboardSpec["modes"]): number {
+  const wired = modes.includes("wired");
+  const rf = modes.includes("2.4g");
+  const bt = modes.includes("bt");
+  if (wired && rf && bt) return 1.5;
+  if ((wired && bt) || (rf && bt)) return 1.25;
+  if (bt) return 1;
+  return 0.5;
+}
+
+/** 기능·확장 — 래피드트리거·아날로그 0.5 · 8000Hz 0.25 · 핫스팍 0.25 · 노브·터치바 0.25 · 백라이트 0.25, 합계 최대 1점 */
+export function keyboardFeatureTier(spec: KeyboardSpec): number {
+  let tier = 0;
+  if (spec.rapidTrigger) tier += 0.5;
+  if ((spec.pollingHz ?? 0) >= 8000) tier += 0.25;
+  if (spec.hotswap) tier += 0.25;
+  if (spec.knob) tier += 0.25;
+  if (spec.backlightLabel) tier += 0.25;
+  return Math.min(tier, 1);
+}
+
+export function keyboardScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.keyboard;
+  if (!spec) {
+    return { score: 0, grade: "D", missing: ["타건·구조", "하우징", "연결", "키캡", "소프트웨어", "기능", "보증"] };
+  }
+  const clamp = (value: number, max: number) => Math.min(Math.max(value, 0), max);
+  const score =
+    clamp(spec.structureTier, 4) +
+    clamp(spec.housingTier, 1) +
+    keyboardConnectTier(spec.modes) +
+    clamp(spec.keycapTier, 1) +
+    clamp(spec.softwareTier, 1) +
+    keyboardFeatureTier(spec) +
+    clamp(spec.warrantyTier, 0.5);
+
+  const missing: string[] = [];
+  if (spec.housingTier < 0.75) missing.push("알루미늄 하우징");
+  if (spec.keycapTier < 1) missing.push("PBT 키캡");
+  if (spec.softwareTier < 1) missing.push("오픈 펌웨어·전용 SW");
+  if (spec.origin === "overseas") missing.push("국내 정품 A/S");
+
+  const grade: "A" | "B" | "C" | "D" = score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5 ? "C" : "D";
+  return { score: Math.round(score * 100) / 100, grade, missing };
+}
+
+/** 항목별 배점·내역 — 패널과 ‘왜 가성비’ 배지가 같이 쓴다 */
+export function keyboardPoints(product: Product): OliveOilPoint[] {
+  const spec = product.keyboard;
+  if (!spec) {
+    return [
+      { label: "타건·구조", point: 0, detail: "—", missing: true },
+      { label: "하우징", point: 0, detail: "—", missing: true },
+      { label: "연결 방식", point: 0, detail: "—", missing: true },
+      { label: "키캡", point: 0, detail: "—", missing: true },
+      { label: "소프트웨어", point: 0, detail: "—", missing: true },
+      { label: "기능·확장", point: 0, detail: "—", missing: true },
+      { label: "보증", point: 0, detail: "—", missing: true },
+    ];
+  }
+  const connect = keyboardConnectTier(spec.modes);
+  const feature = keyboardFeatureTier(spec);
+  const featureParts: string[] = [];
+  if (spec.rapidTrigger) featureParts.push("래피드트리거·아날로그");
+  if ((spec.pollingHz ?? 0) >= 8000) featureParts.push(`${spec.pollingHz}Hz`);
+  if (spec.hotswap) featureParts.push("핫스팬");
+  if (spec.knob) featureParts.push("노브·터치바");
+  if (spec.backlightLabel) featureParts.push(spec.backlightLabel);
+  return [
+    {
+      label: "타건·구조",
+      point: spec.structureTier,
+      detail: spec.structureLabel,
+      missing: spec.structureTier < 2.75,
+    },
+    {
+      label: "하우징",
+      point: spec.housingTier,
+      detail: spec.housingLabel,
+      missing: spec.housingTier < 0.75,
+    },
+    {
+      label: "연결 방식",
+      point: connect,
+      detail: spec.connectLabel,
+      missing: connect < 1.25,
+    },
+    {
+      label: "키캡",
+      point: spec.keycapTier,
+      detail: spec.keycapLabel,
+      missing: spec.keycapTier < 1,
+    },
+    {
+      label: "소프트웨어",
+      point: spec.softwareTier,
+      detail: spec.softwareLabel,
+      missing: spec.softwareTier < 1,
+    },
+    {
+      label: "기능·확장",
+      point: feature,
+      detail: featureParts.length > 0 ? featureParts.join("·") : "없음",
+      missing: feature < 0.5,
+    },
+    {
+      label: "보증",
+      point: spec.warrantyTier,
+      detail: spec.warrantyLabel ?? "미표기",
+      missing: spec.warrantyTier < 0.5,
+    },
+  ];
+}
+
+export function keyboardPointChips(
+  product: Product,
+): { label: string; point: number; missing: boolean }[] {
+  return keyboardPoints(product).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 (예: 기계식 · 텐키리스 87키 · 3모드 · PBT 이중사출) */
+export function keyboardKeySpecs(product: Product): string[] {
+  const spec = product.keyboard;
+  if (!spec) return [];
+  return [spec.kindLabel, spec.layoutLabel, spec.connectLabel, spec.keycapLabel];
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function keyboardSpecItems(product: Product): OliveOilSpecItem[] {
+  const spec = product.keyboard;
+  if (!spec) {
+    return [
+      { label: "분류·스위치", value: null },
+      { label: "배열", value: null },
+      { label: "연결", value: null },
+      { label: "하우징", value: null },
+      { label: "타건·구조", value: null },
+      { label: "키캡", value: null },
+      { label: "핫스왑", value: null },
+      { label: "폴링·래피드트리거", value: null },
+      { label: "노브·터치바", value: null },
+      { label: "백라이트", value: null },
+      { label: "소프트웨어", value: null },
+      { label: "배터리·전원", value: null },
+      { label: "보증·무게", value: null },
+      { label: "정품 구분", value: null },
+    ];
+  }
+  const polling = spec.pollingHz === null ? null : `${formatAmount(spec.pollingHz)}Hz`;
+  const pollingLabel =
+    polling === null && !spec.rapidTrigger ? null : [polling, spec.rapidTrigger ? "래피드트리거·아날로그" : null].filter(Boolean).join(" · ");
+  const warrantyParts = [
+    spec.warrantyLabel,
+    spec.weightG === null ? null : `${formatAmount(spec.weightG)}g`,
+  ].filter(Boolean);
+  return [
+    { label: "분류·스위치", value: spec.kindLabel },
+    { label: "배열", value: spec.layoutLabel },
+    { label: "연결", value: spec.connectLabel },
+    { label: "하우징", value: spec.housingLabel },
+    { label: "타건·구조", value: spec.structureLabel },
+    { label: "키캡", value: spec.keycapLabel },
+    { label: "핫스왑", value: spec.hotswap ? "가능(스위치 교체형)" : null },
+    { label: "폴링·래피드트리거", value: pollingLabel },
+    { label: "노브·터치바", value: spec.knob ? "있음" : null },
+    { label: "백라이트", value: spec.backlightLabel },
+    { label: "소프트웨어", value: spec.softwareTier > 0 ? spec.softwareLabel : null },
+    { label: "배터리·전원", value: spec.batteryLabel },
+    { label: "보증·무게", value: warrantyParts.length > 0 ? warrantyParts.join(" · ") : null },
+    { label: "정품 구분", value: spec.originLabel },
+  ];
+}
+
+/**
+ * 다나와 키보드 카테고리 판매처 바로가기(다나와 브리지) — 카테고리 코드 861·881·1005를 쓴다.
+ */
+function danawaKeyboardShop(pcode: string, cmpnyc: string, linkPcode: string): string {
+  return `https://prod.danawa.com/bridge/loadingBridge.html?cate1=861&cate2=881&cate3=1005&cate4=0&pcode=${pcode}&cmpnyc=${cmpnyc}&safe_trade=4&fee_type=T&link_pcode=${linkPcode}&package=0&setpc=0`;
+}
+
 /**
  * 다나와 판매처 바로가기(다나와 브리지) — 판매처별 가격 행에서 그 판매처 상품으로 보낸다.
  * pcode는 다나와 상품 번호, cmpnyc는 판매처 코드, linkPcode는 판매처 상품 번호다.
@@ -3865,6 +4179,53 @@ export const categories: Category[] = [
       value: "물통 1L당 값 ÷ 품질 점수 — 품질 1점을 얻는 데 드는 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
     },
     formGuide: HUMIDIFIER_GUIDE,
+  },
+  {
+    id: "keyboard",
+    index: "26",
+    kicker: "사무 · 타건 · 게이밍 · 디자인",
+    title: "키보드 (사무·타건·기계식·디자인)",
+    shortTitle: "키보드",
+    unit: "count",
+    selling: { basis: 1, measure: "개", label: "1개당" },
+    activeBasis: { basis: 1, measure: "점", label: "점", short: "완성도" },
+    activeLabel: "완성도 점수 1점당 결제금액",
+    content: {
+      label: "완성도 점수",
+      short: "완성도",
+      note: "키보드를 ① 타건·구조(최대 4점: 정전용량 무접점 또는 CNC 풀알루미늄+가스켓+다층 흡음재 4.0 · 가스켓 마운트+흡음재 3.25 · 로우프로파일 전용 설계(알루미늄 프레임·사무용 최상급 펜타그래프) 2.75 · 광축·로우프로파일 기계식 등 정밀 스위치 설계 2.25 · 스텝스컬쳐2·스테빌라이저·흡음재 보강 표준 기계식 1.75 · 기본 구조 1.25) ② 하우징 재질(CNC 풀알루미늄 1.0 · 알루미늄 프레임·상판 0.75 · 플라스틱 0.25) ③ 연결 방식(3모드 1.5 · 유선+블루투스 멀티페어링 또는 블루투스+전용 동글 1.25 · 무선 단독 1.0 · 유선 전용 0.5) ④ 키캡(PBT 이중사출·염료승화 1.0 · ABS·미표기 0.5) ⑤ 소프트웨어·리맵(QMK/VIA·ZMK 또는 아날로그 감도까지 설정하는 전용 소프트웨어 1.0 · 제조사 리맵·매크로 소프트웨어 0.5 · 없음 0) ⑥ 기능·확장(래피드트리거·아날로그 0.5 · 8000Hz 0.25 · 핫스왑 0.25 · 노브·터치바 0.25 · 백라이트 0.25, 합계 최대 1.0) ⑦ 보증(2년 0.5 · 1년 0.25 · 미표기 0)을 더한 최대 10점입니다. 기계식(가스켓·핫스왑)에 치우치지 않도록 정전용량 무접점·사무용 로우프로파일 펜타그래프·광축/자석축 게이밍·CNC 풀알루미늄 디자인이 각각 타건·구조와 하우징·기능에서 최상급 배점을 받게 나눴습니다. 배터리 용량은 충전 주기 차이만 보여 스펙 표에만 적고 점수에는 넣지 않았습니다. 제품 표기·정보 공개 기준이며 실제 타건감·내구성을 보증하지 않습니다.",
+    },
+    intro:
+      "키보드는 입력 방식부터 다릅니다. 기계식은 축을 갈아 끼우는 핫스왑·가스켓 마운트로 타건감을 다듬고, 정전용량 무접점(리얼포스·해피해킹)은 전기 용량으로 인식해 정숙하고 수명이 깁니다. 광축·자석축은 감도 0.1~4.0mm와 래피드트리거로 게이밍에 맞춰져 있고, 로우프로파일 펜타그래프는 멀티페어링·백라이트를 갖춘 사무용 완성형입니다. 그래서 배송비 포함 1개 실결제액과 함께, 타건·구조·하우징·연결·키캡·소프트웨어·기능·보증을 최대 10점 완성도 점수로 매겨 나란히 뒀습니다. 해외구매·병행수입 제품은 카드에 국내 정품 A/S가 제한된다는 점을 적었고, 해외구매와 국내 정품이 나뉘는 제품(AULA F99·로지텍 POP Keys·리얼포스 R3)은 어느 구성을 대표로 삼았는지 명시했습니다. 가격은 2026년 12월 30일 다나와·에누리에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘기계식’만 보고 사면 사무용·무접점을 놓칩니다 — 정품 구분부터 확인하세요",
+      body: "같은 기계식이라도 가스켓·흡음재·핫스왑을 갖춘 커스텀 계열과 표준 제품은 타건감이 다르고, 사무용으로는 로지텍 MX Keys S 같은 로우프로파일 펜타그래프가 더 편할 수 있습니다. 해외구매·병행수입(AULA F99·로프리 FLOW 2·Wooting 80HE·HHKB, POP Keys 병행)은 가격이 싸도 국내 정품 A/S가 제한되고, AULA F99처럼 국내 정품(한글·76,000원)과 해외구매(영문·55,110원)가 나뉘는 제품은 무엇을 산 것인지 확인하세요. 키보드는 스위치 취향이 크니 무료 반품·교환 조건도 함께 보세요.",
+      tone: "warn",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "office", label: "사무/무선" },
+      { id: "typing", label: "타건/기계식" },
+      { id: "design", label: "디자인/감성" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "정품·해외구매를 포함한 키보드 15종을 모두 모아 배송비 포함 1개 실결제액이 낮은 순으로 정렬했습니다. 대표 구성은 국내 정품(병행·해외 구매만 있는 제품은 해외구매) 기준입니다.",
+      office: "사무·문서 작업용으로 많이 고르는 로우프로파일 펜타그래프·무접점·풀배열 3모드 제품만 남겼습니다. 로지텍 MX Keys S·K380S·MX Mechanical, 리얼포스 R3 BT, 레오폴드 FC750RBT, 앱코 K561이 들어갑니다.",
+      typing: "기계식·광축·자석축·정전용량 무접점처럼 타건감을 보고 고르는 제품만 남겼습니다. 커스텀 기계식(가스켓·핫스왑), 게이밍 고성능(래피드트리거·8000Hz), 정전용량 무접점(HHKB)이 함께 있습니다.",
+      design: "컬러·소재·폼팩터로 책상을 꾸미는 디자인 라인(로지텍 POP Keys, 로프리 FLOW 2 84, NuPhy AIR75 V2)만 남겼습니다.",
+    },
+    valueNote:
+      "실결제액을 완성도 점수로 나눈 값(원 / 완성도 1점)입니다. ① 타건·구조(4) ② 하우징 재질(1) ③ 연결 방식(1.5) ④ 키캡(1) ⑤ 소프트웨어·리맵(1) ⑥ 기능·확장(1) ⑦ 보증(0.5)을 더한 최대 10점 기준이며, 제품 표기·정보 공개 기준입니다.",
+    contentSortNote: "완성도 점수(최대 10점)가 높은 순입니다. 점수가 같으면 1개 실결제액이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고스펙" },
+    rankNotes: {
+      price: "배송비 포함 1개 실결제액이 낮은 순 (정품·대표 구성 기준)",
+      content: "타건·구조, 하우징, 연결, 키캡, 소프트웨어, 기능, 보증을 점수화한 완성도 점수 순 (최대 10점)",
+      value: "실결제액 ÷ 완성도 점수 — 완성도 1점을 얻는 데 드는 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    formGuide: KEYBOARD_GUIDE,
   },
 ];
 
@@ -13934,6 +14295,833 @@ export const products: Product[] = [
     },
     rating: { shop: "다나와 상품평", score: 5.0, reviews: 1, source: "다나와 상품평", checkedOn: "2026-12-30" },
   },
+  /* ── 26번 품목 키보드 — 2026-12-30 다나와·에누리·제조사 공식 실측(배송비 포함 실결제액) ── */
+  {
+    id: "abko-k561",
+    category: "keyboard",
+    name: "앱코 K561 교체축 유무선 블루투스 기계식 (화이트 갈축)",
+    maker: "앱코(ABKO)",
+    claims: ["3모드", "풀배열 104키", "핫스왑", "JIXIAN 갈축 45g", "ABS 이중사출", "1500mAh", "1000Hz"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 36708887(갱신 2026-12-16) — 3모드(유선+2.4GHz+BT)·104키·JIXIAN 갈축(넌클릭 45g)·스위치 교체형(핫스왑)·스텝스컬쳐2·스테빌라이저·ABS 이중사출·한/영 정각·내장 1500mAh·1000Hz·1ms·867g·1년 보증 · 쿠팡·11번가 28,600원 무료배송(메이드시스템·리썬즈몰 25,900원 + 배송비 3,000원 = 28,900원, 롯데ON 37,620원)",
+    },
+    offers: [{ label: "풀배열 104키 · 쿠팡 28,600원 무료배송", price: 28600, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 28600, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("36708887", "TP40F", "I21759297290") },
+      { shop: "11번가", price: 28600, shipping: "무료배송", url: danawaKeyboardShop("36708887", "TH201", "7751336595") },
+      { shop: "메이드시스템", price: 28900, shipping: "25,900원 + 배송비 3,000원", url: danawaKeyboardShop("36708887", "PY405", "118601") },
+      { shop: "리썬즈몰", price: 28900, shipping: "25,900원 + 배송비 3,000원", url: danawaKeyboardShop("36708887", "TZB5F", "13862110646") },
+      { shop: "롯데ON", price: 37620, shipping: "무료배송", url: danawaKeyboardShop("36708887", "EE309", "LO2830048421") },
+    ],
+    note:
+      "배송비 포함 최저는 쿠팡·11번가 28,600원이고, 메이드시스템·리썬즈몰은 25,900원에 배송비 3,000원이 붙어 28,900원입니다. 3모드·핫스왑·풀배열 104키를 3만 원 아래로 맞춘 입문용 기계식이지만 키캡은 ABS, 배터리 1500mAh, 백라이트·소프트웨어는 표기가 없습니다. 적축(리니어 45g)도 같은 가격입니다.",
+    tags: ["typing", "office"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=36708887",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식 · JIXIAN 갈축(넌클릭 45g)",
+      layoutLabel: "풀배열 104키",
+      keys: 104,
+      connectLabel: "3모드(유선+2.4GHz+BT)",
+      modes: ["wired", "2.4g", "bt"],
+      housingLabel: "플라스틱(ABS)",
+      housingTier: 0.25,
+      structureLabel: "스텝스컬쳐2 · 스테빌라이저 · 핫스왑(흡음재 미표기)",
+      structureTier: 1.75,
+      keycapLabel: "ABS 이중사출",
+      keycapTier: 0.5,
+      hotswap: true,
+      pollingHz: 1000,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: null,
+      softwareLabel: "없음(드라이버·SW 미표기)",
+      softwareTier: 0,
+      batteryLabel: "내장 1500mAh",
+      warrantyLabel: "1년 보증",
+      warrantyTier: 0.25,
+      origin: "domestic",
+      originLabel: "국내 정품",
+      weightG: 867,
+      summary: "기계식 · 풀배열 104키 · 3모드 · 핫스왑 · ABS · 1500mAh",
+      source: "다나와 36708887 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "logitech-k380s",
+    category: "keyboard",
+    name: "로지텍 K380S 무선 키보드 (정품, 도브화이트)",
+    maker: "로지텍(Logitech)",
+    claims: ["정품", "무선 펜타그래프", "미니 79키", "블루투스+로지볼트", "3대 멀티페어링", "AAA형 2개", "415g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 32889242(갱신 2026-12-19) — 무선 펜타그래프·79키·블루투스+로지볼트(3대 멀티페어링)·AAA형 2개·한/영 정각·279×124×16mm·415g·1년 보증 · 쿠팡 35,920원 무료배송(컴오아시스 37,460원 + 배송비 4,000원 = 41,460원, SSG·옥션 44,900원 + 3,000원 = 47,900원, 11번가 44,570원 + 3,500원 = 48,070원)",
+    },
+    offers: [{ label: "미니 79키 · 쿠팡 35,920원 무료배송", price: 35920, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 35920, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("32889242", "TP40F", "I20550302052") },
+      { shop: "컴오아시스", price: 41460, shipping: "37,460원 + 배송비 4,000원", url: danawaKeyboardShop("32889242", "PV203", "5706164609") },
+      { shop: "SSG.COM", price: 47900, shipping: "44,900원 + 배송비 3,000원", url: danawaKeyboardShop("32889242", "TN118", "1000676329138") },
+      { shop: "옥션", price: 47900, shipping: "44,900원 + 배송비 3,000원", url: danawaKeyboardShop("32889242", "EE715", "E336359958") },
+      { shop: "11번가", price: 48070, shipping: "44,570원 + 배송비 3,500원", url: danawaKeyboardShop("32889242", "TH201", "7670055295") },
+    ],
+    note:
+      "정품 기준 최저는 쿠팡 35,920원입니다. 병행수입은 3만 원대 초반에도 보이지만 국내 정품 A/S가 어려워 정품만 순위에 올렸습니다. 스모키블랙은 40,190원으로 조금 더 비쌉니다. 미니 79키라 숫자키는 없고, 로지볼트 수신기·블루투스 3대 멀티페어링·AAA 건전지 2개로 동작합니다.",
+    tags: ["office"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=32889242",
+    keyboard: {
+      kind: "scissor",
+      kindLabel: "펜타그래프(미니 로우프로파일)",
+      layoutLabel: "미니 79키",
+      keys: 79,
+      connectLabel: "블루투스 + 로지볼트(전용 동글) · 3대 멀티페어링",
+      modes: ["2.4g", "bt"],
+      housingLabel: "플라스틱",
+      housingTier: 0.25,
+      structureLabel: "로우프로파일 펜타그래프 표준",
+      structureTier: 1.25,
+      keycapLabel: "미표기",
+      keycapTier: 0.5,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: null,
+      softwareLabel: "로지텍 소프트웨어(Logi Options+)",
+      softwareTier: 0.5,
+      batteryLabel: "AAA형 2개",
+      warrantyLabel: "1년 보증",
+      warrantyTier: 0.25,
+      origin: "domestic",
+      originLabel: "국내 정품",
+      weightG: 415,
+      summary: "펜타그래프 · 미니 79키 · 블루투스+로지볼트 · AAA · 415g",
+      source: "다나와 32889242 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "aula-f99",
+    category: "keyboard",
+    name: "AULA F99 유무선 기계식 (해외구매, 옵션선택구성)",
+    maker: "AULA",
+    claims: ["해외구매(국내 정품 A/S 제한)", "3모드", "컴팩트 풀배열 99키", "가스켓", "5층 흡음재", "핫스왑", "8000mAh", "PBT 이중사출", "RGB"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 32064938(갱신 2026-12-16)·제조사 상품 정보 — 3모드(유선+2.4GHz+BT 5.0)·99키·8000mAh·스위치 교체형(3·5핀)·가스켓 구조·5층 흡음재·RGB·PBT 이중사출·영문 정각·1000Hz·1023g · 쿠팡 55,110원 무료배송(옥션 57,240원 + 배송비 5,000원 = 62,240원) · 국내 정품(올리비아 화이트 한글·회목축 V4) 76,000원 1몰",
+    },
+    offers: [{ label: "컴팩트 풀배열 99키 · 쿠팡 55,110원 무료배송", price: 55110, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 55110, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("32064938", "TP40F", "I25017507842") },
+      { shop: "옥션", price: 62240, shipping: "57,240원 + 배송비 5,000원", url: danawaKeyboardShop("32064938", "EE715", "D886065730") },
+    ],
+    note:
+      "해외구매(직구) 구성이라 국내 정품 A/S가 제한됩니다. 국내 정품(한글 각인·회목축 V4)은 76,000원에 1곳에서만 팔아, 순위 대표 가격은 해외구매 55,110원으로 두고 국내 정품은 여기에만 적었습니다. 99키 컴팩트 풀배열에 8000mAh·가스켓·핫스왑·PBT 이중사출을 갖췄고 스위치는 옵션(회목축·황축 등)에 따라 달라집니다. 영문 정각이고 관부가세·배송 기간은 결제 전에 확인하세요.",
+    tags: ["typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=32064938",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식 · 옵션에 따라(회목축·황축 등)",
+      layoutLabel: "컴팩트 풀배열 99키",
+      keys: 99,
+      connectLabel: "3모드(유선+2.4GHz+BT 5.0)",
+      modes: ["wired", "2.4g", "bt"],
+      housingLabel: "플라스틱(ABS)",
+      housingTier: 0.25,
+      structureLabel: "가스켓 마운트 · 5층 흡음재 · PCB 슬롯",
+      structureTier: 3.25,
+      keycapLabel: "PBT 이중사출",
+      keycapTier: 1,
+      hotswap: true,
+      pollingHz: 1000,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: "RGB 백라이트",
+      softwareLabel: "제조사 소프트웨어(AULA 드라이버)",
+      softwareTier: 0.5,
+      batteryLabel: "내장 8000mAh",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "overseas",
+      originLabel: "해외구매(국내 정품 A/S 제한)",
+      weightG: 1023,
+      summary: "기계식 · 99키 · 3모드 · 가스켓 · 핫스왑 · 8000mAh",
+      source: "다나와 32064938 스펙 · 제조사 가스켓·흡음재 표기(2026-12-30)",
+    },
+  },
+  {
+    id: "aula-f87-pro",
+    category: "keyboard",
+    name: "AULA F87 Pro 유무선 기계식 (인디고 블랙 한글, 황축 V3)",
+    maker: "AULA",
+    claims: ["3모드", "텐키리스 87키", "REOBOG 황축 V3 34g", "가스켓", "5층 흡음재", "핫스왑", "PBT 이중사출", "4000mAh"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 61437491(갱신 2026-12-03)·EPOMAKER×AULA 제조사 스펙 — 3모드·87키·REOBOG 황축 V3(리니어 34g)·가스켓 마운트·5층 흡음재(IXPE·PORON)·스위치 교체형(3·5핀)·PBT 이중사출·RGB·한/영 정각·4000mAh·1000Hz·916g · 펀키스·쿠팡·SSG.COM·신세계몰·롯데ON·YES24 62,000원 무료배송",
+    },
+    offers: [{ label: "텐키리스 87키 · 62,000원 무료배송", price: 62000, size: 1, primary: true }],
+    shops: [
+      { shop: "펀키스", price: 62000, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("61437491", "TFB03", "129366369") },
+      { shop: "SSG.COM", price: 62000, shipping: "무료배송", url: danawaKeyboardShop("61437491", "TN118", "1000609193754") },
+      { shop: "신세계몰", price: 62000, shipping: "무료배송", url: danawaKeyboardShop("61437491", "ED901", "1000609193754") },
+      { shop: "롯데ON", price: 62000, shipping: "무료배송", url: danawaKeyboardShop("61437491", "EE309", "LO2521533356") },
+      { shop: "쿠팡", price: 62000, shipping: "무료배송", url: "https://prod.danawa.com/info/?pcode=61437491" },
+    ],
+    note:
+      "다나와 스펙에는 가스켓 표기가 없었지만 제조사(EPOMAKER×AULA) 상품 설명에서 가스켓 마운트·5층 흡음재(IXPE·PORON)·3·5핀 핫스왑을 확인했습니다. 펀키스·쿠팡·SSG·신세계몰·롯데ON 모두 62,000원이고, 저소음 피치축 V2·솜사탕축은 67,000원입니다. 4000mAh·PBT 이중사출·한글 각인.",
+    tags: ["typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=61437491",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식 · REOBOG 황축 V3(리니어 34g)",
+      layoutLabel: "텐키리스 87키",
+      keys: 87,
+      connectLabel: "3모드(유선+2.4GHz+BT 5.0)",
+      modes: ["wired", "2.4g", "bt"],
+      housingLabel: "플라스틱(ABS)",
+      housingTier: 0.25,
+      structureLabel: "가스켓 마운트 · 5층 흡음재(IXPE·PORON)",
+      structureTier: 3.25,
+      keycapLabel: "PBT 이중사출",
+      keycapTier: 1,
+      hotswap: true,
+      pollingHz: 1000,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: "RGB 백라이트",
+      softwareLabel: "제조사 소프트웨어(AULA 드라이버)",
+      softwareTier: 0.5,
+      batteryLabel: "내장 4000mAh",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "domestic",
+      originLabel: "국내 정품(한글 각인 · KC R-R-Brt-F87Pro)",
+      weightG: 916,
+      summary: "기계식 · 87키 · 3모드 · 가스켓 · 5층 흡음재 · 핫스왑 · 4000mAh",
+      source: "다나와 61437491 스펙 · EPOMAKER×AULA 제조사 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "logitech-pop-keys",
+    category: "keyboard",
+    name: "로지텍 POP Keys 무선 기계식 키보드 (정품, 블라스트)",
+    maker: "로지텍(Logitech)",
+    claims: ["정품", "무선 기계식 갈축", "미니 85키", "블루투스+전용 리시버", "이모지 키캡 4개", "AAA형 2개"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 15878000(갱신 2026-11-27)·에누리 78640604(갱신 2026-12-30) — 무선 기계식(갈축 넌클릭)·85키·블루투스 5.1 + 전용 리시버·AAA형 2개·한/영 정각·추가키캡 4개·321×138×35mm·779g·1년 보증 · G마켓 로지텍 공식 인증 판매점·옥션·롯데ON 99,000원 무료배송 · 병행수입 103,550원 + 배송비 3,000원 = 106,550원(옥션·G마켓)",
+    },
+    offers: [{ label: "미니 85키 · 정품 99,000원 무료배송", price: 99000, size: 1, primary: true }],
+    shops: [
+      { shop: "G마켓", price: 99000, shipping: "무료배송", note: "최저가(로지텍 공식 인증 판매점)", url: danawaKeyboardShop("15878000", "EE128", "4565338662") },
+      { shop: "옥션", price: 99000, shipping: "무료배송", url: danawaKeyboardShop("15878000", "EE715", "F370183664") },
+      { shop: "롯데ON", price: 99000, shipping: "무료배송", url: danawaKeyboardShop("15878000", "EE309", "LO2562485626") },
+      { shop: "컴오아시스", price: 124780, shipping: "121,780원 + 배송비 3,000원", url: danawaKeyboardShop("15878000", "PV203", "5565699703") },
+    ],
+    note:
+      "정품(로지텍코리아) 기준 최저는 99,000원입니다. 병행수입은 106,550원(옥션·G마켓 103,550원 + 배송비 3,000원)이고 국내 정품 A/S가 제한됩니다. 에누리에는 12-30 기준 ‘로지텍 공식 인증 스토어 49,900원’ 표기도 떠 있지만 판매처(진앤진정보기술 G마켓 미니샵) 확인 시 99,000원이라 순위에는 99,000원을 썼습니다. 이모지 키캡 4개가 들어간 감성 모델이고, 백라이트는 없습니다.",
+    tags: ["design", "typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=15878000",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식 · 갈축(넌클릭)",
+      layoutLabel: "미니 85키",
+      keys: 85,
+      connectLabel: "블루투스 5.1 + 전용 리시버",
+      modes: ["2.4g", "bt"],
+      housingLabel: "플라스틱",
+      housingTier: 0.25,
+      structureLabel: "표준 트레이 구조(흡음재 미표기) · 이모지 키캡",
+      structureTier: 1.25,
+      keycapLabel: "미표기(이모지 키캡 4개 포함)",
+      keycapTier: 0.5,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: null,
+      softwareLabel: "로지텍 소프트웨어(Logi Options+)",
+      softwareTier: 0.5,
+      batteryLabel: "AAA형 2개",
+      warrantyLabel: "1년 보증",
+      warrantyTier: 0.25,
+      origin: "domestic",
+      originLabel: "국내 정품(로지텍코리아)",
+      weightG: 779,
+      summary: "기계식 갈축 · 미니 85키 · 블루투스+리시버 · 이모지 키캡 · AAA",
+      source: "다나와 15878000 · 에누리 78640604 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "logitech-mx-keys-s",
+    category: "keyboard",
+    name: "로지텍 MX Keys S 무선 키보드 (정품, 그라파이트)",
+    maker: "로지텍(Logitech)",
+    claims: ["정품", "무선 펜타그래프", "풀배열 108키", "블루투스+로지볼트", "단색 백라이트", "내장 배터리", "사무용"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 20437697(갱신 2026-12-26) — 무선 펜타그래프·108키·블루투스+로지볼트(3대 멀티페어링)·내장 배터리(USB-C 충전)·단색 백라이트·멀티미디어·430×132×21mm·810g·1년 보증 · 쿠팡 141,700원 무료배송(컴오아시스 156,700원 + 배송비 4,000원 = 160,700원, 11번가 162,240원 + 배송비 3,000원 = 165,240원, 롯데ON 165,620원) · 에누리 최저 162,240원(카드가 제외)",
+    },
+    offers: [{ label: "풀배열 108키 · 쿠팡 141,700원 무료배송", price: 141700, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 141700, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("20437697", "TP40F", "I19144593701") },
+      { shop: "컴오아시스", price: 160700, shipping: "156,700원 + 배송비 4,000원", url: danawaKeyboardShop("20437697", "PV203", "5676619217") },
+      { shop: "11번가", price: 165240, shipping: "162,240원 + 배송비 3,000원", url: danawaKeyboardShop("20437697", "TH201", "9644807944") },
+      { shop: "롯데ON", price: 165620, shipping: "무료배송", url: danawaKeyboardShop("20437697", "EE309", "LH0061069567") },
+      { shop: "GS SHOP", price: 169000, shipping: "무료배송", url: danawaKeyboardShop("20437697", "ED908", "1080280374") },
+    ],
+    note:
+      "쿠팡 141,700원이 최저이고 에누리 최저(162,240원)·다나와 2위 이하(156,700원~)와 2만 원 가까이 차이 납니다. 바닥가·SEOSA 가격 추적에서도 12-30 쿠팡가 141,700원을 확인했습니다. 로우프로파일 펜타그래프에 손을 가까이 대면 켜지는 단색 백라이트·로지볼트 3대 멀티페어링·스마트 액션을 갖춘 사무용 최상급 라인입니다.",
+    tags: ["office"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=20437697",
+    keyboard: {
+      kind: "scissor",
+      kindLabel: "펜타그래프(로우프로파일 사무용)",
+      layoutLabel: "풀배열 108키",
+      keys: 108,
+      connectLabel: "블루투스 + 로지볼트 · 3대 멀티페어링",
+      modes: ["2.4g", "bt"],
+      housingLabel: "플라스틱(상판 재질 미표기)",
+      housingTier: 0.25,
+      structureLabel: "로우프로파일 펜타그래프 · 단색 백라이트 · 인체공학 설계",
+      structureTier: 2.75,
+      keycapLabel: "미표기",
+      keycapTier: 0.5,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: "단색 백라이트(근접 센서)",
+      softwareLabel: "로지텍 소프트웨어(Logi Options+ · 스마트 액션)",
+      softwareTier: 0.5,
+      batteryLabel: "내장 배터리(USB-C 충전 · 용량 미표기)",
+      warrantyLabel: "1년 보증",
+      warrantyTier: 0.25,
+      origin: "domestic",
+      originLabel: "국내 정품",
+      weightG: 810,
+      summary: "펜타그래프 · 풀배열 108키 · 블루투스+로지볼트 · 단색 백라이트 · 810g",
+      source: "다나와 20437697 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "lofree-flow2-84",
+    category: "keyboard",
+    name: "로프리 FLOW 2 84 로우프로파일 기계식 (해외구매)",
+    maker: "로프리(Lofree)",
+    claims: ["해외구매(국내 정품 A/S 제한)", "CNC 풀알루미늄", "가스켓", "3모드", "미니 84키", "핫스왑", "VIA/QMK", "PBT+PC 키캡", "3000mAh"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 98762945(갱신 2026-09-15)·로프리 공식·에누리 138713081 — CNC 알루미늄 유니바디·캔틸레버 가스켓·5층 흡음재·로우프로파일 기계식(Lofree×Kailh Cloud)·핫스왑(전용 핀)·VIA/QMK·3모드(유선+2.4GHz+BT 5.3)·PBT+PC 이중사출·터치바·백라이트·3000mAh·1000Hz·745g · 쿠팡 144,540원 무료배송(이마트몰·SSG·신세계몰 151,230원, 롯데ON 157,590원)",
+    },
+    offers: [{ label: "미니 84키 · 쿠팡 144,540원 무료배송", price: 144540, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 144540, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("98762945", "TP40F", "I28228146508") },
+      { shop: "이마트몰", price: 151230, shipping: "무료배송", url: danawaKeyboardShop("98762945", "EE311", "1000734691688") },
+      { shop: "SSG.COM", price: 151230, shipping: "무료배송", url: danawaKeyboardShop("98762945", "TN118", "1000734691688") },
+      { shop: "신세계몰", price: 151230, shipping: "무료배송", url: danawaKeyboardShop("98762945", "ED901", "1000734691688") },
+      { shop: "롯데ON", price: 157590, shipping: "무료배송", url: danawaKeyboardShop("98762945", "EE309", "LO2559071111") },
+    ],
+    note:
+      "해외구매라 국내 정품 A/S가 제한됩니다. 알루미늄 원판을 CNC 가공한 유니바디에 가스켓 마운트·5층 흡음재·VIA/QMK 리맵·측면 터치바를 갖춘 디자인 라인입니다. 핫스왑은 로프리×카일 로우프로파일 전용 핀만 맞고 일반 MX 스위치는 들어가지 않습니다. 다나와 가격 갱신일이 2026-09-15이고 에누리 최저는 151,230원이라, 결제 전 판매처 가격을 확인하세요.",
+    tags: ["design", "typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=98762945",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식(로우프로파일) · Lofree×Kailh Cloud(Pulse·Surfer·Void)",
+      layoutLabel: "미니 75% 84키",
+      keys: 84,
+      connectLabel: "3모드(유선+2.4GHz+BT 5.3)",
+      modes: ["wired", "2.4g", "bt"],
+      housingLabel: "CNC 풀알루미늄 유니바디",
+      housingTier: 1,
+      structureLabel: "가스켓 마운트(캔틸레버) · 5층 흡음재 · PC 플레이트",
+      structureTier: 4,
+      keycapLabel: "PBT+PC 이중사출(백라이트 투과)",
+      keycapTier: 1,
+      hotswap: true,
+      pollingHz: 1000,
+      rapidTrigger: false,
+      knob: true,
+      backlightLabel: "화이트 백라이트",
+      softwareLabel: "VIA/QMK",
+      softwareTier: 1,
+      batteryLabel: "내장 3000mAh",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "overseas",
+      originLabel: "해외구매(국내 정품 A/S 제한)",
+      weightG: 745,
+      summary: "CNC 풀알루 · 가스켓 · 5층 흡음재 · VIA/QMK · 3모드 · 3000mAh",
+      source: "다나와 98762945 · 로프리 공식 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "leopold-fc750rbt-pd",
+    category: "keyboard",
+    name: "레오폴드 FC750RBT PD 화이트민트 한글 (갈축)",
+    maker: "레오폴드(Leopold)",
+    claims: ["텐키리스 87키", "유선+블루투스 5.1", "체리 MX 갈축 45g", "PBT 이중사출", "흡음재", "한/영 정각", "1000g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 17079821·에누리 — 유선+BT 5.1·87키·체리 MX 갈축(넌클릭 45g)·흡음재·스텝스컬쳐2·스테빌라이저·PBT 이중사출·한/영 정각·AAA형 2개·KC R-R-LEO-FC750RBT·1000g · 리썬즈몰 145,000원 무료배송(메이드시스템 143,950원 + 배송비 2,500원 = 146,450원, 11번가 144,720원 + 배송비 3,000원 = 147,720원, SSG·신세계몰 145,130원 + 배송비 2,500원 = 147,630원)",
+    },
+    offers: [{ label: "텐키리스 87키 · 리썬즈몰 145,000원 무료배송", price: 145000, size: 1, primary: true }],
+    shops: [
+      { shop: "리썬즈몰", price: 145000, shipping: "무료배송", note: "최저가(배송비 포함)", url: danawaKeyboardShop("17079821", "TZB5F", "13878208969") },
+      { shop: "메이드시스템", price: 146450, shipping: "143,950원 + 배송비 2,500원", url: danawaKeyboardShop("17079821", "PY405", "118115") },
+      { shop: "11번가", price: 147720, shipping: "144,720원 + 배송비 3,000원", url: danawaKeyboardShop("17079821", "TH201", "9610381156") },
+      { shop: "SSG.COM", price: 147630, shipping: "145,130원 + 배송비 2,500원", url: danawaKeyboardShop("17079821", "TN118", "1000814568276") },
+      { shop: "신세계몰", price: 147630, shipping: "145,130원 + 배송비 2,500원", url: danawaKeyboardShop("17079821", "ED901", "1000814568276") },
+    ],
+    note:
+      "다나와 ‘최저가’는 배송비 별도인 메이드시스템 143,950원(+2,500원 = 146,450원)이지만, 배송비 포함으로 보면 리썬즈몰 145,000원 무료배송이 가장 쌉니다. 체리 MX 갈축·흡음재·PBT 이중사출·한글 각인의 국내 정품이고, 핫스왑·백라이트는 없습니다. 적축은 148,320원입니다.",
+    tags: ["typing", "office"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=17079821",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식 · 체리 MX 갈축(넌클릭 45g)",
+      layoutLabel: "텐키리스 87키",
+      keys: 87,
+      connectLabel: "유선 + 블루투스 5.1",
+      modes: ["wired", "bt"],
+      housingLabel: "플라스틱",
+      housingTier: 0.25,
+      structureLabel: "흡음재 · 스텝스컬쳐2 · 스테빌라이저",
+      structureTier: 1.75,
+      keycapLabel: "PBT 이중사출",
+      keycapTier: 1,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: null,
+      softwareLabel: "없음(소프트웨어 미표기)",
+      softwareTier: 0,
+      batteryLabel: "AAA형 2개",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "domestic",
+      originLabel: "국내 정품(한글 각인 · KC R-R-LEO-FC750RBT)",
+      weightG: 1000,
+      summary: "기계식 체리 MX 갈축 · 87키 · 유선+BT 5.1 · 흡음재 · PBT 이중사출",
+      source: "다나와 17079821 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "logitech-mx-mechanical",
+    category: "keyboard",
+    name: "로지텍 MX Mechanical 무선 기계식 (정품, 적축)",
+    maker: "로지텍(Logitech)",
+    claims: ["정품", "무선 로우프로파일 기계식", "풀배열 110키", "카일 적축 43g", "블루투스+로지볼트", "단색 백라이트", "내장 배터리"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 77016551(갱신 2026-12-20) — 무선 기계식 로우프로파일(LP)·110키·카일 적축(리니어 43g)·블루투스 3.0+로지볼트·내장 배터리·단색 백라이트·ABS·한/영 정각·434×132×26mm·828g·1년 보증 · 쿠팡 146,890원 무료배송(11번가 159,580원, G마켓 159,590원, 옥션 167,370원, 컴오아시스 178,990원 + 배송비 4,000원 = 182,990원)",
+    },
+    offers: [{ label: "풀배열 110키 · 쿠팡 146,890원 무료배송", price: 146890, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 146890, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("77016551", "TP40F", "I24885756993") },
+      { shop: "11번가", price: 159580, shipping: "무료배송", url: danawaKeyboardShop("77016551", "TH201", "9792222601") },
+      { shop: "G마켓", price: 159590, shipping: "무료배송", url: danawaKeyboardShop("77016551", "EE128", "4390810472") },
+      { shop: "옥션", price: 167370, shipping: "무료배송", url: danawaKeyboardShop("77016551", "EE715", "F727269209") },
+      { shop: "컴오아시스", price: 182990, shipping: "178,990원 + 배송비 4,000원", url: danawaKeyboardShop("77016551", "PV203", "5749615442") },
+    ],
+    note:
+      "쿠팡 146,890원이 11번가·G마켓(159,580원)보다 1만 원 넘게 쌉니다. 로우프로파일 카일 적축에 단색 백라이트·로지볼트 멀티페어링을 갖춘 사무·기계식 절충 모델이지만 키캡은 ABS이고, 갈축은 178,650원입니다.",
+    tags: ["office", "typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=77016551",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식(로우프로파일) · 카일 적축(리니어 43g)",
+      layoutLabel: "풀배열 110키",
+      keys: 110,
+      connectLabel: "블루투스 3.0 + 로지볼트 · 3대 멀티페어링",
+      modes: ["2.4g", "bt"],
+      housingLabel: "플라스틱(비키스타일)",
+      housingTier: 0.25,
+      structureLabel: "로우프로파일 기계식 · 단색 백라이트",
+      structureTier: 2.25,
+      keycapLabel: "ABS",
+      keycapTier: 0.5,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: "단색 백라이트",
+      softwareLabel: "로지텍 소프트웨어(Logi Options+)",
+      softwareTier: 0.5,
+      batteryLabel: "내장 배터리(USB-C 충전 · 용량 미표기)",
+      warrantyLabel: "1년 보증",
+      warrantyTier: 0.25,
+      origin: "domestic",
+      originLabel: "국내 정품",
+      weightG: 828,
+      summary: "기계식 로우프로파일 · 110키 · 블루투스+로지볼트 · 단색 백라이트 · ABS",
+      source: "다나와 77016551 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "keychron-v1-ultra-8k",
+    category: "keyboard",
+    name: "키크론 V1 Ultra 8K 유무선 기계식 레트로 (저소음 바나나축)",
+    maker: "키크론(Keychron)",
+    claims: ["3모드", "75% 81키", "8000Hz", "가스켓", "핫스왑", "노브", "PBT 이중사출", "4000mAh", "ZMK/Launcher", "2년 보증"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 106458284(갱신 2026-12-18)·키크론 공식 — 3모드(유선+2.4GHz+BT 5.3)·81키·8000Hz·가스켓 마운트·PC 플레이트·흡음재·스위치 교체형·노브(다이얼)·RGB·PBT 이중사출(OSA)·한/영 정각·내장 4000mAh·770g·2년 보증 · 쿠팡 158,500원 무료배송(키크론 공식 브랜드스토어 159,000원, G마켓·옥션 177,660원, 11번가 180,880원)",
+    },
+    offers: [{ label: "75% 81키 · 쿠팡 158,500원 무료배송", price: 158500, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 158500, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("106458284", "TP40F", "I28489666159") },
+      { shop: "키크론 공식 브랜드스토어", price: 159000, shipping: "무료배송", url: danawaKeyboardShop("106458284", "TT5382", "12977616871") },
+      { shop: "G마켓", price: 177660, shipping: "무료배송", url: danawaKeyboardShop("106458284", "EE128", "4671048244") },
+      { shop: "옥션", price: 177660, shipping: "무료배송", url: danawaKeyboardShop("106458284", "EE715", "F478959427") },
+      { shop: "11번가", price: 180880, shipping: "무료배송", url: danawaKeyboardShop("106458284", "TH201", "9093507564") },
+    ],
+    note:
+      "다나와 스펙에 없던 리맵 소프트웨어는 키크론 공식 페이지에서 ZMK 펌웨어·키크론 Launcher 웹앱으로 확인했습니다(공식 기본 스위치는 Keychron Silk POM Banana·Red·Brown이고, 국내 유통 구성은 저소음 바나나축 55g으로 표기됩니다). 가스켓·PC 플레이트·흡음재·8000Hz·노브·2년 보증을 갖춘 75% 커스텀 기계식입니다.",
+    tags: ["typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=106458284",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식 · 저소음 바나나축(넌클릭 55g)",
+      layoutLabel: "미니 75% 81키",
+      keys: 81,
+      connectLabel: "3모드(유선+2.4GHz+BT 5.3)",
+      modes: ["wired", "2.4g", "bt"],
+      housingLabel: "플라스틱",
+      housingTier: 0.25,
+      structureLabel: "가스켓 마운트(더블 가스켓) · PC 플레이트 · 흡음재",
+      structureTier: 3.25,
+      keycapLabel: "PBT 이중사출(OSA)",
+      keycapTier: 1,
+      hotswap: true,
+      pollingHz: 8000,
+      rapidTrigger: false,
+      knob: true,
+      backlightLabel: "RGB 백라이트",
+      softwareLabel: "ZMK 펌웨어 · 키크론 Launcher(VIA 계열)",
+      softwareTier: 1,
+      batteryLabel: "내장 4000mAh",
+      warrantyLabel: "2년 보증",
+      warrantyTier: 0.5,
+      origin: "domestic",
+      originLabel: "국내 정품",
+      weightG: 770,
+      summary: "기계식 · 75% 81키 · 3모드 · 가스켓 · 핫스왑 · 8000Hz · 노브 · 4000mAh · 2년 보증",
+      source: "다나와 106458284 스펙 · 키크론 공식 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "nuphy-air75-v2",
+    category: "keyboard",
+    name: "NuPhy AIR75 V2 유무선 로우프로파일 기계식 (청축)",
+    maker: "NuPhy",
+    claims: ["3모드", "75% 84키", "알루미늄 프레임", "게이트론 로우프로파일 청축 65g", "QMK/VIA", "핫스왑", "PBT 염료승화", "4000mAh", "598g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 31367474(갱신 2026-08-24)·NuPhy 공식 — 3모드(유선+2.4GHz+BT 5.1)·84키·게이트론 로우프로파일(KS-33) 청축(클릭 65g)·핫스왑·QMK/VIA·알루미늄 프레임·흡음재·RGB·PBT 염료승화·한/영 정각·내장 4000mAh·1000Hz·1ms·598g · 옥션·G마켓 179,000원 무료배송(이마트몰·SSG·신세계몰 189,000원) · 에누리 최저 179,000원",
+    },
+    offers: [{ label: "75% 84키 · 옥션·G마켓 179,000원 무료배송", price: 179000, size: 1, primary: true }],
+    shops: [
+      { shop: "옥션", price: 179000, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("31367474", "EE715", "E885594278") },
+      { shop: "G마켓", price: 179000, shipping: "무료배송", url: danawaKeyboardShop("31367474", "EE128", "4307916932") },
+      { shop: "이마트몰", price: 189000, shipping: "무료배송", url: danawaKeyboardShop("31367474", "EE311", "1000572988796") },
+      { shop: "SSG.COM", price: 189000, shipping: "무료배송", url: danawaKeyboardShop("31367474", "TN118", "1000572988796") },
+      { shop: "신세계몰", price: 189000, shipping: "무료배송", url: danawaKeyboardShop("31367474", "ED901", "1000572988796") },
+    ],
+    note:
+      "QMK/VIA 지원과 핫스왑은 다나와 스펙에는 없고 NuPhy 공식(Air75 V2부터 모든 Air 시리즈 QMK/VIA·핫스왑)에서 확인했습니다. 알루미늄 프레임·598g 로우프로파일 디자인 라인이고, 청축은 클릭 65g으로 소리가 있는 축입니다(갈축은 품절). 다나와 가격 갱신일이 2026-08-24라 결제 전 판매처 재고·가격을 확인하세요.",
+    tags: ["design", "typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=31367474",
+    keyboard: {
+      kind: "mechanical",
+      kindLabel: "기계식(로우프로파일) · 게이트론 청축(클릭 65g · KS-33)",
+      layoutLabel: "미니 75% 84키",
+      keys: 84,
+      connectLabel: "3모드(유선+2.4GHz+BT 5.1)",
+      modes: ["wired", "2.4g", "bt"],
+      housingLabel: "알루미늄 프레임(하우징 본체 플라스틱)",
+      housingTier: 0.75,
+      structureLabel: "로우프로파일 전용 설계 · 흡음재 · 핫스왑",
+      structureTier: 2.75,
+      keycapLabel: "PBT 염료승화",
+      keycapTier: 1,
+      hotswap: true,
+      pollingHz: 1000,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: "RGB 백라이트(측면 라이트바)",
+      softwareLabel: "QMK/VIA",
+      softwareTier: 1,
+      batteryLabel: "내장 4000mAh",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "domestic",
+      originLabel: "국내 유통(KC R-R-N1c-AIRV2)",
+      weightG: 598,
+      summary: "로우프로파일 기계식 · 75% 84키 · 3모드 · 알루미늄 프레임 · QMK/VIA · 핫스왑",
+      source: "다나와 31367474 스펙 · NuPhy 공식 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "razer-huntsman-v3-pro-tkl-8k",
+    category: "keyboard",
+    name: "레이저 Huntsman V3 Pro TKL 8K KR (정품)",
+    maker: "Razer",
+    claims: ["정품(KR)", "광축(아날로그 Gen-2)", "텐키리스 84키", "래피드트리거", "8000Hz", "PBT 이중사출", "알루미늄 상판", "2년 보증"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 100699388·Razer — 유선·84키·Razer Analog Optical Switch Gen-2(광축 40g)·래피드트리거·Snap Tap·0.1~4.0mm 감도·8000Hz·0.125ms·RGB(Chroma)·다이얼·5052 알루미늄 상판·케이스 흡음재·PBT 이중사출·한/영 정각·탈착식 손목받침대·932g·2년 보증 · 쿠팡 279,000원 무료배송(레이저코리아 스토어 289,000원, 옥션·롯데ON·11번가·SSG 329,000원)",
+    },
+    offers: [{ label: "텐키리스 84키 · 쿠팡 279,000원 무료배송", price: 279000, size: 1, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 279000, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("100699388", "TP40F", "I27043382280") },
+      { shop: "레이저코리아 스토어", price: 289000, shipping: "무료배송", url: danawaKeyboardShop("100699388", "TZ41C8", "13461865479") },
+      { shop: "옥션", price: 329000, shipping: "무료배송", url: danawaKeyboardShop("100699388", "EE715", "F635523061") },
+      { shop: "롯데ON", price: 329000, shipping: "무료배송", url: danawaKeyboardShop("100699388", "EE309", "LO2580281456") },
+      { shop: "11번가", price: 329000, shipping: "무료배송", url: danawaKeyboardShop("100699388", "TH201", "9390083084") },
+    ],
+    note:
+      "알루미늄 상판·흡음재·아날로그 광축은 Razer 공식·리뷰에서 확인했습니다(다나와 스펙표에는 소재 표기 없음). 유선 전용이지만 8000Hz·래피드트리거·0.1~4.0mm 감도 조절·Snap Tap을 갖춘 게이밍 고성능 라인이고 2년 보증이 붙습니다. 쿠팡 279,000원이 최저, 레이저코리아 스토어는 289,000원입니다.",
+    tags: ["typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=100699388",
+    keyboard: {
+      kind: "optical",
+      kindLabel: "광축(아날로그) · Razer Analog Optical Switch Gen-2(40g)",
+      layoutLabel: "텐키리스 84키",
+      keys: 84,
+      connectLabel: "유선(USB-C 탈착식)",
+      modes: ["wired"],
+      housingLabel: "5052 알루미늄 상판 + 플라스틱 하부",
+      housingTier: 0.75,
+      structureLabel: "아날로그 광축 · 케이스 흡음재(EPDM·EVA) · 윤활 스테빌라이저",
+      structureTier: 2.25,
+      keycapLabel: "PBT 이중사출",
+      keycapTier: 1,
+      hotswap: false,
+      pollingHz: 8000,
+      rapidTrigger: true,
+      knob: true,
+      backlightLabel: "RGB(Chroma)",
+      softwareLabel: "Razer Synapse 4(감도·래피드트리거 설정)",
+      softwareTier: 1,
+      batteryLabel: "유선 전용",
+      warrantyLabel: "2년 보증",
+      warrantyTier: 0.5,
+      origin: "domestic",
+      originLabel: "국내 정품(KR · KC R-R-RAZ-RZ03-0552)",
+      weightG: 932,
+      summary: "아날로그 광축 · 84키 · 래피드트리거 · 8000Hz · 알루미늄 상판 · 2년 보증",
+      source: "다나와 100699388 스펙 · Razer 공식(2026-12-30)",
+    },
+  },
+  {
+    id: "wooting-80he",
+    category: "keyboard",
+    name: "Wooting 80HE 자석축(Hall) 유선 게이밍 (해외구매, 플라스틱)",
+    maker: "Wooting",
+    claims: ["해외구매(국내 정품 A/S 제한)", "자석축(Hall)", "래피드트리거", "8000Hz", "가스켓", "핫스왑", "80% 84키", "PBT 이중사출"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 56059988(갱신 2026-11-03)·Wooting 공식 — 유선·84키·Lekker L60 V2 자석축(Hall effect)·래피드트리거·0.1~4.0mm 아날로그 감도·8000Hz·0.125ms·가스켓 마운트·PC 플레이트·흡음재·핫스왑(호환 자석축)·PCR ABS 케이스·PBT 이중사출·RGB·790g · 이투고 365,000원 무료배송(옥션·G마켓 371,600원 + 배송비 3,000원 = 374,600원) · 에누리 최저 365,000원(이투고)",
+    },
+    offers: [{ label: "80% 84키 · 이투고 365,000원 무료배송", price: 365000, size: 1, primary: true }],
+    shops: [
+      { shop: "이투고", price: 365000, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("56059988", "TS72CC", "13805239283") },
+      { shop: "옥션", price: 374600, shipping: "371,600원 + 배송비 3,000원", url: danawaKeyboardShop("56059988", "EE715", "F704278755") },
+      { shop: "G마켓", price: 374600, shipping: "371,600원 + 배송비 3,000원", url: danawaKeyboardShop("56059988", "EE128", "4896094557") },
+    ],
+    note:
+      "해외구매라 국내 정품 A/S가 제한됩니다. 다나와는 접점 방식을 ‘기계식’으로 분류하지만 실제로는 자석(Hall) 축의 아날로그 무접점 방식이고, 핫스왑·가스켓 마운트는 Wooting 공식·리뷰에서 확인했습니다. 플라스틱(PCR ABS) 케이스 790g 모델이며 징크 알루미늄 케이스는 별도 고가 구성입니다. Wootility에서 키별 감도·래피드트리거를 설정합니다.",
+    tags: ["typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=56059988",
+    keyboard: {
+      kind: "hall",
+      kindLabel: "자석축(Hall effect) · Lekker L60 V2(60g)",
+      layoutLabel: "80% 84키",
+      keys: 84,
+      connectLabel: "유선(USB-C)",
+      modes: ["wired"],
+      housingLabel: "플라스틱(PCR ABS)",
+      housingTier: 0.25,
+      structureLabel: "가스켓 마운트 · PC 플레이트 · 흡음재 · 핫스왑(호환 자석축)",
+      structureTier: 3.25,
+      keycapLabel: "PBT 이중사출",
+      keycapTier: 1,
+      hotswap: true,
+      pollingHz: 8000,
+      rapidTrigger: true,
+      knob: false,
+      backlightLabel: "RGB 백라이트",
+      softwareLabel: "Wootility(키별 감도·래피드트리거 설정)",
+      softwareTier: 1,
+      batteryLabel: "유선 전용",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "overseas",
+      originLabel: "해외구매(국내 정품 A/S 제한)",
+      weightG: 790,
+      summary: "자석축(Hall) · 80% 84키 · 래피드트리거 · 8000Hz · 가스켓 · 핫스왑 · 유선",
+      source: "다나와 56059988 스펙 · Wooting 공식(2026-12-30)",
+    },
+  },
+  {
+    id: "realforce-r3-bt",
+    category: "keyboard",
+    name: "Topre REALFORCE R3 BT 유무선 그레이 블루 한글 (30g)",
+    maker: "Topre(REALFORCE)",
+    claims: ["국내 정품(한글)", "정전용량 무접점", "풀배열 108키", "30g 균등", "PBT 염료승화", "유선+BT 5.0", "APC·저소음", "1600g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 28418198(갱신 2026-10-07)·에누리 111638739(갱신 2026-12-30) — 유선+BT 5.0·108키·정전용량 무접점 30g 균등·스텝스컬쳐2·PBT 염료승화·한/영 정각·멀티페어링·S/W 매크로·KC R-R-Tpr-R3H·1600g · 메이플로스 460,000원 무료배송(판매명 [국내정발] 리얼포스 R3BT APC 저소음 그레이 블루) · 해외 R3HB13 403,500원(11번가)",
+    },
+    offers: [{ label: "풀배열 108키 · 메이플로스 460,000원 무료배송", price: 460000, size: 1, primary: true }],
+    shops: [
+      { shop: "메이플로스", price: 460000, shipping: "무료배송", note: "최저가(국내 정발 1곳)", url: "https://prod.danawa.com/info/?pcode=28418198" },
+    ],
+    note:
+      "국내 정발(한글 각인·APC·저소음 표기) 국내 정품이 메이플로스 460,000원 1곳에서 팔립니다. 해외구매 R3HB13(영문 각인·30g)은 11번가 403,500원이지만 국내 정품 A/S가 제한됩니다. 30g 균등 정전용량 무접점에 PBT 염료승화 키캡·108키 풀배열·블루투스 5.0을 갖췄고, 백라이트·핫스왑은 없습니다. 배터리 방식은 다나와 스펙에 표기되지 않아 해외 R3HB13의 AAA형 2개 기준으로 적었습니다.",
+    tags: ["office"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=28418198",
+    keyboard: {
+      kind: "capacitive",
+      kindLabel: "정전용량 무접점(Topre) · 30g 균등",
+      layoutLabel: "풀배열 108키",
+      keys: 108,
+      connectLabel: "유선 + 블루투스 5.0(멀티페어링)",
+      modes: ["wired", "bt"],
+      housingLabel: "플라스틱",
+      housingTier: 0.25,
+      structureLabel: "정전용량 무접점 · 스텝스컬쳐2 · APC(감도 4단계)",
+      structureTier: 4,
+      keycapLabel: "PBT 염료승화",
+      keycapTier: 1,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: null,
+      softwareLabel: "전용 소프트웨어(S/W 매크로)",
+      softwareTier: 0.5,
+      batteryLabel: "건전지형(AAA형 2개 · 해외 R3HB13 표기 기준)",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "domestic",
+      originLabel: "국내 정품(한글 각인 · KC R-R-Tpr-R3H)",
+      weightG: 1600,
+      summary: "정전용량 무접점 30g · 풀배열 108키 · 유선+BT 5.0 · PBT 염료승화 · APC",
+      source: "다나와 28418198 · 에누리 111638739 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "hhkb-hybrid-type-s",
+    category: "keyboard",
+    name: "PFU HHKB Professional HYBRID Type-S (해외구매, 블랙 무각 PD-KB800BNS)",
+    maker: "PFU(HHKB)",
+    claims: ["해외구매(국내 정품 A/S 제한)", "정전용량 무접점 Type-S", "60키", "45g", "저소음 Type-S", "유선+BT 4.2", "540g"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 13320614(갱신 2026-04-22)·에누리 102086786(갱신 2026-12-30)·PFU 공식 — 유선+BT 4.2·60키·정전용량 무접점 45g·Type-S 저소음 구조·AA형 2개·무각·멀티페어링·540g · G마켓 496,000원 무료배송(에누리 해외구매 496,000원) · PD-KB800BS 영문 각인 에누리 해외구매 469,110원",
+    },
+    offers: [{ label: "미니 60키 · G마켓 496,000원 무료배송", price: 496000, size: 1, primary: true }],
+    shops: [
+      { shop: "G마켓", price: 496000, shipping: "무료배송", note: "최저가", url: danawaKeyboardShop("13320614", "EE128", "3569479211") },
+    ],
+    note:
+      "해외구매라 국내 정품 A/S가 제한됩니다. 국내 정식 판매가 거의 없어 해외구매로만 팔리고, PD-KB800BS(영문 각인)는 에누리 해외구매 469,110원, 블랙 무각 PD-KB800BNS는 496,000원(에누리·G마켓)입니다. Type-S는 저소음 구조의 상위 모델이고 60키 컴팩트 배열이라 방향키·숫자키는 FN 레이어로 씁니다. AA 건전지 2개로 약 3개월 동작합니다.",
+    tags: ["typing"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=13320614",
+    keyboard: {
+      kind: "capacitive",
+      kindLabel: "정전용량 무접점(Topre) · 45g · Type-S 저소음",
+      layoutLabel: "미니 60키",
+      keys: 60,
+      connectLabel: "유선 + 블루투스 4.2(멀티페어링)",
+      modes: ["wired", "bt"],
+      housingLabel: "플라스틱",
+      housingTier: 0.25,
+      structureLabel: "정전용량 무접점 · Type-S 저소음 구조",
+      structureTier: 4,
+      keycapLabel: "PBT(염료승화)",
+      keycapTier: 1,
+      hotswap: false,
+      pollingHz: null,
+      rapidTrigger: false,
+      knob: false,
+      backlightLabel: null,
+      softwareLabel: "없음(DIP 스위치 · 키맵 변경 기능)",
+      softwareTier: 0,
+      batteryLabel: "AA형 2개(약 3개월)",
+      warrantyLabel: null,
+      warrantyTier: 0,
+      origin: "overseas",
+      originLabel: "해외구매(국내 정품 A/S 제한)",
+      weightG: 540,
+      summary: "정전용량 무접점 45g Type-S · 60키 · 유선+BT 4.2 · 무각 · AA",
+      source: "다나와 13320614 · 에누리 102086786 · PFU 공식(2026-12-30)",
+    },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -14004,6 +15192,13 @@ export function activeUnitPrice(product: Product, category: Category): number {
     if (!score || !offer.price) return 0;
     const perL = sellingUnit(product, category);
     return perL > 0 ? Math.round((perL / score) * 10) / 10 : 0;
+  }
+  // 키보드는 ‘1개 실결제액 ÷ 완성도 점수’로 완성도 1점당 값을 낸다
+  if (category.id === "keyboard") {
+    const score = keyboardScore(product).score;
+    if (!score || !offer.price) return 0;
+    const perItem = sellingUnit(product, category);
+    return perItem > 0 ? Math.round((perItem / score) * 10) / 10 : 0;
   }
   // 스파인코렉터·크라이오 쿨러는 성분이 없어 ‘스펙 점수 1점당 결제금액’을 유효성분 단가 자리에 쓴다
   const total =
@@ -14285,6 +15480,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (category.id === "keyboard") {
+    // 스펙·실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "스펙·실결제가 확인 필요";
+    }
+    return null;
+  }
   return null;
 }
 
@@ -14365,6 +15567,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   // 가습기는 방식·소재·세척·용량·가습량·유지비·안전장치 품질 점수를 먼저 보고, 같으면 1L당 값(정렬 마지막 축)을 본다
   if (category.id === "humidifier") {
     return [-humidifierScore(product).score];
+  }
+  // 키보드는 타건·구조·하우징·연결·키캡·소프트웨어·기능·보증 완성도 점수를 먼저 보고, 같으면 1개 값(정렬 마지막 축)을 본다
+  if (category.id === "keyboard") {
+    return [-keyboardScore(product).score];
   }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
@@ -14460,6 +15666,9 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "humidifier") {
     return `1L당 ${formatWon(sellingUnit(product, category))}원 ÷ 품질 점수 ${formatAmount(humidifierScore(product).score)}점`;
+  }
+  if (category.id === "keyboard") {
+    return `실결제액 ${formatWon(sellingUnit(product, category))}원 ÷ 완성도 점수 ${formatAmount(keyboardScore(product).score)}점`;
   }
   if (category.unit === "length") {
     return `실결제액 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -14639,6 +15848,11 @@ export function contentDisplay(
     const { score } = humidifierScore(product);
     return { value: String(score), unit: "/10점", label: "품질 점수" };
   }
+  // 키보드의 고스펙 칸은 타건·구조·하우징·연결·키캡·소프트웨어·기능·보증을 점수화한 완성도 점수
+  if (category.id === "keyboard") {
+    const { score } = keyboardScore(product);
+    return { value: String(score), unit: "/10점", label: "완성도 점수" };
+  }
   if (product.active.contentValue > 0) {
     return {
       value: formatAmount(product.active.contentValue),
@@ -14696,6 +15910,12 @@ export function winnerValue(
       return {
         value: formatWon(entry.activeUnit),
         unit: "원 / 1L당 품질 1점",
+      };
+    }
+    if (category.id === "keyboard") {
+      return {
+        value: formatWon(entry.activeUnit),
+        unit: "원 / 완성도 1점",
       };
     }
     if (entry.activeUnit <= 0) return { value: "—", unit: entry.product.active.priceNote ?? "" };

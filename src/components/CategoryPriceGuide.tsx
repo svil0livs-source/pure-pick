@@ -26,6 +26,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isFry = category.id === "olive-oil-frying";
   const isAvocado = category.id === "avocado-oil";
   const isHumidifier = category.id === "humidifier";
+  const isKeyboard = category.id === "keyboard";
   const isResveratrol = category.id === "resveratrol";
   const isFisetin = category.id === "fisetin";
 
@@ -58,7 +59,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -78,7 +79,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                             ? "유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점)·원물·가공 표기(2점)·원산지·품종(2점)·용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점)·인증·표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
                             : isHumidifier
                               ? "방식·살균(가열식 3 · 복합식 2.5 · 자연기화식 2 · 초음파식 1.5, UV살균이 있으면 초음파식 2점)·수조 소재(316 스테인리스 2 · 스테인리스 수조 1.5 · 진동자·가열판 등 부분 1 · 미표기·플라스틱 0.5점)·세척·건조(완벽세척+자동건조·자동세척 2 · 1개(+UV) 1.5 · 간편세척 1 · 표기 없음 0.5점)·물통 용량(1점)·최대 분무량(0.5점)·필터·유지비(1점)·안전장치(0.5점)를 더한 품질 점수(최대 10점)로, 물통 1L당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
-                              : isMts
+                              : isKeyboard
+                                ? "타건·구조(4점)·하우징 재질(1점)·연결 방식(1.5점)·키캡(1점)·소프트웨어·리맵(1점)·기능·확장(1점)·보증(0.5점)을 더한 완성도 점수(최대 10점)로, 1개 실결제액을 점수로 나눠 1점당 결제금액을 계산합니다. 정전용량 무접점·사무용 로우프로파일 펜타그래프·광축/자석축 게이밍·CNC 풀알루미늄 디자인이 각각 최상급 배점을 받을 수 있게 나눴고, 배터리 용량은 스펙 표에만 적고 점수에는 넣지 않았습니다."
+                                : isMts
                             ? "바늘 수(핀)를 표기한 제품은 100핀당 단가로 환산하고, 바늘 수를 적지 않은 제품은 ‘—’로 둡니다. 스펙·정보 공개 점수(최대 16점)는 바늘 길이·소재·멸균·바늘 수·제조국·개별 포장 여섯 항목을 표기한 정도로 매기며, ‘진짜가성비’는 이 점수 1점당 결제금액이 낮은 순입니다."
                             : category.content.note}
             </dd>
@@ -262,9 +265,39 @@ export default function CategoryPriceGuide({ category }: { category: Category })
               </div>
             </>
           )}
-          {isAvocado && (
+          {isKeyboard && (
             <>
               <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  사무용·게이밍·커스텀 기계식·무접점·디자인 키보드 15종을 같은 저울에 올렸습니다. ‘전체 · 사무/무선 · 타건/기계식 ·
+                  디자인/감성’ 필터로 용도별로 좁혀볼 수 있습니다. 국내 정품을 대표로 두었고, 해외구매·병행수입만 있는 제품(AULA F99·로프리
+                  FLOW 2 84·Wooting 80HE·HHKB, POP Keys 병행)은 카드에 ‘해외구매/병행(국내 정품 A/S 제한)’을 명시했습니다. AULA F99처럼
+                  국내 정품(한글·76,000원)과 해외구매(영문·55,110원)가 나뉘는 제품은 해외구매를 대표 가격으로 두고 국내 정품 가격을 카드에
+                  함께 적었습니다. 리얼포스 R3는 국내 정품(한글 460,000원)을 대표로 하고 해외구매 R3HB13(403,500원)을 카드에 적었습니다.
+                  저가 멤브레인·멀티미디어 키보드와 마우스·키캡 단품은 비교하지 않았습니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  완성도 점수는 ① 타건·구조(최대 4점: 정전용량 무접점 또는 CNC 풀알루미늄+가스켓+다층 흡음재 4.0 · 가스켓 마운트+흡음재 3.25 ·
+                  로우프로파일 전용 설계(알루미늄 프레임·사무용 최상급 펜타그래프) 2.75 · 광축·로우프로파일 기계식 등 정밀 스위치 설계 2.25 ·
+                  스텝스컬쳐2·스테빌라이저·흡음재 보강 표준 기계식 1.75 · 기본 구조 1.25) ② 하우징 재질(CNC 풀알루미늄 1.0 · 알루미늄
+                  프레임·상판 0.75 · 플라스틱 0.25) ③ 연결 방식(3모드 1.5 · 유선+블루투스 멀티페어링 또는 블루투스+전용 동글 1.25 · 무선
+                  단독 1.0 · 유선 전용 0.5) ④ 키캡(PBT 이중사출·염료승화 1.0 · ABS·미표기 0.5) ⑤ 소프트웨어·리맵(QMK/VIA·ZMK 또는
+                  아날로그 감도까지 설정하는 전용 소프트웨어 1.0 · 제조사 리맵·매크로 소프트웨어 0.5 · 없음 0) ⑥ 기능·확장(래피드트리거·아날로그
+                  0.5 · 8000Hz 0.25 · 핫스왑 0.25 · 노브·터치바 0.25 · 백라이트 0.25, 합계 최대 1.0) ⑦ 보증(2년 0.5 · 1년 0.25 ·
+                  미표기 0)을 더한 값(최대 10점)입니다. 정전용량 무접점·사무용 로우프로파일·게이밍 광축/자석축·CNC 풀알루미늄 디자인이 각각
+                  최상급 배점을 받을 수 있게 나눴고, 배터리 용량은 스펙 표에만 적고 점수에는 넣지 않았습니다. 제품 표기·정보 공개 기준이며
+                  실제 타건감·내구성을 보증하지 않습니다. 가격은 2026년 12월 30일 다나와·에누리에서 배송비 포함 금액으로 확인했고,
+                  카드 조건가·쿠폰 적용가는 순위와 단가에서 제외했습니다.
+                </dd>
+              </div>
+            </>
+          )}
+          {isAvocado && (
+            <>              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
                 <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
                 <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
                   냉압착·비정제 엑스트라버진과 압착 후 정제한 퓨어(정제) 아보카도유를 같은 저울에 올렸습니다.
