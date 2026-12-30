@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BlogHomeBanner } from "@/components/BlogBanner";
 import Basis from "@/components/Basis";
 import CardsCorner from "@/components/CardsCorner";
 import CategoryHub from "@/components/CategoryHub";
@@ -97,6 +98,11 @@ export default function Home() {
         <main>
           <Hero />
           <CategoryNavigator />
+          {/* 품목 탐색 카드(13~26 · 카드/통신비 타일) 바로 아래 · 상품 비교 바로 위 — 블로그 2장 배너.
+              CategoryNavigator(max-w-6xl px-5 sm:px-8)와 ProductExplorer(max-w-6xl px-5 sm:px-8)와 같은 좌우 폭·여백. */}
+          <div className="mx-auto max-w-6xl px-5 pb-2 sm:px-8 sm:pb-2">
+            <BlogHomeBanner />
+          </div>
           <ProductExplorer />
           <CategoryHub />
           <CardsCorner />
