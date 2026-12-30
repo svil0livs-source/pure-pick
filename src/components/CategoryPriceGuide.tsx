@@ -25,6 +25,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isEvoo = category.id === "olive-oil-evoo";
   const isFry = category.id === "olive-oil-frying";
   const isAvocado = category.id === "avocado-oil";
+  const isHumidifier = category.id === "humidifier";
   const isResveratrol = category.id === "resveratrol";
   const isFisetin = category.id === "fisetin";
 
@@ -57,7 +58,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -75,7 +76,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                           ? "등급·발연점(퓨어·라이트 3 · 포마스 2 · 엑스트라버진 1점)·정제·추출 투명 표기(2점)·용기(차광 유리·캔 2 · 유리 1.5 · 플라스틱 0.5점)·원산지(2점)·HACCP 등 표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
                           : isAvocado
                             ? "유형·등급(엑스트라버진 3 · 버진 2.5 · 퓨어(정제) 2 · 혼합 0점)·원물·가공 표기(2점)·원산지·품종(2점)·용기(짙은 차광 유리 2 · 녹색·투명 유리·캔 1.5 · 플라스틱 0.5점)·인증·표기(1점)를 더한 성분·스펙 점수(최대 10점)로, 100ml당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
-                          : isMts
+                            : isHumidifier
+                              ? "방식·살균(가열식 3 · 복합식 2.5 · 자연기화식 2 · 초음파식 1.5, UV살균이 있으면 초음파식 2점)·수조 소재(316 스테인리스 2 · 스테인리스 수조 1.5 · 진동자·가열판 등 부분 1 · 미표기·플라스틱 0.5점)·세척·건조(완벽세척+자동건조·자동세척 2 · 1개(+UV) 1.5 · 간편세척 1 · 표기 없음 0.5점)·물통 용량(1점)·최대 분무량(0.5점)·필터·유지비(1점)·안전장치(0.5점)를 더한 품질 점수(최대 10점)로, 물통 1L당 가격을 점수로 나눠 1점당 결제금액을 계산합니다."
+                              : isMts
                             ? "바늘 수(핀)를 표기한 제품은 100핀당 단가로 환산하고, 바늘 수를 적지 않은 제품은 ‘—’로 둡니다. 스펙·정보 공개 점수(최대 16점)는 바늘 길이·소재·멸균·바늘 수·제조국·개별 포장 여섯 항목을 표기한 정도로 매기며, ‘진짜가성비’는 이 점수 1점당 결제금액이 낮은 순입니다."
                             : category.content.note}
             </dd>
@@ -229,6 +232,32 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                   원산지(단일 2 · 혼합 1점) · HACCP 등 표기(1점)를 더한 값(최대 10점)입니다. 발연점 수치는 제조사 표기가 아닌
                   일반 기준(퓨어·라이트·포마스 230~240°C 안팎, 엑스트라버진 190~210°C 안팎)이며, 제품 표기·정보 공개 충실도
                   기준입니다. 건강 효과를 보증하지 않습니다.
+                </dd>
+              </div>
+            </>
+          )}
+          {isHumidifier && (
+            <>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-forest">비교 대상</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  가정용 3L 이상 가습기 18종을 가열식·자연기화식·복합식·초음파식으로 나눠 같은 저울에 올렸습니다.
+                  무선 미니 휴대용 가습기·차량용·산업용 대형(15L 이상)은 같은 기준으로 묶기 어려워 뺐습니다.
+                  ‘복합식’은 제품마다 조합이 달라(가열+초음파 / UV+초음파) 스펙표의 가열·UV·완벽세척 여부를 따로
+                  확인해 배점했습니다.
+                </dd>
+              </div>
+              <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
+                <dt className="font-serif text-[14px] sm:text-[16px] text-clay">점수 안내</dt>
+                <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
+                  품질 점수는 ① 방식·살균(가열식 3 · 복합식 2.5 · 자연기화식 2 · 초음파식 1.5, UV살균이 있으면
+                  초음파식 2점) ② 수조 소재(316 스테인리스 2 · 스테인리스 수조 1.5 · 진동자·가열판 등 부분 1 · 미표기·플라스틱
+                  0.5점) ③ 세척·건조(완벽세척+자동건조·자동세척 2 · 1개(+UV) 1.5 · 간편세척 1 · 표기 없음 0.5점) ④ 물통
+                  용량(6L 이상 1 · 4~5.9L 0.75 · 3~3.9L 0.5 · 3L 미만 0.25점) ⑤ 최대 분무량(500cc/h 이상 0.5 · 400~499cc 0.4 ·
+                  300~399cc 0.3 · 미표기 0점) ⑥ 필터·유지비(필터 없음 1 · 세척용 필터 0.75 · 교체형 필터 0.5점) ⑦ 안전장치(3개
+                  이상 0.5 · 2개 0.4 · 1개 0.25점)를 더한 값(최대 10점)입니다. 제품 표기·정보 공개 충실도 기준이며 실제 살균력·소음·
+                  전기요금을 보증하지 않습니다. 가격은 2026년 12월 30일 다나와·에누리에서 배송비 포함 금액으로 확인했고,
+                  카드 조건가 · N+멤버십 적립 조건가 · 쿠폰 적용가는 순위와 단가에서 제외했습니다.
                 </dd>
               </div>
             </>

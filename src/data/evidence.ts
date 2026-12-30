@@ -2,6 +2,8 @@ import {
   activeShort,
   avocadoOilKeySpecs,
   avocadoOilScore,
+  humidifierKeySpecs,
+  humidifierScore,
   contentDisplay,
   cryoKeySpecs,
   cryoLine,
@@ -230,6 +232,24 @@ export function valueEvidence(
     };
   }
 
+  if (category.id === "humidifier") {
+    const { score, grade } = humidifierScore(product);
+    const specs = humidifierKeySpecs(product);
+    const chips = [
+      `품질 ${score}/10점`,
+      `1L당 ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `품질 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+      ...specs.slice(0, 2),
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `방식·살균·수조 소재·세척·용량·가습량·유지비·안전장치를 ${score}/10점(${grade}등급)으로 매긴 가습기입니다. 물통 1L당 ${formatWon(entry.unit)}원이라 품질 1점을 얻는 값이 ${formatWon(entry.activeUnit)}원입니다. ${product.humidifier?.summary ?? ""}`.trim()
+          : `품질 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${product.humidifier?.summary ?? ""}`.trim(),
+    };
+  }
+
   if (category.id === "toilet-paper") {
     const chips = [
       product.ply ? `${product.ply}겹` : "겹수 미표기",
@@ -429,6 +449,18 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
     };
   }
 
+  if (category.id === "humidifier") {
+    const { score } = humidifierScore(product);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 1L당 품질 1점" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `1L당 ${formatWon(entry.unit)}원`,
+      basis: `품질 점수 ${score}/10점`,
+    };
+  }
+
   // 그 밖의 품목 — 진짜가성비 카드와 같은 유효성분 기준 단가를 그대로 보여 준다
   const primary =
     entry.activeUnit > 0
@@ -474,6 +506,7 @@ function activeUnitName(category: Category): string {
 /** 반대 기준 단가 줄의 짧은 구분 배지 — 품목에 따라 ‘성분·스펙·바늘’ 중 맞는 말을 쓴다 */
 function activeNoteLabel(category: Category): string {
   if (category.id === "mts-roller") return "바늘 기준";
+  if (category.id === "humidifier") return "품질 환산";
   if (category.activeBasis.measure === "점") return "스펙 환산";
   return "성분 환산";
 }

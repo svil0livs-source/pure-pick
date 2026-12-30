@@ -128,7 +128,8 @@ export type CategoryId =
   | "olive-oil-frying"
   | "fisetin"
   | "resveratrol"
-  | "avocado-oil";
+  | "avocado-oil"
+  | "humidifier";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -301,6 +302,8 @@ export interface Product {
   fry?: OliveOilFrySpec;
   /** 아보카도유 전용 스펙 — 유형(엑스트라버진·정제)·원물·원산지·품종·용기·인증만 적는다 */
   avocado?: AvocadoOilSpec;
+  /** 가습기 전용 스펙 — 방식·물통·가습량·수조 소재·세척·살균·필터·소음·안전장치만 적는다 */
+  humidifier?: HumidifierSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -574,6 +577,55 @@ export interface AvocadoOilSpec {
   /** 인증·표기 점수 — 1 · 없음 0 */
   certTier: number;
   /** 한 줄 요약 (예: "엑스트라버진 · HASS 멕시코 · 냉압착·비정제 · 차광 유리병") */
+  summary: string;
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 가습기 스펙 — 다나와 상품 스펙·제조사 안내에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 이 값들로 품질 점수(humidifierScore)를 계산해 ‘고품질’과 ‘진짜가성비’ 순위에 쓴다.
+ * 판매 단가는 물통 1L당 실결제액, 품질 점수는 ① 방식·살균(3) ② 수조 소재(2) ③ 세척·건조(2)
+ * ④ 물통 용량(1) ⑤ 최대 분무량(0.5) ⑥ 필터·유지비(1) ⑦ 안전장치(0.5)를 더한 최대 10점이다.
+ */
+export interface HumidifierSpec {
+  /** 방식 — heating(가열식) · evaporative(자연기화식) · hybrid(복합식) · ultrasonic(초음파식) */
+  method: "heating" | "evaporative" | "hybrid" | "ultrasonic";
+  /** 방식 표기 (예: "가열식(스팀)", "복합식(가열+초음파)") */
+  methodLabel: string;
+  /** 방식·살균 점수 (최대 3점): 가열식 3 · 복합식 2.5 · 자연기화식 2 · 초음파식 1.5(UV살균 있으면 2) */
+  methodTier: number;
+  /** 물통(수조) 용량(L) */
+  tankL: number;
+  /** 연속 사용시간(시간) — 표기가 없으면 null */
+  continuousHours: number | null;
+  /** 최대 분무량(cc/h = ml/h) — 표기가 없으면 null */
+  maxMistMl: number | null;
+  /** 수조·물길 소재 표기 (예: "316 스테인리스 내솥", "스테인리스 수조", "투명 폴리카보네이트") */
+  steelLabel: string;
+  /** 소재 점수 (최대 2점): 316 스테인리스 2 · 스테인리스 수조 1.5 · 진동자·가열판 등 부분 1 · 미표기·플라스틱 0.5 */
+  steelTier: number;
+  /** 세척·건조 방식 (예: "완벽세척+자동세척", "간편세척(일체형 수조)") */
+  cleanLabel: string;
+  /** 세척·건조 점수 (최대 2점): 완벽세척+자동건조·자동세척 2 · 1개(+UV) 1.5 · 간편세척 1 · 표기 없음 0.5 */
+  cleanTier: number;
+  /** 살균 표기 (예: "100℃ 가열 살균", "UV-C 살균", "항균필터", "표기 없음") */
+  sterilizeLabel: string;
+  /** 필터 유무·교체 비용 (예: "필터 없음(교체비 0원)", "세척용 필터(교체 불필요)") */
+  filterLabel: string;
+  /** 유지비 점수 (최대 1점): 필터 없음 1 · 세척용 필터 0.75 · 교체형 필터 0.5 */
+  filterTier: number;
+  /** 소비전력(W) — 표기가 없으면 null */
+  powerW: number | null;
+  /** 최저소음(dB) — 표기가 없으면 null */
+  noiseDb: number | null;
+  /** 안전장치 표기 (예: ["자동전원차단", "버튼잠금"]) */
+  safety: string[];
+  /** 안전장치 점수 (최대 0.5점): 3개 이상 0.5 · 2개 0.4 · 1개 0.25 · 없음 0 */
+  safetyTier: number;
+  /** 인증 표기 (예: "KC R-R-ONH-HUMIDH8 · 안전확인 JU07138-26002") — 없으면 null */
+  certLabel: string | null;
+  /** 한 줄 요약 (예: "가열식 · 4L · 510cc · 316 스테인리스 · 완벽세척+자동세척") */
   summary: string;
   /** 스펙을 확인한 근거 */
   source: string;
@@ -2374,6 +2426,243 @@ export function avocadoOilSpecItems(product: Product): OliveOilSpecItem[] {
   ];
 }
 
+/* ─────────────────────────────────────────────────────────────
+   가습기: 방식(가열식 · 자연기화식 · 복합식 · 초음파식)이 먼저 갈리고,
+   같은 방식 안에서도 수조 소재·세척·유지비가 가른다.
+   판매 단가는 물통 1L당 실결제액, 품질 점수는 7항목 합 최대 10점이다.
+   ───────────────────────────────────────────────────────────── */
+
+const HUMIDIFIER_GUIDE: FormGuide = {
+  title: "가습기 방식 4가지",
+  summary: "가열식 · 자연기화식 · 복합식 · 초음파식",
+  forms: [
+    {
+      name: "가열식 (스팀)",
+      tag: "100℃ 전후 가열 · 백분 없음 · 390~800W",
+      points: [
+        "물을 끓여 수증기로 내보내는 방식입니다. 수돗물 미네랄이 흰 가루(백분)로 날아가지 않고, 물 속 세균을 열로 죽입니다(조지루시 STAN 100℃ · 유해균 99.9999% 제거 시험, 루메나 PRO 85℃ PTC 가열).",
+        "대신 소비전력이 390~800W로 큽니다. 증기 온도와 넘어졌을 때를 대비한 안전 설계(조지루시 전도 누수 방지·뚜껑 이중 잠금, 45~65℃로 식춰 배출)를 봐야 합니다.",
+        "스테인리스 수조 · 316 내솥 · 구연산 세척 구조인지가 오래 쓸 때의 관리 난이도를 가릅니다.",
+      ],
+      fit: "아기방 · 거실에서 위생을 가장 우선하고 전기요금 부담을 조금 감수할 수 있다면 가열식.",
+    },
+    {
+      name: "자연기화식 (기화식)",
+      tag: "필터+바람 증발 · 8~14W · 필터 관리",
+      points: [
+        "필터에 물을 적셔 팬 바람으로 말려 증발시키는 방식입니다. 물방울을 쪼개 뿌리는 게 아니라 세균이 함께 날아갈 위험이 적고, 전력이 8~14W로 매우 낮습니다.",
+        "대신 필터에 세균 · 물때가 끼지 않도록 세척 · 건조 · 교체를 주기적으로 해야 하고, 가습량은 바람과 필터 상태에 따라 달라집니다.",
+        "쿠쿠 CH-Q401EW · LG 퓨리케어 HW500DAS · 샤오미 미지아 3세대 · 벤타 LW-15W가 이 방식입니다.",
+      ],
+      fit: "전기요금을 아끼고 24시간 켜 둘 거실용을 찾는다면 자연기화식(필터 세척이 귀찮지 않을 때).",
+    },
+    {
+      name: "복합식",
+      tag: "초음파+가열·UV · 85~135W · 대용량",
+      points: [
+        "초음파 진동자로 물을 뿌리되 가열판(PTC)으로 살균하거나 UV-C를 더해 위생을 보완하는 방식입니다(루메나 MIST TOWER PRO 85℃ PTC 가열+UV-C·자동건조, 위닉스 올케어 UV살균·완벽세척).",
+        "가습량(400~500cc/h)과 전력(85~135W)은 가열식과 초음파식의 중간이고, 물통이 6~11L로 큰 제품이 많아 하루 종일 채우지 않아도 됩니다.",
+        "제품마다 ‘복합식’의 조합이 달라(가열+초음파 / UV+초음파) 스펙표의 가열 · UV · 완벽세척 여부를 확인해야 합니다.",
+      ],
+      fit: "적당한 전력으로 대용량 물통과 가열 · UV 위생을 함께 챙기고 싶다면 복합식.",
+    },
+    {
+      name: "초음파식",
+      tag: "가장 저렴 · 백분·세균 주의 · 통세척",
+      points: [
+        "진동자로 물을 잘게 흔들어 분무하는 방식으로, 2~4만 원대 저렴한 제품이 많습니다. 대용량 물통(3.5~4.5L)에 전력도 25~35W로 작습니다.",
+        "수돗물 미네랄이 분무되어 가구에 흰 가루(백분)가 쌓이고, 물통의 세균이 물방울과 함께 분사될 수 있어 통세척 가능 여부 · UV살균 · 매일 물 갈아 주기가 중요합니다.",
+        "정수한 물을 쓰면 백분을 줄일 수 있지만, 어린이 · 호흡기 예민한 사람이 있는 방에는 신중해야 합니다.",
+      ],
+      fit: "예산을 최소로 줄이고 매일 물 갈이 · 통세척을 직접 할 수 있다면 초음파식.",
+    },
+  ],
+  pick: "배송비 포함 물통 1L당 최저가는 바이온 NEO2M(쿠팡 15,000원, 1L당 3,333원 · UV살균 초음파식)이지만 품질 점수는 5.3/10점입니다. 품질 1위는 르젠 퓨어미스트 2세대 4L(316 스테인리스 내솥 · 완벽세척+자동세척 · 9.7/10점, 198,000원), 물통 1L당 값과 품질을 함께 보면 바이온(629원/점) · 위닉스 올바른 7.5L(805원/점) · 듀플렉스 DP-9090UH(1,398원/점) · 루메나 MIST TOWER MAX ECO 11L(1,945원/점) · 루메나 MIST TOWER PRO 6L(2,419원/점) 순입니다. 예산을 조금 쓰면 루메나 PRO(119,000원, 85℃ 가열+UV-C+자동건조, 8.2점)가 균형이 좋습니다.",
+  note: "품질 점수는 ① 방식·살균(가열식 3 · 복합식 2.5 · 자연기화식 2 · 초음파식 1.5, UV살균이 있으면 초음파식 2점) ② 수조 소재(316 스테인리스 2 · 스테인리스 수조 1.5 · 진동자·가열판 등 부분 1 · 미표기·플라스틱 0.5점) ③ 세척·건조(완벽세척+자동건조·자동세척 2 · 1개(+UV) 1.5 · 간편세척 1 · 표기 없음 0.5점) ④ 물통 용량(6L 이상 1 · 4~5.9L 0.75 · 3~3.9L 0.5 · 3L 미만 0.25점) ⑤ 최대 분무량(500cc/h 이상 0.5 · 400~499cc 0.4 · 300~399cc 0.3 · 미표기 0점) ⑥ 필터·유지비(필터 없음 1 · 세척용 필터 0.75 · 교체형 필터 0.5점) ⑦ 안전장치(3개 이상 0.5 · 2개 0.4 · 1개 0.25점)를 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 실제 살균력·소음·전기요금을 보증하지 않습니다.",
+};
+
+/**
+ * 가습기 품질 점수 — 방식·소재·세척·용량·가습량·유지비·안전장치를 점수로 바꾼다.
+ * 최대 10점: 방식·살균 3 · 수조 소재 2 · 세척·건조 2 · 물통 용량 1 · 최대 분무량 0.5 · 필터·유지비 1 · 안전장치 0.5.
+ * 제품 표기·정보 공개 충실도 기준이며 살균력 · 소음 · 전기요금을 보증하지 않는다.
+ */
+export function humidifierScore(product: Product): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const spec = product.humidifier;
+  if (!spec) {
+    return { score: 0, grade: "D", missing: ["방식·살균", "수조 소재", "세척·건조", "물통 용량", "최대 분무량", "필터", "안전장치"] };
+  }
+  const tankTier = spec.tankL >= 6 ? 1 : spec.tankL >= 4 ? 0.75 : spec.tankL >= 3 ? 0.5 : 0.25;
+  const mistTier =
+    spec.maxMistMl === null
+      ? 0
+      : spec.maxMistMl >= 500
+        ? 0.5
+        : spec.maxMistMl >= 400
+          ? 0.4
+          : spec.maxMistMl >= 300
+            ? 0.3
+            : 0.2;
+  const score =
+    Math.min(Math.max(spec.methodTier, 0), 3) +
+    Math.min(Math.max(spec.steelTier, 0), 2) +
+    Math.min(Math.max(spec.cleanTier, 0), 2) +
+    tankTier +
+    mistTier +
+    Math.min(Math.max(spec.filterTier, 0), 1) +
+    Math.min(Math.max(spec.safetyTier, 0), 0.5);
+
+  const missing: string[] = [];
+  if (spec.steelTier < 1.5) missing.push("스테인리스 수조");
+  if (spec.cleanTier < 1.5) missing.push("자동 세척·건조");
+  if (spec.maxMistMl === null) missing.push("최대 분무량");
+  if (spec.noiseDb === null) missing.push("소음");
+  if (!spec.certLabel) missing.push("인증번호");
+
+  const grade: "A" | "B" | "C" | "D" = score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5.5 ? "C" : "D";
+  return { score: Math.round(score * 10) / 10, grade, missing };
+}
+
+/** 항목별 배점·내역 — 패널과 ‘왜 가성비’ 배지가 같이 쓴다 */
+export function humidifierPoints(product: Product): OliveOilPoint[] {
+  const spec = product.humidifier;
+  if (!spec) {
+    return [
+      { label: "방식·살균", point: 0, detail: "—", missing: true },
+      { label: "수조 소재", point: 0, detail: "—", missing: true },
+      { label: "세척·건조", point: 0, detail: "—", missing: true },
+      { label: "물통 용량", point: 0, detail: "—", missing: true },
+      { label: "최대 분무량", point: 0, detail: "—", missing: true },
+      { label: "필터·유지비", point: 0, detail: "—", missing: true },
+      { label: "안전장치", point: 0, detail: "—", missing: true },
+    ];
+  }
+  const tankTier = spec.tankL >= 6 ? 1 : spec.tankL >= 4 ? 0.75 : spec.tankL >= 3 ? 0.5 : 0.25;
+  const mistTier =
+    spec.maxMistMl === null
+      ? 0
+      : spec.maxMistMl >= 500
+        ? 0.5
+        : spec.maxMistMl >= 400
+          ? 0.4
+          : spec.maxMistMl >= 300
+            ? 0.3
+            : 0.2;
+  return [
+    {
+      label: "방식·살균",
+      point: Math.min(Math.max(spec.methodTier, 0), 3),
+      detail: `${spec.methodLabel} · ${spec.sterilizeLabel}`,
+      missing: spec.methodTier < 3,
+    },
+    {
+      label: "수조 소재",
+      point: Math.min(Math.max(spec.steelTier, 0), 2),
+      detail: spec.steelLabel,
+      missing: spec.steelTier < 1.5,
+    },
+    {
+      label: "세척·건조",
+      point: Math.min(Math.max(spec.cleanTier, 0), 2),
+      detail: spec.cleanLabel,
+      missing: spec.cleanTier < 1.5,
+    },
+    {
+      label: "물통 용량",
+      point: tankTier,
+      detail: `${formatAmount(spec.tankL)}L${spec.continuousHours ? ` · 연속 ${spec.continuousHours}시간` : ""}`,
+      missing: false,
+    },
+    {
+      label: "최대 분무량",
+      point: mistTier,
+      detail: spec.maxMistMl === null ? "미표기" : `${spec.maxMistMl}cc/h`,
+      missing: spec.maxMistMl === null,
+    },
+    {
+      label: "필터·유지비",
+      point: Math.min(Math.max(spec.filterTier, 0), 1),
+      detail: spec.filterLabel,
+      missing: spec.filterTier < 1,
+    },
+    {
+      label: "안전장치",
+      point: Math.min(Math.max(spec.safetyTier, 0), 0.5),
+      detail: spec.safety.length > 0 ? spec.safety.join("·") : "표기 없음",
+      missing: spec.safetyTier < 0.5,
+    },
+  ];
+}
+
+export function humidifierPointChips(
+  product: Product,
+): { label: string; point: number; missing: boolean }[] {
+  return humidifierPoints(product).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 (예: 가열식 · 4.0L · 510cc/h · 316 스테인리스 내솥) */
+export function humidifierKeySpecs(product: Product): string[] {
+  const spec = product.humidifier;
+  if (!spec) return [];
+  return [
+    spec.methodLabel,
+    `${formatAmount(spec.tankL)}L${spec.continuousHours ? ` · ${spec.continuousHours}시간` : ""}`,
+    spec.maxMistMl === null ? "분무량 미표기" : `${spec.maxMistMl}cc/h`,
+    spec.steelLabel,
+  ];
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function humidifierSpecItems(product: Product): OliveOilSpecItem[] {
+  const spec = product.humidifier;
+  if (!spec) {
+    return [
+      { label: "가습 방식", value: null },
+      { label: "물통 용량", value: null },
+      { label: "연속 사용", value: null },
+      { label: "최대 가습량", value: null },
+      { label: "소비전력", value: null },
+      { label: "최저소음", value: null },
+      { label: "수조 소재", value: null },
+      { label: "세척 · 건조", value: null },
+      { label: "살균", value: null },
+      { label: "필터 · 유지비", value: null },
+      { label: "안전장치", value: null },
+      { label: "인증", value: null },
+    ];
+  }
+  return [
+    { label: "가습 방식", value: spec.methodLabel },
+    { label: "물통 용량", value: `${formatAmount(spec.tankL)}L` },
+    { label: "연속 사용", value: spec.continuousHours === null ? null : `${spec.continuousHours}시간` },
+    { label: "최대 가습량", value: spec.maxMistMl === null ? null : `${spec.maxMistMl}cc/h (ml/h)` },
+    { label: "소비전력", value: spec.powerW === null ? null : `${spec.powerW}W` },
+    { label: "최저소음", value: spec.noiseDb === null ? null : `${spec.noiseDb}dB` },
+    { label: "수조 소재", value: spec.steelLabel },
+    { label: "세척 · 건조", value: spec.cleanLabel },
+    { label: "살균", value: spec.sterilizeLabel },
+    { label: "필터 · 유지비", value: spec.filterLabel },
+    { label: "안전장치", value: spec.safety.length > 0 ? spec.safety.join(" · ") : null },
+    { label: "인증", value: spec.certLabel },
+  ];
+}
+
+/**
+ * 다나와 판매처 바로가기(다나와 브리지) — 판매처별 가격 행에서 그 판매처 상품으로 보낸다.
+ * pcode는 다나와 상품 번호, cmpnyc는 판매처 코드, linkPcode는 판매처 상품 번호다.
+ */
+function danawaShop(pcode: string, cmpnyc: string, linkPcode: string): string {
+  return `https://prod.danawa.com/bridge/loadingBridge.html?cate1=118&cate2=11420&cate3=37137&cate4=0&pcode=${pcode}&cmpnyc=${cmpnyc}&safe_trade=4&fee_type=T&link_pcode=${linkPcode}&package=0&setpc=0`;
+}
+
+/** 품목 서술 */
 export const categories: Category[] = [
   {
     id: "aloe",
@@ -3525,6 +3814,57 @@ export const categories: Category[] = [
     cautionRowHint: "혼합식용유(아보카도 51%)라 순위에서 뺐습니다 ↓",
     cautionRankLabel: "참고",
     formGuide: AVOCADO_OIL_GUIDE,
+  },
+  {
+    id: "humidifier",
+    index: "25",
+    kicker: "가열식 · 자연기화식 · 복합식 · 초음파식",
+    title: "가습기 (가열식·자연기화식·복합식·초음파식)",
+    shortTitle: "가습기",
+    unit: "volume",
+    selling: { basis: 1, measure: "L", label: "1L당" },
+    activeBasis: { basis: 1, measure: "점", label: "점", short: "품질" },
+    activeLabel: "품질 점수 1점당 결제금액",
+    content: {
+      label: "품질 점수",
+      short: "품질",
+      note: "가습기를 대상으로 ① 방식·살균(가열식 3 · 복합식 2.5 · 자연기화식 2 · 초음파식 1.5, UV살균이 있으면 초음파식 2점) ② 수조 소재(316 스테인리스 2 · 스테인리스 수조 1.5 · 진동자·가열판 등 부분 1 · 미표기·플라스틱 0.5점) ③ 세척·건조(완벽세척+자동건조·자동세척 2 · 1개(+UV) 1.5 · 간편세척 1 · 표기 없음 0.5점) ④ 물통 용량(6L 이상 1 · 4~5.9L 0.75 · 3~3.9L 0.5 · 3L 미만 0.25점) ⑤ 최대 분무량(500cc/h 이상 0.5 · 400~499cc 0.4 · 300~399cc 0.3 · 미표기 0점) ⑥ 필터·유지비(필터 없음 1 · 세척용 필터 0.75 · 교체형 필터 0.5점) ⑦ 안전장치(3개 이상 0.5 · 2개 0.4 · 1개 0.25점)를 더한 최대 10점입니다. 제품 표기·정보 공개 충실도 기준이며 실제 살균력·소음·전기요금을 보증하지 않습니다.",
+    },
+    intro:
+      "가습기는 방식부터 다릅니다. 가열식은 물을 끓여 스팀으로 내보내 백분이 없고 살균에 강하지만 전력(390~800W)이 쓰이고, 자연기화식은 필터에 물을 적셔 바람으로 말리기 때문에 전력이 8~14W로 적은 대신 필터 관리가 필요합니다. 복합식은 초음파 진동자에 가열·UV를 더한 절충형이고, 초음파식은 가장 저렴하지만 수돗물 미네랄 백분과 세균이 함께 분사될 수 있어 통세척·UV 유무를 봐야 합니다. 그래서 대용량 가성비를 가늠하는 물통 1L당 실결제액과 함께, 방식·스테인리스 여부·세척·살균·필터비·소음·안전장치를 최대 10점 품질 점수로 매겨 나란히 뒀습니다. 가격은 2026년 12월 30일 다나와·에누리에서 배송비 포함 금액으로 확인했습니다.",
+    banner: {
+      title: "‘대용량’만 보고 사면 방식·소재·세척에서 갈립니다",
+      body: "같은 4L라도 가열식 올스텐(316) 제품과 초음파 플라스틱 제품은 위생 관리 난이도가 다릅니다. 초음파식은 수돗물의 미네랄이 흰 가루(백분)로 날아다니고 세균이 물방울과 함께 분사될 수 있어 UV살균·통세척 여부를 확인하세요. 가열식은 100℃ 가까운 스팀을 45~65℃로 식혀 내보내는 제품(루메나 85℃→45℃, 조지루시 65℃)이 화상 위험이 적습니다. ‘퓨어·무연·자연기화’ 같은 이름만으로는 방식을 알 수 없어 스펙의 ‘가습방식’을 먼저 보세요.",
+      tone: "info",
+    },
+    filters: [
+      { id: "all", label: "전체 비교" },
+      { id: "heating", label: "가열식" },
+      { id: "evaporative", label: "자연기화식" },
+      { id: "hybrid", label: "복합식" },
+      { id: "ultrasonic", label: "초음파식" },
+      { id: "stainless", label: "스테인리스 수조" },
+    ],
+    defaultFilter: "all",
+    filterNotes: {
+      all: "가열식·자연기화식·복합식·초음파식 18종을 모두 모아 배송비 포함 물통 1L당 실결제액이 낮은 순으로 정렬했습니다.",
+      heating: "물을 끓여 스팀으로 내보내는 가열식만 남겼습니다. 백분이 없고 살균에 강하지만 소비전력이 390~800W로 큽니다.",
+      evaporative: "필터에 물을 적셔 바람으로 증발시키는 자연기화식만 남겼습니다. 전력이 8~14W로 적고 수증기에 세균이 덜 실리지만 필터를 세척·교체해야 합니다.",
+      hybrid: "초음파 진동자에 가열·UV·자동건조를 더한 복합식만 남겼습니다.",
+      ultrasonic: "진동자로 물방울을 분무하는 초음파식만 남겼습니다. 가장 저렴하지만 백분·세균 분사 위험이 있어 UV살균·통세척 여부를 확인하세요.",
+      stainless: "스테인리스 수조(316 내솥 포함)를 표기한 제품만 남겼습니다. 진동자·가열판만 스테인리스인 제품과 수조 재질 미표기 제품은 빠집니다.",
+    },
+    valueNote:
+      "물통 1L당 실결제액을 품질 점수로 나눈 값(원 / 1L당 품질 1점)입니다. ① 방식·살균(3) ② 수조 소재(2) ③ 세척·건조(2) ④ 물통 용량(1) ⑤ 최대 분무량(0.5) ⑥ 필터·유지비(1) ⑦ 안전장치(0.5)를 더한 최대 10점 기준이며, 제품 표기·정보 공개 충실도 기준입니다.",
+    contentSortNote: "품질 점수(최대 10점)가 높은 순입니다. 점수가 같으면 물통 1L당 값이 낮은 순입니다.",
+    expandLabel: "전체",
+    rankLabels: { content: "고품질" },
+    rankNotes: {
+      price: "배송비 포함 물통 1L당 실결제액이 낮은 순 (대용량 가성비)",
+      content: "방식·살균·수조 소재·세척·용량·가습량·유지비·안전장치를 점수화한 품질 점수 순 (최대 10점)",
+      value: "물통 1L당 값 ÷ 품질 점수 — 품질 1점을 얻는 데 드는 결제금액이 낮은 순 (싼 제품이 1위가 아닙니다)",
+    },
+    formGuide: HUMIDIFIER_GUIDE,
   },
 ];
 
@@ -12698,6 +13038,902 @@ export const products: Product[] = [
     },
     rating: { shop: "오아시스 상품평", score: 4.6, reviews: 22, source: "오아시스마켓 상품평", checkedOn: "2026-12-29" },
   },
+  /* ── 25번 품목 가습기 — 2026-12-30 다나와·에누리 실측(배송비 포함 실결제액) ── */
+  {
+    id: "buon-neo2m-sk001",
+    category: "humidifier",
+    name: "바이온 NEO2M 대용량 초음파 가습기 4.5L (BUYON-SK001)",
+    maker: "바이온",
+    claims: ["초음파식", "UV살균", "4.5L", "350cc/h", "30W 저전력", "분리형 물통"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 12917297 — 초음파식·UV살균·분리형물통·상부급수·타이머·무드등·아로마·자동전원차단, 4.5L, 최대분무량 350cc, 소비전력 30W, 연속사용·최저소음 표기 없음, KC R-R-DKr-BUYON-SK001 · 안전확인 HU071747-20009A · 쿠팡 15,000원 무료배송(오늘의집 16,500원)",
+    },
+    offers: [{ label: "4.5L · 쿠팡 15,000원 무료배송", price: 15000, size: 4.5, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 15000, shipping: "무료배송", note: "최저가", url: danawaShop("12917297", "TP40F", "I29236759873") },
+      { shop: "오늘의집", price: 16500, shipping: "무료배송", url: danawaShop("12917297", "TU710C", "1165869-9927651") },
+      { shop: "11번가", price: 33960, shipping: "30,960원 + 배송비 3,000원", url: danawaShop("12917297", "TH201", "9819364718") },
+      { shop: "G마켓", price: 36920, shipping: "33,920원 + 배송비 3,000원", url: danawaShop("12917297", "EE128", "4570269742") },
+      { shop: "롯데ON", price: 37620, shipping: "무료배송", url: danawaShop("12917297", "EE309", "LO2790916654") },
+    ],
+    note:
+      "쿠팡 15,000원 단품(SK001)이 다른 판매처(33,000~38,000원)보다 크게 싸 재고 정리·단품 구성일 수 있습니다. 결제 전 옵션·구성과 판매자 상태를 확인하세요. 초음파식이라 수돗물 미네랄 백분·세균 분사는 UV살균과 매일 물 갈이·통세척으로 관리해야 합니다. 연속 사용시간·최저소음은 스펙에 표기되어 있지 않습니다.",
+    tags: ["ultrasonic", "uv"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=12917297",
+    humidifier: {
+      method: "ultrasonic",
+      methodLabel: "초음파식(UV살균)",
+      methodTier: 2,
+      tankL: 4.5,
+      continuousHours: null,
+      maxMistMl: 350,
+      steelLabel: "수조 재질 미표기(분리형 물통)",
+      steelTier: 0.5,
+      cleanLabel: "세척 표기 없음(분리형 물통)",
+      cleanTier: 0.5,
+      sterilizeLabel: "UV살균",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 30,
+      noiseDb: null,
+      safety: ["자동전원차단"],
+      safetyTier: 0.25,
+      certLabel: "KC R-R-DKr-BUYON-SK001 · 안전확인 HU071747-20009A",
+      summary: "초음파식(UV살균) · 4.5L · 350cc · 분리형 물통 · 30W",
+      source: "다나와 12917297 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "duplex-dp-g50uh",
+    category: "humidifier",
+    name: "듀플렉스 무드등 초음파 가습기 3.5L (DP-G50UH)",
+    maker: "듀플렉스",
+    claims: ["초음파식", "3.5L", "13시간", "300cc/h", "25W 저전력", "무드등"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 15553814 — 초음파식·간편세척·일체형수조·상부급수·수위표시·무드등, 3.5L, 연속사용 13시간, 최대분무량 300cc, 소비전력 25W, KC R-R-YII-GOAL-2021 · 안전확인 HU071757-21007 · 쿠팡 23,800원 무료배송",
+    },
+    offers: [{ label: "3.5L · 쿠팡 23,800원 무료배송", price: 23800, size: 3.5, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 23800, shipping: "무료배송", note: "최저가", url: danawaShop("15553814", "TP40F", "I11647078999") },
+      { shop: "롯데ON", price: 28660, shipping: "무료배송", url: danawaShop("15553814", "EE309", "LO2808743627") },
+      { shop: "G마켓", price: 28670, shipping: "무료배송", url: danawaShop("15553814", "EE128", "4896779158") },
+      { shop: "옥션", price: 28860, shipping: "무료배송", url: danawaShop("15553814", "EE715", "F749282457") },
+      { shop: "하이마트", price: 28900, shipping: "무료배송", url: danawaShop("15553814", "TJ418", "0074898739") },
+    ],
+    note:
+      "수조 일체형·간편세척 초음파식이라 분리 통세척·자동전원차단 표기는 없습니다. 3.5L에 300cc/h로 연속 13시간이고, 최대분무량·전력(25W)이 작아 작은 방·침실용입니다. 11번가는 28,650원+배송비 3,000원입니다.",
+    tags: ["ultrasonic"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=15553814",
+    humidifier: {
+      method: "ultrasonic",
+      methodLabel: "초음파식",
+      methodTier: 1.5,
+      tankL: 3.5,
+      continuousHours: 13,
+      maxMistMl: 300,
+      steelLabel: "수조 재질 미표기(일체형 플라스틱)",
+      steelTier: 0.5,
+      cleanLabel: "간편세척(일체형 수조)",
+      cleanTier: 1,
+      sterilizeLabel: "표기 없음",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 25,
+      noiseDb: null,
+      safety: [],
+      safetyTier: 0,
+      certLabel: "KC R-R-YII-GOAL-2021 · 안전확인 HU071757-21007",
+      summary: "초음파식 · 3.5L · 13시간 · 300cc · 25W · 무드등",
+      source: "다나와 15553814 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 5.0, reviews: 3, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "duplex-dp-9090uh",
+    category: "humidifier",
+    name: "듀플렉스 스테인리스 진동자 초음파 가습기 4.0L (DP-9090UH)",
+    maker: "듀플렉스",
+    claims: ["초음파식", "4.0L", "24시간", "400cc/h", "완벽세척", "스테인리스 진동자"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 4520970 — 초음파식·완벽세척·분리형수조·상부급수·수위표시·물부족알림·스테인리스 진동자·분무구회전, 4.0L, 연속사용 24시간, 최대분무량 400cc, 소비전력 35W, 고시 출시 2016년 10월·등록 2026.10, KC R-R-YII-DP-9500UH · 안전확인 HU071784-16003B · 쿠팡 35,800원 무료배송",
+    },
+    offers: [{ label: "4.0L · 쿠팡 35,800원 무료배송", price: 35800, size: 4, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 35800, shipping: "무료배송", note: "최저가", url: danawaShop("4520970", "TP40F", "I417276028") },
+      { shop: "11번가", price: 41090, shipping: "무료배송", url: danawaShop("4520970", "TH201", "9761543820") },
+      { shop: "롯데ON", price: 41100, shipping: "무료배송", url: danawaShop("4520970", "EE309", "LO2817872399") },
+      { shop: "옥션", price: 42490, shipping: "무료배송", url: danawaShop("4520970", "EE715", "F715604615") },
+      { shop: "G마켓", price: 42490, shipping: "무료배송", url: danawaShop("4520970", "EE128", "4907484584") },
+    ],
+    note:
+      "2016년 출시 모델로 다나와에 2026년 10월 재등록된 장수 초음파식입니다. 진동자만 스테인리스이고 수조 본체는 플라스틱이며, 완벽세척·분리형 수조·물부족알림은 있지만 UV살균·자동전원차단 표기는 없습니다. 1년 무상 A/S(듀플렉스 031-487-5595), 제조국 중국.",
+    tags: ["ultrasonic"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=4520970",
+    humidifier: {
+      method: "ultrasonic",
+      methodLabel: "초음파식",
+      methodTier: 1.5,
+      tankL: 4,
+      continuousHours: 24,
+      maxMistMl: 400,
+      steelLabel: "스테인리스 진동자(수조 본체는 플라스틱)",
+      steelTier: 1,
+      cleanLabel: "완벽세척 · 분리형 수조",
+      cleanTier: 1.5,
+      sterilizeLabel: "표기 없음",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 35,
+      noiseDb: null,
+      safety: ["물부족알림"],
+      safetyTier: 0.25,
+      certLabel: "KC R-R-YII-DP-9500UH · 안전확인 HU071784-16003B",
+      summary: "초음파식 · 4.0L · 24시간 · 400cc · 완벽세척 · 스테인리스 진동자",
+      source: "다나와 4520970 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.4, reviews: 5, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "muas-msh-l1",
+    category: "humidifier",
+    name: "무아스 퓨어 스팀 에어 가열식 가습기 4.0L (MSH-L1)",
+    maker: "무아스",
+    claims: ["가열식", "4.0L", "16시간", "450cc/h", "스테인리스 수조", "간편·자동세척"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 71499950 — 가열식·간편세척·자동세척·분리형수조·스테인리스 수조·상부급수·타이머·버튼잠금·안심스팀, 4.0L, 16시간, 450cc, 600W, 최저소음 30dB, KC R-R-M09-MSH-L1 · 안전확인 HU072739-24012 · G마켓·옥션 89,770원 무료배송",
+    },
+    offers: [{ label: "4.0L · G마켓·옥션 89,770원 무료배송", price: 89770, size: 4, primary: true }],
+    shops: [
+      { shop: "G마켓", price: 89770, shipping: "무료배송", note: "최저가", url: danawaShop("71499950", "EE128", "4867224473") },
+      { shop: "옥션", price: 89770, shipping: "무료배송", note: "최저가", url: danawaShop("71499950", "EE715", "F674879219") },
+      { shop: "11번가", price: 89970, shipping: "무료배송", url: danawaShop("71499950", "TH201", "9650094398") },
+      { shop: "쿠팡", price: 93000, shipping: "무료배송", url: danawaShop("71499950", "TP40F", "V96525858998") },
+      { shop: "롯데ON", price: 93940, shipping: "무료배송", url: danawaShop("71499950", "EE309", "LO2818457920") },
+    ],
+    note:
+      "가열식 가운데 값이 가장 낮은 라인(89,770원)입니다. 스테인리스 수조·자동세척·버튼잠금·안심스팀·최저소음 30dB까지 갖췄지만, 완벽세척(통세척)·자동건조·UV 표기는 없습니다. 코와샵은 89,990원+배송비 5,000원(코스트코)이고, N+멤버십 적립 조건가(85,492원)는 순위·단가에서 제외했습니다.",
+    tags: ["heating", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=71499950",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(스팀)",
+      methodTier: 3,
+      tankL: 4,
+      continuousHours: 16,
+      maxMistMl: 450,
+      steelLabel: "스테인리스 수조",
+      steelTier: 1.5,
+      cleanLabel: "간편세척+자동세척(분리형 수조)",
+      cleanTier: 1.5,
+      sterilizeLabel: "가열 스팀(안심스팀)",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 600,
+      noiseDb: 30,
+      safety: ["버튼잠금"],
+      safetyTier: 0.25,
+      certLabel: "KC R-R-M09-MSH-L1 · 안전확인 HU072739-24012",
+      summary: "가열식 · 4.0L · 16시간 · 450cc · 스테인리스 수조 · 600W · 30dB",
+      source: "다나와 71499950 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "cuchen-csh-ps030e",
+    category: "humidifier",
+    name: "쿠첸 CSH-PS030E 가열식 스팀 가습기 3.0L",
+    maker: "쿠첸",
+    claims: ["가열식", "3.0L", "22시간", "560cc/h", "스테인리스 수조", "700W"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 124087350 — 가열식·간편세척·일체형수조·스테인리스 수조·습도조절·표시·분무량조절·타이머·버튼잠금, 3.0L, 22시간, 560cc, 700W, KC R-R-CUC-SR-2B30K · 쿠팡 132,050원 무료배송 · 가격갱신 2026.12.29",
+    },
+    offers: [{ label: "3.0L · 쿠팡 132,050원 무료배송", price: 132050, size: 3, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 132050, shipping: "무료배송", note: "최저가", url: danawaShop("124087350", "TP40F", "I29042028985") },
+      { shop: "오늘의집", price: 158910, shipping: "무료배송", url: danawaShop("124087350", "TU710C", "4202935-31582978") },
+      { shop: "SSG.COM", price: 159000, shipping: "무료배송", url: danawaShop("124087350", "TN118", "1000874900059") },
+      { shop: "G마켓", price: 159000, shipping: "무료배송", url: danawaShop("124087350", "EE128", "4840272905") },
+      { shop: "롯데ON", price: 159000, shipping: "무료배송", url: danawaShop("124087350", "EE309", "LO2756970043") },
+    ],
+    note:
+      "쿠팡 132,050원이 다른 판매처(158,910~159,000원)보다 2.7만원 가까이 쌉니다. 물통이 3.0L로 작지만 최대분무량 560cc/h는 이 품목에서 가장 높고, 수조가 일체형(간편세척)이라 통세척·자동세척 표기는 없습니다. 소음 표기도 없습니다.",
+    tags: ["heating", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=124087350",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(스팀)",
+      methodTier: 3,
+      tankL: 3,
+      continuousHours: 22,
+      maxMistMl: 560,
+      steelLabel: "스테인리스 수조",
+      steelTier: 1.5,
+      cleanLabel: "간편세척(일체형 수조)",
+      cleanTier: 1,
+      sterilizeLabel: "가열 스팀",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 700,
+      noiseDb: null,
+      safety: ["버튼잠금"],
+      safetyTier: 0.25,
+      certLabel: "KC R-R-CUC-SR-2B30K",
+      summary: "가열식 · 3.0L · 22시간 · 560cc · 스테인리스 수조 · 700W",
+      source: "다나와 124087350 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "cuckoo-ch-ms301fw",
+    category: "humidifier",
+    name: "쿠쿠 스팀 100 초고속 가열식 가습기 3.8L (CH-MS301FW)",
+    maker: "쿠쿠전자",
+    claims: ["가열식", "3.8L", "25시간", "500cc/h", "스테인리스 304 수조", "완벽세척·자동세척", "18.3dB"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 98919764·에누리 138850432 — 가열식·완벽세척·자동세척·분리형수조·스테인리스 304 수조·자동전원차단·상부급수·타이머·무드등·버튼잠금, 3.8L, 25시간, 500cc, 600W, 최저소음 18.3dB, KC R-R-gMA-CH-FS301W · 안전확인 HU072431-24005 · 쿠팡 180,000원 무료배송(쿠쿠몰 190,000원) · 출시가 279,000원",
+    },
+    offers: [{ label: "3.8L · 쿠팡 180,000원 무료배송", price: 180000, size: 3.8, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 180000, shipping: "무료배송", note: "최저가", url: danawaShop("98919764", "TP40F", "I27540058511") },
+      { shop: "쿠쿠몰", price: 190000, shipping: "무료배송", note: "공식몰 · 에누리 최저가", url: danawaShop("98919764", "TU774", "M8830") },
+      { shop: "하이마트", price: 199360, shipping: "무료배송", url: danawaShop("98919764", "TJ418", "0056305808") },
+      { shop: "현대Hmall", price: 207770, shipping: "무료배송", url: danawaShop("98919764", "ED907", "2242009042") },
+      { shop: "GS SHOP", price: 207790, shipping: "무료배송", url: danawaShop("98919764", "ED908", "1096995830") },
+    ],
+    note:
+      "최저소음 18.3dB로 이 품목에서 가장 조용하고, 스테인리스 304 수조·완벽세척·자동세척을 갖췄습니다. 쿠쿠 공식몰은 판매가 190,000원(출시가 279,000원)이고, '특가쿠폰+앱 다운로드 P' 조건가 170,000원은 조건부라 순위·단가에서 제외했습니다.",
+    tags: ["heating", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=98919764",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(스팀)",
+      methodTier: 3,
+      tankL: 3.8,
+      continuousHours: 25,
+      maxMistMl: 500,
+      steelLabel: "스테인리스 304 수조",
+      steelTier: 1.5,
+      cleanLabel: "완벽세척+자동세척(분리형 수조)",
+      cleanTier: 2,
+      sterilizeLabel: "가열 스팀",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 600,
+      noiseDb: 18.3,
+      safety: ["자동전원차단", "버튼잠금"],
+      safetyTier: 0.4,
+      certLabel: "KC R-R-gMA-CH-FS301W · 안전확인 HU072431-24005",
+      summary: "가열식 · 3.8L · 25시간 · 500cc · 스테인리스 304 · 완벽세척+자동세척 · 18.3dB",
+      source: "다나와 98919764·에누리 138850432 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.2, reviews: 17, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "lezen-lzhd-h05",
+    category: "humidifier",
+    name: "르젠 퓨어미스트 2세대 올스텐 가열식 가습기 4.0L (LZHD-H05)",
+    maker: "르젠",
+    claims: ["가열식", "316 스테인리스 내솥", "4.0L", "24시간", "510cc/h", "완벽세척·자동세척", "리모컨"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 28579265·에누리 112714292 — 밥통형 가열식·완벽세척·자동세척·분리형수조·316 스테인리스 내솥(연마제 없음)·자동전원차단·상부급수·리모컨·타이머·버튼잠금, 4.0L, 24시간, 510cc, 800W, KC R-R-EIn-LZHD-S48 · 안전확인 HU071830-22016 · 오늘의집·CJ온스타일 198,000원 무료배송",
+    },
+    offers: [{ label: "4.0L · 오늘의집 198,000원 무료배송", price: 198000, size: 4, primary: true }],
+    shops: [
+      { shop: "오늘의집", price: 198000, shipping: "무료배송", note: "최저가", url: danawaShop("28579265", "TU710C", "3828669-28597550") },
+      { shop: "CJ온스타일", price: 198000, shipping: "무료배송", note: "현대카드 결제 시 188,100원(카드 조건가 제외)", url: danawaShop("28579265", "ED909", "2021479010") },
+      { shop: "GS SHOP", price: 209000, shipping: "무료배송", url: danawaShop("28579265", "ED908", "1040887638") },
+      { shop: "롯데ON", price: 214200, shipping: "무료배송", url: danawaShop("28579265", "EE309", "LO2828329038") },
+      { shop: "11번가", price: 235780, shipping: "무료배송", url: danawaShop("28579265", "TH201", "9239098981") },
+    ],
+    note:
+      "316 스테인리스 내솥(연마제 없음)·완벽세척+자동세척·리모컨을 갖춘 밥통형 가열식입니다. 소비전력 800W로 이 품목에서 가장 높고, 연속 사용 24시간입니다. CJ온스타일은 현대카드 결제 시 188,100원이지만 카드 조건가라 제외했습니다. 하이마트·HI마트·GS샵 등에서 후속·형제 모델(LZHD-HV5, LZHD-H05)을 섞어 팔고 있으니 모델명을 확인하세요.",
+    tags: ["heating", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=28579265",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(밥통형 스팀)",
+      methodTier: 3,
+      tankL: 4,
+      continuousHours: 24,
+      maxMistMl: 510,
+      steelLabel: "316 스테인리스 내솥(연마제 없음)",
+      steelTier: 2,
+      cleanLabel: "완벽세척+자동세척(분리형 수조)",
+      cleanTier: 2,
+      sterilizeLabel: "가열 스팀",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 800,
+      noiseDb: null,
+      safety: ["자동전원차단", "버튼잠금"],
+      safetyTier: 0.4,
+      certLabel: "KC R-R-EIn-LZHD-S48 · 안전확인 HU071830-22016",
+      summary: "가열식 · 316 스테인리스 내솥 · 4.0L · 24시간 · 510cc · 완벽세척+자동세척 · 800W",
+      source: "다나와 28579265·에누리 112714292 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.4, reviews: 115, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "zojirushi-ee-dvh35k",
+    category: "humidifier",
+    name: "조지루시 가열식 가습기 4.0L (EE-DVH35K)",
+    maker: "조지루시",
+    claims: ["가열식", "4.0L", "30시간", "370cc/h", "스테인리스+불소수지 수조", "상부급수", "타이머"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 28461182 — 가열식·간편세척·일체형수조·상부급수·타이머·버튼잠금·물부족알림·전도누수방지, 4.0L, 30시간, 370cc, 680W(저소음 가열 모드 328W), 수조 재질 스테인리스+불소수지(국내 비교 기사), KC 인증번호 판매처 문의 표기, 쿠팡 286,180원 무료배송 · 공식 판매가 329,000원",
+    },
+    offers: [{ label: "4.0L · 쿠팡 286,180원 무료배송", price: 286180, size: 4, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 286180, shipping: "무료배송", note: "최저가", url: danawaShop("28461182", "TP40F", "I26510614833") },
+      { shop: "G마켓", price: 288920, shipping: "무료배송", url: danawaShop("28461182", "EE128", "4072768908") },
+      { shop: "옥션", price: 288990, shipping: "무료배송", url: danawaShop("28461182", "EE715", "D754906271") },
+      { shop: "이마트몰", price: 289000, shipping: "무료배송", url: danawaShop("28461182", "EE311", "1000719884981") },
+      { shop: "오늘의집", price: 289000, shipping: "무료배송", url: danawaShop("28461182", "TU710C", "4225917-31833123") },
+    ],
+    note:
+      "조지루시 국내 정식(220V) 가열식 4L로, 수조 재질은 스테인리스+불소수지(가전 비교 기사), 전도누수방지·어린이 잠금·뚜껑 잠금·구연산 세척이 공통 사양입니다. 다만 다나와 스펙에는 스테인리스 수조·자동세척 항목이 표시되지 않아 '간편세척'·'수조 소재 스테인리스+불소수지'로 점수에 반영했습니다. 30시간은 저분무 기준이라 실사용 시간은 분무량에 따라 달라집니다. 공식 A/S는 동우기술(02-715-6363).",
+    tags: ["heating", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=28461182",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(스팀)",
+      methodTier: 3,
+      tankL: 4,
+      continuousHours: 30,
+      maxMistMl: 370,
+      steelLabel: "스테인리스+불소수지 수조",
+      steelTier: 1.5,
+      cleanLabel: "간편세척(일체형 수조·구연산 세척)",
+      cleanTier: 1,
+      sterilizeLabel: "가열 스팀(안심스팀)",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 680,
+      noiseDb: null,
+      safety: ["버튼잠금", "물부족알림", "전도누수방지"],
+      safetyTier: 0.5,
+      certLabel: null,
+      summary: "가열식 · 4.0L · 30시간 · 370cc · 스테인리스+불소수지 수조 · 680W",
+      source: "다나와 28461182·조지루시 공식·가전 비교 기사(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.9, reviews: 611, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "zojirushi-stan-ee-fah50k",
+    category: "humidifier",
+    name: "조지루시 STAN 가열식 가습기 4.0L (EE-FAH50K)",
+    maker: "조지루시",
+    claims: ["가열식", "100℃ 가열 살균", "4.0L", "480cc/h", "25dB 저소음", "무필터", "전도누수방지"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 124298665·에누리 148604392 — 가열식·자동세척·일체형수조·자동전원차단·타이머·버튼잠금·물부족알림·전도누수방지, 4.0L, 8시간, 480cc, 680W, 최저소음 25dB(가열 소음 32dB), 100℃ 가열로 유해균 99.9999% 제거(KOTITI 시험)·약 65℃로 식혀 배출·NO 필터, KC R-R-ZJR-EE-FAH50K · 안전확인 SU073318-26001 · G마켓 365,610원 무료배송 · 공식 419,000원",
+    },
+    offers: [{ label: "4.0L · G마켓 365,610원 무료배송", price: 365610, size: 4, primary: true }],
+    shops: [
+      { shop: "G마켓", price: 365610, shipping: "무료배송", note: "최저가", url: danawaShop("124298665", "EE128", "4867817849") },
+      { shop: "11번가", price: 365620, shipping: "무료배송", url: danawaShop("124298665", "TH201", "9651900429") },
+      { shop: "이루", price: 369590, shipping: "무료배송", url: danawaShop("124298665", "TW6E6", "13783445166") },
+      { shop: "옥션", price: 377880, shipping: "무료배송", url: danawaShop("124298665", "EE715", "F675633404") },
+      { shop: "쿠팡", price: 405380, shipping: "무료배송", url: danawaShop("124298665", "TP40F", "I29318456061") },
+    ],
+    note:
+      "100℃ 가열 살균(유해균 99.9999%, KOTITI 시험)을 거쳐 약 65℃로 식춰 내보내고, 가습 소음 25dB·가열 소음 32dB로 조용합니다. 필터가 없고 수조 일체형이라 구연산 세척으로 관리합니다. 물통 4L에 최대분무량 480cc면 연속 사용은 표기대로 8시간 남짓이라 분무량을 낼수록 물을 자주 채워야 합니다. 수조 재질·스테인리스 여부는 다나와 스펙에 표기되지 않았습니다.",
+    tags: ["heating"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=124298665",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(스팀)",
+      methodTier: 3,
+      tankL: 4,
+      continuousHours: 8,
+      maxMistMl: 480,
+      steelLabel: "수조 재질 미표기(일체형)",
+      steelTier: 0.5,
+      cleanLabel: "자동세척(일체형 수조·구연산 세척)",
+      cleanTier: 1.5,
+      sterilizeLabel: "100℃ 가열 살균(유해균 99.9999% 제거 시험)·65℃ 토출",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 680,
+      noiseDb: 25,
+      safety: ["자동전원차단", "버튼잠금", "물부족알림", "전도누수방지"],
+      safetyTier: 0.5,
+      certLabel: "KC R-R-ZJR-EE-FAH50K · 안전확인 SU073318-26001",
+      summary: "가열식 · 4.0L · 8시간 · 480cc · 25dB · 100℃ 살균 · 무필터",
+      source: "다나와 124298665·에누리 148604392·조지루시 공식(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 5.0, reviews: 161, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "stenpot-st-600rh",
+    category: "humidifier",
+    name: "스텐팟 3세대 올스텐 가열식 가습기 6.0L (ST-600RH)",
+    maker: "스텐팟",
+    claims: ["가열식", "6.0L", "600cc/h", "스테인리스 수조", "완벽세척·자동세척", "리모컨"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 97308203 — 밥통형 가열식·완벽세척·자동세척·분리형수조·스테인리스 수조·자동전원차단·상부급수·리모컨·타이머·버튼잠금, 6.0L, 최대분무량 600cc, 390W, 최저소음 35dB, KC R-R-IWA-ST-600RH · 안전확인 HU072287-25009 · 11번가 305,490원 무료배송",
+    },
+    offers: [{ label: "6.0L · 11번가 305,490원 무료배송", price: 305490, size: 6, primary: true }],
+    shops: [
+      { shop: "11번가", price: 305490, shipping: "무료배송", note: "최저가", url: danawaShop("97308203", "TH201", "9241951458") },
+      { shop: "G마켓", price: 305500, shipping: "무료배송", url: danawaShop("97308203", "EE128", "4939622869") },
+      { shop: "옥션", price: 305500, shipping: "무료배송", url: danawaShop("97308203", "EE715", "F747216792") },
+      { shop: "이루", price: 310000, shipping: "무료배송", url: danawaShop("97308203", "TW6E6", "13942460449") },
+      { shop: "쿠팡", price: 319000, shipping: "무료배송", url: danawaShop("97308203", "TP40F", "I24125271348") },
+    ],
+    note:
+      "물통 6L·최대 600cc/h에 스테인리스 수조·완벽세척·자동세척·리모컨까지 갖춘 밥통형 가열식입니다. 전력은 390W로 가열식 가운데 낮은 편이고 최저소음은 35dB입니다. 다나와 스펙에 연속 사용시간·습도 조절 표기가 없습니다.",
+    tags: ["heating", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=97308203",
+    humidifier: {
+      method: "heating",
+      methodLabel: "가열식(밥통형 스팀)",
+      methodTier: 3,
+      tankL: 6,
+      continuousHours: null,
+      maxMistMl: 600,
+      steelLabel: "스테인리스 수조",
+      steelTier: 1.5,
+      cleanLabel: "완벽세척+자동세척(분리형 수조)",
+      cleanTier: 2,
+      sterilizeLabel: "가열 스팀",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 390,
+      noiseDb: 35,
+      safety: ["자동전원차단", "버튼잠금"],
+      safetyTier: 0.4,
+      certLabel: "KC R-R-IWA-ST-600RH · 안전확인 HU072287-25009",
+      summary: "가열식 · 6.0L · 600cc · 스테인리스 수조 · 완벽세척+자동세척 · 390W",
+      source: "다나와 97308203 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 5.0, reviews: 1, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "xiaomi-mijia3-cjsjsq06zmz",
+    category: "humidifier",
+    name: "샤오미 미지아 스마트 무연 가습기 3세대 5.0L (CJSJSQ06ZMZ, 해외구매)",
+    maker: "샤오미(미지아)",
+    claims: ["자연기화식", "5.0L", "20시간", "600cc/h", "13W 저전력", "항균필터(세척용)", "스마트폰제어", "해외구매"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 103482137·에누리 141408858 — 자연기화식·간편세척·항균필터(세척용필터)·분리형수조·상부급수·수위표시·스마트폰제어·자동전원차단, 5.0L, 20시간, 600cc, 13W, 최저소음 30.7dB, 해외구매 · 쿠팡 80,380원 무료배송(에누리 최저 84,230원·11번가)",
+    },
+    offers: [{ label: "5.0L · 쿠팡 80,380원 무료배송", price: 80380, size: 5, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 80380, shipping: "무료배송", note: "최저가(해외구매)", url: danawaShop("103482137", "TP40F", "I29607125181") },
+      { shop: "11번가", price: 83290, shipping: "무료배송", note: "해외구매", url: danawaShop("103482137", "TH201", "8549537425") },
+      { shop: "Mi FAMiLY", price: 83300, shipping: "무료배송", url: danawaShop("103482137", "TX1236", "12219308727") },
+      { shop: "롯데ON", price: 84240, shipping: "무료배송", note: "롯데카드 결제 시 78,350원(카드 조건가 제외)", url: danawaShop("103482137", "EE309", "LO2529035992") },
+      { shop: "G마켓", price: 85660, shipping: "무료배송", url: danawaShop("103482137", "EE128", "4540715974") },
+    ],
+    note:
+      "해외구매(직구) 제품으로 국내 A/S·플러그·설명서가 국내 정품과 다를 수 있습니다. 자연기화식·13W·600cc·5L 물통에 항균 필터(세척용)와 미홈 앱 제어를 갖췄습니다. 다나와는 쿠팡 80,380원, 에누리는 84,230원(11번가)을 최저가로 보여 판매처마다 차이가 있습니다.",
+    tags: ["evaporative"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=103482137",
+    humidifier: {
+      method: "evaporative",
+      methodLabel: "자연기화식(무연)",
+      methodTier: 2,
+      tankL: 5,
+      continuousHours: 20,
+      maxMistMl: 600,
+      steelLabel: "수조 재질 미표기(세척용 항균필터)",
+      steelTier: 0.5,
+      cleanLabel: "간편세척(세척용 항균필터)",
+      cleanTier: 1,
+      sterilizeLabel: "항균필터(세척용)",
+      filterLabel: "세척용 항균필터(교체 불필요·필터값 없음)",
+      filterTier: 0.75,
+      powerW: 13,
+      noiseDb: 30.7,
+      safety: ["자동전원차단"],
+      safetyTier: 0.25,
+      certLabel: null,
+      summary: "자연기화식 · 5.0L · 20시간 · 600cc · 13W · 항균필터(세척용) · 해외구매",
+      source: "다나와 103482137·에누리 141408858 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.2, reviews: 8, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "cuckoo-ch-q401ew",
+    category: "humidifier",
+    name: "쿠쿠 CH-Q401EW 무연 자연기화식 가습기 4.0L",
+    maker: "쿠쿠전자",
+    claims: ["자연기화식", "4.0L", "32시간", "450cc/h", "10W 저전력", "21dB 저소음", "자동건조", "세척용 필터"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 124413063 — 자연기화식·자동건조·세척용필터(안전 섬유필터)·분리형수조·습도조절·표시·분무량조절·수위표시·타이머·버튼잠금·물부족알림·필터세척알림·취침모드, 4.0L, 32시간, 450cc, 10W, 최저소음 21dB, KC R-R-cke-CH-Q401 · 안전확인 HU10999-20008 · 옥션 86,180원 무료배송",
+    },
+    offers: [{ label: "4.0L · 옥션 86,180원 무료배송", price: 86180, size: 4, primary: true }],
+    shops: [
+      { shop: "옥션", price: 86180, shipping: "무료배송", note: "최저가 · 롯데카드 결제 시 80,140원(카드 조건가 제외)", url: danawaShop("124413063", "EE715", "F679829728") },
+      { shop: "G마켓", price: 86190, shipping: "무료배송", note: "KB국민카드 결제 시 80,160원(카드 조건가 제외)", url: danawaShop("124413063", "EE128", "4871881979") },
+      { shop: "쿠쿠몰", price: 100000, shipping: "무료배송", note: "공식몰", url: danawaShop("124413063", "TU774", "M11431") },
+      { shop: "롯데ON", price: 104690, shipping: "무료배송", url: danawaShop("124413063", "EE309", "LO2816025248") },
+      { shop: "하이마트", price: 106200, shipping: "무료배송", url: danawaShop("124413063", "TJ418", "0072944662") },
+    ],
+    note:
+      "자연기화식(무연) 가운데 최저소음 21dB·전력 10W·자동건조·세척용 필터를 갖춰 32시간 연속 사용이 가능합니다. 옥션은 롯데카드 결제 시 80,140원, G마켓은 KB국민카드 시 80,160원이지만 카드 조건가라 제외했습니다.",
+    tags: ["evaporative"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=124413063",
+    humidifier: {
+      method: "evaporative",
+      methodLabel: "자연기화식(무연)",
+      methodTier: 2,
+      tankL: 4,
+      continuousHours: 32,
+      maxMistMl: 450,
+      steelLabel: "수조 재질 미표기(세척용 섬유필터)",
+      steelTier: 0.5,
+      cleanLabel: "자동건조(세척용 필터)",
+      cleanTier: 1.5,
+      sterilizeLabel: "세척용 안전 섬유필터",
+      filterLabel: "세척용 필터(교체 불필요·필터값 없음)",
+      filterTier: 0.75,
+      powerW: 10,
+      noiseDb: 21,
+      safety: ["버튼잠금", "물부족알림"],
+      safetyTier: 0.4,
+      certLabel: "KC R-R-cke-CH-Q401 · 안전확인 HU10999-20008",
+      summary: "자연기화식 · 4.0L · 32시간 · 450cc · 10W · 21dB · 자동건조",
+      source: "다나와 124413063 스펙(2026-12-30)",
+    },
+  },
+  {
+    id: "lg-hw500das",
+    category: "humidifier",
+    name: "LG전자 퓨리케어 자연기화식 가습기 5.0L (HW500DAS)",
+    maker: "LG전자",
+    claims: ["자연기화식", "5.0L", "505cc/h", "14W 저전력", "자동세척", "제균기능", "35㎡"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 3521947 — 자연기화식·자동세척·세척용필터·제균기능·습도조절·표시·분무량조절·자동전원차단·타이머·무드등·버튼잠금, 5.0L, 최대분무량 505cc, 14W, 사용면적 35㎡, 옥션 226,020원 무료배송 · 소모품: 큰먼지필터 공식 6,900원·스케일필터 5개 25,000원·수분디스크 필터 별도",
+    },
+    offers: [{ label: "5.0L · 옥션 226,020원 무료배송", price: 226020, size: 5, primary: true }],
+    shops: [
+      { shop: "옥션", price: 226020, shipping: "무료배송", note: "최저가", url: danawaShop("3521947", "EE715", "F744450552") },
+      { shop: "CJ온스타일", price: 235880, shipping: "무료배송", note: "현대카드 결제 시 219,370원(카드 조건가 제외)", url: danawaShop("3521947", "ED909", "2073941355") },
+      { shop: "G마켓", price: 237910, shipping: "무료배송", url: danawaShop("3521947", "EE128", "4936374620") },
+      { shop: "신세계몰", price: 251144, shipping: "무료배송", url: danawaShop("3521947", "ED901", "1000812909379") },
+      { shop: "11번가", price: 251750, shipping: "무료배송", url: danawaShop("3521947", "TH201", "9355915426") },
+    ],
+    note:
+      "2015년 출시 모델이지만 4.9점(리뷰 999+)으로 오래 팔린 자연기화식입니다. 자동세척·제균기능·5L 대용량이고 전력은 14W입니다. 다만 큰먼지필터(공식 6,900원)와 스케일필터(5개 25,000원) 등 소모품이 계속 들고, 수분디스크 필터 부품은 10만원대에 팔립니다. 연속 사용시간·최저소음은 다나와 스펙에 표기되지 않았습니다.",
+    tags: ["evaporative"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=3521947",
+    humidifier: {
+      method: "evaporative",
+      methodLabel: "자연기화식",
+      methodTier: 2,
+      tankL: 5,
+      continuousHours: null,
+      maxMistMl: 505,
+      steelLabel: "수조 재질 미표기(세척용 필터)",
+      steelTier: 0.5,
+      cleanLabel: "자동세척(세척용 필터)",
+      cleanTier: 1.5,
+      sterilizeLabel: "제균기능",
+      filterLabel: "소모품 있음(큰먼지필터 6,900원·스케일필터 5개 25,000원·수분디스크 별도)",
+      filterTier: 0.5,
+      powerW: 14,
+      noiseDb: null,
+      safety: ["자동전원차단", "버튼잠금"],
+      safetyTier: 0.4,
+      certLabel: null,
+      summary: "자연기화식 · 5.0L · 505cc · 14W · 자동세척 · 제균기능",
+      source: "다나와 3521947·LG 소모품 가격(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.9, reviewsText: "999+", source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "venta-lw-15w",
+    category: "humidifier",
+    name: "벤타 LW-15W 컴포트 플러스 자연기화식 가습기 5.0L",
+    maker: "벤타",
+    claims: ["자연기화식", "5.0L", "8W 저전력", "완벽세척", "미세먼지 제거·탈취", "세척용 필터"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 11896255 — 자연기화식·완벽세척·세척용필터·미세먼지제거·탈취기능·습도조절·표시·분무량조절·자동전원차단, 5.0L, 8W, 최저소음 44dB, 사용면적 35㎡, KC R-R-vlk-LW25CP · 안전확인 SU10407-10001 · 잡화T마켓 259,990원 무료배송",
+    },
+    offers: [{ label: "5.0L · 잡화T마켓 259,990원 무료배송", price: 259990, size: 5, primary: true }],
+    shops: [
+      { shop: "잡화T마켓", price: 259990, shipping: "무료배송", note: "최저가", url: danawaShop("11896255", "TY91F9", "11569432679") },
+      { shop: "옥션", price: 268540, shipping: "무료배송", url: danawaShop("11896255", "EE715", "F674899752") },
+      { shop: "G마켓", price: 268540, shipping: "무료배송", url: danawaShop("11896255", "EE128", "4867244363") },
+      { shop: "쿠팡", price: 273000, shipping: "무료배송", url: danawaShop("11896255", "TP40F", "I28953178195") },
+      { shop: "11번가", price: 282320, shipping: "무료배송", url: danawaShop("11896255", "TH201", "9646882917") },
+    ],
+    note:
+      "물을 적셔 말리는 물세척(에어워셔) 자연기화식으로 전력 8W·미세먼지 제거·탈취 기능을 표기합니다. 다만 최저소음 44dB로 이 품목에서 가장 시끄럽고, 최대 분무량·연속 사용시간·자동건조는 스펙에 표기되어 있지 않아 점수가 낮습니다. 스테인리스 수조 제품이 아닙니다.",
+    tags: ["evaporative"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=11896255",
+    humidifier: {
+      method: "evaporative",
+      methodLabel: "자연기화식(에어워셔)",
+      methodTier: 2,
+      tankL: 5,
+      continuousHours: null,
+      maxMistMl: null,
+      steelLabel: "수조 재질 미표기(세척용 필터)",
+      steelTier: 0.5,
+      cleanLabel: "완벽세척(세척용 필터)",
+      cleanTier: 1.5,
+      sterilizeLabel: "세척용 필터(미세먼지·탈취)",
+      filterLabel: "세척용 필터(교체비 미표기)",
+      filterTier: 0.75,
+      powerW: 8,
+      noiseDb: 44,
+      safety: ["자동전원차단"],
+      safetyTier: 0.25,
+      certLabel: "KC R-R-vlk-LW25CP · 안전확인 SU10407-10001",
+      summary: "자연기화식(에어워셔) · 5.0L · 8W · 완벽세척 · 44dB",
+      source: "다나와 11896255 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 5.0, reviews: 69, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "lumena-mist-tower-pro",
+    category: "humidifier",
+    name: "루메나 MIST TOWER PRO 복합식 가습기 6.0L",
+    maker: "루메나",
+    claims: ["복합식", "6.0L", "75시간", "400cc/h", "85℃ 가열+UV-C", "완벽세척·자동건조", "무필터", "리모컨"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 124469810·에누리 148743864·루메나 공식 — 복합식(PTC 가열+초음파), 85℃ PTC 가열 살균+UV-C, 물통 6.0L, 연속 75시간(일반), 최대분무량 400cc(가열 모드), 소비전력 110W, 진동자·가열판 SUS316 스테인리스(수조 본체는 투명 폴리카보네이트), 완벽세척·자동건조, 무필터, KC R-R-ONH-HUMIDH8 · 안전확인 JU07138-26002 · 쿠팡 119,000원 무료배송",
+    },
+    offers: [{ label: "6.0L · 쿠팡 119,000원 무료배송", price: 119000, size: 6, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 119000, shipping: "무료배송", note: "최저가", url: danawaShop("124469810", "TP40F", "I29297402558") },
+      { shop: "루메나 공식몰", price: 129000, shipping: "무료배송", note: "에누리 최저가(SSG 등 129,000원)", url: danawaShop("124469810", "TY661", "13781597996") },
+      { shop: "11번가", price: 140110, shipping: "무료배송", url: danawaShop("124469810", "TH201", "9835172721") },
+      { shop: "G마켓", price: 146550, shipping: "무료배송", url: danawaShop("124469810", "EE128", "4938902968") },
+      { shop: "옥션", price: 149090, shipping: "무료배송", url: danawaShop("124469810", "EE715", "F746659540") },
+    ],
+    note:
+      "물을 85℃ PTC 가열로 살균하고 UV-C를 더해 이중 살균한 뒤 45℃로 식춰 분무하는 복합식입니다(유해균 5종 99.9% 감소 시험). 분무 터널 자동건조(30분/5분)·완벽세척·무필터·6L 물통·리모컨을 갖췄습니다. 다만 가열판·진동자만 SUS316 스테인리스이고 물이 담기는 수조는 투명 폴리카보네이트입니다. 쿠팡 119,000원이 최저가이고, 에누리 최저가(129,000원·SSG 등)와 차이가 있습니다.",
+    tags: ["hybrid"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=124469810",
+    humidifier: {
+      method: "hybrid",
+      methodLabel: "복합식(PTC 가열+초음파)",
+      methodTier: 2.5,
+      tankL: 6,
+      continuousHours: 75,
+      maxMistMl: 400,
+      steelLabel: "진동자·가열판 SUS316 스테인리스(수조 본체는 투명 폴리카보네이트)",
+      steelTier: 1,
+      cleanLabel: "완벽세척+자동건조(분무 터널·분리형 수조)",
+      cleanTier: 2,
+      sterilizeLabel: "85℃ PTC 가열 살균 + UV-C",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 110,
+      noiseDb: null,
+      safety: ["버튼잠금"],
+      safetyTier: 0.25,
+      certLabel: "KC R-R-ONH-HUMIDH8 · 안전확인 JU07138-26002",
+      summary: "복합식 · 6.0L · 75시간 · 400cc · 85℃ 가열+UV-C · 자동건조 · 무필터",
+      source: "다나와 124469810·루메나 공식·한국경제 보도(2026-12-30)",
+    },
+  },
+  {
+    id: "winix-wl4m400-nwk",
+    category: "humidifier",
+    name: "위닉스 올케어 올바른 가습기 4.0L (WL4M400-NWK)",
+    maker: "위닉스",
+    claims: ["복합식", "4.0L", "64시간", "400cc/h", "UV살균", "스테인리스 수조", "완벽세척", "안심스팀"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 68686337 — 복합식·완벽세척·UV살균·분리형수조·스테인리스 수조·자동전원차단·상부급수·안심스팀·분무구회전, 4.0L, 64시간, 400cc, 85W, 안전확인 SH0702-22001 · 쿠팡 117,200원 무료배송",
+    },
+    offers: [{ label: "4.0L · 쿠팡 117,200원 무료배송", price: 117200, size: 4, primary: true }],
+    shops: [
+      { shop: "쿠팡", price: 117200, shipping: "무료배송", note: "최저가", url: danawaShop("68686337", "TP40F", "I24452444567") },
+      { shop: "G마켓", price: 122190, shipping: "무료배송", url: danawaShop("68686337", "EE128", "3423673630") },
+      { shop: "11번가", price: 125910, shipping: "무료배송", url: danawaShop("68686337", "TH201", "6641689578") },
+      { shop: "이마트몰", price: 134000, shipping: "무료배송", url: danawaShop("68686337", "EE311", "1000564845599") },
+      { shop: "롯데홈쇼핑", price: 134000, shipping: "무료배송", url: danawaShop("68686337", "ED903", "2777353212") },
+    ],
+    note:
+      "UV살균·완벽세척·스테인리스 수조·안심스팀을 갖춘 복합식입니다. 최소 64시간(분무량에 따라 달라짐)이라 물통 4L를 자주 채우지 않아도 되고, 전력은 85W입니다. 판매자 안내에 제주 5,000원·도서산간 10,000원 추가배송비가 있습니다. 소음·습도 표시는 스펙에 표기되지 않았습니다.",
+    tags: ["hybrid", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=68686337",
+    humidifier: {
+      method: "hybrid",
+      methodLabel: "복합식(가열·UV+초음파)",
+      methodTier: 2.5,
+      tankL: 4,
+      continuousHours: 64,
+      maxMistMl: 400,
+      steelLabel: "스테인리스 수조",
+      steelTier: 1.5,
+      cleanLabel: "완벽세척+UV살균(분리형 수조)",
+      cleanTier: 1.5,
+      sterilizeLabel: "UV살균·안심스팀",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 85,
+      noiseDb: null,
+      safety: ["자동전원차단"],
+      safetyTier: 0.25,
+      certLabel: "안전확인 SH0702-22001",
+      summary: "복합식 · 4.0L · 64시간 · 400cc · UV살균 · 스테인리스 수조 · 85W",
+      source: "다나와 68686337 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.8, reviews: 40, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "winix-wlte750-jkk",
+    category: "humidifier",
+    name: "위닉스 올바른 가습기 7.5L (WLTE750-JKK)",
+    maker: "위닉스",
+    claims: ["복합식", "7.5L", "120시간", "400cc/h", "UV살균램프", "스테인리스 수조", "간편세척"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 12395729·에누리 54800713 — 복합식(진동자+가열단자)·간편세척·분리형수조·UV살균램프·스테인리스 수조·BPA Free(노써치 스펙)·자동전원차단·상부급수·타이머·무드등·Warm&Cool 모드·청소알람, 7.5L, 120시간, 400cc, 90W, 26.4㎡, KC SH07022-20001 · 옥션·G마켓 46,500원 무료배송",
+    },
+    offers: [{ label: "7.5L · 옥션·G마켓 46,500원 무료배송", price: 46500, size: 7.5, primary: true }],
+    shops: [
+      { shop: "옥션", price: 46500, shipping: "무료배송", note: "최저가", url: danawaShop("12395729", "EE715", "C844529178") },
+      { shop: "G마켓", price: 46500, shipping: "무료배송", note: "최저가", url: danawaShop("12395729", "EE128", "2686195093") },
+      { shop: "11번가", price: 49470, shipping: "무료배송", url: danawaShop("12395729", "TH201", "3717792730") },
+      { shop: "롯데ON", price: 49720, shipping: "무료배송", url: danawaShop("12395729", "EE309", "LI5001675356301") },
+      { shop: "쿠팡", price: 51000, shipping: "무료배송", url: danawaShop("12395729", "TP40F", "I5453607885") },
+    ],
+    note:
+      "2020년 9월 출시 모델이 46,500원까지 내려간 대용량(7.5L·120시간) 복합식입니다. UV살균램프·스테인리스 수조·BPA Free는 노써치 스펙 기준이고, 다나와 스펙표에는 UV살균·스테인리스 항목이 표시되지 않았습니다. 통세척은 안 되고 분리형 수조를 간편세척하는 구조이며, 출고 후 오래된 재고일 수 있어 배송·보증 조건을 확인하세요.",
+    tags: ["hybrid", "stainless"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=12395729",
+    humidifier: {
+      method: "hybrid",
+      methodLabel: "복합식(진동자+가열단자)",
+      methodTier: 2.5,
+      tankL: 7.5,
+      continuousHours: 120,
+      maxMistMl: 400,
+      steelLabel: "스테인리스 수조(노써치 스펙·다나와 스펙 미표기)",
+      steelTier: 1.5,
+      cleanLabel: "간편세척(분리형 수조·통세척 아님)",
+      cleanTier: 1,
+      sterilizeLabel: "UV살균램프(노써치 스펙·다나와 미표기)",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 90,
+      noiseDb: null,
+      safety: ["자동전원차단"],
+      safetyTier: 0.25,
+      certLabel: "안전확인 SH07022-20001",
+      summary: "복합식 · 7.5L · 120시간 · 400cc · UV살균램프 · 스테인리스 수조 · 90W",
+      source: "다나와 12395729·에누리 54800713·노써치 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 4.7, reviews: 323, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
+  {
+    id: "lumena-mist-tower-max-eco",
+    category: "humidifier",
+    name: "루메나 MIST TOWER MAX ECO 대용량 복합식 가습기 11.0L",
+    maker: "루메나",
+    claims: ["복합식", "11.0L", "110시간", "500cc/h", "UV살균", "자동건조", "완벽세척", "25dB"],
+    ingredients: { waterFree: true },
+    active: {
+      contentValue: 0,
+      contentUnit: "%",
+      activeTotal: 1,
+      source:
+        "2026-12-30 확인 · 다나와 124326554·에누리 148628210 — 복합식·완벽세척·UV살균·자동건조·분리형수조·수조 11.0L·연속 110시간·최대분무량 500cc·자동전원차단·상부급수·리모컨·타이머·안심스팀·가열모드·전도안전, 135W, 최저소음 25dB, KC R-R-ONH-MISTTOWERMAX · 안전확인 JU07138-26001 · 다원스토어 169,000원 무료배송",
+    },
+    offers: [{ label: "11.0L · 다원스토어 169,000원 무료배송", price: 169000, size: 11, primary: true }],
+    shops: [
+      { shop: "다원스토어", price: 169000, shipping: "무료배송", note: "최저가", url: danawaShop("124326554", "TTA17A", "13845173001") },
+      { shop: "루메나 공식몰", price: 179000, shipping: "무료배송", url: danawaShop("124326554", "TY661", "13780338642") },
+      { shop: "현대Hmall", price: 179000, shipping: "무료배송", url: danawaShop("124326554", "ED907", "2258397222") },
+      { shop: "롯데ON", price: 179000, shipping: "무료배송", url: danawaShop("124326554", "EE309", "LO2794066857") },
+      { shop: "11번가", price: 185860, shipping: "무료배송", url: danawaShop("124326554", "TH201", "9765896339") },
+    ],
+    note:
+      "물통 11L·연속 110시간으로 이 품목에서 가장 큰 대용량 복합식입니다. 완벽세척·UV살균·자동건조·25dB를 갖췄지만 수조 재질(스테인리스 여부)은 스펙에 표기되지 않았고, 11L 물통을 가득 채우면 무거워(본체 2.9kg) 상부급수로 나눠 붓는 것이 편합니다. 다원스토어 169,000원이 최저가, 루메나 공식몰·현대Hmall·롯데ON 등은 179,000원입니다.",
+    tags: ["hybrid"],
+    buyUrl: "https://prod.danawa.com/info/?pcode=124326554",
+    humidifier: {
+      method: "hybrid",
+      methodLabel: "복합식(가열·UV+초음파)",
+      methodTier: 2.5,
+      tankL: 11,
+      continuousHours: 110,
+      maxMistMl: 500,
+      steelLabel: "수조 재질 미표기(분리형 수조)",
+      steelTier: 0.5,
+      cleanLabel: "완벽세척+자동건조(분리형 수조)",
+      cleanTier: 2,
+      sterilizeLabel: "UV살균·안심스팀",
+      filterLabel: "필터 없음(교체비 0원)",
+      filterTier: 1,
+      powerW: 135,
+      noiseDb: 25,
+      safety: ["자동전원차단", "전도안전"],
+      safetyTier: 0.4,
+      certLabel: "KC R-R-ONH-MISTTOWERMAX · 안전확인 JU07138-26001",
+      summary: "복합식 · 11.0L · 110시간 · 500cc · UV살균 · 자동건조 · 25dB",
+      source: "다나와 124326554·에누리 148628210 스펙(2026-12-30)",
+    },
+    rating: { shop: "다나와 상품평", score: 5.0, reviews: 1, source: "다나와 상품평", checkedOn: "2026-12-30" },
+  },
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -12761,6 +13997,13 @@ export function activeUnitPrice(product: Product, category: Category): number {
     if (!score || !offer.price) return 0;
     const per100 = sellingUnit(product, category);
     return per100 > 0 ? Math.round((per100 / score) * 10) / 10 : 0;
+  }
+  // 가습기는 ‘물통 1L당 값 ÷ 품질 점수’로 1L·1점당 값을 낸다
+  if (category.id === "humidifier") {
+    const score = humidifierScore(product).score;
+    if (!score || !offer.price) return 0;
+    const perL = sellingUnit(product, category);
+    return perL > 0 ? Math.round((perL / score) * 10) / 10 : 0;
   }
   // 스파인코렉터·크라이오 쿨러는 성분이 없어 ‘스펙 점수 1점당 결제금액’을 유효성분 단가 자리에 쓴다
   const total =
@@ -13035,6 +14278,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (category.id === "humidifier") {
+    // 스펙·실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "스펙·실결제가 확인 필요";
+    }
+    return null;
+  }
   return null;
 }
 
@@ -13112,6 +14362,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "avocado-oil") {
     return [-avocadoOilScore(product).score];
   }
+  // 가습기는 방식·소재·세척·용량·가습량·유지비·안전장치 품질 점수를 먼저 보고, 같으면 1L당 값(정렬 마지막 축)을 본다
+  if (category.id === "humidifier") {
+    return [-humidifierScore(product).score];
+  }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
   if (category.id === "toilet-paper") {
@@ -13171,6 +14425,9 @@ export function sellingPriceFormula(category: Category): string {
   if (category.id === "resveratrol") {
     return `실결제액 ÷ 총 트랜스-레스베라트롤 × ${category.selling.basis}${category.selling.measure}`;
   }
+  if (category.id === "humidifier") {
+    return `실결제액 ÷ 물통 용량(L) × ${category.selling.basis}${category.selling.measure}`;
+  }
   if (category.selling.measure === "m") {
     return `실결제액 ÷ 총 길이(m) × ${category.selling.basis}m`;
   }
@@ -13200,6 +14457,9 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "avocado-oil") {
     return `100ml당 ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(avocadoOilScore(product).score)}점`;
+  }
+  if (category.id === "humidifier") {
+    return `1L당 ${formatWon(sellingUnit(product, category))}원 ÷ 품질 점수 ${formatAmount(humidifierScore(product).score)}점`;
   }
   if (category.unit === "length") {
     return `실결제액 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -13374,6 +14634,11 @@ export function contentDisplay(
     const { score } = avocadoOilScore(product);
     return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
   }
+  // 가습기의 고품질 칸은 방식·소재·세척·용량·가습량·유지비·안전장치를 점수화한 품질 점수
+  if (category.id === "humidifier") {
+    const { score } = humidifierScore(product);
+    return { value: String(score), unit: "/10점", label: "품질 점수" };
+  }
   if (product.active.contentValue > 0) {
     return {
       value: formatAmount(product.active.contentValue),
@@ -13425,6 +14690,12 @@ export function winnerValue(
       return {
         value: formatWon(entry.activeUnit),
         unit: "원 / 100ml당 스펙 1점",
+      };
+    }
+    if (category.id === "humidifier") {
+      return {
+        value: formatWon(entry.activeUnit),
+        unit: "원 / 1L당 품질 1점",
       };
     }
     if (entry.activeUnit <= 0) return { value: "—", unit: entry.product.active.priceNote ?? "" };

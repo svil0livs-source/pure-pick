@@ -34,7 +34,7 @@ export default function FormGuidePanel({ guide }: { guide: FormGuide }) {
 
       {open && (
         <div className="border-t border-line">
-          <div className="grid gap-px bg-line sm:grid-cols-3">
+          <div className={guide.forms.length === 4 ? "grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4" : "grid gap-px bg-line sm:grid-cols-3"}>
             {guide.forms.map((form) => (
               <section key={form.name} className="bg-paper-card px-4 py-4 sm:px-5">
                 <p className="font-serif text-[14px] sm:text-[16px] leading-tight text-ink">{form.name}</p>

@@ -53,6 +53,7 @@ import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FactCheckPanel from "./FactCheckPanel";
 import FormGuidePanel from "./FormGuidePanel";
 import { MtsSpecDetail, MtsSpecSummary } from "./MtsSpecPanel";
+import { HumidifierSpecDetail, HumidifierSpecSummary } from "./HumidifierSpecPanel";
 import { OliveOilSpecDetail, OliveOilSpecSummary } from "./OliveOilSpecPanel";
 import { PotatoChipSpecDetail, PotatoChipSpecSummary } from "./PotatoChipSpecPanel";
 import { useSelection } from "./CategorySelection";
@@ -72,7 +73,8 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
     (category.id === "potato-chips" ||
       category.id === "olive-oil-evoo" ||
       category.id === "olive-oil-frying" ||
-      category.id === "avocado-oil") &&
+      category.id === "avocado-oil" ||
+      category.id === "humidifier") &&
     filter !== "all"
       ? category.filterNotes[filter]
       : null;
@@ -99,7 +101,9 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
                   ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
                   : category.id === "avocado-oil"
                     ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
-                    : `${activePriceLabel(category)}가 낮은 순입니다.`;
+                    : category.id === "humidifier"
+                      ? "품질 점수 1점당 결제금액(물통 1L당 가격 ÷ 점수)이 낮은 순입니다."
+                      : `${activePriceLabel(category)}가 낮은 순입니다.`;
     const valueText = category.valueNote ? `${base} ${category.valueNote}` : base;
     return scopeNote ? `${scopeNote} ${valueText}` : valueText;
   }
@@ -148,6 +152,12 @@ function rowMetric(
     ) {
       if (entry.activeUnit > 0) {
         return { value: formatWon(entry.activeUnit), suffix: "원", label: "100ml당 스펙 1점당" };
+      }
+      return { value: "—", suffix: "", label: "점수 미산출" };
+    }
+    if (category.id === "humidifier") {
+      if (entry.activeUnit > 0) {
+        return { value: formatWon(entry.activeUnit), suffix: "원", label: "1L당 품질 1점당" };
       }
       return { value: "—", suffix: "", label: "점수 미산출" };
     }
@@ -596,6 +606,7 @@ function ProductRow({
             <OliveOilSpecSummary product={product} />
           )}
           {category.id === "avocado-oil" && <AvocadoOilSpecSummary product={product} />}
+          {category.id === "humidifier" && <HumidifierSpecSummary product={product} />}
         </div>
 
         {/* 기준 값 + 구매 + 상세 */}
@@ -690,6 +701,7 @@ function ProductRow({
             <OliveOilSpecDetail product={product} />
           )}
           {category.id === "avocado-oil" && <AvocadoOilSpecDetail product={product} />}
+          {category.id === "humidifier" && <HumidifierSpecDetail product={product} />}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">

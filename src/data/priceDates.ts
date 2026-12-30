@@ -23,6 +23,7 @@ import { products, type Product } from "./products";
  * 확인하지 못한 상품(다나와 품절·가격 미표기 2종 포함)은 이전 확인일을 그대로 둔다.
  * 확인하지 않은 날짜를 임의로 오늘 날짜로 채우지 않는다.
  * 2026-12-29에는 24번 아보카도유(엑스트라버진·정제 12종 + 참고 혼합유 1종)를 다나와·에누리·코스트코·아이허브·오아시스마켓에서 확인해 추가했다.
+ * 2026-12-30에는 25번 가습기(가열식·자연기화식·복합식·초음파식 18종)를 다나와·에누리(배송비 포함 실결제액, 카드·멤버십·쿠폰 조건가 제외)와 제조사 안내에서 확인해 추가했다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -229,6 +230,24 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "ckd-earth-us-ev-250": "2026-12-29",
   "chosen-foods-pure-500-herb": "2026-12-29",
   "abocare-blend-1l": "2026-12-29",
+  "buon-neo2m-sk001": "2026-12-30",
+  "duplex-dp-g50uh": "2026-12-30",
+  "duplex-dp-9090uh": "2026-12-30",
+  "muas-msh-l1": "2026-12-30",
+  "cuchen-csh-ps030e": "2026-12-30",
+  "cuckoo-ch-ms301fw": "2026-12-30",
+  "lezen-lzhd-h05": "2026-12-30",
+  "zojirushi-ee-dvh35k": "2026-12-30",
+  "zojirushi-stan-ee-fah50k": "2026-12-30",
+  "stenpot-st-600rh": "2026-12-30",
+  "xiaomi-mijia3-cjsjsq06zmz": "2026-12-30",
+  "cuckoo-ch-q401ew": "2026-12-30",
+  "lg-hw500das": "2026-12-30",
+  "venta-lw-15w": "2026-12-30",
+  "lumena-mist-tower-pro": "2026-12-30",
+  "winix-wl4m400-nwk": "2026-12-30",
+  "winix-wlte750-jkk": "2026-12-30",
+  "lumena-mist-tower-max-eco": "2026-12-30",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */
