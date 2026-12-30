@@ -127,6 +127,8 @@ const HOME_BLOG_BANNERS = [
     id: "tistory",
     href: "https://vsil0lisv.tistory.com",
     src: "/images/banner-tistory-cherry.jpg",
+    width: 1727,
+    height: 576,
     ariaLabel: "순수픽 티스토리 블로그 바로가기",
     alt: "더 많은 이야기, 지금 바로 만나보세요! — 순수픽 티스토리 블로그",
   },
@@ -134,6 +136,8 @@ const HOME_BLOG_BANNERS = [
     id: "naver",
     href: "https://blog.naver.com/vsil0lisv",
     src: "/images/banner-naver-green.jpg",
+    width: 2048,
+    height: 683,
     ariaLabel: "순수픽 네이버 블로그 바로가기",
     alt: "순수픽과 함께하는 더 많은 소식! — 순수픽 네이버 블로그",
   },
@@ -156,8 +160,8 @@ export function BlogHomeBanner({ className = "" }: { className?: string }) {
           <Image
             src={banner.src}
             alt={banner.alt}
-            width={2048}
-            height={683}
+            width={banner.width}
+            height={banner.height}
             sizes="(min-width: 640px) 540px, calc(100vw - 40px)"
             className="block h-auto w-full"
           />
