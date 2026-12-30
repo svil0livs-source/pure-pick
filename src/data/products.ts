@@ -2733,9 +2733,9 @@ const KEYBOARD_GUIDE: FormGuide = {
       name: "기계식 (가스켓·핫스왑·3모드)",
       tag: "축 교체 가능 · 가스켓 · 1000~8000Hz",
       points: [
-        "금속 접점이 닿는 스위치(체리 MX·게이트론·카일·REOBOG 등)를 축마다 갈아 끼우는 방식입니다. 핫스팍(RGB)과 가스켓 마운트·다층 흡음재를 갖춘 커스텀 계열은 타건감과 소리를 다듬을 수 있습니다.",
-        "3모드(유선+2.4GHz+BT)와 핫스펍을 갖춘 AULA F87 Pro·F99·Keychron V1 Ultra 8K는 6만~16만원대, CNC 풀알루미늄+가스켓+5층 흡음재를 갖춘 로프리 FLOW 2는 14만원대, 게이트론 로우프로파일 알루미늄 프레임 NuPhy AIR75는 18만원대입니다.",
-        "스위치 취향을 타지 않는 기본형은 삭제가링 기성품(레오폴드 FC750RBT·앱코 K561·로지텍 POP Keys·MX Mechanical)입니다.",
+        "금속 접점이 닿는 스위치(체리 MX·게이트론·카일·REOBOG 등)를 축마다 갈아 끼우는 방식입니다. 핫스왑(RGB)과 가스켓 마운트·다층 흡음재를 갖춘 커스텀 계열은 타건감과 소리를 다듬을 수 있습니다.",
+        "3모드(유선+2.4GHz+BT)와 핫스왑을 갖춘 AULA F87 Pro·F99·Keychron V1 Ultra 8K는 6만~16만원대, CNC 풀알루미늄+가스켓+5층 흡음재를 갖춘 로프리 FLOW 2는 14만원대, 게이트론 로우프로파일 알루미늄 프레임 NuPhy AIR75는 18만원대입니다.",
+        "스위치를 갈아 끼우지 않아도 되는 기본 구조 기성품(레오폴드 FC750RBT·앱코 K561·로지텍 POP Keys·MX Mechanical)입니다.",
       ],
       fit: "타건 맛을 보고 축을 바꿔가며 쓰거나, 기계식·가스켓을 가성비로 입문하려면 기계식.",
     },
@@ -2743,9 +2743,9 @@ const KEYBOARD_GUIDE: FormGuide = {
       name: "정전용량 무접점 (Topre)",
       tag: "30~45g 균등 · 정숙 · PBT 염료승화",
       points: [
-        "접점이 금속이 아니라 전기 용량 변화를 읽어 인식하는Topre 방식입니다. 순간 반발과 부드러운 타건이 특징이고, Type-S·저소음 모델은 기대 윤활과 흡음으로 소리를 더 줄입니다.",
+        "접점이 금속이 아니라 전기 용량 변화를 읽어 인식하는 Topre 방식입니다. 순간 반발과 부드러운 타건이 특징이고, Type-S·저소음 모델은 기대 윤활과 흡음으로 소리를 더 줄입니다.",
         "REALFORCE R3 BT(30g 균등·108키 한글·블루투스 5.0·APC)와 HHKB Professional HYBRID Type-S(45g·60키 컴팩트·BT 4.2)가 대표적이고, 둘 다 PBT 염료승화 키캡을 씁니다.",
-        "백라이트·핫스팍·2.4GHz가 없는 대신 타건·내구성에 값이 쏠려 있어, 타건 부문 만점(4.0)을 주되 기능 개수의 손해는 그대로 받습니다.",
+        "백라이트·핫스왑·2.4GHz가 없는 대신 타건·내구성에 값이 쏠려 있어, 타건 부문 만점(4.0)을 주되 기능 개수의 손해는 그대로 받습니다.",
       ],
       fit: "조용하고 눌러 주는 타건감과 긴 수명을 원하고, 화려한 기능을 원치 않는다면 정전용량 무접점.",
     },
@@ -2754,7 +2754,7 @@ const KEYBOARD_GUIDE: FormGuide = {
       tag: "0.1~4.0mm 감도 · 래피드트리거 · 8000Hz",
       points: [
         "빛이나 자석을 이용해 스위치와 접점이 닿지 않는 무접점 입력입니다. 누르는 깊이를 0.1~4.0mm로 바꿀 수 있고, 손을 바로 때면 입력이 바로 끊기는 래피드트리거를 지원합니다.",
-        "Razer Huntsman V3 Pro TKL 8K(알루미늄 상판·광축 Gen-2·8000Hz·2년 보증)와 Wooting 80HE(자석축 Lekker·가스켓·8000Hz·핫스펍)가 대표적이며 둘 다 유선 전용입니다.",
+        "Razer Huntsman V3 Pro TKL 8K(알루미늄 상판·광축 Gen-2·8000Hz·2년 보증)와 Wooting 80HE(자석축 Lekker·가스켓·8000Hz·핫스왑)가 대표적이며 둘 다 유선 전용입니다.",
         "게이밍에 최적화된 대신 사무용 무선·멀티페어링은 없어, 유선 전용은 연결 점수에서 낮게 계산됩니다.",
       ],
       fit: "FPS·경쟁 게이밍에서 입력 지연을 줄이고 감도를 직접 조절하고 싶다면 광축·자석축.",
@@ -2763,7 +2763,7 @@ const KEYBOARD_GUIDE: FormGuide = {
       name: "로우프로파일 펜타그래프 (사무용)",
       tag: "얇음 · 멀티페어링 · 저소음",
       points: [
-        "노트북처럼 얇은 키가 지지대(가위식)로 누르는 방식입니다. 키행이 짧고 소음이 적으며, 한다으로 키보드 두께가 16~21mm라 손목 부담이 작습니다.",
+        "노트북처럼 얇은 키가 지지대(가위식)로 누르는 방식입니다. 키행이 짧고 소음이 적으며, 키보드 두께가 16~21mm라 손목 부담이 작습니다.",
         "로지텍 MX Keys S(108키·단색 백라이트·로지볼트·스마트 액션)와 K380S(79키 미니·블루투스 3대)가 대표적인 사무용 라인입니다.",
         "타건 맛은 기계식보다 밋밋하지만, 멀티페어링·배터리·소프트웨어가 완성형이라 문서·업무용으로는 이 숫자가 중요합니다.",
       ],
@@ -2777,7 +2777,7 @@ const KEYBOARD_GUIDE: FormGuide = {
 
 /**
  * 키보드 완성도 점수 — 타건·구조·하우징·연결·키캡·소프트웨어·기능·보증을 점수로 바꾼다.
- * 최대 10점. 기계식(가스켓·핫스팍)에 치우치지 않도록 정전용량 무접점, 사무용 로우프로파일 펜타그래프,
+ * 최대 10점. 기계식(가스켓·핫스왑)에 치우치지 않도록 정전용량 무접점, 사무용 로우프로파일 펜타그래프,
  * 광축·자석축 게이밍, CNC 풀알루미늄 디자인이 각각 타건·구조와 하우징·기능에서 최상급 배점을 받는다.
  */
 export function keyboardConnectTier(modes: KeyboardSpec["modes"]): number {
@@ -2790,7 +2790,7 @@ export function keyboardConnectTier(modes: KeyboardSpec["modes"]): number {
   return 0.5;
 }
 
-/** 기능·확장 — 래피드트리거·아날로그 0.5 · 8000Hz 0.25 · 핫스팍 0.25 · 노브·터치바 0.25 · 백라이트 0.25, 합계 최대 1점 */
+/** 기능·확장 — 래피드트리거·아날로그 0.5 · 8000Hz 0.25 · 핫스왑 0.25 · 노브·터치바 0.25 · 백라이트 0.25, 합계 최대 1점 */
 export function keyboardFeatureTier(spec: KeyboardSpec): number {
   let tier = 0;
   if (spec.rapidTrigger) tier += 0.5;
@@ -2849,7 +2849,7 @@ export function keyboardPoints(product: Product): OliveOilPoint[] {
   const featureParts: string[] = [];
   if (spec.rapidTrigger) featureParts.push("래피드트리거·아날로그");
   if ((spec.pollingHz ?? 0) >= 8000) featureParts.push(`${spec.pollingHz}Hz`);
-  if (spec.hotswap) featureParts.push("핫스팬");
+  if (spec.hotswap) featureParts.push("핫스왑");
   if (spec.knob) featureParts.push("노브·터치바");
   if (spec.backlightLabel) featureParts.push(spec.backlightLabel);
   return [
