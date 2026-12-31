@@ -121,25 +121,31 @@ export function BlogMiniBanner({ className = "" }: { className?: string }) {
   );
 }
 
-/** 홈 상단(품목 탐색 바로 아래 · 상품 비교 바로 위) — 티스토리 · 네이버 블로그 2장 이미지 배너. */
+/**
+ * 홈 상단(품목 탐색 바로 아래 · 상품 비교 바로 위) — 티스토리 · 네이버 블로그 이미지 배너.
+ *
+ * 2026-12-31 봄 님이 고른 2번 핑크 벚꽃·체리 배너(약 6:1 초가로형)라서, 2열로 나누면
+ * 높이가 90px 안팎으로 납작해져 글자가 뭉개진다. 한 줄에 한 장씩 컨테이너 전체 폭으로
+ * 쌓아 원본 비율(2048×336 · 2048×342) 그대로 보여 준다.
+ */
 const HOME_BLOG_BANNERS = [
   {
     id: "tistory",
     href: "https://vsil0lisv.tistory.com",
-    src: "/images/banner-tistory-cherry.jpg",
-    width: 1727,
-    height: 576,
+    src: "/images/banner-tistory-pink-v2.jpg",
+    width: 2048,
+    height: 342,
     ariaLabel: "순수픽 티스토리 블로그 바로가기",
-    alt: "더 많은 이야기, 지금 바로 만나보세요! — 순수픽 티스토리 블로그",
+    alt: "체리쥬빌레의 달콤한 이야기 — 순수픽 티스토리 블로그 바로가기",
   },
   {
     id: "naver",
     href: "https://blog.naver.com/vsil0lisv",
-    src: "/images/banner-naver-green.jpg",
+    src: "/images/banner-naver-pink-v2.jpg",
     width: 2048,
-    height: 683,
+    height: 336,
     ariaLabel: "순수픽 네이버 블로그 바로가기",
-    alt: "순수픽과 함께하는 더 많은 소식! — 순수픽 네이버 블로그",
+    alt: "체리쥬빌레와 함께하는 행복한 일상 — 순수픽 네이버 블로그 바로가기",
   },
 ] as const;
 
@@ -147,7 +153,7 @@ export function BlogHomeBanner({ className = "" }: { className?: string }) {
   return (
     <nav
       aria-label="순수픽 블로그 바로가기"
-      className={["grid gap-2.5 sm:grid-cols-2 sm:gap-3", className].join(" ")}
+      className={["grid grid-cols-1 gap-2.5 sm:gap-3", className].join(" ")}
     >
       {HOME_BLOG_BANNERS.map((banner) => (
         <a
@@ -155,14 +161,14 @@ export function BlogHomeBanner({ className = "" }: { className?: string }) {
           href={banner.href}
           {...BLOG_LINK_PROPS}
           aria-label={banner.ariaLabel}
-          className="group block overflow-hidden rounded-2xl border border-line shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-forest/40 hover:shadow-md focus-visible:-translate-y-0.5"
+          className="group block overflow-hidden rounded-xl border border-line shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-forest/40 hover:shadow-md focus-visible:-translate-y-0.5 sm:rounded-2xl"
         >
           <Image
             src={banner.src}
             alt={banner.alt}
             width={banner.width}
             height={banner.height}
-            sizes="(min-width: 640px) 540px, calc(100vw - 40px)"
+            sizes="(min-width: 1152px) 1088px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
             className="block h-auto w-full"
           />
         </a>
