@@ -6632,7 +6632,10 @@ export const products: Product[] = [
       specTier: 5,
       ply: 3,
       widthMm: 102,
-      buyUrl: "https://price.enuri.com/catalog/71651156"
+      buyUrl: "https://price.enuri.com/catalog/71651156",
+      imageUrl: "https://img.danuri.io/catalog-image/770/024/102/f165bfdc96b24d8ea31369188f4c298c.jpg",
+      imageAlt: "크리넥스 데코앤소프트 화이트 3겹 38m × 24롤",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
       {
       id: "kleenex-deco-white-25",
@@ -6690,7 +6693,11 @@ export const products: Product[] = [
       specTier: 5,
       ply: 3,
       widthMm: 98,
-      buyUrl: "https://bitl.bz/8dz58V"
+      buyUrl: "https://bitl.bz/8dz58V",
+      imageUrl: "https://img.danuri.io/catalog-image/207/132/071/c233dad752624f0883e620a97bbd5ed6.jpg",
+      imageAlt: "크리넥스 데코앤소프트 화이트 3겹 25m × 30롤",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.01,
     },
       {
       id: "kleenex-deco-soothing-25",
@@ -6754,7 +6761,10 @@ export const products: Product[] = [
       specTier: 3,
       ply: 3,
       widthMm: 98,
-      buyUrl: "https://price.enuri.com/catalog/129817835"
+      buyUrl: "https://price.enuri.com/catalog/129817835",
+      imageUrl: "https://img.danuri.io/catalog-image/660/069/071/b9cc000c5f614c179ed35a4eb82995be.jpg",
+      imageAlt: "크리넥스 데코앤소프트 수딩플러스 3겹 25m × 30롤",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
   {
     id: "kirkland-premium-40",
@@ -6802,6 +6812,9 @@ export const products: Product[] = [
     widthMm: 108,
     buyUrl:
       "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kirkland-Signature-Premium-Bath-Tissue-40m-x-30/p/701285",
+    imageUrl: "https://www.costco.co.kr/medias/sys_master/images/h6a/h8b/505482534060062.jpg",
+    imageAlt: "커클랜드 시그니춰 프리미엄 3겹 40m × 30롤",
+    imageCredit: "제조사 제공 · 코스트코 공식몰",
   },
       {
       id: "kleenex-cleancare-25",
@@ -6848,6 +6861,9 @@ export const products: Product[] = [
       ply: 3,
       widthMm: 98,
       buyUrl: "https://price.enuri.com/catalog/33600704",
+      imageUrl: "https://img.danuri.io/catalog-image/746/590/013/f27a6476df604434a65daebfd137d43f.jpg",
+      imageAlt: "크리넥스 클린케어 3겹 25m × 30롤",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
       shops: [
         {
           shop: "에누리 최저가",
@@ -6880,6 +6896,10 @@ export const products: Product[] = [
     ply: 3,
     widthMm: 96,
     buyUrl: "https://bitl.bz/nnVCeY",
+    imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/1000x1000ex/image/vendor_inventory/ffd5/a7a478e14fafebb59cc437b58d01b8d8fa1e153e8b619fdca42f25f92979.jpg",
+    imageAlt: "잘풀리는집 순수내추럴 3겹 30m × 30롤",
+    imageCredit: "제조사 제공 · 쿠팡",
+    imageScale: 1.51,
   },
   {
     id: "kodi-soonsoo-30",
@@ -6922,6 +6942,9 @@ export const products: Product[] = [
     ply: 3,
     widthMm: 98,
     buyUrl: "https://price.enuri.com/catalog/39185650",
+    imageUrl: "https://img.danuri.io/catalog-image/857/012/102/050c0d329ab4496c883fc60e061016f8.jpg",
+    imageAlt: "코디 순수 3겹 30m × 30롤",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
   },
       {
       id: "soom-premium-black-30",
@@ -6966,7 +6989,11 @@ export const products: Product[] = [
       specTier: 3,
       ply: 3,
       widthMm: 95,
-      buyUrl: "https://www.kurly.com/goods/1001533332"
+      buyUrl: "https://www.kurly.com/goods/1001533332",
+      imageUrl: "https://3p-image.kurly.com/files/94254d47-3958-4a40-ad00-1f03e39104a0/40d805e7-4879-4387-9334-7b4a080bb846.jpg",
+      imageAlt: "숨 프리미엄 블랙 3겹 30m × 30롤",
+      imageCredit: "제조사 제공 · 마켓컬리",
+      imageScale: 1.14,
     },
   {
     id: "nobrand-3ply-33",
@@ -6993,6 +7020,10 @@ export const products: Product[] = [
     ply: 3,
     widthMm: 98,
     buyUrl: "https://bitl.bz/Ujwbva",
+    imageUrl: "https://img.danuri.io/catalog-image/649/969/016/d4a4334f254248c0b7b81c4f3b32f9aa.jpg",
+    imageAlt: "노브랜드 3겹 화장지 33m × 30롤",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.11,
   },
 
   /* ── 크리넥스 대안으로 추가한 프리미엄 라인 (2026-12-12 조사) ──
@@ -7048,6 +7079,9 @@ export const products: Product[] = [
       ply: 4,
       widthMm: 107,
       buyUrl: "https://www.kurly.com/goods/1001868605",
+      imageUrl: "https://3p-image.kurly.com/files/ec5b0cfa-feda-4513-bf95-4b35011eca4d/c79408d3-a1c1-4010-82bf-8ba62b2a2cc0.jpg",
+      imageAlt: "파세오 4겹 프리미엄 디럭스 와이드 25m × 30롤 (107mm)",
+      imageCredit: "제조사 제공 · 마켓컬리",
     dealTip: "마켓컬리 +15% 쿠폰 적용 시 22,865원(기본 26,900원 · 배송비 3,000원 별도, 4만원 이상 무료배송 · 후기 3,680건). 쿠폰 적용가는 순위에 넣지 않았습니다.",
   },
       {
@@ -7107,7 +7141,11 @@ export const products: Product[] = [
       specTier: 5,
       ply: 4,
       widthMm: 98,
-      buyUrl: "https://www.kurly.com/goods/1001868596"
+      buyUrl: "https://www.kurly.com/goods/1001868596",
+      imageUrl: "https://3p-image.kurly.com/files/ec5b0cfa-feda-4513-bf95-4b35011eca4d/84e7906f-86ea-4467-bfd8-3570e81205ac.jpg",
+      imageAlt: "파세오 4겹 프리미엄 디럭스 25m × 30롤 (98mm)",
+      imageCredit: "제조사 제공 · 마켓컬리",
+      imageScale: 1.04,
     },
       {
       id: "kleannara-4ply-first-25",
@@ -7185,7 +7223,11 @@ export const products: Product[] = [
       specTier: 5,
       ply: 4,
       widthMm: 98,
-      buyUrl: "https://price.enuri.com/catalog/135514328"
+      buyUrl: "https://price.enuri.com/catalog/135514328",
+      imageUrl: "https://kleanntr7225.cdn-nhncommerce.com/data/goods/25/07/29/1000001066/1000001066_magnify_030.png",
+      imageAlt: "깨끗한나라 4겹 순수 프리미엄 더퍼스트 25m × 30롤",
+      imageCredit: "제조사 제공 · 깨끗한나라 공식몰",
+      imageScale: 1.09,
     },
       {
       id: "soom-signature-4ply-30",
@@ -7257,7 +7299,11 @@ export const products: Product[] = [
       specTier: 3,
       ply: 4,
       widthMm: 95,
-      buyUrl: "https://price.enuri.com/catalog/100887210"
+      buyUrl: "https://price.enuri.com/catalog/100887210",
+      imageUrl: "https://3p-image.kurly.com/files/94254d47-3958-4a40-ad00-1f03e39104a0/2c074aa4-2bcc-4887-8971-25680d6bd696.jpg",
+      imageAlt: "숨 시그니처 4겹 30m × 30롤",
+      imageCredit: "제조사 제공 · 마켓컬리",
+      imageScale: 1.32,
     },
       {
       id: "monalisa-botanic-prestige-40",
@@ -7330,7 +7376,11 @@ export const products: Product[] = [
       specTier: 5,
       ply: 3,
       widthMm: 106,
-      buyUrl: "https://price.enuri.com/catalog/53355856"
+      buyUrl: "https://price.enuri.com/catalog/53355856",
+      imageUrl: "https://3p-image.kurly.com/files/ec5b0cfa-feda-4513-bf95-4b35011eca4d/03b8655c-4d6a-4aec-bba4-d1c8edb992d7.jpeg",
+      imageAlt: "모나리자 보타닉포레 프레스티지 3겹 40m × 30롤 (106mm)",
+      imageCredit: "제조사 제공 · 마켓컬리",
+      imageScale: 1.22,
     },
       {
       id: "kleannara-first-3ply-30-wide",
@@ -7372,6 +7422,10 @@ export const products: Product[] = [
       ply: 3,
       widthMm: 107,
       buyUrl: "https://price.enuri.com/catalog/13002687",
+      imageUrl: "https://kleanntr7225.cdn-nhncommerce.com/data/goods/23/07/29/1000000096/1000000096_magnify_045.png",
+      imageAlt: "깨끗한나라 순수 프리미엄 더퍼스트 3겹 30m × 30롤 (107mm)",
+      imageCredit: "제조사 제공 · 깨끗한나라 공식몰",
+      imageScale: 1.08,
       shops: [
         {
           shop: "옥션",
@@ -7444,6 +7498,10 @@ export const products: Product[] = [
     specTier: 0,
     ply: 3,
     buyUrl: "https://www.kurly.com/goods/1000180284",
+    imageUrl: "https://3p-image.kurly.com/product-image/e6b723c9-8904-4190-a962-e6844edd2587/2b316d49-78e0-468f-b55f-9fc1ae9f9389.jpg",
+    imageAlt: "레노바 블랙라벨 컬러티슈 3겹 16.1m × 6롤",
+    imageCredit: "제조사 제공 · 마켓컬리",
+    imageScale: 1.16,
   },
 
   /* ── 소독용 에탄올 (83% 의약외품)
@@ -12178,6 +12236,9 @@ export const products: Product[] = [
     note: "1캡슐에 피세틴 500mg으로 이 품목에서 1회 함량이 가장 높습니다. 30캡슐이면 총 피세틴 15,000mg이고, 아이허브 페이지에도 ‘병당 15,000mg’으로 적혀 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 30,460원(25,960원 + 배송비 4,500원)으로 가장 싸고, 아이허브 35,159원(29,159원 + 배송비 6,000원), G마켓 유로드상점 52,900원(43,000원 + 배송비 9,900원, 쿠폰가 제외)입니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/Usg9dx",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/neg/neg55144/l/24.jpg",
+    imageAlt: "뉴로간 헬스 피세틴 500mg 30캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 436, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12208,6 +12269,9 @@ export const products: Product[] = [
     note: "라벨의 500mg은 2캡슐에 든 ‘피세틴 98% 추출물’의 양이라 순수 피세틴으로는 490mg입니다. 60캡슐 30회분이면 총 피세틴 14,700mg입니다. 흡수를 돕기 위한 MCT 오일 파우더 100mg이 함께 들어 있습니다. ‘장바구니 10% 할인’은 조건부라 순위에는 정가 기준으로 넣었습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-fisetin-500-60-capsules/155894"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/tnq/tnq99949/l/16.jpg",
+    imageAlt: "토니크 피세틴 500 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.6, reviews: 48, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12243,6 +12307,9 @@ export const products: Product[] = [
     note: "1캡슐 250mg · 60캡슐로 총 피세틴 15,000mg입니다. 라벨 권장량은 ‘한 달에 5일, 하루 6캡슐(1,500mg)’이라 매일 먹는 제품이 아니라 간헐 복용을 전제로 한 고용량 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어 68,130원(무료배송)이 아이허브 76,519원보다 쌉니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/eBhyeE",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/phv/phv16105/l/24.jpg",
+    imageAlt: "프로헬스 롱제비티 퓨어 피세틴 250mg 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.8, reviews: 147, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12271,6 +12338,9 @@ export const products: Product[] = [
     note: "스모크트리(Cotinus coggygria) 추출 베피세틴(BeFisetin) 원료 100mg/캡슐 · 90캡슐로 총 9,000mg입니다. 42,474원이라 4만원 이상 무료배송 조건을 채워 배송비가 붙지 않습니다. 2026-12-26 기준 1통으로 확인된 판매처는 아이허브뿐입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-100-mg-90-veggie-capsules/142030"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/lkn/lkn02514/l/122.jpg",
+    imageAlt: "캘리포니아골드뉴트리션 피세틴 100mg 90 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 607, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12320,6 +12390,9 @@ export const products: Product[] = [
     note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 29,620원(25,120원 + 배송비 4,500원)으로 가장 싸고, G마켓 33,490원(27,990원 + 배송비 5,500원), 아이허브 34,262원(28,262원 + 배송비 6,000원), 옥션 34,500원(30,000원 + 배송비 4,500원)입니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/GHcywF",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/ncs/ncs67856/l/24.jpg",
+    imageAlt: "뉴트리코스트 피세틴 100mg 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 460, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12348,6 +12421,9 @@ export const products: Product[] = [
     note: "2026년 7월 처음 나온 신제품입니다. 1캡슐 100mg · 60캡슐 총 6,000mg이고, 2통(50,466원)을 담으면 4만원을 넘어 무료배송이라 통당 25,233원이 됩니다. 후기가 7개뿐이라 아직 검증이 적습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/probase-nutrition-fisetin-100-mg-60-capsules/161382"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/pba/pba69064/l/8.jpg",
+    imageAlt: "프로베이스 뉴트리션 피세틴 100mg 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 7, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12390,6 +12466,9 @@ export const products: Product[] = [
     note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 11번가가 25,990원으로 가장 싸지만 배송비가 7,900원이라 33,890원이고, 아이허브 36,146원, 롯데ON 48,520원입니다. 옥션에서 2통 묶음(45,360원 + 배송비 7,900원 = 53,260원, 통당 26,630원)을 팔아 통당 7,260원씩 싸니 두 통을 살 거면 묶음을 보세요.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/1Ib90Z",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/dws/dws00748/l/10.jpg",
+    imageAlt: "더블우드 피세틴 100mg 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "에누리 상품평", score: 4.2, reviews: 4, source: "에누리 가격비교 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12419,6 +12498,9 @@ export const products: Product[] = [
     dealTip: "아이허브 장바구니에서 25%가 자동 적용되면 53,766원(무료배송 · 100mg당 597원)입니다. 장바구니 할인 조건이라 순위에는 정가 71,687원으로 넣었습니다.",
     tags: ["capsule", "single", "novusetin"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-with-novusetin-100-mg-90-veggie-capsules/135972"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/cgn/cgn02418/l/12.jpg",
+    imageAlt: "캘리포니아골드뉴트리션 피세틴 with 노부세틴 100mg 90 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.6, reviews: 2196, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12448,6 +12530,9 @@ export const products: Product[] = [
     dealTip: "아이허브 장바구니에서 50%가 자동 적용되면 9,569원 + 배송비 6,000원 = 15,569원(100mg당 519원)입니다. 장바구니 할인 조건이라 순위에는 정가 19,137원 기준으로 넣었습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/vitacost-fisetin-flavonoid-100-mg-30-capsules/158839"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/vcb/vcb01693/l/10.jpg",
+    imageAlt: "비타코스트 피세틴 플라보노이드 100mg 30캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.8, reviews: 17, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12504,6 +12589,9 @@ export const products: Product[] = [
     note: "1캡슐 100mg(노부세틴) · 30캡슐로 총 피세틴 3,000mg입니다. 아이허브 후기가 3,076개로 가장 많습니다. 2026-12-26 기준 옥션 아이허브 판매가 24,790원 + 배송비 4,500원 = 29,290원으로 가장 싸고, G마켓 31,770원(무료배송, 2개 49,590원이면 통당 24,795원), 아이허브 32,894원, 11번가 33,000원, 롯데ON 42,490원입니다.",
     tags: ["capsule", "single", "novusetin"],
     buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D411847468"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/drb/drb00227/l/75.jpg",
+    imageAlt: "닥터스베스트 피세틴 100mg 30 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 3076, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12532,6 +12620,9 @@ export const products: Product[] = [
     note: "노부세틴(Novusetin) 100mg × 30캡슐로 총 피세틴 3,000mg입니다. 2026-12-26 기준 1통으로 확인된 구매처는 아이허브(25,150원 + 배송비 6,000원 = 31,150원)입니다.",
     tags: ["capsule", "single", "novusetin"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/swanson-vitamins-fisetin-novusetin-100-mg-30-vegan-caps/118161"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/swv/swv02707/l/24.jpg",
+    imageAlt: "스완슨 피세틴 노부세틴 100mg 30 비건캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.6, reviews: 506, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12569,6 +12660,10 @@ export const products: Product[] = [
     note: "한 통 60정에 피세틴 3,000mg(1정 50mg), 비타민C 1,500mg, 바이오페린 150mg이 들어 있습니다. 1일 2정이면 피세틴 100mg이라 30일분입니다. 피세틴 외 성분이 섞인 복합 제제이고, 100mg당 2,311원으로 해외 단일 성분 제품보다 10배 안팎 비쌉니다.",
     tags: ["pill"],
     buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F202647635"),
+    imageUrl: "https://image.auction.co.kr/itemimage/4f/22/15/4f22156f96.jpg",
+    imageAlt: "로킷아메리카 피세틴 60정",
+    imageCredit: "제조사 제공 · 옥션",
+    imageScale: 1.17,
     rating: { shop: "에누리 상품평", score: 4.8, reviews: 6, source: "에누리 가격비교 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12627,6 +12722,9 @@ export const products: Product[] = [
     note: "이름은 ‘바이오 피세틴’이지만 라벨의 44.5mg은 피세틴 고유혼합물 총량이고, 실제 피세틴은 그중 18%인 8mg입니다(나머지는 호로파 갈락토만난 15mg 등). 30캡슐이면 총 피세틴 240mg뿐이라 100mg당 5,971원으로 이 품목에서 가장 비쌉니다. 1통 가격은 14,330원으로 가장 싸 보이지만 실제 피세틴 양으로 나누면 반대입니다.",
     tags: ["capsule"],
     buyUrl: "https://bitl.bz/xyfJyI",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/lex/lex24143/l/40.jpg",
+    imageAlt: "라이프익스텐션 바이오 피세틴 30 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 2269, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
 
@@ -12663,6 +12761,9 @@ export const products: Product[] = [
     note: "2캡슐에 마이크로나이즈드 트랜스-레스베라트롤 1,400mg(1캡슐 700mg)이 들어 90캡슐 총 63,000mg입니다. 부형제 없이 베지캡슐만 쓴 단일 성분 제품으로, 2026-12-26 기준 이 품목에서 트랜스-레스베라트롤 100mg당 가격이 가장 낮습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-trans-resveratrol-90-vegan-capsules-700-mg-per-capsule/150790"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/neg/neg53555/l/8.jpg",
+    imageAlt: "뉴로간 헬스 트랜스-레스베라트롤 700mg 90 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.8, reviews: 70, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 49,853원(100mg당 79원)입니다. 장바구니 할인 조건이라 순위에는 정가 55,392원을 넣었습니다.",
   },
@@ -12692,6 +12793,9 @@ export const products: Product[] = [
     note: "1캡슐 트랜스-레스베라트롤 600mg · 60캡슐로 총 36,000mg입니다. NOW의 200mg·350mg 제품과 달리 포도씨 추출물을 넣지 않은 단일 성분 제품입니다. 2026-12-26 기준 39,231원 + 배송비 6,000원 = 45,231원이고, 두 통을 담으면 4만원을 넘어 무료배송으로 통당 39,231원(100mg당 109원)이 됩니다. 2026년 1월 출시된 제품으로 후기는 22개입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-600-mg-60-veg-capsule/156735"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now03387/l/8.jpg",
+    imageAlt: "나우푸드 레스베라트롤 600mg 60 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.9, reviews: 22, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12729,6 +12833,9 @@ export const products: Product[] = [
     note: "1캡슐에 호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg · 60캡슐로 총 21,000mg입니다. 다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 25,120원 + 배송비 4,500원 = 29,620원으로 아이허브 34,241원보다 4,621원 싸고, 에누리 최저는 포포몬스클럽 46,780원(무료배송)입니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/FLHJy3",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now03386/l/34.jpg",
+    imageAlt: "나우푸드 레스베라트롤 350mg 60 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.8, reviews: 2017, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12759,6 +12866,9 @@ export const products: Product[] = [
     note: "2캡슐에 Veri-te 트랜스-레스베라트롤 1,000mg이 들어 있고, 퀘르세틴·레드와인·녹차 추출물·비오페린 혼합물 420mg이 함께 듭니다. 60캡슐 30회분으로 총 트랜스-레스베라트롤 30,000mg입니다. 2026-12-26 기준 42,506원(무료배송)으로, 단일 성분 제품과 같은 잣대로 비교하면 100mg당 142원입니다.",
     tags: ["capsule", "complex", "verite"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-trans-resveratrol-plus-60-capsules/114180"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/phv/phv41003/l/80.jpg",
+    imageAlt: "프로헬스 롱제비티 트랜스-레스베라트롤 플러스 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 2694, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 38,256원(100mg당 128원)입니다. 장바구니 할인 조건이라 순위에는 정가 42,506원을 넣었습니다.",
   },
@@ -12790,6 +12900,9 @@ export const products: Product[] = [
     note: "호장근 추출물 500mg(트랜스-레스베라트롤 98% = 490mg) · 60캡슐로 총 29,400mg입니다. 2026-12-26 기준 정가 36,408원 + 배송비 6,000원 = 42,408원이고, 아이허브 ‘장바구니 40% 할인’이 적용되면 21,845원 + 배송비 6,000원 = 27,845원(100mg당 95원)으로 이 품목에서 가장 싸집니다. 조건부 할인이라 순위는 정가 기준입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/vitacost-trans-resveratrol-490-mg-60-capsules/158722"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/vcb/vcb01267/l/11.jpg",
+    imageAlt: "비타코스트 트랜스-레스베라트롤 490mg 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.8, reviews: 38, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "아이허브 장바구니에서 40%가 자동 적용되면 21,845원 + 배송비 6,000원 = 27,845원(100mg당 95원)입니다. 장바구니 할인 조건이라 순위에는 정가 36,408원 기준으로 넣었습니다.",
   },
@@ -12819,6 +12932,9 @@ export const products: Product[] = [
     note: "98% 순도 트랜스-레스베라트롤 600mg/캡슐 · 60캡슐로 총 36,000mg입니다. 2026-12-26 기준 아이허브 52,374원(무료배송)이 가장 싸고, 에누리 최저는 45,300원 + 배송비 9,900원 = 55,200원(럭키비타몰)입니다. 아이허브 장바구니 10% 할인 시 47,137원(100mg당 131원)입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-600-600-mg-60-veggie-caps/69211"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/drb/drb00416/l/81.jpg",
+    imageAlt: "닥터스베스트 트랜스-레스베라트롤 600 60 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 5746, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 47,137원(100mg당 131원)입니다. 장바구니 할인 조건이라 순위에는 정가 52,374원을 넣었습니다.",
   },
@@ -12850,6 +12966,9 @@ export const products: Product[] = [
     note: "2캡슐에 98% 순도 트랜스-레스베라트롤 추출물 1,000mg(1캡슐 500mg)이 들어 60캡슐 30회분, 총 30,000mg입니다. 2026-12-26 기준 46,662원(무료배송)이고 후기는 75개입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-resveratrol-1000-60-capsules-500-mg-per-capsule/144835"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/tnq/tnq99981/l/8.jpg",
+    imageAlt: "토니크 레스베라트롤 1000 60캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 75, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12894,6 +13013,9 @@ export const products: Product[] = [
     note: "1캡슐에 호장근 추출물 400mg(트랜스-레스베라트롤 200mg)과 포도씨 추출물 10mg · 120캡슐로 총 24,000mg입니다. 2026-12-26 기준 아이허브 33,624원 + 배송비 6,000원 = 39,624원이고, 에누리 최저는 아비스 몰 37,500원(무료배송)입니다. 두 통(67,248원)을 담으면 무료배송으로 통당 33,624원(100mg당 140원)이 됩니다. G마켓은 판매가 46,500원(쿠폰가 40,920원), 롯데ON은 48,960원입니다.",
     tags: ["capsule", "complex"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-120-veg-capsules/16093"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now03354/l/76.jpg",
+    imageAlt: "나우푸드 레스베라트롤 200mg 120 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 12289, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
   {
@@ -12931,6 +13053,9 @@ export const products: Product[] = [
     note: "ResVinol 고유혼합물 550mg(레드와인 매트릭스·포도·호장근)에서 트랜스-레스베라트롤 200mg과 폴리페놀 80mg을 제공합니다. 60캡슐 총 12,000mg으로, 2026-12-26 기준 아이허브 29,249원 + 배송비 6,000원 = 35,249원이 가장 싸고, G마켓은 38,500원 + 배송비 5,800원 = 44,300원(쿠폰가 적용 시 39,680원)입니다.",
     tags: ["capsule", "complex"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-200-200-mg-60-veggie-caps/21366"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/drb/drb00211/l/87.jpg",
+    imageAlt: "닥터스베스트 트랜스-레스베라트롤 200 60 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 2170, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "아이허브 장바구니에서 10% 할인이 적용되면 26,325원 + 배송비 6,000원 = 32,325원(100mg당 269원)입니다. 장바구니 할인 조건이라 순위에는 정가 29,249원 기준으로 넣었습니다.",
   },
@@ -12960,6 +13085,9 @@ export const products: Product[] = [
     note: "1캡슐 트랜스-레스베라트롤 500mg · 30캡슐로 총 15,000mg입니다. 2026-12-26 기준 아이허브 44,817원(무료배송)이고, 에누리 기준 최저는 G마켓 39,380원(무료배송 · 쿠폰가, 기존가 48,610원)입니다. 쿠폰 조건이라 대표 가격은 아이허브 기준으로 계산했습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/solgar-resveratrol-500-mg-30-vegetable-capsules/23567"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/sol/sol31045/l/62.jpg",
+    imageAlt: "솔가 레스베라트롤 500mg 30 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.8, reviews: 544, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "에누리 기준 G마켓에서 39,380원 무료배송(쿠폰가 · 기존가 48,610원)에 팝니다. 쿠폰 조건이라 순위에는 아이허브 44,817원 기준으로 넣었습니다.",
   },
@@ -12989,6 +13117,9 @@ export const products: Product[] = [
     note: "이탈리아산 Veri-te 98% 트랜스-레스베라트롤 200mg/캡슐 · 60캡슐로 총 12,000mg입니다. 2026-12-26 기준 정가 31,113원 + 배송비 6,000원 = 37,113원이고, 아이허브 ‘장바구니 25% 할인’이 적용되면 23,335원 + 배송비 6,000원 = 29,335원(100mg당 244원)입니다. 조건부 할인이라 순위는 정가 기준이고, 2통을 담으면 무료배송으로 통당 31,113원(100mg당 259원)입니다.",
     tags: ["capsule", "single", "verite"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-trans-resveratrol-200-mg-60-veggie-capsules/77938"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/cgn/cgn01174/l/200.jpg",
+    imageAlt: "캘리포니아골드뉴트리션 트랜스-레스베라트롤 200mg 60 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 5290, source: "아이허브 상품평", checkedOn: "2026-12-26" },
     dealTip: "아이허브 장바구니에서 25%가 적용되면 23,335원 + 배송비 6,000원 = 29,335원(100mg당 244원)입니다. 장바구니 할인 조건이라 순위에는 정가 31,113원 기준으로 넣었습니다.",
   },
@@ -13027,6 +13158,9 @@ export const products: Product[] = [
     note: "이름에 ‘레스베라트롤’이 있어도 라벨의 222mg은 복합물 총량이고 실제 트랜스-레스베라트롤은 18%인 40mg뿐입니다(나머지는 호로파 갈락토만난 77mg 등). 60캡슐 총 2,400mg으로, 100mg당 1,789원이라 단일 성분 제품보다 10배 넘게 비쌉니다. 1통 42,926원(36,926원 + 배송비 6,000원)으로 가장 싸 보이지만 실제 트랜스-레스베라트롤 양으로 나누면 반대입니다.",
     tags: ["capsule", "complex"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/life-extension-optimized-resveratrol-elite-60-vegetarian-capsules/82613"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/lex/lex22306/l/106.jpg",
+    imageAlt: "라이프익스텐션 옵티마이즈드 레스베라트롤 엘리트 60 베지캡슐",
+    imageCredit: "제조사 제공 · iHerb",
     rating: { shop: "아이허브", score: 4.7, reviews: 4497, source: "아이허브 상품평", checkedOn: "2026-12-26" },
   },
 
