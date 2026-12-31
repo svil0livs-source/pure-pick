@@ -9463,9 +9463,9 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 판매처 실결제가 미확인(제조사 소비자가 200,000원)",
     tags: ["check", "wireless"],
     buyUrl: "http://icelinker.com/page/business01",
-    imageUrl: "http://icelinker.com/public/img/sub/ella_main.png",
+    imageUrl: "https://d35156dk3hq0x4.cloudfront.net/uploads/product/thum_5b399895f32a52fef1ab19b220c9b7b2.png",
     imageAlt: "아이스링커 엘라테라 ELATA2024 냉·온 2in1",
-    imageCredit: "제조사 제공 · 아이스링커 공식몰",
+    imageCredit: "제조사 제공 · 링크온비즈",
     buyLabel: "제조사 안내 보기",
     cryo: {
       method: "펠티어 반도체",
