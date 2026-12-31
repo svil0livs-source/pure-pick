@@ -455,28 +455,35 @@ function ProductRow({
   const cheapestUnit = Math.min(...offerUnits.filter((value) => value > 0));
   const cheapestIndex =
     product.offers.length > 1 ? offerUnits.findIndex((value) => value === cheapestUnit) : -1;
-  // 참고(저가) 행은 성분을 접고 가격만 보는 분이 바로 누를 수 있게 버튼 색을 바꾼다
-  const buyClass = isCaution
-    ? "buy !px-2.5 !py-1.5 text-[11px] sm:text-[14px] bg-clay hover:bg-[#8d4a1a]"
-    : "buy !px-2.5 !py-1.5 text-[11px] sm:text-[14px]";
+  // 메인 버튼(수익으로 이어지는 ‘판매처 N곳 보기’ 또는 제휴 수익링크)은 큼직하고 진하게,
+  // 가격비교(다나와·에누리) 보조 버튼은 한 단계 작고 연하게 낮춰 눈이 메인으로 먼저 가게 한다.
+  // 참고(저가) 행은 성분을 접고 가격만 보는 분이 바로 누를 수 있게 버튼 색(주황)을 바꾼다.
+  const mainBtnClass = isCaution
+    ? "buy !min-h-[42px] sm:!min-h-[48px] !px-4 sm:!px-5 !py-2.5 sm:!py-3 !text-[13px] sm:!text-[15px] !font-bold !bg-clay hover:!bg-[#8d4a1a] shadow-md shadow-clay/25"
+    : "buy !min-h-[42px] sm:!min-h-[48px] !px-4 sm:!px-5 !py-2.5 sm:!py-3 !text-[13px] sm:!text-[15px] !font-bold !bg-forest-deep hover:!bg-forest shadow-md shadow-forest-deep/30";
   // 판매처 목록(shops)이 있는데 buyUrl이 수수료 없는 가격비교(다나와·에누리) 링크라면,
-  // 수익으로 이어지는 ‘판매처 N곳’ 버튼을 왼쪽 메인(진한 버튼)으로 두고 가격비교 링크는 오른쪽 보조로 낮춘다.
+  // 수익으로 이어지는 ‘판매처 N곳 보기’ 버튼을 왼쪽 메인(진한 버튼)으로 두고 가격비교 링크는 오른쪽 보조로 낮춘다.
   // buyUrl이 제휴 수익링크(쿠팡 파트너스·링크프라이스·애드픽)면 그 버튼을 메인으로 그대로 둔다.
   const shopCount = product.shops?.length ?? 0;
   const shopsPrimary = shopCount > 0 && isPriceComparisonBuyLink(product);
   const secondaryClass =
-    "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[11px] sm:text-[13px] text-ink-soft transition-colors hover:border-forest hover:text-forest";
+    "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-paper-card/70 px-2.5 py-1 sm:py-1.5 text-[10px] sm:text-xs font-medium text-ink-faint transition-colors hover:border-forest/50 hover:text-forest";
   const buyLinkEl = (
     <a
       href={product.buyUrl}
       target="_blank"
       rel={isPartnerLink(product) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
-      className={shopsPrimary ? secondaryClass : buyClass}
+      className={shopsPrimary ? secondaryClass : mainBtnClass}
       aria-label={`${product.name} ${buyButtonLabel(product)}`}
       onClick={(event) => event.stopPropagation()}
     >
       {buyButtonLabel(product)}
-      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-2.5 w-2.5" fill="none">
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={shopsPrimary ? "h-2 w-2" : "h-2.5 w-2.5"}
+        fill="none"
+      >
         <path
           d="M5 11 11 5M6 5h5v5"
           stroke="currentColor"
@@ -492,9 +499,9 @@ function ProductRow({
       type="button"
       aria-expanded={open}
       onClick={() => setOpen((prev) => !prev)}
-      className={shopsPrimary ? buyClass : secondaryClass}
+      className={shopsPrimary ? mainBtnClass : secondaryClass}
     >
-      {open ? "접기 ▴" : shopCount > 0 ? `판매처 ${shopCount}곳 ▾` : "상세 ▾"}
+      {open ? "접기 ▴" : shopCount > 0 ? `판매처 ${shopCount}곳 보기 ▾` : "상세 ▾"}
     </button>
   );
 
@@ -725,17 +732,20 @@ function ProductRow({
               </div>
             )}
 
-            {shopsPrimary ? (
-              <>
-                {shopsButtonEl}
-                {buyLinkEl}
-              </>
-            ) : (
-              <>
-                {buyLinkEl}
-                {shopsButtonEl}
-              </>
-            )}
+            {/* 버튼 두 개는 좁은 화면에서 넘치면 다음 줄로 접히게 묶는다 */}
+            <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+              {shopsPrimary ? (
+                <>
+                  {shopsButtonEl}
+                  {buyLinkEl}
+                </>
+              ) : (
+                <>
+                  {buyLinkEl}
+                  {shopsButtonEl}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
