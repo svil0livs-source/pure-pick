@@ -691,7 +691,7 @@ function ProductRow({
         </div>
 
         {/* 기준 값 + 구매 + 상세 — 대표 이미지가 있으면 ‘다나와에서 보기’ 위에 큼직하게 둔다 */}
-        <div className={`flex flex-col gap-1 sm:shrink-0 ${product.imageUrl ? "sm:items-end" : ""}`}>
+        <div className={`flex flex-col gap-1 sm:min-w-0 ${product.imageUrl ? "sm:items-end" : ""}`}>
           {product.imageUrl && (
             <div className="hidden w-full justify-end sm:flex">
               <ProductThumb product={product} size="aside" className="mb-1.5" />
@@ -711,7 +711,7 @@ function ProductRow({
               {exclusionReason}
             </p>
           )}
-          <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:justify-end sm:gap-3">
             {/* 맨 위에 실제 실결제액(1개 가격)을 가장 크게, 그 아래 지금 순위 기준의 환산 단가를 작게 병기한다 */}
             {!(isExcluded && metric.value === "—") && (
               <div className="text-right sm:w-[160px]">
