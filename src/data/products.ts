@@ -285,6 +285,15 @@ export interface Product {
   buyUrl: string;
   /** 구매 버튼 문구를 직접 정할 때만 적는다 (비우면 buyUrl 도메인에서 자동으로 만든다) */
   buyLabel?: string;
+  /**
+   * 대표 상품 이미지 주소 — 제조사·판매처가 공개한 상품 썸네일 URL만 적는다.
+   * 내려받아 보관하지 않고 그 주소를 참조만 하며(referrerPolicy="no-referrer"), 없거나 실패하면 카드에 썸네일이 나오지 않거나 컬러 폴백으로 바뀐다.
+   */
+  imageUrl?: string;
+  /** 대표 이미지 대체 텍스트 — 비우면 ‘제품명 대표 이미지’로 보여 준다 */
+  imageAlt?: string;
+  /** 이미지 출처 한 줄 (예: "제조사 제공 · 컴퓨존") — 썸네일 툴팁에 보여 준다 */
+  imageCredit?: string;
   /** 참고 카드로만 보여 주는 상품 */
   tone?: "caution";
   /** MTS 롤러 전용 스펙 — 안전성 게이트·6항목 표기에 쓴다 */
@@ -15108,6 +15117,9 @@ export const products: Product[] = [
       "2026년 2월에 나온 핑크 풀배열 멤브레인 입문 모델입니다. 숫자키가 있는 108키에 RGB 백라이트·스텝스컬쳐2·C타입 착탈식 케이블·실리콘 키스킨까지 22,900원 무료배송이지만, 멤브레인이라 타건감·내구성은 기계식과 다르고 스위치 교체(핫스왑)·소프트웨어는 없습니다. 그래서 완성도 점수는 2.5점으로 낮게 나옵니다. 같은 가격에 핑크·그린·그레이 세 가지 색이 있고, 롯데카드 결제 시 21,530원 조건가가 뜨지만 카드 조건가는 순위에서 뺐습니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=106222214",
+    imageUrl: "https://image3.compuzone.co.kr/img/product_img/2026/0212/1322189/1322189_600.jpg",
+    imageAlt: "AULA S102 핑크 108키 풀배열 멤브레인 키보드",
+    imageCredit: "제조사 제공 · 컴퓨존",
     keyboard: {
       kind: "membrane",
       color: "핑크",
@@ -15164,6 +15176,9 @@ export const products: Product[] = [
       "3만 원 아래에 있는 말차라떼 컬러 108키 로우프로파일 펜타그래프입니다. 두께 17mm에 유선+2.4GHz+블루투스 5.1 3모드·멀티페어링·키스킨이 들어가지만, 백라이트·키캡 재질·소프트웨어는 다나와 표기에 없어 미표기로 두었고 핫스왑·기계식 스위치는 없습니다. 타건감은 노트북 키보드에 가깝고 기계식과 다릅니다. 같은 가격에 마카롱·소다·블루오션·마에스트로·메카닉 컬러가 있습니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=101546051",
+    imageUrl: "https://prs.ohousecdn.com/apne2/any/uploads/productions/v1-445719915044992.jpg",
+    imageAlt: "프리플로우 Archon AK39 말차라떼 108키 펜타그래프 키보드",
+    imageCredit: "제조사 제공 · 오늘의집",
     keyboard: {
       kind: "scissor",
       color: "말차라떼",
@@ -15222,6 +15237,9 @@ export const products: Product[] = [
       "라일락(연보라) 컬러의 미니 85키 펜타그래프입니다. 숫자키가 없는 미니 배열이라 숫자키가 꼭 필요하면 108키 풀배열 모델을 보세요. 다나와 최저가는 쿠팡 44,900원이지만 배송비 3,000원이 따로 붙어 실결제 47,900원이고, 쿠팡 무료배송 상품은 53,070원, 11번가는 66,900원 무료배송입니다. 백라이트·핫스왑은 없고 로지볼트 리시버와 블루투스 멀티페어링·Logi Options+ 소프트웨어를 씁니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=79020668",
+    imageUrl: "https://image3.compuzone.co.kr/img/product_img/2024/1112/1189135/1189135_600.jpg",
+    imageAlt: "로지텍 POP ICON KEYS 라일락 미니 85키 무선 키보드",
+    imageCredit: "제조사 제공 · 컴퓨존",
     keyboard: {
       kind: "scissor",
       color: "라일락",
@@ -15280,6 +15298,9 @@ export const products: Product[] = [
       "라벤더(연보라) 컬러 108키 기계식입니다. 풀윤활 가스켓 구조에 PBT 이중사출·8000mAh·RGB 백라이트·핫스왑·S/W 매크로까지 64,800원 무료배송으로, 컬러 감성 라인 중 완성도 점수가 가장 높습니다. 같은 모델에 벚꽃(59,610원)·모카무스(54,800원)·스모크드 펄 그레이(54,800원) 옵션이 있고, 메이드시스템은 64,800원 + 배송비 2,500원이라 실결제 67,300원입니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=109482527",
+    imageUrl: "https://comtrix.kr/wp-content/uploads/2026/06/173376_600.jpg",
+    imageAlt: "QSENN Q108 라벤더 108키 풀배열 기계식 키보드",
+    imageCredit: "제조사 제공 · 컴트릭스",
     keyboard: {
       kind: "mechanical",
       color: "라벤더",
@@ -15338,6 +15359,9 @@ export const products: Product[] = [
       "딸기라떼(분홍·크림) 컬러 108키 기계식입니다. 에그스톤축(리니어) 기준 69,900원 무료배송이고, 듀얼 다이얼·RGB 백라이트·핫스왑·PBT 이중사출·8000mAh·추가키캡 8개가 들어갑니다. 가스켓 마운트 표기는 다나와 스펙에 없어 기본 구조(1.75점)로 매겼습니다. 같은 모델에 말차라떼·바나나라떼·소다·핑크블라썸·블루오션·더 블랙이 있고, 저소음 블루축은 75,900원, 저소음 디딤돌축은 77,900원입니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=103127939",
+    imageUrl: "https://image3.compuzone.co.kr/img/product_img/2025/1226/1308561/1308561_600.jpg",
+    imageAlt: "프리플로우 archon AK68 DualDial 딸기라떼 108키 기계식 키보드",
+    imageCredit: "제조사 제공 · 컴퓨존",
     keyboard: {
       kind: "mechanical",
       color: "딸기라떼",
@@ -15396,6 +15420,9 @@ export const products: Product[] = [
       "이름 그대로 딸기우유(연분홍·화이트) 컬러 108키 기계식입니다. 봉숭아축(리니어 40g) 기준 89,000원에 배송비 3,000원이 붙어 실결제 92,000원이고, RGB 백라이트·핫스왑·흡음재·6000mAh·3모드가 들어갑니다. 높이 30mm의 슬림한 케이스이고, 키캡 재질·가스켓 여부는 다나와·에누리 표기에 없어 키캡은 미표기(0.5점)·기본 구조(1.75점)로 매겼습니다. 선셋축 옵션은 94,000원 + 3,000원 = 97,000원입니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=122718432",
+    imageUrl: "https://www.etlandmall.co.kr/nas/cdn/attach/product/2026/11/17/S6300850/SYS_20261117165051_0_600.png",
+    imageAlt: "SPM PL108W 아라 딸기우유 108키 기계식 키보드",
+    imageCredit: "제조사 제공 · 전자랜드",
     keyboard: {
       kind: "mechanical",
       color: "딸기우유",
@@ -15454,6 +15481,9 @@ export const products: Product[] = [
       "블러쉬 핑크 컬러 108키 기계식입니다. 2026년 10월 등록 모델로 8000Hz·10000mAh·RGB 백라이트·핫스왑·PBT 이중사출·LCD가 들어가고, 저소음 바다축(43g) 기준 94,000원 무료배송입니다. 같은 모델 세이야축(리니어 40g)은 89,000원, 유성축은 94,000원이고 샌드 베이지·모던 블랙 옵션도 있습니다. 가스켓 여부는 다나와 표기에 없어 기본 구조(1.75점)로 매겼고 무게는 미표기입니다.",
     tags: ["design"],
     buyUrl: "https://prod.danawa.com/info/?pcode=124719686",
+    imageUrl: "https://img.danuri.io/catalog-image/686/719/124/2b66faf5dc1b49979bc8ce477a1d3d17.jpeg",
+    imageAlt: "AULA F108 Pro V2 블러쉬 핑크 108키 기계식 키보드",
+    imageCredit: "제조사 제공 · 에누리",
     keyboard: {
       kind: "mechanical",
       color: "블러쉬 핑크",

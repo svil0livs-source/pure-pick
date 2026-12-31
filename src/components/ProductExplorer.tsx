@@ -59,6 +59,7 @@ import { KeyboardSpecDetail, KeyboardSpecSummary } from "./KeyboardSpecPanel";
 import { OliveOilSpecDetail, OliveOilSpecSummary } from "./OliveOilSpecPanel";
 import { PotatoChipSpecDetail, PotatoChipSpecSummary } from "./PotatoChipSpecPanel";
 import { useSelection } from "./CategorySelection";
+import ProductThumb from "./ProductThumb";
 import { WinnerSummary } from "./WinnerCard";
 
 /** 별점 옆에 붙이는 리뷰 수 표기 — 숫자면 천 단위 쉼표, ‘999+’면 그대로 */
@@ -488,8 +489,11 @@ function ProductRow({
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
-            className="w-full text-left"
+            className="flex w-full items-start gap-2.5 text-left sm:gap-3"
           >
+          {/* 대표 이미지가 있는 상품만 제품명 왼쪽에 정사각형 썸네일을 보여 준다 */}
+          <ProductThumb product={product} />
+          <span className="block min-w-0 flex-1">
           {winnerModes.length > 0 && (
             <span className="mb-1.5 flex flex-wrap items-center gap-1">
               {winnerModes.map((winnerMode) => (
@@ -608,6 +612,7 @@ function ProductRow({
               </span>
             </span>
           )}
+          </span>
           </button>
 
           {category.lengthTabs && <MtsSpecSummary product={product} />}

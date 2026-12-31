@@ -20,6 +20,7 @@ import {
   type Winners,
 } from "@/data/products";
 import { useSelection } from "./CategorySelection";
+import ProductThumb from "./ProductThumb";
 
 /**
  * 세 기준 1위 요약 — 상단 카드와 비교 목록 위 요약이 같은 계산(`categoryWinners`)을
@@ -145,31 +146,34 @@ export function HeroWinnerCard() {
                     <button
                       type="button"
                       onClick={() => pick(item.id)}
-                      className="group flex w-full flex-col gap-1 py-3.5 text-left transition-colors hover:text-mint"
+                      className="group flex w-full items-start gap-3 py-3.5 text-left transition-colors hover:text-mint"
                       aria-label={`${item.label} 1위 ${entry.product.name} — 이 기준으로 비교 목록 보기`}
                     >
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="text-[10px] sm:text-[12px] tracking-[0.2em] text-mint/70">
-                          {winnerLabel(category, item.id)}
+                      <ProductThumb product={entry.product} size="mini" />
+                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="text-[10px] sm:text-[12px] tracking-[0.2em] text-mint/70">
+                            {winnerLabel(category, item.id)}
+                          </span>
+                          <Value category={category} mode={item.id} entry={entry} />
                         </span>
-                        <Value category={category} mode={item.id} entry={entry} />
+                        <span className="text-[12px] sm:text-[14px] leading-snug text-paper/85">
+                          {entry.product.maker} · {entry.product.name}
+                        </span>
+                        {entry.product.rating && (
+                          <span className="tnum text-[10px] sm:text-[12px] leading-snug text-mint/75">
+                            ★ {entry.product.rating.score.toFixed(1)}
+                            {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
+                            {entry.product.rating.shop}
+                          </span>
+                        )}
+                        {contentPrice && (
+                          <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-mint/80">
+                            {rankModeLabel(category, "content")} 근거 {contentPrice.basis}
+                            {contentPrice.secondary ? ` · ${contentPrice.secondary}` : ""}
+                          </span>
+                        )}
                       </span>
-                      <span className="text-[12px] sm:text-[14px] leading-snug text-paper/85">
-                        {entry.product.maker} · {entry.product.name}
-                      </span>
-                      {entry.product.rating && (
-                        <span className="tnum text-[10px] sm:text-[12px] leading-snug text-mint/75">
-                          ★ {entry.product.rating.score.toFixed(1)}
-                          {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
-                          {entry.product.rating.shop}
-                        </span>
-                      )}
-                      {contentPrice && (
-                        <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-mint/80">
-                          {rankModeLabel(category, "content")} 근거 {contentPrice.basis}
-                          {contentPrice.secondary ? ` · ${contentPrice.secondary}` : ""}
-                        </span>
-                      )}
                     </button>
                   </li>
                 );
@@ -306,17 +310,22 @@ export function WinnerSummary({ category }: { category: Category }) {
                 </span>
               )}
 
-              <span className="mt-1.5 block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
-                {entry.product.name}
-              </span>
-              <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
-              {entry.product.rating && (
-                <span className="tnum mt-0.5 block text-[9.5px] sm:text-[11px] leading-snug text-clay">
-                  ★ {entry.product.rating.score.toFixed(1)}
-                  {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
-                  {entry.product.rating.shop}
+              <span className="mt-1.5 flex items-start gap-2 sm:gap-2.5">
+                <ProductThumb product={entry.product} size="mini" />
+                <span className="min-w-0 flex-1">
+                  <span className="block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
+                    {entry.product.name}
+                  </span>
+                  <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
+                  {entry.product.rating && (
+                    <span className="tnum mt-0.5 block text-[9.5px] sm:text-[11px] leading-snug text-clay">
+                      ★ {entry.product.rating.score.toFixed(1)}
+                      {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
+                      {entry.product.rating.shop}
+                    </span>
+                  )}
                 </span>
-              )}
+              </span>
 
               {/* 왜 이 가격이 가성비인지 — 근거 배지와 한 줄 설명 */}
               {chips.length > 0 && (
