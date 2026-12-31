@@ -21,6 +21,7 @@ const KIND_TITLE: Record<string, string> = {
   optical: "광축 — 빛으로 입력을 읽는 무접점 방식. 감도 0.1~4.0mm 조절과 래피드트리거를 지원합니다",
   hall: "자석축(Hall) — 자석의 위치로 누르는 깊이를 연속으로 읽는 아날로그 방식. 감도·래피드트리거를 키별로 설정합니다",
   scissor: "펜타그래프 — 노트북처럼 얇은 키가 지지대로 눌리는 사무용 방식. 얇고 조용하며 멀티페어링에 강합니다",
+  membrane: "멤브레인 — 러버돔이 눌린 위치를 금속 접점으로 읽는 방식. 조용하고 저렴하지만 타건감·수명은 기계식과 다릅니다",
 };
 
 function SpecBadge({ label, title, tone }: { label: string; title: string; tone: "ok" | "warn" | "neutral" }) {
@@ -41,6 +42,23 @@ function SpecBadge({ label, title, tone }: { label: string; title: string; tone:
   );
 }
 
+/** 키보드 컬러 칩 — 제품명·스펙에 적힌 대표 컬러를 색점과 함께 보여 준다 */
+function ColorChip({ color, colorHex }: { color: string; colorHex?: string }) {
+  return (
+    <span
+      title={`대표 컬러: ${color}`}
+      className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-paper-card px-1.5 py-[1px] text-[9px] sm:text-[11px] font-medium text-ink"
+    >
+      <span
+        aria-hidden="true"
+        className="h-2 w-2 rounded-full border border-black/10"
+        style={{ backgroundColor: colorHex ?? "#d9d9d9" }}
+      />
+      {color}
+    </span>
+  );
+}
+
 /** 키보드 분류 · 정품 구분 · 키캡 · 핫스왑 배지 */
 function KeyboardBadges({ product }: { product: Product }) {
   const spec = product.keyboard;
@@ -54,13 +72,16 @@ function KeyboardBadges({ product }: { product: Product }) {
           ? "광축"
           : spec.kind === "hall"
             ? "자석축(Hall)"
-            : "펜타그래프";
+            : spec.kind === "membrane"
+              ? "멤브레인"
+              : "펜타그래프";
   return (
     <>
+      {spec.color && <ColorChip color={spec.color} colorHex={spec.colorHex} />}
       <SpecBadge
         label={kindLabel}
         title={KIND_TITLE[spec.kind] ?? spec.kindLabel}
-        tone={spec.kind === "mechanical" ? "ok" : spec.kind === "scissor" ? "neutral" : "ok"}
+        tone={spec.kind === "mechanical" ? "ok" : spec.kind === "scissor" || spec.kind === "membrane" ? "neutral" : "ok"}
       />
       {spec.origin !== "domestic" && (
         <SpecBadge
@@ -160,8 +181,8 @@ function PointsAndNote({
       </div>
       <p className="mt-2 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
         완성도 점수는 ① 타건·구조(4점: 정전용량 무접점 또는 CNC 풀알루미늄+가스켓+다층 흡음재 4.0 · 가스켓+흡음재 3.25 ·
-        로우프로파일 전용 설계 2.75 · 광축·로우프로파일 기계식 정밀 설계 2.25 · 스텝스컬쳐2·스테빌라이저·흡음재 보강 표준
-        기계식 1.75 · 기본 구조 1.25) ② 하우징 재질(CNC 풀알루미늄 1 · 알루미늄 프레임·상판 0.75 · 플라스틱 0.25)
+        사무용 최상급 펜타그래프 2.75 · 광축·로우프로파일 기계식 정밀 설계 2.25 · 스텝스컬쳐2·스테빌라이저·흡음재 보강 표준
+        기계식 1.75 · 기본 펜타그래프 1.5 · 기본 구조 1.25 · 기본 멤브레인 0.75) ② 하우징 재질(CNC 풀알루미늄 1 · 알루미늄 프레임·상판 0.75 · 플라스틱 0.25)
         ③ 연결 방식(3모드 1.5 · 유선+블루투스 멀티페어링 또는 블루투스+전용 동글 1.25 · 무선 단독 1 · 유선 전용 0.5)
         ④ 키캡(PBT 1 · ABS·미표기 0.5) ⑤ 소프트웨어·리맵(QMK/VIA·ZMK 또는 아날로그 감도까지 설정하는 전용 SW 1 ·
         제조사 리맵·매크로 SW 0.5) ⑥ 기능·확장(래피드트리거·아날로그 0.5 · 8000Hz 0.25 · 핫스왑 0.25 · 노브·터치바

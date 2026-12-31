@@ -25,6 +25,8 @@ import { products, type Product } from "./products";
  * 2026-12-29에는 24번 아보카도유(엑스트라버진·정제 12종 + 참고 혼합유 1종)를 다나와·에누리·코스트코·아이허브·오아시스마켓에서 확인해 추가했다.
  * 2026-12-30에는 25번 가습기(가열식·자연기화식·복합식·초음파식 18종)를 다나와·에누리(배송비 포함 실결제액, 카드·멤버십·쿠폰 조건가 제외)와 제조사 안내에서 확인해 추가했다.
  * 같은 날 26번 키보드(사무/무선·타건/기계식·디자인/감성 15종)를 다나와·에누리와 제조사 공식 상세(가스켓·흡음재·VIA·QMK·핫스왑 확인)에서 실측해 추가했다.
+ * 2026-12-31에는 26번 키보드를 21종으로 고쳐, 디자인/감성 라인을 컬러가 뚜렷한 감성 키보드 7종(108키 풀배열 6종+미니 1종)으로
+ * 전면 교체하고 로지텍 POP Keys(블라스트)를 빼고 로지텍 POP ICON KEYS(라일락)를 넣었다. 새 7종은 다나와·에누리에서 실측해 2026-12-31로 적었다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -264,6 +266,13 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "wooting-80he": "2026-12-30",
   "realforce-r3-bt": "2026-12-30",
   "hhkb-hybrid-type-s": "2026-12-30",
+  "aula-s102-pink": "2026-12-31",
+  "freeflow-ak39-matcha": "2026-12-31",
+  "logitech-pop-icon-keys-lilac": "2026-12-31",
+  "qsenn-q108-lavender": "2026-12-31",
+  "freeflow-ak68-dualdial-strawberry": "2026-12-31",
+  "spm-pl108w-strawberry-milk": "2026-12-31",
+  "aula-f108-pro-v2-blush-pink": "2026-12-31",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */
