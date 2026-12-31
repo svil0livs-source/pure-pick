@@ -3,12 +3,28 @@
 import { useState } from "react";
 import type { Product } from "@/data/products";
 
-type ThumbSize = "list" | "mini";
+type ThumbSize = "list" | "aside" | "mini" | "summary";
 
-/** 정사각형 썸네일 크기 — 목록 카드는 데스크톱 92px·모바일 72px, 1위 요약 카드는 60px·52px */
+/**
+ * 썸네일 크기
+ * - list: 목록 카드의 작은 정사각형(예전 크기, 호환용)
+ * - aside: 목록 카드 오른쪽 ‘다나와에서 보기’ 위에 놓는 큰 가로형(데스크톱 220×140 · 모바일 래퍼 폭에 맞춤)
+ * - mini: 히어로 1위 카드의 작은 정사각형(52·60px)
+ * - summary: 목록 위 1위 요약 카드 3개의 정사각형(80·96px)
+ */
 const BOX_SIZE: Record<ThumbSize, string> = {
   list: "h-[72px] w-[72px] sm:h-[92px] sm:w-[92px]",
+  aside: "h-[120px] w-full max-w-[220px] sm:h-[140px]",
   mini: "h-[52px] w-[52px] sm:h-[60px] sm:w-[60px]",
+  summary: "h-[80px] w-[80px] sm:h-[96px] sm:w-[96px]",
+};
+
+/** 박스 크기에 맞춘 안쪽 여백 — 큰 썸네일은 여유 있게, 작은 썸네일은 촘촘하게 */
+const IMAGE_PAD: Record<ThumbSize, string> = {
+  list: "p-1 sm:p-1.5",
+  aside: "p-1.5 sm:p-2",
+  mini: "p-1 sm:p-1.5",
+  summary: "p-1.5 sm:p-2",
 };
 
 /** 키보드 모양 아이콘 — 이미지를 못 불러왔을 때 대표 컬러 위에 얹는 폴백 그림 */
@@ -47,9 +63,11 @@ function ImageGlyph() {
 export default function ProductThumb({
   product,
   size = "list",
+  className = "",
 }: {
   product: Product;
   size?: ThumbSize;
+  className?: string;
 }) {
   const [failed, setFailed] = useState(false);
   if (!product.imageUrl) return null;
@@ -63,6 +81,7 @@ export default function ProductThumb({
       className={[
         "relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white",
         BOX_SIZE[size],
+        className,
       ].join(" ")}
       title={tooltip}
     >
@@ -85,7 +104,7 @@ export default function ProductThumb({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="h-full w-full object-contain p-1 sm:p-1.5"
+          className={`h-full w-full object-contain ${IMAGE_PAD[size]}`}
         />
       )}
     </span>

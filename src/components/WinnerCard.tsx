@@ -310,8 +310,8 @@ export function WinnerSummary({ category }: { category: Category }) {
                 </span>
               )}
 
-              <span className="mt-1.5 flex items-start gap-2 sm:gap-2.5">
-                <ProductThumb product={entry.product} size="mini" />
+              <span className="mt-1.5 flex items-start gap-2 sm:gap-3">
+                <ProductThumb product={entry.product} size="summary" />
                 <span className="min-w-0 flex-1">
                   <span className="block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
                     {entry.product.name}

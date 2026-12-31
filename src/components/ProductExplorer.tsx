@@ -129,18 +129,21 @@ function cautionBadge(category: Category, product: Product): string | null {
   return null;
 }
 
-/** 접힌 행의 큰 숫자 — 지금 고른 순위 기준의 값 */
+/** 유효성분·점수 환산 단가의 짧은 이름 (예: 완성도 1점당 · 스펙 1점당 · 알로에 100ml당) */
+function activeUnitShortLabel(category: Category): string {
+  const basis = category.activeBasis.label.endsWith("당")
+    ? category.activeBasis.label
+    : `${category.activeBasis.basis}${category.activeBasis.measure}당`;
+  return `${activeShort(category)} ${basis}`;
+}
+
+/** 접힌 행의 보조 숫자 — 지금 고른 순위 기준의 값 (맨 위에는 항상 실제 실결제액을 크게 보여 준다) */
 function rowMetric(
   category: Category,
   product: Product,
   entry: ScoredProduct,
   mode: RankModeId,
 ): { value: string; suffix: string; label: string } {
-  // 크라이오 쿨러는 어려운 ‘1점당 금액’ 대신 1개 실결제 가격을 대표 숫자로 보여 준다
-  // (스펙 점수와 핵심 스펙은 카드 안 CryoSpecSummary에 나란히 붙는다)
-  if (category.id === "cryo-cooler") {
-    return { value: formatWon(entry.unit), suffix: "원", label: "1개 실결제 가격 (배송비 포함)" };
-  }
   if (mode === "content") {
     const display = contentDisplay(product, category);
     return { value: display.value, suffix: display.unit, label: display.label };
@@ -167,9 +170,9 @@ function rowMetric(
       }
       return { value: "—", suffix: "", label: "점수 미산출" };
     }
-    if (category.id === "keyboard") {
+    if (category.id === "keyboard" || category.id === "cryo-cooler") {
       if (entry.activeUnit > 0) {
-        return { value: formatWon(entry.activeUnit), suffix: "원", label: "완성도 1점당" };
+        return { value: formatWon(entry.activeUnit), suffix: "원", label: activeUnitShortLabel(category) };
       }
       return { value: "—", suffix: "", label: "점수 미산출" };
     }
@@ -177,7 +180,7 @@ function rowMetric(
       return {
         value: formatWon(entry.activeUnit),
         suffix: "원",
-        label: `${activeShort(category)} ${category.activeBasis.label} 단가`,
+        label: activeUnitShortLabel(category),
       };
     }
     return { value: "—", suffix: "", label: product.active.priceNote ?? "단가 산출 불가" };
@@ -185,7 +188,7 @@ function rowMetric(
   return {
     value: formatWon(entry.unit),
     suffix: "원",
-    label: `${category.selling.label} 단가`,
+    label: category.selling.label,
   };
 }
 
@@ -409,8 +412,18 @@ function ProductRow({
   const top = rank === 1;
   const scored = evaluate(product, category);
   const metric = rowMetric(category, product, scored, mode);
-  const badge = cautionBadge(category, product);
   const offer = primaryOffer(product);
+  // 오른쪽 가격의 맨 위에는 항상 실제 실결제액(대표 구성, 배송비 포함)을 크게 보여 준다.
+  // 같은 값이 반복되면(최저가 정렬의 1개당 단가) 환산 단가로 바꿔 보조 줄에 둔다.
+  const actualLabel = category.selling.basis === 1 ? "1개 실결제액" : "실결제액 (배송비 포함)";
+  const metricRepeatsActual =
+    mode === "price" && category.selling.basis === 1 && metric.value === formatWon(offer.price);
+  const activeUnitMetric =
+    scored.activeUnit > 0
+      ? { value: formatWon(scored.activeUnit), suffix: "원", label: activeUnitShortLabel(category) }
+      : null;
+  const subMetric = metricRepeatsActual ? activeUnitMetric : metric;
+  const badge = cautionBadge(category, product);
   const checkedLabel = priceCheckedLabel(product);
   const ranked = !isCaution && !isExcluded;
   const evidence = ranked ? valueEvidence(product, category, scored) : null;
@@ -462,6 +475,13 @@ function ProductRow({
       ].join(" ")}
     >
       <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
+        {/* 모바일: 대표 이미지가 있는 상품은 카드 우측 상단에 큼직하게 먼저 보여 준다 */}
+        {product.imageUrl && (
+          <div className="flex w-[168px] justify-end self-end sm:hidden">
+            <ProductThumb product={product} size="aside" />
+          </div>
+        )}
+
         {/* 순위 */}
         <div className="flex items-center gap-2 sm:w-[76px] sm:shrink-0 sm:flex-col sm:items-start sm:gap-1">
           {rank === null ? (
@@ -491,8 +511,6 @@ function ProductRow({
             aria-expanded={open}
             className="flex w-full items-start gap-2.5 text-left sm:gap-3"
           >
-          {/* 대표 이미지가 있는 상품만 제품명 왼쪽에 정사각형 썸네일을 보여 준다 */}
-          <ProductThumb product={product} />
           <span className="block min-w-0 flex-1">
           {winnerModes.length > 0 && (
             <span className="mb-1.5 flex flex-wrap items-center gap-1">
@@ -626,8 +644,13 @@ function ProductRow({
           {category.id === "keyboard" && <KeyboardSpecSummary product={product} />}
         </div>
 
-        {/* 기준 값 + 구매 + 상세 */}
-        <div className="flex flex-col gap-1 sm:shrink-0">
+        {/* 기준 값 + 구매 + 상세 — 대표 이미지가 있으면 ‘다나와에서 보기’ 위에 큼직하게 둔다 */}
+        <div className={`flex flex-col gap-1 sm:shrink-0 ${product.imageUrl ? "sm:items-end" : ""}`}>
+          {product.imageUrl && (
+            <div className="hidden w-full justify-end sm:flex">
+              <ProductThumb product={product} size="aside" className="mb-1.5" />
+            </div>
+          )}
           {isCaution && (
             <p className="text-[9.5px] sm:text-[11.5px] leading-tight text-clay sm:text-right">
               {category.cautionRowHint ?? (
@@ -643,14 +666,23 @@ function ProductRow({
             </p>
           )}
           <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
-            {/* 기준 값이 ‘—’(산출 불가)이고 제외 이유를 이미 적었으면 같은 말을 두 번 하지 않는다 */}
+            {/* 맨 위에 실제 실결제액(1개 가격)을 가장 크게, 그 아래 지금 순위 기준의 환산 단가를 작게 병기한다 */}
             {!(isExcluded && metric.value === "—") && (
               <div className="text-right sm:w-[160px]">
-                <p className={`tnum whitespace-nowrap font-serif text-[20px] sm:text-[25px] leading-none ${metricTheme.metric}`}>
-                  {metric.value}
-                  <span className="ml-0.5 font-sans text-[10px] sm:text-[12px] opacity-70">{metric.suffix}</span>
+                <p className="tnum whitespace-nowrap font-serif text-[21px] sm:text-[25px] font-bold leading-none text-ink">
+                  {formatWon(offer.price)}
+                  <span className="ml-0.5 font-sans text-[10px] sm:text-[12px] font-semibold text-ink-soft">원</span>
                 </p>
-                <p className={`mt-1 text-[9px] sm:text-[11px] leading-tight break-keep ${metricTheme.metric}`}>{metric.label}</p>
+                <p className="mt-1 text-[9px] sm:text-[11px] leading-tight break-keep text-ink-soft">{actualLabel}</p>
+                {subMetric && (
+                  <p className="tnum mt-1 text-[10px] sm:text-[12px] leading-snug break-keep text-ink-faint">
+                    <span className="font-medium">{subMetric.label}</span>{" "}
+                    <span className={`font-serif font-bold ${metricTheme.metric}`}>
+                      {subMetric.value}
+                      {subMetric.suffix}
+                    </span>
+                  </p>
+                )}
               </div>
             )}
 
