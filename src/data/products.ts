@@ -8859,6 +8859,9 @@ export const products: Product[] = [
       note: "이번 비교에서 배송비 포함 1개 값이 가장 낮습니다(58,900원). 갈바닉·EMS·LED 16개·온열 42℃·쿨링을 모두 담은 복합기이고, 리뷰 500건 안팎에 평점 4.8입니다. 다만 냉각 방식(펠티어 여부)과 도달 온도를 밝히지 않아 스펙 점수는 2점입니다.",
       tags: ["wireless", "ionto"],
       buyUrl: "https://price.enuri.com/catalog/95543578",
+      imageUrl: "https://img.danuri.io/catalog-image/873/630/017/d21e88a70f5149579750e159010ba7df.jpeg",
+      imageAlt: "이로셀 HOT & COOL 냉온 갈바닉 마사지기 IRC-PM100",
+      imageCredit: "제조사 제공 · 다나와",
       cryo: {
         method: null,
         methodTier: 0,
@@ -8931,6 +8934,10 @@ export const products: Product[] = [
       "충전식 무선형 5in1 입문용입니다. 8℃ 쿨링과 갈바닉·EMS·클리닝·흡수·아이케어, 스페셜 모드의 온열까지 들어 있습니다. 다만 냉각 방식(펠티어 여부)과 냉각면 도달 온도는 표기하지 않았고, 후기에서 ‘쿨링이 약하다’는 의견도 있습니다. 중국 ODM 제조이고 KC 인증번호와 1년 무상 A/S가 고시되어 있습니다.",
     tags: ["wireless", "ionto"],
     buyUrl: "https://kream.co.kr/products/807968",
+    imageUrl: "https://kream-phinf.pstatic.net/MjAyNjAyMjVfMjg3/MDAxNzcyMDAxNjcyNDQ0.gVXYOazCTWq3dWY6XMDLo4nz7BjkwMBK8gEilo4YObcg.MO7TNXASczpJ3smWKKldpRyHGp3KqrUXLhjYoxV8cdUg.PNG/p_e52f1c91a1be49908a26b851ad6ab4dd.png",
+    imageAlt: "메이홉 5in1 쿨링 갈바닉 고주파 마사지기 MA-0100",
+    imageCredit: "제조사 제공 · KREAM",
+    imageScale: 1.55,
     cryo: {
       method: null,
       methodTier: 0,
@@ -8996,6 +9003,10 @@ export const products: Product[] = [
       note: "펠티어 소자로 5초 만에 0℃까지 내려가는 휴대용 쿨링 스틱입니다. 136g으로 가볍고 충전 6시간에 60분 사용, 국내 생산에 1년 무상보증 안내가 있습니다. 갈바닉·EMS 같은 이온토 기능이 없고 진동만 있어, 쿨링만 원하는 분에게 맞습니다. 등록이 2020년이라 온도 조절은 없습니다.",
       tags: ["wireless"],
       buyUrl: "https://prod.danawa.com/info/?pcode=10590327",
+      imageUrl: "https://img.danuri.io/catalog-image/327/590/010/593d0d13323346d28aa66c2ad8494718.jpg",
+      imageAlt: "아이차 페이스 쿨링 마사지기 ISTICK-1000",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 1.03,
       cryo: {
         method: "펠티어 반도체",
         methodTier: 3,
@@ -9049,6 +9060,10 @@ export const products: Product[] = [
       note: "2017년에 등록된 핫앤쿨 기기이지만 지금도 99,000원에 팔립니다. 쿨링 13℃·타이트닝 5℃와 온열을 오가는 모델이고 티타늄 헤드를 씁니다. 냉각 방식(펠티어 여부)과 제조국·A/S 정보는 판매 페이지에서 확인되지 않았습니다.",
       tags: ["wireless"],
       buyUrl: "https://price.enuri.com/catalog/118073940",
+      imageUrl: "https://img.danuri.io/catalog-image/229/837/004/2f62ed93b4a945ebb3045895ddc303ce.jpg",
+      imageAlt: "바나브 핫앤쿨 스킨핏 HCS-1000",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 1.04,
       cryo: {
         method: null,
         methodTier: 0,
@@ -9089,6 +9104,10 @@ export const products: Product[] = [
       "고주파(RF)·EMS·갈바닉·LED·냉온을 한 기기에 담은 복합기입니다. 쿨링은 ‘피부 온도 3.05℃ 감소’로 소개되지만 냉각면의 도달 온도와 냉각 방식은 밝히지 않았습니다. 공식몰은 품절이고 쿠팡에서 128,000원에 팔립니다(2026-12 추적). 무선 충전은 안 되고 USB-C로 충전합니다.",
     tags: ["wireless", "ionto"],
     buyUrl: "https://clostore.co.kr/product/%ED%81%B4%EB%A1%9C-%EB%B7%B0%EB%A1%9C%EB%9E%91-%EB%83%89%EC%98%A8-%EA%B0%88%EB%B0%94%EB%8B%89-%EA%B3%A0%EC%A3%BC%ED%8C%8C%EB%A7%88%EC%82%AC%EC%A7%80%EA%B8%B0-%EC%96%BC%EA%B5%B4-%ED%94%BC%EB%B6%80-%EA%B4%80%EB%A6%AC%EA%B8%B0/23/",
+    imageUrl: "https://clostore.co.kr/web/product/big/202411/3db22e5376d50776e5d710c1477c5cf9.jpg",
+    imageAlt: "클로 뷰로랑 냉온 갈바닉 고주파 마사지기 CX-8070",
+    imageCredit: "제조사 제공 · 클로 공식몰",
+    imageScale: 1.24,
     buyLabel: "클로 공식몰에서 보기",
     cryo: {
       method: null,
@@ -9128,6 +9147,10 @@ export const products: Product[] = [
       "온도(-3℃·43℃)와 이온토포레시스, LED, 진동을 모두 공개한 몇 안 되는 제품입니다. 다만 냉각 방식(펠티어 여부)과 제조국·A/S 기간이 적혀 있지 않고, 리뷰가 없는 소규모 판매처 상품이라 구매 전 문의가 필요합니다.",
     tags: ["wireless", "ionto"],
     buyUrl: "https://medifoyou.com/product/%EC%85%80%EB%AF%B8%EB%8B%88-5-in-1-%ED%99%88%EC%BC%80%EC%96%B4%EA%B8%B0%EA%B8%B0%EA%B8%B0%EB%83%89%EC%98%A8%EC%9D%B4%EC%98%A8%ED%86%A0led%EB%B0%94%EC%9D%B4%EB%B8%8C%EB%A0%88%EC%9D%B4%EC%85%98/41/",
+    imageUrl: "https://medifoyou.com/web/product/big/201903/66c888efd64443cb30ed40acf41861f9.png",
+    imageAlt: "셀미니 5 in 1 홈케어기기",
+    imageCredit: "제조사 제공 · 메디포유 공식몰",
+    imageScale: 1.49,
     cryo: {
       method: null,
       methodTier: 0,
@@ -9193,6 +9216,10 @@ export const products: Product[] = [
       note: "고주파 3MHz·듀얼 초음파 5MHz와 쿨링을 함께 담은 프리미엄 홈케어 기기입니다. 쿨링은 ‘즉각적인 피부 온도 냉각 효과 -7.8℃’라는 임상 시험 결과로 소개되지만, 냉각면의 도달 온도와 냉각 방식(펠티어 여부), 이온토 유무는 밝히지 않았습니다. 무게는 3,500mAh 내장 배터리로 충전식입니다.",
       tags: ["wireless"],
       buyUrl: "https://price.enuri.com/catalog/130612096",
+      imageUrl: "https://img.danuri.io/catalog-image/941/972/072/d57bee832a92495ba78151fb9cba216a.jpeg",
+      imageAlt: "달바 시그니처 올쎄라 더블샷",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 1.18,
       cryo: {
         method: null,
         methodTier: 0,
@@ -9236,6 +9263,10 @@ export const products: Product[] = [
       "병원·관리실에서 쓰던 냉동이온영동요법(크라이오셀)을 개인용으로 줄인 유선형(전원 어댑터 연결·프리볼트) 기기입니다. 갈바닉·온열·쿨링이 들어가고 무게 260g입니다. 온도는 피부를 16~20℃로 내리는 것을 목표로 한다고 소개되며, 냉각 방식과 제조국·A/S 정보는 확인되지 않았습니다.",
     tags: ["wired", "ionto", "cryocell"],
     buyUrl: "https://jongromedi.com/product/%EC%8A%A4%EB%A7%88%ED%8A%B8%EC%BF%A8-%EA%B0%9C%EC%9D%B8%EC%9A%A9-%ED%81%AC%EB%9D%BC%EC%9D%B4%EC%98%A4%EC%85%80-%EC%9D%B4%EC%98%A8%ED%86%A0-%EB%83%89%EC%98%A8%EB%A7%88%EC%82%AC%EC%A7%80-%ED%81%AC%EB%9D%BC%EC%9D%B4%EC%98%A4%ED%85%8C%EB%9D%BC%ED%94%BC-%ED%94%BC%EB%B6%80%EA%B4%80%EB%A6%AC%EA%B8%B0/1902/",
+    imageUrl: "https://jongromedi.com/web/product/big/202209/53a2ae2f0738c66b0bd5cdd0bf18bd78.jpg",
+    imageAlt: "스마트쿨 개인용 크라이오셀 냉·온 마사지기",
+    imageCredit: "제조사 제공 · 종로의료기",
+    imageScale: 1.07,
     cryo: {
       method: "크라이오셀(이온토 냉온)",
       methodTier: 2,
@@ -9274,6 +9305,10 @@ export const products: Product[] = [
       "뷰티샵·관리실용 거치형 냉온 관리기기입니다. 영하 15℃~50℃로 온도를 조절하고 이온토·일렉트로를 함께 냅니다. 제조국 한국, 1년 무상 A/S를 표기합니다. 가정용으로 쓰기엔 180만 원으로 비싸고, 냉각 방식(펠티어 여부)이 표기되어 있지 않습니다.",
     tags: ["wired", "ionto", "station"],
     buyUrl: "https://www.c-line7.com/goods/goods_view.php?goodsNo=9536",
+    imageUrl: "https://godomall-storage.cdn-nhncommerce.com/c353ff5d750b02a2bd5cb9070a2a33bd/goods/9536/image/detail/9536_detail_060.jpg",
+    imageAlt: "메디쿨 피부미용 냉온관리기기",
+    imageCredit: "제조사 제공 · 씨라인메디랩 공식몰",
+    imageScale: 1.02,
     cryo: {
       method: "거치형 크라이오셀(전원 거치형)",
       methodTier: 2,
@@ -9335,6 +9370,9 @@ export const products: Product[] = [
     holdReason: "확인 필요 — -13℃는 얼음물을 넣었을 때 조건, 상온 도달 온도 미공개",
     tags: ["check", "wireless"],
     buyUrl: "https://price.enuri.com/catalog/134749936",
+    imageUrl: "https://img.danuri.io/catalog-image/781/502/090/b49e2b9e3afa4b18b4dc04527e325d20.jpg",
+    imageAlt: "닥터스텍 바나브 슈퍼쿨 SPC-1000",
+    imageCredit: "제조사 제공 · 다나와",
     cryo: {
       method: "수냉식 쿨링",
       methodTier: 1,
@@ -9378,6 +9416,10 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 다나와 품절, 판매가 178,000원(2026-08 기준)만 확인",
     tags: ["check", "wireless"],
     buyUrl: "https://prod.danawa.com/info/?pcode=49641938",
+    imageUrl: "https://img.danuri.io/catalog-image/938/641/049/8154a8dabfa348058570c08c4534cc4f.jpg",
+    imageAlt: "일일오구 이오닉 크라이오 스틱",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.02,
     cryo: {
       method: null,
       methodTier: 0,
@@ -9421,6 +9463,9 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 판매처 실결제가 미확인(제조사 소비자가 200,000원)",
     tags: ["check", "wireless"],
     buyUrl: "http://icelinker.com/page/business01",
+    imageUrl: "http://icelinker.com/public/img/sub/ella_main.png",
+    imageAlt: "아이스링커 엘라테라 ELATA2024 냉·온 2in1",
+    imageCredit: "제조사 제공 · 아이스링커 공식몰",
     buyLabel: "제조사 안내 보기",
     cryo: {
       method: "펠티어 반도체",
@@ -9465,6 +9510,10 @@ export const products: Product[] = [
     holdReason: "눈 전용 — 얼굴용 크라이오 마사지기와 쓰임이 다름",
     tags: ["check", "wireless"],
     buyUrl: "https://cozyma.com/product/detail/490",
+    imageUrl: "https://storage.cozymashop.net/products/images/2026/12/01M9T045D3HRFXCNNR75V50MM4.webp",
+    imageAlt: "코지마 아이오맥스 냉온열 눈마사지기 CME-630WL",
+    imageCredit: "제조사 제공 · 코지마 공식몰",
+    imageScale: 3.22,
     cryo: {
       method: "펠티어 반도체",
       methodTier: 3,
@@ -9520,6 +9569,9 @@ export const products: Product[] = [
       "전원을 꽂아 쓰는 유선형이라 40W 고주파(0.5MHz)와 크라이오 냉각(-2℃), EMS를 동시에 쓸 수 있습니다. 크라이오는 마지막 5분 동안 -2℃까지 내려가는 방식이고, 고주파·리프팅·크라이오 단독 사용도 가능합니다. 다만 순수 쿨링만 원하면 고주파·EMS까지 딸린 복합기라 배보다 배꼽이 될 수 있고, 펠티어 여부와 제조국은 표기되어 있지 않습니다. KC 인증 완료, 무상 A/S 1년입니다.",
     tags: ["wired", "ionto"],
     buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F479620559"),
+    imageUrl: "https://image.auction.co.kr/itemimage/5a/d8/1a/5ad81a9dc6.jpg",
+    imageAlt: "행커 써마쎄라 페이스튠 고주파·크라이오·EMS",
+    imageCredit: "제조사 제공 · 옥션",
     cryo: {
       method: "크라이오 냉각(유선 전동)",
       methodTier: 1,
@@ -9558,6 +9610,9 @@ export const products: Product[] = [
       "피부샵에서 쓰는 크라이오 단일 기능 거치형 장비입니다. 냉각·온열(COOLING & HEATING) 크라이오 핸드피스와 이온봉(이온토)으로 구성되고 국내 제조입니다. 다만 도달 온도와 A/S 기간이 판매 페이지에 적혀 있지 않고 가정용으로 쓰기엔 187만 원으로 비쌉니다.",
     tags: ["wired", "ionto"],
     buyUrl: "https://allbeau.co.kr/product/%EC%95%84%EC%9D%B4%EC%BF%A8/96/",
+    imageUrl: "https://ecimg.cafe24img.com/pg1053b61795368015/allbeaut/web/product/extra/big/20241020/7ae24a2a970350a68cd1b54ec5ecb979.jpg",
+    imageAlt: "아이쿨 i-Cool 크라이오 단일 기능 장비",
+    imageCredit: "제조사 제공 · 올뷰 공식몰",
     buyLabel: "올뷰에서 보기",
     cryo: {
       method: "크라이오 냉온(샵용 거치형)",
@@ -9597,6 +9652,9 @@ export const products: Product[] = [
       "피부관리실용 유선 거치형 냉온열기입니다. 냉온열 핸드피스와 일렉트로포레이션 핸드피스(대/소)로 구성돼 냉각·온열과 유효성분 도입을 함께 합니다. 국내 에이치알메디텍 제품이지만 도달 온도와 A/S 기간이 판매 페이지에 적혀 있지 않고, 가정용으로 쓰기엔 280만 원으로 부담이 큽니다.",
     tags: ["wired", "ionto"],
     buyUrl: "https://www.shop-open.co.kr/shop/shopdetail.html?branduid=154058",
+    imageUrl: "https://www.shop-open.co.kr/shopimages/shopopen/0460020001562.jpg",
+    imageAlt: "크라이오D HR-S720 냉온열기",
+    imageCredit: "제조사 제공 · 현대교역",
     buyLabel: "현대교역에서 보기",
     cryo: {
       method: "크라이오 냉온(샵용 거치형)",
@@ -9671,6 +9729,10 @@ export const products: Product[] = [
       "이번 비교에서 100ml당 값이 가장 낮습니다(5,900원 · 쿠팡 무료배송, 2026-12-25 확인). 앞의 네 가지가 사이클로펜타실록세인·다이메티콘·다이실록세인·다이메티콘올인 실리콘 베이스이고, 5번째부터 비타민나무오일·아르간커넬오일·동백나무씨오일·호호바씨오일·아보카도오일·포도씨오일·올리브오일·해바라기씨오일이 이어집니다. 식물성 오일을 8종이나 넣었지만 전성분 1번은 실리콘이고 함량은 밝히지 않았습니다. 향료가 들어 있고 열보호 표기는 없습니다.",
     tags: ["silicone"],
     buyUrl: "https://prod.danawa.com/info/?pcode=123538266",
+    imageUrl: "https://img.danuri.io/catalog-image/266/538/123/d4bc1cb657274e7f88b7956e155d6adf.jpeg",
+    imageAlt: "하라즈 아르간 오일 세럼 100ml 퓨어코튼향",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.05,
     hair: {
       firstIngredient: "사이클로펜타실록세인",
       plantTier: 3,
@@ -9732,6 +9794,9 @@ export const products: Product[] = [
       "마카다미아 오일이 전성분 5번째에 오고, 호호바·해바라기·아르간 등 식물성 오일을 14종 넣었습니다. 다만 앞의 세 가지가 사이클로펜타실록세인·다이실록세인·다이메티콘인 실리콘 베이스이고 향료가 들어 있습니다. 향이 강한 편(체리블라썸·화이트머스크·베이비파우더 등)이라 두피가 예민하면 먼저 확인하세요. 열보호 표기는 없습니다.",
     tags: ["silicone"],
     buyUrl: "https://www.ssfshop.com/KUNDAL/GR5V25012461405/good",
+    imageUrl: "https://img.ssfshop.com/goods/BETY/25/01/24/GR5V25012461405_1_THNAIL_ORGINL_20261026132756222.jpg",
+    imageAlt: "쿤달 마카다미아 울트라 헤어세럼",
+    imageCredit: "제조사 제공 · SSF샵",
     hair: {
       firstIngredient: "사이클로펜타실록세인",
       plantTier: 3,
@@ -9840,6 +9905,10 @@ export const products: Product[] = [
         "silicone"
       ],
       buyUrl: "https://prod.danawa.com/info/?pcode=16802975",
+      imageUrl: "https://img.danuri.io/catalog-image/975/802/016/b1bf37acd40246f0ab9e1bd9ca096b78.jpg",
+      imageAlt: "미쟝센 퍼펙트 오리지널 세럼 80ml",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 1.09,
       hair: {
         firstIngredient: "사이클로펜타실록세인",
         plantTier: 2,
@@ -9898,6 +9967,9 @@ export const products: Product[] = [
         "silicone"
       ],
       buyUrl: "https://kr.atomy.com/product/000681",
+      imageUrl: "https://image.atomy.com/KR/goods/000681/156c08a3-9e48-4e30-81fd-fce95e944438.jpg?w=720&h=720",
+      imageAlt: "애터미 헤어 에센셜 오일",
+      imageCredit: "제조사 제공 · 애터미 공식몰",
       hair: {
         firstIngredient: "사이클로펜타실록산",
         plantTier: 3,
@@ -9974,6 +10046,10 @@ export const products: Product[] = [
         "nofragrance"
       ],
       buyUrl: "https://bitl.bz/uuJQp1",
+      imageUrl: "https://gdimg.gmarket.co.kr/943759046/still/1000?ver=1725511226",
+      imageAlt: "마타바 영국 유기농 100% 비정제 호호바오일 100ml",
+      imageCredit: "제조사 제공 · G마켓",
+      imageScale: 1.09,
       hair: {
         firstIngredient: "호호바씨오일",
         plantTier: 4,
@@ -10043,6 +10119,10 @@ export const products: Product[] = [
       "해외에서 ‘엘세브 엑스트라오디네리 오일’로 알려진 제품입니다. 사이클로펜타실록세인·변성알코올·페닐트라이메티콘·다이메티콘올이 앞에 오고, 코코넛야자오일·해바라기씨오일·돌콩오일이 7~9번째에 있습니다. 변성알코올이 2번째라 실리콘 세럼 중에서도 가장 가볍고 빨리 마릅니다. 향료가 들어 있고 열보호 표기는 없습니다.",
     tags: ["silicone"],
     buyUrl: "https://prod.danawa.com/info/?pcode=48924914",
+    imageUrl: "https://product-image.wconcept.co.kr/productimg/image/img2/12/308400812_GI17900.jpg",
+    imageAlt: "로레알파리 엑스트라오디네리 오일 100ml",
+    imageCredit: "제조사 제공 · W컨셉",
+    imageScale: 1.32,
     hair: {
       firstIngredient: "사이클로펜타실록세인",
       plantTier: 2,
@@ -10084,6 +10164,9 @@ export const products: Product[] = [
       "이번 비교에서 성분·스펙 점수가 가장 높은 100% 단일 오일입니다(9점). 전성분이 아르간커넬오일 하나뿐이라 향료·실리콘·보존제가 없습니다. USDA 유기농 인증을 받은 모로코산 아르간 오일이고, 118ml라 100ml당 29,569원입니다. 무향이라 취향을 타지 않지만, 오일 자체의 고소한 냄새가 약간 납니다.",
     tags: ["pure", "nofragrance"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-solutions-certified-organic-100-pure-argan-oil-4-fl-oz-118-ml/47761"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now07736/l/18.jpg",
+    imageAlt: "나우푸드 Solutions 유기농 100% 퓨어 아르간 오일 118ml",
+    imageCredit: "제조사 제공 · iHerb",
     hair: {
       firstIngredient: "아르간커넬오일",
       plantTier: 4,
@@ -10145,6 +10228,10 @@ export const products: Product[] = [
       "실리콘이 아닌 에스터(펜타에리스리틸테트라에틸헥사노에이트)·미네랄오일 베이스에 동백나무씨오일을 3번째로 넣은 제품입니다. 글로셸의 전성분 순서 추정으로는 동백오일이 10% 안팎이지만 판매처에 함량 표기는 없습니다. 향료·BHT가 들어 있고 열보호 표기도 없습니다. 60ml라 100ml당 32,500원으로 100% 단일 오일보다 비쌉니다.",
     tags: [],
     buyUrl: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000234122",
+    imageUrl: "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/thumbnails/10/0000/0023/A00000023412201ko.jpg?l=ko",
+    imageAlt: "츠바키 오일 포스 엠 60ml",
+    imageCredit: "제조사 제공 · 올리브영",
+    imageScale: 1.17,
     hair: {
       firstIngredient: "펜타에리스리틸테트라에틸헥사노에이트",
       plantTier: 3,
@@ -10196,6 +10283,9 @@ export const products: Product[] = [
         "silicone"
       ],
       buyUrl: "https://price.enuri.com/catalog/129861655",
+      imageUrl: "https://images-kr.amoremall.com/products/004051000016/004051000016_01.jpg",
+      imageAlt: "아모스 프로페셔널 리페어 시카 본딩 오일 100ml",
+      imageCredit: "제조사 제공 · 아모레몰",
       hair: {
         firstIngredient: "사이클로펜타실록세인",
         plantTier: 2,
@@ -10300,6 +10390,9 @@ export const products: Product[] = [
       "아르간 오일 열풍을 일으킨 제품이지만, 전성분은 사이클로메티콘·다이메티콘(실리콘)이 1~2번이고 아르간커넬오일은 3번째입니다. 전성분이 7개뿐으로 향료와 아마씨추출물, 적색225호·황색204호(색소)까지 공개되어 있습니다. 향이 강한 편이고 열보호 표기는 없습니다. 100ml당 36,990원입니다.",
     tags: ["silicone"],
     buyUrl: "https://prod.danawa.com/info/?pcode=1665571",
+    imageUrl: "https://img.danuri.io/catalog-image/571/665/001/050d2a74c76c48ac8ac9a22f9a3369b2.jpg",
+    imageAlt: "모로칸오일 트리트먼트 오리지널 100ml",
+    imageCredit: "제조사 제공 · 다나와",
     hair: {
       firstIngredient: "사이클로메티콘",
       plantTier: 3,
@@ -10361,6 +10454,10 @@ export const products: Product[] = [
       "이름은 ‘퓨어 아르간 오일’이지만 전성분에 아르간커넬오일이 56,000ppm(5.6%)으로 적혀 있습니다. 다이메티콘올·사이클로펜타실록세인·다이실록세인·C12-15알킬벤조에이트가 앞에 오는 실리콘·에스터 베이스이고, 호호바·포도씨·아보카도·헤이즐넛·올리브·해바라기 오일이 함께 들어 있습니다. 향료가 있고 열보호 표기는 없습니다.",
     tags: ["silicone"],
     buyUrl: "https://price.enuri.com/catalog/136019914",
+    imageUrl: "https://img.danuri.io/catalog-image/511/418/093/de66d52fbe914e14a159be5a5df0c69b.jpg",
+    imageAlt: "헤나킹 퓨어 아르간 오일 100ml",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.13,
     hair: {
       firstIngredient: "다이메티콘올",
       plantTier: 1,
@@ -10422,6 +10519,10 @@ export const products: Product[] = [
       "이번 비교에서 유일하게 열보호를 숫자로 밝힌 제품입니다(‘최대 230℃ 열 보호’). 아이소도데케인·카프릴릭/카프릭트라이글리세라이드·다이메티콘 베이스에 동백나무씨오일(유차나무씨오일)이 8번째, 아르간커넬오일·마룰라씨오일이 뒤를 잇습니다. 향료가 들어 있고, 75ml라 100ml당 97,440원으로 이번 비교에서 가장 비쌉니다.",
     tags: ["silicone", "heat"],
     buyUrl: "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000212049",
+    imageUrl: "https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/thumbnails/10/0000/0021/A00000021204904ko.jpg?l=ko",
+    imageAlt: "케라스타즈 엘릭서 얼팀 오리지널 헤어 오일 75ml",
+    imageCredit: "제조사 제공 · 올리브영",
+    imageScale: 1.18,
     hair: {
       firstIngredient: "아이소도데케인",
       plantTier: 2,
@@ -10467,6 +10568,9 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 전성분 미공개(식물성 오일 함량·실리콘 비중 확인 불가)",
     tags: ["check"],
     buyUrl: "https://price.enuri.com/catalog/128339787",
+    imageUrl: "https://images-kr.amoremall.com/products/004051000022/004051000022_01.jpg",
+    imageAlt: "아모스 프로페셔널 리페어 CMC 오일 100ml",
+    imageCredit: "제조사 제공 · 아모레몰",
   },
   {
     id: "headspa7-nourishing-dual-ampoule-oil",
@@ -10494,6 +10598,10 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 공식몰 품절(현재 실결제가·성분 미확인)",
     tags: ["check"],
     buyUrl: "https://headspa7.com/product/7-%EC%B6%94%EA%B0%80%EC%A0%81%EB%A6%BD-%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98-h7-%EB%84%88%EB%A6%AC%EC%8B%B1-%EB%93%80%EC%96%BC-%EC%95%B0%ED%94%8C-%EC%98%A4%EC%9D%BC-100ml/579/category/1/display/38/",
+    imageUrl: "https://headspa7.com/web/product/big/202606/421d3e758a1d18911d59f54c0e02167b.jpg",
+    imageAlt: "헤드스파7 시그니처 H7 너리싱 듀얼 앰플 오일 100ml",
+    imageCredit: "제조사 제공 · 헤드스파7 공식몰",
+    imageScale: 1.69,
   },
   {
     id: "makdam-camellia-oil-100",
@@ -10521,6 +10629,10 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 전성분 미공개(100% 동백오일인지 확인 불가)",
     tags: ["check"],
     buyUrl: "https://bitl.bz/Xqd5w5",
+    imageUrl: "https://gdimg.gmarket.co.kr/1827663115/still/1000?ver=1775800837",
+    imageAlt: "맑을담 프리미엄 동백오일 동백기름 100ml",
+    imageCredit: "제조사 제공 · G마켓",
+    imageScale: 1.14,
   },
   /* ── 감자칩 (오리지널·솔트만) — 2026-12-22 실측
      맛 시즈닝 제품은 제외하고 오리지널(솔트/씨솔트/클래식)만 담았다.
