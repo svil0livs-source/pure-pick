@@ -4736,7 +4736,7 @@ export const products: Product[] = [
       tags: [
         "capsule"
       ],
-      buyUrl: "https://www.coupang.com/vp/products/7830558357"
+      buyUrl: "https://link.coupang.com/a/jU4vnpBcfk"
     },
       {
       id: "denps-nmn-250",
@@ -5044,7 +5044,7 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://www.coupang.com/vp/products/9034477374"
+      buyUrl: "https://link.coupang.com/a/jU4sJTeDOm"
     },
       {
       id: "optimum-creatine-200",
@@ -5145,7 +5145,7 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://www.coupang.com/vp/products/9223309694"
+      buyUrl: "https://link.coupang.com/a/jU4BWsvcho"
     },
   {
     id: "forcefactor-creatine-1000",
@@ -5231,7 +5231,7 @@ export const products: Product[] = [
         "powder",
         "creapure"
       ],
-      buyUrl: "https://www.coupang.com/vp/products/8186148778"
+      buyUrl: "https://link.coupang.com/a/jU4DgJe5oO"
     },
   {
     id: "jambaekee-creatine-creapure-300",
