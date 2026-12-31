@@ -294,6 +294,12 @@ export interface Product {
   imageAlt?: string;
   /** 이미지 출처 한 줄 (예: "제조사 제공 · 컴퓨존") — 썸네일 툴팁에 보여 준다 */
   imageCredit?: string;
+  /**
+   * 대표 이미지 확대 배율 — 가로형 썸네일(가로:세로 = 2.25:1) 기준으로, 원본 사진 안 과도한 흰 여백을
+   * 잘라내 키보드 본체가 상자 가로의 90%를 채우도록 맞춘 값. 예: 키보드가 원본 폭의 82%만 차지하면 2.025 / 0.82 ≈ 2.45.
+   * 사각형 상자(1:1)에서는 상자 비율에 맞춰 자동으로 환산해 잘림을 막는다. 기본값 1(원본 그대로).
+   */
+  imageScale?: number;
   /** 참고 카드로만 보여 주는 상품 */
   tone?: "caution";
   /** MTS 롤러 전용 스펙 — 안전성 게이트·6항목 표기에 쓴다 */
@@ -776,6 +782,15 @@ export function isCoupangPartnerLink(product: Product): boolean {
 /** 수수료가 걸린 제휴 링크인지 (쿠팡 파트너스·링크프라이스·애드픽 쇼핑메이트) */
 export function isPartnerLink(product: Product): boolean {
   return isCoupangPartnerLink(product) || isAffiliateUrl(product.buyUrl);
+}
+
+/**
+ * buyUrl이 수수료 0원인 가격비교 사이트(다나와·에누리) 링크인지.
+ * 이런 품목은 판매처 목록(shops) 버튼을 메인으로 두고 가격비교 링크는 보조로 낮춘다.
+ */
+export function isPriceComparisonBuyLink(product: Product): boolean {
+  const host = hostOf(product.buyUrl);
+  return host === "danawa.com" || host.endsWith(".danawa.com") || host === "enuri.com" || host.endsWith(".enuri.com");
 }
 
 /** 판매처 이름 — 모르는 도메인이면 빈 문자열 */
@@ -15120,6 +15135,7 @@ export const products: Product[] = [
     imageUrl: "https://image3.compuzone.co.kr/img/product_img/2026/0212/1322189/1322189_600.jpg",
     imageAlt: "AULA S102 핑크 108키 풀배열 멤브레인 키보드",
     imageCredit: "제조사 제공 · 컴퓨존",
+    imageScale: 2.23,
     keyboard: {
       kind: "membrane",
       color: "핑크",
@@ -15179,6 +15195,7 @@ export const products: Product[] = [
     imageUrl: "https://prs.ohousecdn.com/apne2/any/uploads/productions/v1-445719915044992.jpg",
     imageAlt: "프리플로우 Archon AK39 말차라떼 108키 펜타그래프 키보드",
     imageCredit: "제조사 제공 · 오늘의집",
+    imageScale: 2.45,
     keyboard: {
       kind: "scissor",
       color: "말차라떼",
@@ -15240,6 +15257,7 @@ export const products: Product[] = [
     imageUrl: "https://image3.compuzone.co.kr/img/product_img/2024/1112/1189135/1189135_600.jpg",
     imageAlt: "로지텍 POP ICON KEYS 라일락 미니 85키 무선 키보드",
     imageCredit: "제조사 제공 · 컴퓨존",
+    imageScale: 2.19,
     keyboard: {
       kind: "scissor",
       color: "라일락",
@@ -15301,6 +15319,7 @@ export const products: Product[] = [
     imageUrl: "https://comtrix.kr/wp-content/uploads/2026/06/173376_600.jpg",
     imageAlt: "QSENN Q108 라벤더 108키 풀배열 기계식 키보드",
     imageCredit: "제조사 제공 · 컴트릭스",
+    imageScale: 2.62,
     keyboard: {
       kind: "mechanical",
       color: "라벤더",
@@ -15362,6 +15381,7 @@ export const products: Product[] = [
     imageUrl: "https://image3.compuzone.co.kr/img/product_img/2025/1226/1308561/1308561_600.jpg",
     imageAlt: "프리플로우 archon AK68 DualDial 딸기라떼 108키 기계식 키보드",
     imageCredit: "제조사 제공 · 컴퓨존",
+    imageScale: 2.32,
     keyboard: {
       kind: "mechanical",
       color: "딸기라떼",
@@ -15423,6 +15443,7 @@ export const products: Product[] = [
     imageUrl: "https://www.etlandmall.co.kr/nas/cdn/attach/product/2026/11/17/S6300850/SYS_20261117165051_0_600.png",
     imageAlt: "SPM PL108W 아라 딸기우유 108키 기계식 키보드",
     imageCredit: "제조사 제공 · 전자랜드",
+    imageScale: 2.25,
     keyboard: {
       kind: "mechanical",
       color: "딸기우유",
@@ -15484,6 +15505,7 @@ export const products: Product[] = [
     imageUrl: "https://img.danuri.io/catalog-image/686/719/124/2b66faf5dc1b49979bc8ce477a1d3d17.jpeg",
     imageAlt: "AULA F108 Pro V2 블러쉬 핑크 108키 기계식 키보드",
     imageCredit: "제조사 제공 · 에누리",
+    imageScale: 2.16,
     keyboard: {
       kind: "mechanical",
       color: "블러쉬 핑크",

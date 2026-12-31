@@ -8,18 +8,32 @@ type ThumbSize = "list" | "aside" | "mini" | "summary";
 /**
  * 썸네일 크기
  * - list: 목록 카드의 작은 정사각형(예전 크기, 호환용)
- * - aside: 목록 카드 오른쪽 ‘다나와에서 보기’ 위에 놓는 큰 가로형(데스크톱 220×140 · 모바일 래퍼 폭에 맞춤)
+ * - aside: 목록 카드 오른쪽 위에 놓는 큰 가로형(데스크톱 360×160 · 모바일 270×120)
  * - mini: 히어로 1위 카드의 작은 정사각형(52·60px)
- * - summary: 목록 위 1위 요약 카드 3개의 정사각형(80·96px)
+ * - summary: 목록 위 1위 요약 카드의 카드 폭 전체 가로 배너(가로:세로 = 9:4)
  */
 const BOX_SIZE: Record<ThumbSize, string> = {
   list: "h-[72px] w-[72px] sm:h-[92px] sm:w-[92px]",
-  aside: "h-[120px] w-full max-w-[220px] sm:h-[140px]",
+  aside: "h-[120px] w-[270px] max-w-full sm:h-[160px] sm:w-[360px]",
   mini: "h-[52px] w-[52px] sm:h-[60px] sm:w-[60px]",
-  summary: "h-[80px] w-[80px] sm:h-[96px] sm:w-[96px]",
+  summary: "aspect-[9/4] w-full",
 };
 
-/** 박스 크기에 맞춘 안쪽 여백 — 큰 썸네일은 여유 있게, 작은 썸네일은 촘촘하게 */
+/**
+ * 상자 가로:세로 비율 — 이미지 확대 배율(`product.imageScale`)은 2.25:1 가로형 상자 기준이라,
+ * 사각형 상자에서는 이 비율만큼 자동으로 환산해 잘림 없이 같은 비율로 채운다.
+ */
+const BOX_ASPECT: Record<ThumbSize, number> = {
+  list: 1,
+  aside: 2.25,
+  mini: 1,
+  summary: 2.25,
+};
+
+/** imageScale을 적은 기준 상자의 가로세로 비율 */
+const SCALE_BASE_ASPECT = 2.25;
+
+/** 확대하지 않는 이미지의 안쪽 여백 — 큰 썸네일은 여유 있게, 작은 썸네일은 촘촘하게 */
 const IMAGE_PAD: Record<ThumbSize, string> = {
   list: "p-1 sm:p-1.5",
   aside: "p-1.5 sm:p-2",
@@ -59,6 +73,8 @@ function ImageGlyph() {
  * - 공개 상품 이미지 주소를 참조만 한다(내려받아 보관하지 않음). `referrerPolicy="no-referrer"`·
  *   `loading="lazy"`로 불러오고, 주소가 바뀌거나 막히면 onError로 대표 컬러 파스텔 박스 폴백으로 바꿔 엑박을 보이지 않는다.
  * - 출처(`imageCredit`)는 툴팁에만 조용히 적는다.
+ * - `product.imageScale`이 있으면 원본 사진 안의 흰 여백을 잘라내 키보드 본체가 상자 가로의 90%를 차지하도록
+ *   확대한다(상자 비율에 맞춰 배율을 환산하므로 사각형 상자에서도 잘리지 않는다).
  */
 export default function ProductThumb({
   product,
@@ -75,6 +91,9 @@ export default function ProductThumb({
   const alt = product.imageAlt ?? `${product.name} 대표 이미지`;
   const colorHex = product.keyboard?.colorHex;
   const tooltip = product.imageCredit ? `${alt} · 이미지 출처: ${product.imageCredit}` : alt;
+  const zoom = product.imageScale ?? 1;
+  // 2.25:1 기준 배율 → 이 상자 비율에 맞춘 배율
+  const scale = zoom * (BOX_ASPECT[size] / SCALE_BASE_ASPECT);
 
   return (
     <span
@@ -104,7 +123,8 @@ export default function ProductThumb({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className={`h-full w-full object-contain ${IMAGE_PAD[size]}`}
+          style={zoom !== 1 ? { transform: `scale(${scale.toFixed(3)})` } : undefined}
+          className={`h-full w-full object-contain ${zoom !== 1 ? "" : IMAGE_PAD[size]}`}
         />
       )}
     </span>

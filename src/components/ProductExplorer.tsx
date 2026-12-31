@@ -24,6 +24,7 @@ import {
   formatWon,
   isAffiliateUrl,
   isPartnerLink,
+  isPriceComparisonBuyLink,
   matchesFilter,
   mtsSafety,
   mtsValueUnit,
@@ -458,6 +459,44 @@ function ProductRow({
   const buyClass = isCaution
     ? "buy !px-2.5 !py-1.5 text-[11px] sm:text-[14px] bg-clay hover:bg-[#8d4a1a]"
     : "buy !px-2.5 !py-1.5 text-[11px] sm:text-[14px]";
+  // 판매처 목록(shops)이 있는데 buyUrl이 수수료 없는 가격비교(다나와·에누리) 링크라면,
+  // 수익으로 이어지는 ‘판매처 N곳’ 버튼을 왼쪽 메인(진한 버튼)으로 두고 가격비교 링크는 오른쪽 보조로 낮춘다.
+  // buyUrl이 제휴 수익링크(쿠팡 파트너스·링크프라이스·애드픽)면 그 버튼을 메인으로 그대로 둔다.
+  const shopCount = product.shops?.length ?? 0;
+  const shopsPrimary = shopCount > 0 && isPriceComparisonBuyLink(product);
+  const secondaryClass =
+    "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[11px] sm:text-[13px] text-ink-soft transition-colors hover:border-forest hover:text-forest";
+  const buyLinkEl = (
+    <a
+      href={product.buyUrl}
+      target="_blank"
+      rel={isPartnerLink(product) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
+      className={shopsPrimary ? secondaryClass : buyClass}
+      aria-label={`${product.name} ${buyButtonLabel(product)}`}
+      onClick={(event) => event.stopPropagation()}
+    >
+      {buyButtonLabel(product)}
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-2.5 w-2.5" fill="none">
+        <path
+          d="M5 11 11 5M6 5h5v5"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </a>
+  );
+  const shopsButtonEl = (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={() => setOpen((prev) => !prev)}
+      className={shopsPrimary ? buyClass : secondaryClass}
+    >
+      {open ? "접기 ▴" : shopCount > 0 ? `판매처 ${shopCount}곳 ▾` : "상세 ▾"}
+    </button>
+  );
 
   return (
     <article
@@ -477,7 +516,7 @@ function ProductRow({
       <div className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4">
         {/* 모바일: 대표 이미지가 있는 상품은 카드 우측 상단에 큼직하게 먼저 보여 준다 */}
         {product.imageUrl && (
-          <div className="flex w-[168px] justify-end self-end sm:hidden">
+          <div className="flex w-full justify-end sm:hidden">
             <ProductThumb product={product} size="aside" />
           </div>
         )}
@@ -686,38 +725,17 @@ function ProductRow({
               </div>
             )}
 
-            <a
-              href={product.buyUrl}
-              target="_blank"
-              rel={isPartnerLink(product) ? "noopener noreferrer sponsored" : "noopener noreferrer"}
-              className={buyClass}
-              aria-label={`${product.name} ${buyButtonLabel(product)}`}
-              onClick={(event) => event.stopPropagation()}
-            >
-              {buyButtonLabel(product)}
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-2.5 w-2.5" fill="none">
-                <path
-                  d="M5 11 11 5M6 5h5v5"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
-
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => setOpen((prev) => !prev)}
-              className="whitespace-nowrap rounded-full border border-line-strong bg-paper-card px-2.5 py-1.5 text-[11px] sm:text-[13px] text-ink-soft transition-colors hover:border-forest hover:text-forest"
-            >
-              {open
-                ? "접기 ▴"
-                : product.shops && product.shops.length > 0
-                  ? `판매처 ${product.shops.length}곳 ▾`
-                  : "상세 ▾"}
-            </button>
+            {shopsPrimary ? (
+              <>
+                {shopsButtonEl}
+                {buyLinkEl}
+              </>
+            ) : (
+              <>
+                {buyLinkEl}
+                {shopsButtonEl}
+              </>
+            )}
           </div>
         </div>
       </div>

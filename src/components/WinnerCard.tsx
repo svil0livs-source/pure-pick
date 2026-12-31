@@ -310,21 +310,23 @@ export function WinnerSummary({ category }: { category: Category }) {
                 </span>
               )}
 
-              <span className="mt-1.5 flex items-start gap-2 sm:gap-3">
-                <ProductThumb product={entry.product} size="summary" />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
-                    {entry.product.name}
-                  </span>
-                  <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
-                  {entry.product.rating && (
-                    <span className="tnum mt-0.5 block text-[9.5px] sm:text-[11px] leading-snug text-clay">
-                      ★ {entry.product.rating.score.toFixed(1)}
-                      {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
-                      {entry.product.rating.shop}
-                    </span>
-                  )}
+              {/* 대표 이미지가 있는 품목은 카드 폭 전체 가로 배너로 큼직하게 보여 준다 */}
+              {entry.product.imageUrl && (
+                <ProductThumb product={entry.product} size="summary" className="mt-2.5" />
+              )}
+
+              <span className="mt-2 block min-w-0">
+                <span className="block break-keep font-serif text-[14px] sm:text-[17px] leading-snug text-ink">
+                  {entry.product.name}
                 </span>
+                <span className="block text-[10.5px] sm:text-[12px] text-ink-faint">{entry.product.maker}</span>
+                {entry.product.rating && (
+                  <span className="tnum mt-0.5 block text-[9.5px] sm:text-[11px] leading-snug text-clay">
+                    ★ {entry.product.rating.score.toFixed(1)}
+                    {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
+                    {entry.product.rating.shop}
+                  </span>
+                )}
               </span>
 
               {/* 왜 이 가격이 가성비인지 — 근거 배지와 한 줄 설명 */}
