@@ -4325,6 +4325,10 @@ export const products: Product[] = [
       buyUrl: "https://link.coupang.com/a/jhnSldX3IG",
     rating: { shop: "다나와 종합평점", score: 4.6, reviews: 531, source: "다나와 가격비교 상품평", checkedOn: "2026-12-25" },
     dealTip: "에누리 기준 현대백화점카드 7% 즉시할인 시 16,370원(상품가 17,600원 · 배송비 3,000원 별도, 12/27까지). 카드 조건에 따라 달라지며 순위에는 넣지 않았습니다.",
+      imageUrl: "https://img.29cm.co.kr/item/202609/11f1adb02434b79d9446f7e6170d4152.jpg?width=1200&format=webp",
+      imageAlt: "수딩 알로에 베라 젤",
+      imageCredit: "제조사 제공 · 29CM",
+      imageScale: 1.04,
   },
   {
     id: "sidmool-aloe-96",
@@ -4338,6 +4342,9 @@ export const products: Product[] = [
     note: "소용량이라 단가는 높지만, 구성이 단순한 편이라 민감한 피부에 먼저 검토할 만합니다. 쿠팡 파트너스에는 없고 시드물 공식몰에서 9,600원에 팝니다(2만 원 이상 무료배송, 1개만 사면 배송비가 붙습니다).",
     tags: ["water-free"],
     buyUrl: "https://www.sidmool.com/shop/shopdetail.html?branduid=76941",
+    imageUrl: "https://www.sidmool.com/shopimages/sidmool/0220080000113.jpg",
+    imageAlt: "알로에 베라 96 수딩겔",
+    imageCredit: "제조사 제공 · 시드물 공식몰",
   },
   {
     id: "bringgreen-99",
@@ -4362,6 +4369,10 @@ export const products: Product[] = [
     tags: ["with-water", "clean"],
     buyUrl: "https://link.coupang.com/a/jhn0Iy99zM",
     rating: { shop: "다나와 종합평점", score: 4.6, reviews: 70, source: "다나와 가격비교 상품평", checkedOn: "2026-12-25" },
+    imageUrl: "https://newimage.pawco.kr/zj0s7vDbqH/46/5a/0b/144c08fb1a34757e906234a9b225362c99.jpg?quality=85&type=w&w=1200&anilimit=100",
+    imageAlt: "알로에 99% 수딩젤 300ml",
+    imageCredit: "제조사 제공 · 파우더룸",
+    imageScale: 1.05,
   },
       {
       id: "bringgreen-97",
@@ -4401,6 +4412,10 @@ export const products: Product[] = [
       ],
       buyUrl: "https://link.coupang.com/a/jhn2cqW7Cm",
     rating: { shop: "다나와 종합평점", score: 4.6, reviews: 103, source: "다나와 가격비교 상품평", checkedOn: "2026-12-25" },
+      imageUrl: "https://img.danuri.io/catalog-image/078/868/076/332f248bbfed4651b6e92757418956a1.jpg",
+      imageAlt: "알로에 97% 수딩젤 300ml × 2",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 1.18,
   },
   {
     id: "holika-holika-99",
@@ -4427,6 +4442,9 @@ export const products: Product[] = [
     tags: ["with-water"],
     buyUrl: "https://link.coupang.com/a/jhnYemya3U",
     rating: { shop: "다나와 종합평점", score: 4.8, reviews: 562, source: "다나와 가격비교 상품평(프레쉬 250ml)", checkedOn: "2026-12-25" },
+    imageUrl: "https://img.danuri.io/catalog-image/352/460/116/7b386ac05c6d491393efc00274b2ad2a.jpg",
+    imageAlt: "알로에 99% 수딩젤 250ml × 3 (잎 모양 용기 · 프레쉬)",
+    imageCredit: "제조사 제공 · 다나와",
   },
   {
     id: "lowcost-purity-100",
@@ -4456,6 +4474,10 @@ export const products: Product[] = [
     buyUrl: "https://link.coupang.com/a/jhn3r1kL24",
     tone: "caution",
     rating: { shop: "다나와 종합평점", score: 4.7, reviewsText: "999+", source: "다나와 가격비교 상품평(데이랑스 100 수딩젤 300ml)", checkedOn: "2026-12-25" },
+    imageUrl: "https://gdimg.gmarket.co.kr/4650651425/still/1000?ver=1",
+    imageAlt: "‘순도 100%’ 표기 저가 수딩젤 (데이랑스 등)",
+    imageCredit: "제조사 제공 · G마켓",
+    imageScale: 1.53,
   },
 
   /* ── 비타민C ────────────────────────────────────────────── */
@@ -4519,7 +4541,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://price.enuri.com/catalog/69999149"
+      buyUrl: "https://price.enuri.com/catalog/69999149",
+      imageUrl: "https://img.danuri.io/catalog-image/043/878/017/7d1a2e0a857a4cf8a1b47194405d1484.jpg",
+      imageAlt: "비타민C 분말 1kg",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
       {
       id: "nowfoods-vitc",
@@ -4567,7 +4592,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-vitamin-c-crystals-3-lbs-1-361-g%2F390"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-vitamin-c-crystals-3-lbs-1-361-g%2F390",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now00792/l/53.jpg",
+      imageAlt: "순수 비타민C 파우더 1,361g",
+      imageCredit: "제조사 제공 · iHerb",
     },
   {
     id: "puresfood-vitc-stick",
@@ -4582,6 +4610,9 @@ export const products: Product[] = [
     tags: ["stick"],
     buyUrl:
       "https://link.coupang.com/re/AFFSDP?lptag=AF6163657&pageKey=2297957714&itemId=3958683153&vendorItemId=92089477630",
+    imageUrl: "https://cdn.011st.com/11dims/resize/600x600/quality/75/11src/dl/v2/9/1/2/6/7/7/QmJAd/3042912677_245910985.webp",
+    imageAlt: "비타민C 스틱 300g",
+    imageCredit: "제조사 제공 · 11번가",
   },
       {
       id: "dsm-vitc",
@@ -4613,7 +4644,11 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://link.coupang.com/a/jhn9IO2d8C"
+      buyUrl: "https://link.coupang.com/a/jhn9IO2d8C",
+      imageUrl: "https://godomall-storage.cdn-nhncommerce.com/8a2a2d74974f8423fd3f911c970698e4/goods/1000000122/image/detail/1000000122_detail_044.jpg",
+      imageAlt: "영국 DSM 비타민C 분말 500g",
+      imageCredit: "제조사 제공 · 광명식품 공식몰",
+      imageScale: 1.05,
     },
 
   /* ── NMN 알약(캡슐·정) ─────────────────────────────────── */
@@ -4674,6 +4709,9 @@ export const products: Product[] = [
       ],
       buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.iherb.com%2Fpr%2Fnutricost-nmn-60-capsules-250-mg-per-capsule%2F145577",
     rating: { shop: "다나와 종합평점", score: 4.6, reviews: 38, source: "다나와 VS검색 상품평", checkedOn: "2026-12-25" },
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/ncs/ncs67335/l/25.jpg",
+      imageAlt: "NMN 500mg 60캡슐",
+      imageCredit: "제조사 제공 · iHerb",
   },
       {
       id: "cgn-nmn-capsule",
@@ -4706,7 +4744,10 @@ export const products: Product[] = [
       tags: [
         "capsule"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-nmn-175-mg-60-veggie-capsules%2F104104"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-nmn-175-mg-60-veggie-capsules%2F104104",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/cgn/cgn01920/l/280.jpg",
+      imageAlt: "NMN 175mg 60베지캡슐",
+      imageCredit: "제조사 제공 · iHerb",
     },
       {
       id: "prohealth-nmn-1000",
@@ -4741,6 +4782,9 @@ export const products: Product[] = [
       ],
       buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fprohealth-longevity-nmn-pro-1000-60-capsules-500-mg-per-capsule%2F114167",
     rating: { shop: "다나와 종합평점", score: 4.6, reviews: 3, source: "다나와 VS검색 상품평", checkedOn: "2026-12-25" },
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/phv/phv77904/l/40.jpg",
+      imageAlt: "NMN Pro 1000, 60캡슐",
+      imageCredit: "제조사 제공 · iHerb",
   },
       {
       id: "rokit-nmn-ptero",
@@ -4775,7 +4819,10 @@ export const products: Product[] = [
       tags: [
         "capsule"
       ],
-      buyUrl: "https://link.coupang.com/a/jU4vnpBcfk"
+      buyUrl: "https://link.coupang.com/a/jU4vnpBcfk",
+      imageUrl: "https://ecimg.cafe24img.com/pg2119b85111614019/rokitamerica/web/product/big/20251015/a557f6775903656fcd4338541956ebdd.jpg",
+      imageAlt: "NMN 프테로스틸벤 60캡슐",
+      imageCredit: "제조사 제공 · 로킷아메리카 공식몰",
     },
       {
       id: "denps-nmn-250",
@@ -4839,7 +4886,11 @@ export const products: Product[] = [
           note: "35,990원 배송비 포함 · 매장가와 다를 수 있음",
           url: "https://www.costco.co.kr/HealthSupplement/Other-Health-Supplement/Other-Health-Supplements/Denps-NMN-250-700mg-x-60-ea/p/680575"
         }
-      ]
+      ],
+      imageUrl: "https://www.costco.co.kr/medias/sys_master/images/hf6/h19/332308004831262.jpg",
+      imageAlt: "엔엠엔 NMN 250, 700mg × 60정",
+      imageCredit: "제조사 제공 · 코스트코",
+      imageScale: 1.18,
     },
 
   /* ── NMN 가루(파우더) ──────────────────────────────────── */
@@ -4874,7 +4925,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fneurogan-health-nmn-powder-2-1-oz-60-g%2F160750"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fneurogan-health-nmn-powder-2-1-oz-60-g%2F160750",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/neg/neg55301/l/2.jpg",
+      imageAlt: "NMN 파우더 60g",
+      imageCredit: "제조사 제공 · iHerb",
     },
       {
       id: "cgn-nmn-powder",
@@ -4907,7 +4961,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-nmn-powder-3-18-oz-90-g%2F137255"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-nmn-powder-3-18-oz-90-g%2F137255",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/cgn/cgn02419/l/29.jpg",
+      imageAlt: "NMN 파우더 90g",
+      imageCredit: "제조사 제공 · iHerb",
     },
       {
       id: "prohealth-nmn-powder",
@@ -4940,7 +4997,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fprohealth-longevity-nmn-pro-pure-nmn-powder-100-g%2F114173"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fprohealth-longevity-nmn-pro-pure-nmn-powder-100-g%2F114173",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/phv/phv41071/l/10.jpg",
+      imageAlt: "NMN Pro Pure 파우더 100g",
+      imageCredit: "제조사 제공 · iHerb",
     },
   {
     id: "justglow-nmn-powder",
@@ -4959,6 +5019,10 @@ export const products: Product[] = [
     note: "같은 Uthever 원료·같은 100g인데 프로헬스 분말(13,533원)보다 10g당 1,143원 쌉니다. 공식몰의 68,000원은 50g 기준으로 보입니다.",
     tags: ["powder"],
     buyUrl: "https://www.coupang.com/vp/products/8225397634",
+    imageUrl: "https://ecimg.cafe24img.com/pg2208b60587924057/justglowkr/web/product/big/20251222/59820864b355e61a6c7822242475a4f9.jpg",
+    imageAlt: "UTHEVER NMN 파우더 100g",
+    imageCredit: "제조사 제공 · 저스트글로우 공식몰",
+    imageScale: 1.03,
   },
 
   /* ── NMN 주의 상품 ─────────────────────────────────────── */
@@ -4986,6 +5050,10 @@ export const products: Product[] = [
     buyUrl: "https://ckdhc.com/product/productView.do?category=CKD_CATE00000044&prodCode=CHC0000232",
     tone: "caution",
     rating: { shop: "다나와 종합평점", score: 4.8, reviews: 84, source: "다나와 VS검색 상품평", checkedOn: "2026-12-25" },
+    imageUrl: "https://ckdhc.com/upload/images/2026/12/10/edbd608aacd349f84f843a3295d453714c517767cb69d119526d5c726a074f57",
+    imageAlt: "NMN 엔엠엔 1,000mg × 30정",
+    imageCredit: "제조사 제공 · 종근당건강 공식몰",
+    imageScale: 1.53,
   },
   {
     id: "celluvita-nmn-stick",
@@ -5011,6 +5079,10 @@ export const products: Product[] = [
     buyUrl: "https://bitl.bz/dzmU9o",
     tone: "caution",
     rating: { shop: "다나와 판매처 평점", score: 4.72, reviews: 225, source: "다나와 통합검색 잠언헬스케어 평점", checkedOn: "2026-12-25" },
+    imageUrl: "https://gdimg.gmarket.co.kr/4751802821/still/1000?ver=1",
+    imageAlt: "NMN 스틱 파우더 2g × 14포",
+    imageCredit: "제조사 제공 · G마켓",
+    imageScale: 1.55,
   },
 
   /* ── 크레아틴 알약(캡슐·정) ────────────────────────────── */
@@ -5047,6 +5119,10 @@ export const products: Product[] = [
       ],
       buyUrl: "https://price.enuri.com/catalog/43758784",
     rating: { shop: "다나와 종합평점", score: 4.7, reviews: 107, source: "다나와 통합검색 상품평", checkedOn: "2026-12-25" },
+      imageUrl: "https://img.danuri.io/catalog-image/768/985/028/2dd618ad1878449fb164962fcdc7782b.png",
+      imageAlt: "크레아틴 모노하이드레이트 500캡슐",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.2,
   },
       {
       id: "samdae500-creatine-tablet",
@@ -5083,7 +5159,10 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://link.coupang.com/a/jU4sJTeDOm"
+      buyUrl: "https://link.coupang.com/a/jU4sJTeDOm",
+      imageUrl: "https://gdimg.gmarket.co.kr/4634247821/still/1000?ver=1",
+      imageAlt: "크레아틴 모노하이드레이트 정제 120정",
+      imageCredit: "제조사 제공 · G마켓",
     },
       {
       id: "optimum-creatine-200",
@@ -5116,7 +5195,10 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://www.coupang.com/np/best100/bestseller/306717"
+      buyUrl: "https://www.coupang.com/np/best100/bestseller/306717",
+      imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/4ce9/7619cb0ff9640fd03c711812edc268b7f2320b7ed1339838c07b926176b9.jpg",
+      imageAlt: "크레아틴 2500mg 캡슐 200정",
+      imageCredit: "제조사 제공 · 쿠팡",
     },
       {
       id: "musclekingkong-creatine",
@@ -5149,7 +5231,10 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://kingkong-factory.com/product/detail.html?cate_no=12&display_group=1&product_no=323"
+      buyUrl: "https://kingkong-factory.com/product/detail.html?cate_no=12&display_group=1&product_no=323",
+      imageUrl: "https://gdimg.gmarket.co.kr/2426908559/still/1000?ver=1",
+      imageAlt: "크레아틴 500mg × 180캡슐",
+      imageCredit: "제조사 제공 · G마켓",
     },
 
   /* ── 크레아틴 가루(파우더) ─────────────────────────────── */
@@ -5184,7 +5269,11 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://link.coupang.com/a/jU4BWsvcho"
+      buyUrl: "https://link.coupang.com/a/jU4BWsvcho",
+      imageUrl: "https://jambaekee.com/web/product/big/202512/e31ff8617b246ff970022e8df544c3d3.jpg",
+      imageAlt: "저스트 크레아틴 모노하이드레이트 1.2kg",
+      imageCredit: "제조사 제공 · 잠백이 공식몰",
+      imageScale: 1.05,
     },
   {
     id: "forcefactor-creatine-1000",
@@ -5203,6 +5292,9 @@ export const products: Product[] = [
     note: "10g당 351원으로 가루 2위. 쿠팡 로켓직구 가격이 3주 사이 오르내려 구매 전에 확인이 필요합니다.",
     tags: ["powder"],
     buyUrl: "https://www.couspi.com/products/8785085914?itemId=95364358646",
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/foa/foa66253/l/24.jpg",
+    imageAlt: "크레아틴 모노하이드레이트 1kg",
+    imageCredit: "제조사 제공 · iHerb",
   },
       {
       id: "nowfoods-creatine-1000",
@@ -5235,7 +5327,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg%2F140145"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-sports-micronized-creatine-monohydrate-2-2-lbs-1-kg%2F140145",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now02036/l/26.jpg",
+      imageAlt: "크레아틴 모노하이드레이트 퓨어 파우더 1kg",
+      imageCredit: "제조사 제공 · iHerb",
     },
       {
       id: "healthorigins-creatine-creapure-600",
@@ -5270,7 +5365,11 @@ export const products: Product[] = [
         "powder",
         "creapure"
       ],
-      buyUrl: "https://link.coupang.com/a/jU4DgJe5oO"
+      buyUrl: "https://link.coupang.com/a/jU4DgJe5oO",
+      imageUrl: "https://thumbnail6.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/d3cd/95d9fca47234dafc88e12855b1dab33908c60a5b1e97daac540c0663fda0.png",
+      imageAlt: "수프림 크레아틴 600g",
+      imageCredit: "제조사 제공 · 쿠팡",
+      imageScale: 1.13,
     },
   {
     id: "jambaekee-creatine-creapure-300",
@@ -5290,6 +5389,10 @@ export const products: Product[] = [
     note: "같은 크레아퓨어인 헬시오리진스 600g(10g당 690원)보다 29~47% 비쌉니다. 소용량·국내 브랜드 프리미엄이고, 하루 3g이 268원입니다.",
     tags: ["powder", "creapure"],
     buyUrl: "https://jambaekee.com/product/잠백이-크레아퓨어-크레아틴-300g/173",
+    imageUrl: "https://image.msscdn.net/images/goods_img/20240523/4152102/4152102_17424509163867_500.png",
+    imageAlt: "크레아퓨어 크레아틴 300g",
+    imageCredit: "제조사 제공 · 무신사",
+    imageScale: 1.31,
   },
 
   /* ── 콜라겐 가루·스틱 ───────────────────────────────────── */
@@ -5325,7 +5428,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://price.enuri.com/catalog/49271425"
+      buyUrl: "https://price.enuri.com/catalog/49271425",
+      imageUrl: "https://img.danuri.io/catalog-image/523/626/011/8f22555895d5430daaf677c35ebba17f.jpg",
+      imageAlt: "타임 비오틴 3g × 30포",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
       {
       id: "bblab-collagen-s",
@@ -5359,7 +5465,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://www.nutrione.co.kr/item/dtl/1000217741"
+      buyUrl: "https://www.nutrione.co.kr/item/dtl/1000217741",
+      imageUrl: "https://nutrionemall.edge.naverncp.com/upload/item/1000217741/760_1000217741_MODEL2026071352479.webp",
+      imageAlt: "저분자 콜라겐 S 2g × 30포",
+      imageCredit: "제조사 제공 · 뉴트리원 공식몰",
     },
       {
       id: "ckd-allatme-collagen-3270",
@@ -5395,6 +5504,10 @@ export const products: Product[] = [
       ],
       buyUrl: "https://price.enuri.com/catalog/72242222",
     dealTip: "NH농협카드 결제 시 1통 상품가 18,300원(11번가, 배송비 2,500원 별도). 카드 조건에 따라 달라지며 순위에는 넣지 않았습니다.",
+      imageUrl: "https://img.danuri.io/catalog-image/833/622/014/02830a688bd348b08319153a2b6b84a8.jpg",
+      imageAlt: "올앳미 콜라겐3270 3g × 60포 × 2박스",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.05,
   },
   {
     id: "gnm-collagen-300da",
@@ -5414,6 +5527,9 @@ export const products: Product[] = [
     note: "한 통 8,950원으로 가장 싸 보이지만 2g 중 콜라겐은 800mg이고, 나머지 1.2g은 부형제·비타민C·향입니다. 2박스 17,900원 무료배송입니다.",
     tags: ["powder"],
     buyUrl: "https://gnmart.co.kr/product/300%EB%8B%AC%ED%86%A4-%EC%A0%80%EB%B6%84%EC%9E%90-%EC%BD%9C%EB%9D%BC%EA%B2%90-%EB%B9%84%ED%83%80%EB%AF%BCc-%EB%B9%84%EC%98%A4%ED%8B%B4-2%EB%B0%95%EC%8A%A4-%EC%B4%9D-60%ED%8F%AC/955/",
+    imageUrl: "https://img.danuri.io/catalog-image/472/605/120/20b35c28288b424c96f00f2cc8a52290.jpg",
+    imageAlt: "저분자 콜라겐 300달톤 2g × 30포 × 2박스",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
   },
       {
       id: "cgn-collagenup-464",
@@ -5446,7 +5562,10 @@ export const products: Product[] = [
       tags: [
         "powder"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g%2F64902"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fcalifornia-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g%2F64902",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/cgn/cgn01032/l/530.jpg",
+      imageAlt: "CollagenUP 가수분해 마린 콜라겐 464g",
+      imageCredit: "제조사 제공 · iHerb",
     },
 
   /* ── 콜라겐 알약·캡슐 ──────────────────────────────────── */
@@ -5468,6 +5587,10 @@ export const products: Product[] = [
     note: "3정 1,935mg 중 콜라겐 1,650mg이고, 나머지 285mg은 부형제입니다. 전면에 내세운 Gly-Pro 다이펩타이드 74.25mg은 콜라겐 총량이 아니라 지표성분입니다. 2박스 33,890원 무료배송입니다.",
     tags: ["pill"],
     buyUrl: "https://price.enuri.com/catalog/138472924",
+    imageUrl: "https://img.danuri.io/catalog-image/021/414/098/267313493c984015b0d8411fc3e33480.webp",
+    imageAlt: "더마콜라겐 시그니처RN 645mg × 84정 × 2박스",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.61,
   },
   {
     id: "paleo-collagen-biotin-elastin",
@@ -5487,6 +5610,10 @@ export const products: Product[] = [
     note: "제품 설명의 ‘29,700mg’은 60정 한 병 전체 합계입니다. 하루 2정으로 나누면 990mg입니다. 6박스 49,900원(3만 원 이상 무료배송)이고, 1박스만 사면 14,900원(상품가 11,900 + 배송 3,000)으로 콜라겐 1g당 502원이 됩니다.",
     tags: ["pill"],
     buyUrl: "https://paleo.co.kr/product/%ED%8C%94%EB%A0%88%EC%98%A4-%EC%A0%80%EB%B6%84%EC%9E%90-%EC%BD%9C%EB%9D%BC%EA%B2%90-%EB%B9%84%EC%98%A4%ED%8B%B4-%EC%97%98%EB%9D%BC%EC%8A%A4%ED%8B%B4-1%EB%B0%95%EC%8A%A4-1%EA%B0%9C%EC%9B%94%EB%B6%84/2916/",
+    imageUrl: "https://img.fashionplus.co.kr/mall/assets/product_img/781447/plg781447_58273639_781447.jpg",
+    imageAlt: "저분자 콜라겐 비오틴 엘라스틴 500mg × 60정 × 6박스",
+    imageCredit: "제조사 제공 · 패션플러스",
+    imageScale: 1.11,
   },
       {
       id: "nutridday-signature-collagen",
@@ -5520,7 +5647,11 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://price.enuri.com/catalog/101738285"
+      buyUrl: "https://price.enuri.com/catalog/101738285",
+      imageUrl: "https://img.danuri.io/catalog-image/348/920/015/a332069d50574e32b271b072e91707c4.jpg",
+      imageAlt: "시그니처 콜라겐 비오틴 800mg × 60정",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.06,
     },
       {
       id: "doctors-best-collagen-1-3",
@@ -5556,6 +5687,9 @@ export const products: Product[] = [
       ],
       buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fdoctor-s-best-collagen-types-1-3-vitamin-c-240-capsules%2F38474",
     rating: { shop: "아이허브", score: 4.8, reviews: 7291, source: "아이허브 상품평", checkedOn: "2026-12-25" },
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/drb/drb00263/l/185.jpg",
+      imageAlt: "Collagen Types 1&3 비타민C 240캡슐",
+      imageCredit: "제조사 제공 · iHerb",
   },
 
   /* ── 한스킨 블레미쉬 커버 컨실러 12g ─────────────────── */
@@ -5811,6 +5945,9 @@ export const products: Product[] = [
     note: "1937년부터 이어온 양봉농가 브랜드로 국산만 취급합니다. 50g 한 병을 하루 3스푼으로 먹어 7일 남짓이고 4병이 한 달분입니다. 10g당 11,500원으로 국산 중에서도 비싼 편이지만, 24병 세트(1,150,000원)는 10g당 9,583원까지 내려갑니다. 채취·소분일을 표기하고 아이스팩을 넣어 보냅니다.",
     tags: ["fresh"],
     buyUrl: "https://brand.naver.com/honeyjh/products/11663843549",
+    imageUrl: "https://shop-phinf.pstatic.net/20250401_225/1743494053571Y175n_JPEG/77626845673228661_817251303.jpg?type=o1000",
+    imageAlt: "생로얄제리 국산 50g × 4병 (1개월분)",
+    imageCredit: "제조사 제공 · 진해양봉 공식스토어",
   },
   {
     id: "haechan-royal-jelly-2",
@@ -5829,6 +5966,10 @@ export const products: Product[] = [
     note: "산지에서 바로 보내는 국내산 생로얄제리입니다. 하루 2스푼, 냉동보관 안내이고 100g당 69,000원입니다. 꿀을 섞지 않은 원액이라 시고 쓴맛이 강합니다. 리뷰 1,400건이 넘고 평점 4.87입니다.",
     tags: ["fresh"],
     buyUrl: "https://search.shopping.naver.com/catalog/82688561221",
+    imageUrl: "https://photo3.enuri.info/data/images/service/dnw/master/52077000/52077137.jpg",
+    imageAlt: "국내산 100% 생로얄제리 50g × 2병",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.16,
   },
   {
     id: "kkulbarun-royal-jelly-1",
@@ -5847,6 +5988,10 @@ export const products: Product[] = [
     note: "상품가 35,000원에 배송비 3,000원이 붙어 38,000원입니다. 50g 한 병이 7일분 안팎이고 100g당 76,000원입니다. 낱병이라 처음 맛을 보기에는 부담이 적고, 여러 병을 사면 배송비가 한 번만 붙어 단가가 내려갑니다.",
     tags: ["fresh"],
     buyUrl: "https://search.shopping.naver.com/catalog/82624495902",
+    imageUrl: "https://thumbnail8.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/image_audit/stage/manual/a0efa43d251f2e9c2e121a5e218b6b56dc8faa8bba9cc2005bcca8e500bb_1750913892828.jpg",
+    imageAlt: "생로얄제리 국산 50g",
+    imageCredit: "제조사 제공 · 쿠팡",
+    imageScale: 1.13,
   },
   {
     id: "hampyeong-royal-jelly-5",
@@ -5865,6 +6010,9 @@ export const products: Product[] = [
     note: "5병 묶음(250g) 130,000원으로 국산 생로얄젤리 중 100g당 52,000원으로 가장 낮습니다. 냉동보관 안내이고 리뷰 156건에 평점 4.94입니다. 한 병씩 냉장으로 옮겨 먹는 방식이 편합니다.",
     tags: ["fresh"],
     buyUrl: "https://search.shopping.naver.com/catalog/88279787900",
+    imageUrl: "https://image.hmall.com/static/2/4/66/30/2230664225_0.jpg?RS=600x600",
+    imageAlt: "국산 프리미엄 생로얄젤리 50g × 5병",
+    imageCredit: "제조사 제공 · 현대Hmall",
   },
   {
     id: "hoabee-royal-jelly-1kg",
@@ -5924,6 +6072,9 @@ export const products: Product[] = [
     cautionLabel: "원산지",
     tags: ["fresh"],
     buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=E891890069"),
+    imageUrl: "https://cdn-optimized.imweb.me/upload/S2026032396d9a821c0a10/1b8ba99c8afdc.png?w=750",
+    imageAlt: "생로얄젤리 1kg (베트남산)",
+    imageCredit: "제조사 제공 · 호아비 공식몰",
   },
 
   /* ── 로열젤리 분말 ──────────────────────────── */
@@ -5946,6 +6097,9 @@ export const products: Product[] = [
     note: "3통 값을 내면 1통을 더 주는 구성으로, 200g에 60,000원(10g당 3,000원)입니다. 쿠폰을 적용하면 54,000원(10g당 2,700원)까지 내려갑니다. ‘350% 고농축’은 생로얄젤리 대비 농축 배수 표기이고, 10-HDA는 ‘식약처 기준 125%’라고만 적어 수치(%)를 직접 쓰지 않았습니다. 1일 1스푼, 실온보관입니다.",
     tags: ["powder"],
     buyUrl: "https://smartstore.naver.com/agblue/products/2377724947",
+    imageUrl: "https://shop-phinf.pstatic.net/20240624_259/1719223251257cPwqo_JPEG/9498233114819685_627600545.jpg",
+    imageAlt: "동결건조 로얄제리 분말 50g × 4통 (3+1)",
+    imageCredit: "제조사 제공 · 에이지블루 스마트스토어",
   },
       {
       id: "duson-royal-jelly-powder",
@@ -6013,7 +6167,10 @@ export const products: Product[] = [
           note: "39,330원 + 배송비 3,000원",
           url: "https://price.enuri.com/catalog/42670657"
         }
-      ]
+      ],
+      imageUrl: "https://img.danuri.io/catalog-image/538/904/039/26c2e039100c4f3e81926ece5580afd9.jpg",
+      imageAlt: "동결건조 로얄젤리 분말 100g (호주산)",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
       {
       id: "envital-royal-jelly-30",
@@ -6070,7 +6227,11 @@ export const products: Product[] = [
           note: "39,900원 무료배송 · 2026-12-29 갱신",
           url: "https://lpweb.kr/click.php?m=hmall&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.hmall.com%2Fmd%2Fpda%2FitemPtc%3FslitmCd%3D2249592789"
         }
-      ]
+      ],
+      imageUrl: "https://img.danuri.io/catalog-image/309/300/029/ae8c00265e2c46b1a277eb917e2037fc.jpg",
+      imageAlt: "퀸 로얄젤리 100 1g × 30포",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.05,
     },
 
   /* ── 로열젤리 캡슐·정 ──────────────────────── */
@@ -6092,6 +6253,9 @@ export const products: Product[] = [
     note: "500mg 캡슐 60정을 4통(240정) 받는 구성으로 60,000원, 10g당 5,000원입니다. 하루 2정이면 1일 로열젤리 1,000mg으로 4개월분입니다. 10-HDA는 ‘식약처 기준 125%’로 표기했습니다. 리뷰 6,900건이 넘습니다.",
     tags: ["pill"],
     buyUrl: "https://smartstore.naver.com/agblue/products/3481866700",
+    imageUrl: "https://shop-phinf.pstatic.net/20240622_21/1718987243246Nossm_JPEG/49702741070048046_1967126798.jpg",
+    imageAlt: "로얄제리 500mg 60정 × 4통 (3+1)",
+    imageCredit: "제조사 제공 · 에이지블루 스마트스토어",
   },
   {
     id: "agblue-royal-jelly-premium",
@@ -6111,6 +6275,9 @@ export const products: Product[] = [
     note: "500mg 한 정을 개별 파우치에 담아 하루 1정(1일 로열젤리 500mg)씩 30일분입니다. 25,000원(정가 100,000원)으로 10g당 16,667원이라 캡슐·정 중에서는 가장 비쌉니다. 3+1 구성은 4박스 75,000원입니다. 이 제품은 데센산(10-HDA) 6%를 표기했습니다.",
     tags: ["pill"],
     buyUrl: "https://smartstore.naver.com/agblue/products/6041609103",
+    imageUrl: "https://shop-phinf.pstatic.net/20211128_197/1638071430242iHSYN_JPEG/39207213938618193_252344353.jpg",
+    imageAlt: "로얄제리 프리미엄정 500mg 30포",
+    imageCredit: "제조사 제공 · 에이지블루 스마트스토어",
   },
       {
       id: "now-royal-jelly-500",
@@ -6144,7 +6311,10 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-royal-jelly-60-capsules-500-mg-per-capsule%2F811"
+      buyUrl: "https://bestmore.net/click.php?m=iherb&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fkr.iherb.com%2Fpr%2Fnow-foods-royal-jelly-60-capsules-500-mg-per-capsule%2F811",
+      imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now02565/l/62.jpg",
+      imageAlt: "Royal Jelly 500mg 60캡슐",
+      imageCredit: "제조사 제공 · iHerb",
     },
   {
     id: "vitatree-royal-jelly-1600",
@@ -6168,6 +6338,10 @@ export const products: Product[] = [
     tags: ["pill"],
     tone: "caution",
     buyUrl: "https://search.shopping.naver.com/catalog/62330488683",
+    imageUrl: "https://gi.esmplus.com/tpharm_7/shop/data/goods_main_image/Vitatree/VT_Super_Royal_Jelly_1600_365caps_01.jpg",
+    imageAlt: "슈퍼 로얄제리 1600mg × 365캡슐",
+    imageCredit: "제조사 제공 · 하우투바이",
+    imageScale: 1.38,
   },
 
   /* ── MTS 마이크로니들 롤러 ──────────────────────── */
@@ -6216,6 +6390,10 @@ export const products: Product[] = [
         "G마켓 상품정보 고시(브로키·다온무역) — 원산지·제조국·제조자 모두 ‘상세페이지 참조’로만 적혀 있고, 페이지 본문에도 재질·멸균 표기가 없습니다",
     },
     buyUrl: "https://bitl.bz/iOjdsa",
+    imageUrl: "https://gdimg.gmarket.co.kr/1419934904/still/1000?ver=1",
+    imageAlt: "MTS 홈케어 더마 롤러 540니들 (0.2~3.0mm)",
+    imageCredit: "제조사 제공 · G마켓",
+    imageScale: 1.34,
   },
   {
     id: "stk-titanium-roller",
@@ -6257,6 +6435,9 @@ export const products: Product[] = [
         "G마켓 상품정보 고시(에스티케이) — 품명 ‘티타늄 더마 롤러’, 제조국 ‘중국 OEM’ / 바늘 수·멸균·포장 단위는 표기 없음",
     },
     buyUrl: "https://bitl.bz/eKveBG",
+    imageUrl: "https://gdimg.gmarket.co.kr/3776827274/still/1000?ver=1",
+    imageAlt: "티타늄 더마 롤러 0.25 · 0.3 · 0.5mm",
+    imageCredit: "제조사 제공 · G마켓",
   },
       {
       id: "neria-face-mts-025",
@@ -6354,7 +6535,10 @@ export const products: Product[] = [
         priceCheckedOn: "2026-12-29",
         specSource: "에누리 카탈로그·G마켓 상품명 ‘티타늄 니들 0.25mm’ / G마켓 상품정보 고시는 원산지·제조국 ‘상세설명 참조’, 바늘 수·멸균 표기 없음"
       },
-      buyUrl: "https://price.enuri.com/catalog/112956597"
+      buyUrl: "https://price.enuri.com/catalog/112956597",
+      imageUrl: "https://img.danuri.io/catalog-image/227/065/019/1d5eb1b4550a411d9f5aaf33ac4066d2.jpeg",
+      imageAlt: "페이스 MTS롤러 0.25mm 티타늄 니들",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
   {
     id: "luthione-dermaboost-540",
@@ -6425,6 +6609,10 @@ export const products: Product[] = [
         "패션플러스 상품정보 고시(15074523A) — 주요사양 ‘스테인레스 외’, 니들사이즈 0.25mm, 제조국 중국, 제조자 Guangzhou Zhimei Electronic Technology / 에누리·다나와 상품명 ‘540 니들’ — 멸균·개별 포장·헤드 교체 표기 없음",
     },
     buyUrl: "https://price.enuri.com/catalog/135149898",
+    imageUrl: "https://photo3.enuri.info/data/images/service/dnw/master/135149000/135149898.jpg",
+    imageAlt: "더마부스트 MTS 롤러 540 니들 (0.25mm)",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 2.13,
   },
   {
     id: "bellrose-mts-4set",
@@ -6499,6 +6687,9 @@ export const products: Product[] = [
         "네이버 브랜드스토어 상품명 ‘헤드교체형 티타늄 MTS 롤러 4종세트’ · 리필 헤드 별매 3,000원 / 판매처는 쓰리에이치비(중국) / 바늘 수·멸균·포장 단위 표기 없음",
     },
     buyUrl: "https://brand.naver.com/bellrose/products/9591604644",
+    imageUrl: "https://shop-phinf.pstatic.net/20260201_232/1769957999217dzRz6_PNG/24656300313318752_1498638953.png?type=o1000",
+    imageAlt: "헤드교체형 티타늄 MTS 롤러 4종세트",
+    imageCredit: "제조사 제공 · 벨로즈 브랜드스토어",
   },
   {
     id: "tramicell-titanium-600",
@@ -6544,6 +6735,10 @@ export const products: Product[] = [
         "TRAMICELL 자사몰 product_no=23 — ‘티타늄 600니들’만 적고 바늘 길이(mm)·멸균·제조국 표기 없음 / 2026-12-24 기준 자사몰 SOLD OUT(재입고 알림만 가능)",
     },
     buyUrl: "https://tramicell.com/product/detail.html?product_no=23",
+    imageUrl: "https://ecimg.cafe24img.com/pg785b13067160005/cho4880/web/product/big/20240925/5f4a0fe7dca978188fc9139d13e189d4.png",
+    imageAlt: "티타늄 MTS롤러 헤드교체형 (600니들)",
+    imageCredit: "제조사 제공 · 트라미셀 공식몰",
+    imageScale: 1.03,
   },
   {
     id: "mts600-cmr025",
@@ -6598,6 +6793,9 @@ export const products: Product[] = [
         "G마켓 상품정보 고시(공감만렙) — 제조국 대한민국·제조자 (주)앰티에스 / 다나와 pcode 18855893 ‘600니들·감마멸균·360회전헤드’ / EM스토어 모델명 CMR025 — 바늘 길이·소재 표기 없음",
     },
     buyUrl: "https://bitl.bz/FVsg5K",
+    imageUrl: "https://gdimg.gmarket.co.kr/4730340778/still/1000?ver=1",
+    imageAlt: "MTS 600롤러 (국내생산 · 감마멸균)",
+    imageCredit: "제조사 제공 · G마켓",
   },
 
   /* ── 두루마리 화장지 (3겹) ────────────────────────
