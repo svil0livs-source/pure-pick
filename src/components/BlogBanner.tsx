@@ -124,28 +124,27 @@ export function BlogMiniBanner({ className = "" }: { className?: string }) {
 /**
  * 홈 상단(품목 탐색 바로 아래 · 상품 비교 바로 위) — 티스토리 · 네이버 블로그 이미지 배너.
  *
- * 2026-12-31 봄 님이 고른 2번 핑크 벚꽃·체리 배너(약 6:1 초가로형)라서, 2열로 나누면
- * 높이가 90px 안팎으로 납작해져 글자가 뭉개진다. 한 줄에 한 장씩 컨테이너 전체 폭으로
- * 쌓아 원본 비율(2048×336 · 2048×342) 그대로 보여 준다.
+ * 2027-01-01 새로 받은 3:1 배너(2048×683) 2장. 모바일은 1열 세로 스택, md 이상에서는
+ * 2열 나란히 배치한다. 두 장 모두 같은 3:1 비율이라 잘림 없이 같은 높이로 맞는다.
  */
 const HOME_BLOG_BANNERS = [
   {
     id: "tistory",
     href: "https://vsil0lisv.tistory.com",
-    src: "/images/banner-tistory-pink-v2.jpg",
+    src: "/images/banner-tistory-pink-v3.jpg",
     width: 2048,
-    height: 342,
+    height: 683,
     ariaLabel: "순수픽 티스토리 블로그 바로가기",
-    alt: "체리쥬빌레의 달콤한 이야기 — 순수픽 티스토리 블로그 바로가기",
+    alt: "체리쥬빌레와 함께하는 달콤한 일상 — 순수픽 티스토리 블로그 바로가기",
   },
   {
     id: "naver",
     href: "https://blog.naver.com/vsil0lisv",
-    src: "/images/banner-naver-pink-v2.jpg",
+    src: "/images/banner-naver-pink-v3.jpg",
     width: 2048,
-    height: 336,
+    height: 683,
     ariaLabel: "순수픽 네이버 블로그 바로가기",
-    alt: "체리쥬빌레와 함께하는 행복한 일상 — 순수픽 네이버 블로그 바로가기",
+    alt: "체리쥬빌레와 함께하는 달콤한 일상 — 순수픽 네이버 블로그 바로가기",
   },
 ] as const;
 
@@ -153,7 +152,7 @@ export function BlogHomeBanner({ className = "" }: { className?: string }) {
   return (
     <nav
       aria-label="순수픽 블로그 바로가기"
-      className={["grid grid-cols-1 gap-2.5 sm:gap-3", className].join(" ")}
+      className={["grid grid-cols-1 gap-2.5 md:grid-cols-2 md:gap-3", className].join(" ")}
     >
       {HOME_BLOG_BANNERS.map((banner) => (
         <a
@@ -168,7 +167,7 @@ export function BlogHomeBanner({ className = "" }: { className?: string }) {
             alt={banner.alt}
             width={banner.width}
             height={banner.height}
-            sizes="(min-width: 1152px) 1088px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+            sizes="(min-width: 1152px) 538px, (min-width: 768px) calc(50vw - 38px), calc(100vw - 40px)"
             className="block h-auto w-full"
           />
         </a>
