@@ -7574,6 +7574,10 @@ export const products: Product[] = [
       ],
       specTier: 3,
       buyUrl: "https://price.enuri.com/catalog/47286035",
+      imageUrl: "https://img.danuri.io/catalog-image/037/138/088/323f16e28eb04540b915f4490b15a19c.jpg",
+      imageAlt: "다나 소독용 에탄올(83%) 18L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.13,
     rating: { shop: "다나와 종합평점", score: 4.7, reviewsText: "999+", source: "다나와 가격비교 상품평(다나 에탄올 18L)", checkedOn: "2026-12-25" },
   },
       {
@@ -7628,7 +7632,11 @@ export const products: Product[] = [
         "bottle"
       ],
       specTier: 4,
-      buyUrl: "https://price.enuri.com/catalog/19205690"
+      buyUrl: "https://price.enuri.com/catalog/19205690",
+      imageUrl: "https://img.danuri.io/catalog-image/366/139/088/5b8011f8be244c278b25ced6daa3b9ad.jpg",
+      imageAlt: "두원 소독용 에탄올(83%) 18L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.15,
     },
       {
       id: "green-ethanol-4",
@@ -7697,7 +7705,11 @@ export const products: Product[] = [
         "home"
       ],
       specTier: 4,
-      buyUrl: "https://price.enuri.com/catalog/10620464"
+      buyUrl: "https://price.enuri.com/catalog/10620464",
+      imageUrl: "https://img.danuri.io/catalog-image/730/249/004/0bc95ff5bb704b3890fca443eef6fdc7.jpg",
+      imageAlt: "그린 소독용 에탄올(83%) 4L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.02,
     },
       {
       id: "duwon-ethanol-4",
@@ -7752,7 +7764,11 @@ export const products: Product[] = [
         "home"
       ],
       specTier: 4,
-      buyUrl: "https://price.enuri.com/catalog/11540962"
+      buyUrl: "https://price.enuri.com/catalog/11540962",
+      imageUrl: "https://img.danuri.io/catalog-image/044/143/088/03fa6ccb7df54451bbe43d45f158dc2c.jpg",
+      imageAlt: "두원 소독용 에탄올(83%) 4L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.13,
     },
       {
       id: "dana-ethanol-4",
@@ -7840,6 +7856,9 @@ export const products: Product[] = [
       ],
       specTier: 3,
       buyUrl: "https://price.enuri.com/catalog/102426977",
+      imageUrl: "https://img.danuri.io/catalog-image/567/686/015/e298a2a39eae4f3da071cf75381a3e4b.jpg",
+      imageAlt: "다나 소독용 에탄올(83%) 4L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     rating: { shop: "다나와 종합평점", score: 4.7, reviewsText: "999+", source: "다나와 가격비교 상품평(다나 에탄올 4L)", checkedOn: "2026-12-25" },
   },
       {
@@ -7909,7 +7928,10 @@ export const products: Product[] = [
         "home"
       ],
       specTier: 3,
-      buyUrl: "https://price.enuri.com/catalog/102434158"
+      buyUrl: "https://price.enuri.com/catalog/102434158",
+      imageUrl: "https://img.danuri.io/catalog-image/223/150/088/12f02704095a43d38449b32a64c260ca.jpg",
+      imageAlt: "다나 소독용 에탄올(83%) 1L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
   {
     id: "duwon-ethanol-1",
@@ -7955,6 +7977,9 @@ export const products: Product[] = [
     tags: ["bottle", "home"],
     specTier: 3,
     buyUrl: "https://bitl.bz/0J0cjW",
+    imageUrl: "https://gdimg.gmarket.co.kr/3486439562/still/1000",
+    imageAlt: "두원 소독용 에탄올(83%) 1L",
+    imageCredit: "제조사 제공 · G마켓",
   },
       {
       id: "joeun-ethanol-spray-500",
@@ -8040,7 +8065,10 @@ export const products: Product[] = [
         "home"
       ],
       specTier: 2,
-      buyUrl: "https://price.enuri.com/catalog/102423567"
+      buyUrl: "https://price.enuri.com/catalog/102423567",
+      imageUrl: "https://img.danuri.io/catalog-image/013/138/088/0a7fa6ea85274b3bbd622d552793212c.jpg",
+      imageAlt: "소독용 에탄올 스프레이형 500ml",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
       {
       id: "ethanol-70-450",
@@ -8097,7 +8125,10 @@ export const products: Product[] = [
         "home"
       ],
       specTier: 1,
-      buyUrl: "https://price.enuri.com/catalog/47999062"
+      buyUrl: "https://price.enuri.com/catalog/47999062",
+      imageUrl: "https://img.danuri.io/catalog-image/105/522/032/8a03451458e44df7b8e23fda2742e871.jpg",
+      imageAlt: "소독용알콜 에탄올(70%) 450ml",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
     },
       {
       id: "crova-anhydrous-19",
@@ -8158,7 +8189,11 @@ export const products: Product[] = [
       tags: [],
       specTier: 0,
       tone: "caution",
-      buyUrl: "https://price.enuri.com/catalog/104504239"
+      buyUrl: "https://price.enuri.com/catalog/104504239",
+      imageUrl: "https://img.danuri.io/catalog-image/726/043/091/a758defe5e8a47d9b2007500e44cecb2.jpg",
+      imageAlt: "무수 에탄올 99.5% 19L",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.02,
     },
 
   /* ── 스파인코렉터 (필라테스 보드)
@@ -10741,6 +10776,10 @@ export const products: Product[] = [
       "‘생감자 100%’ 문구와 달리 원재료명에는 생감자 90%로 적혀 있고, 팜올레인유에 고올레산해바라기유를 섞은 혼합식용유로 튀깁니다. 조미가공염 뒤에 합성향료가 있어 전성분 단순성 점수는 0점입니다. 그래도 생감자 90%에 해바라기유가 섞인 오리지널 중 가장 흔한 기준점입니다.",
     tags: ["fresh", "thin"],
     buyUrl: "https://bitl.bz/FurJBX",
+    imageUrl: "https://img.danuri.io/catalog-image/384/735/004/7b9bc6df7a3c43aba93b3ba222fc98cb.jpg",
+    imageAlt: "포카칩 오리지널 66g × 20봉",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.26,
     chip: {
       form: "fresh",
       texture: "thin",
@@ -10808,6 +10847,10 @@ export const products: Product[] = [
       "이번 비교에서 생감자 함량이 가장 높은(94%, 국산 수미) 국내 오리지널입니다. 다만 미강유(태국산)에 팜유를 섞어 튀겨 오일 점수는 0점이고, 나트륨은 120mg/30g으로 100g당 400mg입니다. 조미료는 볶음천일염을 섞은 조미염분말뿐이라 향료·MSG는 없습니다.",
     tags: ["fresh", "thin"],
     buyUrl: "https://prod.danawa.com/info/?pcode=117379704",
+    imageUrl: "https://img.danuri.io/catalog-image/704/379/117/42b6aefda3d14f359ae2b2a229739670.jpg",
+    imageAlt: "수미칩 오리지널 85g × 10봉",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.07,
     chip: {
       form: "fresh",
       texture: "thin",
@@ -10870,6 +10913,10 @@ export const products: Product[] = [
       "1980년 출시된 국내 최초 생감자칩입니다. 생감자(호주산)에 미강유·팜유를 섞어 튀기고 조미염분말만 더해 향료는 없지만, 코스트코 390g은 총 나트륨 1,689mg으로 100g당 433mg입니다. 100g당 1,997원으로 국내 생감자 오리지널 중 단가가 낮은 편입니다.",
     tags: ["fresh", "thin"],
     buyUrl: "https://www.costco.co.kr/Foods/Snack/CookieCracker/Nongshim-Potato-Chips-390g/p/504316",
+    imageUrl: "https://www.costco.co.kr/medias/sys_master/images/h3c/hf8/245232836476958.jpg",
+    imageAlt: "포테토칩 오리지널 390g",
+    imageCredit: "제조사 제공 · 코스트코 공식몰",
+    imageScale: 1.2,
     chip: {
       form: "fresh",
       texture: "thin",
@@ -10915,6 +10962,9 @@ export const products: Product[] = [
       "노브랜드와 해태가 함께 만든 국내산 생감자 오리지널입니다. 감자 90%대에 팜올레인유·해바라기유를 섞어 튀기고, 게랑드 천일염과 다시마엑기스분말을 넣었습니다. 합성향료·MSG 없이 조미가 단순하지만, 온라인 가격이 100g당 4,636원이라 매장 구매보다 비쌉니다.",
     tags: ["fresh", "thin"],
     buyUrl: "https://prod.danawa.com/info/?pcode=30206027",
+    imageUrl: "https://img.danuri.io/catalog-image/027/206/030/a0fd2270bff041f1a5068d0a20ec88ad.jpg",
+    imageAlt: "생생감자칩 게랑드 소금맛 110g",
+    imageCredit: "제조사 제공 · 다나와",
     chip: {
       form: "fresh",
       texture: "thin",
@@ -10981,6 +11031,10 @@ export const products: Product[] = [
       "케틀 푸드가 만들어 코스트코에서 파는 907g 대용량 케틀칩입니다. 원재료는 감자 67%, 홍화유·해바라기유·카놀라유, 히말라야소금 1%뿐이라 합성향료·MSG·유화제가 없습니다. 팜유를 쓰지 않아 오일 점수 2점, 첨가물 2점을 받아 성분·스펙 6.5점입니다. 다만 907g 한 봉이라 개봉 후 습기를 피해 밀폐해야 합니다.",
     tags: ["fresh", "simple", "kettle"],
     buyUrl: "https://prod.danawa.com/info/?pcode=30328889",
+    imageUrl: "https://img.danuri.io/catalog-image/889/328/030/1ba8cd7e86b840a096ac62e923e267b1.jpg",
+    imageAlt: "커클랜드 히말라야 핑크솔트 케틀칩 907g",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.11,
     chip: {
       form: "fresh",
       texture: "kettle",
@@ -11047,6 +11101,10 @@ export const products: Product[] = [
       "미국 프리토레이의 클래식 오리지널입니다. 감자 62.04%, 해바라기유·옥수수유·카놀라유, 정제소금뿐이라 향료·MSG·유화제가 없어 전성분 점수 2점입니다. 다만 나트륨이 170mg/28g으로 100g당 607mg이라 나트륨 점수는 0점입니다.",
     tags: ["fresh", "simple", "thin"],
     buyUrl: "https://price.enuri.com/catalog/19370200",
+    imageUrl: "https://img.danuri.io/catalog-image/962/479/028/5d3567cdcf4e4c3389fc3644e122fbe3.jpg",
+    imageAlt: "레이즈 클래식 감자칩 184.2g",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.06,
     chip: {
       form: "fresh",
       texture: "thin",
@@ -11107,6 +11165,9 @@ export const products: Product[] = [
       "스페인 토레스의 프리미엄 오리지널입니다. 원재료가 감자, 엑스트라버진 올리브유 37%, 정제소금뿐이라 향료·첨가물이 없습니다. 올리브유로 튀긴 제품 중 1봉 값이 1만 원 안팎으로 가장 접근하기 좋지만, 나트륨은 100g당 440mg입니다.",
     tags: ["fresh", "cleanoil", "simple", "thin"],
     buyUrl: "https://www.megamart.com/product/14220395",
+    imageUrl: "https://static.megamart.com/product/image/1422/14220395/14220395_1_960.jpg",
+    imageAlt: "토레스 셀렉타 엑스트라버진 올리브오일 감자칩 125g",
+    imageCredit: "제조사 제공 · 메가마트",
     chip: {
       form: "fresh",
       texture: "thin",
@@ -11152,6 +11213,10 @@ export const products: Product[] = [
       "스페인 라치나타의 올리브오일 감자칩입니다. 감자, 엑스트라버진 올리브유 33.5%, 소금뿐이고 소금이 0.6g/100g으로 100g당 나트륨 약 240mg이라 이번 비교에서 나트륨이 가장 낮습니다. 다만 국내 판매처가 라치나타코리아 한 곳뿐이고 100g당 12,000원으로 가장 비쌉니다.",
     tags: ["fresh", "cleanoil", "simple", "thin"],
     buyUrl: "https://www.lachinatakorea.com/goods/goods_view.php?goodsNo=1000000353",
+    imageUrl: "https://godomall.speedycdn.net/b1a4a6c3bb56dc5f931afffc9cc8dbdb/goods/1000000353/image/magnify/register_magnify_079.jpg",
+    imageAlt: "라치나타 올리브오일 감자칩 100g",
+    imageCredit: "제조사 제공 · 라치나타코리아",
+    imageScale: 1.33,
     chip: {
       form: "fresh",
       texture: "thin",
@@ -11197,6 +11262,9 @@ export const products: Product[] = [
       "원재료가 감자, 아보카도유, 천일염 셋뿐인 케틀칩입니다. 아보카도유로 튀겨 오일 점수 3점, 첨가물 2점, 100g당 나트륨 429mg으로 성분·스펙 9.5점(이번 비교 1위)입니다. 다만 국내에서는 해외배송비가 붙어 100g당 14,000원을 넘습니다. iHerb 10oz는 국내 배송이 막혀 있어 판매처로 넣지 않았습니다.",
     tags: ["fresh", "cleanoil", "simple", "kettle"],
     buyUrl: "https://web.croket.co.kr/seller/product/69eab2b55b18516f6525c11d",
+    imageUrl: "https://img.croketglobal.net/item/thumbnail/cebe827a-677c-4e78-bcfb-a7b8104675bd.webp",
+    imageAlt: "볼더캐년 아보카도 오일 클래식 씨솔트 감자칩 148.8g",
+    imageCredit: "제조사 제공 · 크로켓",
     chip: {
       form: "fresh",
       texture: "kettle",
@@ -11261,6 +11329,10 @@ export const products: Product[] = [
     tone: "caution",
     tags: ["formed"],
     buyUrl: "https://price.enuri.com/catalog/2585574",
+    imageUrl: "https://img.danuri.io/catalog-image/697/013/003/22bc237a99424f6d9cd69c8caa46dde9.jpg",
+    imageAlt: "프링글스 오리지널 110g × 12통",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.02,
     chip: {
       form: "formed",
       texture: null,
@@ -11326,6 +11398,10 @@ export const products: Product[] = [
     tone: "caution",
     tags: ["formed"],
     buyUrl: "https://price.enuri.com/catalog/116293644",
+    imageUrl: "https://img.danuri.io/catalog-image/191/033/015/74ede5c5d5f64449a6659c7eb1fcb718.jpg",
+    imageAlt: "노브랜드 감자칩 오리지널 110g × 6개",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.05,
     chip: {
       form: "formed",
       texture: null,
@@ -11375,6 +11451,9 @@ export const products: Product[] = [
     tone: "caution",
     tags: ["formed"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/the-good-crisp-company-potato-crisps-classic-original-5-6-oz-160-g/110156"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/gcc/gcc00704/l/24.jpg",
+    imageAlt: "굿크리스프 클래식 오리지널 포테이토 크리스프 160g",
+    imageCredit: "제조사 제공 · iHerb",
     chip: {
       form: "formed",
       texture: null,
@@ -11417,6 +11496,9 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 아이허브·국내 품절(재입고일 미정 · 실결제가 확인 불가)",
     tags: ["fresh", "simple", "check", "kettle"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/kettle-foods-potato-chips-sea-salt-5-oz-141-g/33433"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/ktt/ktt00998/l/13.jpg",
+    imageAlt: "케틀 브랜드 포테이토칩 씨 솔트 141g",
+    imageCredit: "제조사 제공 · iHerb",
     chip: {
       form: "fresh",
       texture: "kettle",
@@ -11458,6 +11540,9 @@ export const products: Product[] = [
     holdReason: "확인 필요 — 아이허브 품절(재입고일 미정 · 실결제가 확인 불가)",
     tags: ["fresh", "cleanoil", "simple", "check", "kettle"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/siete-potato-chips-sea-salt-5-5-oz-156-g/140699"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/sef/sef00807/l/6.jpg",
+    imageAlt: "시에테 포테이토칩 씨 솔트 156g",
+    imageCredit: "제조사 제공 · iHerb",
     chip: {
       form: "fresh",
       texture: "kettle",
@@ -13186,6 +13271,9 @@ export const products: Product[] = [
       "판매 페이지에 멕시코 HASS 품종, 냉압착·비정제, 산도 0.04%, 무핵산·국내 소분 없는 수입 완제품으로 적혀 있습니다. 쿠팡 21,380원 무료배송(100ml당 2,138원)이 배송비 포함 최저가이고 G마켓·옥션 23,850원, 11번가 27,550원이며, 2개 구성은 39,680원(100ml당 1,984원)입니다. 다나와 원재료명은 ‘아보카도 100%’이지만 판매처 고시에는 산화방지제 TBHQ가 0.000019% 미량 표기되어 있습니다.",
     tags: ["evoo", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=7405159",
+    imageUrl: "https://img.danuri.io/catalog-image/159/405/007/fbf0ee51bac24c17ac5dfed26e59ca45.jpg",
+    imageAlt: "산루카스 엑스트라버진 아보카도 오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(비정제·냉압착)",
@@ -13225,6 +13313,10 @@ export const products: Product[] = [
       "이름의 ‘퓨어(Pure)’는 엑스트라버진이 아니라 압착 후 정제한 오일입니다. 코스트코 온라인몰 23,990원 배송비 포함(100ml당 2,399원)이 확인된 최저가이고, 다나와 기준 옥션 24,750원 무료배송(2,475원/100ml), 쿠팡 26,860원, G마켓 27,500원입니다. 2개 구성은 46,800원(100ml당 2,340원)입니다. 원산지는 멕시코·케냐로 표기되어 혼합 원산지입니다.",
     tags: ["pure"],
     buyUrl: "https://www.costco.co.kr/Foods/SaucesCondiments/SaucesDressings/Chosen-Foods-Avocado-Oil-1L/p/1270222",
+    imageUrl: "https://www.costco.co.kr/medias/sys_master/images/h42/h9b/379763284574238.jpg",
+    imageAlt: "초슨푸드 퓨어 아보카도오일 1L",
+    imageCredit: "제조사 제공 · 코스트코 공식몰",
+    imageScale: 1.11,
     avocado: {
       type: "pure",
       typeLabel: "퓨어(압착 후 정제)",
@@ -13264,6 +13356,9 @@ export const products: Product[] = [
       "원재료명이 ‘정제 아보카도오일 100%’인 스페인산 제품이고 산도는 0.1로 표기됩니다. 쿠팡 로켓배송 17,220원(100ml당 1,722원)이 배송비 포함 최저가이고 옥션·G마켓 17,490원 무료배송, 11번가 20,300원, 롯데ON 21,410원입니다. 에누리 리뷰에 병이 어두운 색 유리라 빛을 막아 준다고 적혀 있습니다.",
     tags: ["pure", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=123846593",
+    imageUrl: "https://img.danuri.io/catalog-image/593/846/123/530404e43bfe41d09e9ced94c5489e6f.webp",
+    imageAlt: "사보르델수르 아보카도오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "pure",
       typeLabel: "정제 아보카도오일(퓨어)",
@@ -13303,6 +13398,9 @@ export const products: Product[] = [
       "스페인산 아보카도 100%를 착유한 뒤 향취와 짙은 녹색을 제어한 정제형 제품입니다. 산도 0.1 이하, 올레인산 70% 이상이고 발연점이 높아 튀김에 쓸 수 있다고 안내합니다. 쿠팡 로켓배송 11,450원(100ml당 2,290원)이 배송비 포함 최저가이고 2개 구성은 22,900원입니다. 병이 투명 유리라 차광 점수는 낮게 봤습니다.",
     tags: ["pure"],
     buyUrl: "https://prod.danawa.com/info/?pcode=106775207",
+    imageUrl: "https://img.danuri.io/catalog-image/207/775/106/257a95d423554662b9d000eac48f26e6.jpg",
+    imageAlt: "백설 유러피안 아보카도유 500ml",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "pure",
       typeLabel: "정제(향·색 제어)",
@@ -13342,6 +13440,9 @@ export const products: Product[] = [
       "이마트 노브랜드의 퓨어(정제) 아보카도오일로 멕시코산입니다. 옥션 18,980원 + 배송비 3,000원 = 21,980원(100ml당 2,198원)이 배송비 포함 최저가이고, 쿠팡 25,240원 무료배송, SSG·이마트몰 19,980원 + 3,000원입니다. 공개된 상품 정보에 원재료명 표기가 없어 ‘아보카도 100%’ 문구는 확인하지 못했습니다. 리뷰에 퓨어 등급은 엑스트라버진보다 맑지 않고 결정체(찌꺼기)가 보인다는 언급이 있습니다.",
     tags: ["pure", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=90579959",
+    imageUrl: "https://img.danuri.io/catalog-image/959/579/090/33b2c15c24664149bb716ae00fe69ee9.jpeg",
+    imageAlt: "노브랜드 퓨어 아보카도오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "pure",
       typeLabel: "퓨어(정제)",
@@ -13381,6 +13482,9 @@ export const products: Product[] = [
       "공식 수입사(동남상사)가 ‘100% 비정제, 열·화학 공정 없는 냉압착, 어두운 유리병(직사광선 차단), 발연점 270℃ 이상, 뉴질랜드’로 안내합니다. 다나와 기준 쿠팡 27,050원 무료배송(100ml당 5,410원)이지만 2개 구성 35,900원(100ml당 3,590원)이 100ml당 더 싸고, 250ml는 14,520원(100ml당 5,808원)입니다.",
     tags: ["evoo", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=12889835",
+    imageUrl: "https://img.danuri.io/catalog-image/835/889/012/03e320941d80455c9b0ba696d08fc973.jpg",
+    imageAlt: "그로브 엑스트라버진 아보카도오일 500ml",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(비정제·냉압착)",
@@ -13420,6 +13524,10 @@ export const products: Product[] = [
       "페루산 압착아보카도유 100% 엑스트라버진입니다. 2026-12-29 기준 에누리 최저가는 잡화T마켓 25,490원 + 배송비 3,000원 = 28,490원(100ml당 2,849원)이고, 다나와에서는 쿠팡 24,080원 + 배송비 5,000원 = 29,080원, 11번가 31,450원 무료배송입니다. 코스트코 정상가는 29,990원이며 12월 15일~27일 할인가 22,990원은 종료됐습니다.",
     tags: ["evoo", "cold", "darkglass"],
     buyUrl: "https://price.enuri.com/catalog/103398773",
+    imageUrl: "https://img.danuri.io/catalog-image/465/492/120/ff6ea35481c645d185b3b85d78082bcb.jpg",
+    imageAlt: "커클랜드 아보퍼시픽 엑스트라버진 아보카도 오일 1L",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.16,
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(냉압착)",
@@ -13459,6 +13567,9 @@ export const products: Product[] = [
       "오아시스 상품 정보에 원재료 압착 아보카도유 100%, 저온압축·원심분리 물리적 추출, HASS 품종, 발연점 270℃, 1병에 아보카도 약 20개로 안내됩니다. 제조원은 멕시코 NB FOODS, 소분원은 내츄럴푸드(김포)로 표시됩니다. 쿠팡 12,220원 무료배송(100ml당 4,888원)이 최저가이고 6개 구성은 47,260원(100ml당 3,151원)입니다.",
     tags: ["evoo", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=4703931",
+    imageUrl: "https://img.danuri.io/catalog-image/931/703/004/8aa97b7a5028450a9c9364a9951ca95a.jpg",
+    imageAlt: "보뚜슈퍼푸드 아후카틀 엑스트라버진 아보카도 오일 250ml",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(비정제·냉압착)",
@@ -13498,6 +13609,9 @@ export const products: Product[] = [
       "판매명이 ‘저온압착 아보카도 오일 엑스트라 버진’이고 원재료는 압착 아보카도유 100%(멕시코산)입니다. 옥션 11,610원 무료배송(100ml당 4,644원)이 최저가이고 현대Hmall 11,770원, 3개 24,870원, 10개 75,840원(100ml당 3,034원)입니다. 품종 표기는 확인되지 않아 단일 원산지로만 점수를 줬습니다.",
     tags: ["evoo", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=6213698",
+    imageUrl: "https://img.danuri.io/catalog-image/698/213/006/f8e2fbd20a4f44abaea123980fefd85e.jpeg",
+    imageAlt: "GNM자연의품격 아보카도오일 엑스트라버진 250ml",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(저온압착)",
@@ -13537,6 +13651,10 @@ export const products: Product[] = [
       "판매명에 ‘HASS품종 냉압착&비정제 추출 딥그린’, 산도 0.8% 이하, 발연점 271℃, 정제유·보존료 미혼합으로 적혀 있습니다. 생산자는 (주)아보에프엔씨(경기 안성)로 국내 제조·병입 제품입니다. 1개 9,900원(100ml당 3,960원)이 최저가이고 2개 15,730원, 6개 41,960원(100ml당 2,797원)입니다. 병이 밝은 녹색 유리라 짙은 차광 유리보다 한 단계 낮게 봤습니다.",
     tags: ["evoo", "cold"],
     buyUrl: "https://prod.danawa.com/info/?pcode=105097187",
+    imageUrl: "https://img.danuri.io/catalog-image/187/097/105/fde26515cc48437aa787358df686e531.webp",
+    imageAlt: "리즐온 엑스트라버진 딥그린 아보카도오일 250ml",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.05,
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(비정제·냉압착)",
@@ -13576,6 +13694,9 @@ export const products: Product[] = [
       "판매 페이지 FAQ에 원과를 한 번만 압착한 엑스트라버진, 냉·저온 방식, 멕시코 HASS 품종, 발연점 271℃로 안내됩니다. 제조원은 멕시코 NB FOODS, 소분원은 내츄럴푸드(김포)입니다. G마켓 9,590원 + 배송비 3,000원 = 12,590원(100ml당 5,036원)이 배송비 포함 최저가이고, 쿠팡 12,400원 + 3,300원 = 15,700원, 9개 77,630원 무료(100ml당 3,450원)입니다.",
     tags: ["evoo", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=112730153",
+    imageUrl: "https://img.danuri.io/catalog-image/153/730/112/351ea57ddbd14eff8fd3539b8f24ffde.jpeg",
+    imageAlt: "종근당건강 어스투어스 100% 엑스트라버진 아보카도 오일 250ml",
+    imageCredit: "제조사 제공 · 다나와",
     avocado: {
       type: "extra-virgin",
       typeLabel: "엑스트라버진(냉압착)",
@@ -13624,6 +13745,9 @@ export const products: Product[] = [
       "아이허브 판매 페이지에 ‘Naturally Refined’, ‘500°F smoke point’, ‘Non-GMO Project Verified’, ‘Glyphosate Residue Free’, ‘Kosher’로 적혀 있는 정제 아보카도유입니다. 22,432원에 배송비 6,000원(4만원 미만)을 더한 28,432원이 100ml당 5,686원으로, 같은 브랜드 1L를 국내 코스트코에서 23,990원(100ml당 2,399원)에 사는 것보다 비쌉니다. 원산지는 페이지에 표기되어 있지 않습니다.",
     tags: ["pure"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/chosen-foods-100-pure-avocado-oil-16-9-fl-oz-500-ml/110116"),
+    imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/csf/csf70108/l/28.jpg",
+    imageAlt: "초슨푸드 100% 퓨어 아보카도 오일 500ml",
+    imageCredit: "제조사 제공 · iHerb",
     avocado: {
       type: "pure",
       typeLabel: "퓨어(정제·Naturally Refined)",
@@ -13664,6 +13788,9 @@ export const products: Product[] = [
     tags: ["blend"],
     tone: "caution",
     buyUrl: "https://www.oasis.co.kr/product/detail/34484",
+    imageUrl: "https://oasisprodproduct.edge.naverncp.com/34484/thumb/300",
+    imageAlt: "아보케어 블렌드 프리미엄 아보카도 오일 1L",
+    imageCredit: "제조사 제공 · 오아시스",
     avocado: {
       type: "blend",
       typeLabel: "혼합식용유(아보카도 51%)",
