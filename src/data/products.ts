@@ -5576,6 +5576,10 @@ export const products: Product[] = [
     note: "한스킨 브랜드를 만드는 셀트리온스킨큐어가 11번가에서 직접 파는 1+1 구성입니다. 1만원 이상이면 배송비가 없어 2개 17,800원이 그대로 총 결제금액이고, 집 스펀지 20매가 함께 옵니다. 네이버 셀트리온스킨큐어 공식스토어도 같은 17,800원입니다.",
     tags: ["bundle"],
     buyUrl: "https://bitl.bz/3TawSs",
+    imageUrl: "https://cdn.011st.com/11dims/resize/600x600/quality/75/11src/dl/v2/9/5/9/2/2/6/ghuez/6171959226_245452077.webp",
+    imageAlt: "블레미쉬 커버 컨실러 12g 2개 + 스펀지 20매",
+    imageCredit: "제조사 제공 · 11번가",
+    imageScale: 1.06,
   },
   {
     id: "coupang-2pack",
@@ -5601,6 +5605,9 @@ export const products: Product[] = [
     tags: ["bundle"],
     buyUrl:
       "https://link.coupang.com/re/AFFSDP?lptag=AF6163657&pageKey=8400416827&itemId=15597828772&vendorItemId=86285154328",
+      imageUrl: "https://img.danuri.io/catalog-image/103/055/096/d648616a0d714c44a152898d33f60137.jpg",
+      imageAlt: "블레미쉬 커버 컨실러 12g 2개 (로켓배송)",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
   },
   {
     id: "musinsa-single",
@@ -5619,6 +5626,9 @@ export const products: Product[] = [
     note: "정가 16,000원에서 33% 내린 10,800원이고 무신사는 전 상품 무료배송이라 배송비가 붙지 않습니다. 2개 기획(19,800원)도 있어 10g당 8,250원까지 내려갑니다.",
     tags: ["onepack"],
     buyUrl: "https://www.musinsa.com/products/6177377",
+    imageUrl: "https://image.msscdn.net/images/goods_img/20260323/6177377/6177377_17748617232288_500.jpg",
+    imageAlt: "블레미쉬 커버 컨실러 12g 1개",
+    imageCredit: "제조사 제공 · 무신사",
   },
   {
     id: "ssf-single",
@@ -5637,6 +5647,10 @@ export const products: Product[] = [
     note: "입점사 배송 상품으로 10,900원 무료배송입니다. 낱개 중에서는 가장 싸지만 공식 1+1(10g당 7,417원)보다는 22% 비쉽니다.",
     tags: ["onepack"],
     buyUrl: "https://www.ssfshop.com/HANSKIN/GQBY26070943000/good",
+    imageUrl: "https://img.ssfshop.com/goods/BETY/26/07/09/GQBY26070943000_0_ORGINL_20260709125827608.jpg",
+    imageAlt: "블레미쉬 커버 컨실러 12g 1개",
+    imageCredit: "제조사 제공 · SSF샵",
+    imageScale: 1.1,
   },
       {
       id: "lotteon-1plus1",
@@ -5668,7 +5682,11 @@ export const products: Product[] = [
       tags: [
         "bundle"
       ],
-      buyUrl: "https://lpweb.kr/click.php?m=lotteon&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fm%2Fproduct%2FLO2714210210"
+      buyUrl: "https://lpweb.kr/click.php?m=lotteon&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fm%2Fproduct%2FLO2714210210",
+      imageUrl: "https://img.ssfshop.com/goods/BETY/26/07/09/GQBY26070943001_0_ORGINL_20260709125832905.jpg",
+      imageAlt: "블레미쉬 커버 컨실러 12g 1+1",
+      imageCredit: "제조사 제공 · SSF샵",
+      imageScale: 1.1,
     },
       {
       id: "gmarket-2pack",
@@ -5700,7 +5718,10 @@ export const products: Product[] = [
       tags: [
         "bundle"
       ],
-      buyUrl: "https://bitl.bz/xTcd8v"
+      buyUrl: "https://bitl.bz/xTcd8v",
+      imageUrl: "https://gdimg.gmarket.co.kr/4252856943/still/1000",
+      imageAlt: "블레미쉬 커버 컨실러 12g 2개",
+      imageCredit: "제조사 제공 · G마켓",
     },
   {
     id: "lotteimall-single",
@@ -5722,6 +5743,9 @@ export const products: Product[] = [
     note: "11,000원에 배송비 2,500원이 붙어 1개는 13,500원(10g당 11,250원)입니다. 2개를 사면 15,000원을 넘어 무료배송이라 10g당 9,167원으로 내려갑니다.",
     tags: ["onepack"],
     buyUrl: "https://bitl.bz/wAB3Bv",
+    imageUrl: "https://gdimg.gmarket.co.kr/2877523964/still/1000",
+    imageAlt: "블레미쉬 커버 컨실러 12g 1개",
+    imageCredit: "제조사 제공 · G마켓",
   },
       {
       id: "kurly-single",
@@ -5758,7 +5782,10 @@ export const products: Product[] = [
       tags: [
         "onepack"
       ],
-      buyUrl: "https://www.kurly.com/goods/5127481"
+      buyUrl: "https://www.kurly.com/goods/5127481",
+      imageUrl: "https://img-cf.kurly.com/shop/data/goods/164966118863z0.jpg",
+      imageAlt: "블레미쉬 커버 12g 1개",
+      imageCredit: "제조사 제공 · 마켓컬리",
     },
 
   /* ── 로열젤리 프레시(생로얄젤리) ──────────────── */
@@ -8265,6 +8292,10 @@ export const products: Product[] = [
         "long"
       ],
       buyUrl: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DD326235644",
+      imageUrl: "https://img.danuri.io/catalog-image/500/715/014/2be9ac0bf9614ae68b38ffc98620e7f8.jpg",
+      imageAlt: "런웨이브 스파인 코렉터",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 2.1,
       spine: {
         material: "EPP(발포 폴리프로필렌)",
         materialTier: 3,
@@ -8342,6 +8373,10 @@ export const products: Product[] = [
         "long"
       ],
       buyUrl: "https://price.enuri.com/catalog/102324241",
+      imageUrl: "https://photo3.enuri.info/data/images/service/dnw/master/102324000/102324241.jpg",
+      imageAlt: "엠디버디 스파인코렉터 MD-1489",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 2.22,
       spine: {
         material: "EPP(발포 폴리프로필렌)",
         materialTier: 3,
@@ -8419,6 +8454,9 @@ export const products: Product[] = [
         "long"
       ],
       buyUrl: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF519962464",
+      imageUrl: "https://img.danuri.io/catalog-image/541/635/122/a6b6ba2f827c4005a8782dcfc851a9dc.jpg",
+      imageAlt: "스포홀릭 아크바렐 스파인코렉터",
+      imageCredit: "제조사 제공 · 다나와",
       spine: {
         material: null,
         materialTier: 0,
@@ -8497,6 +8535,10 @@ export const products: Product[] = [
         "long"
       ],
       buyUrl: "https://bitl.bz/Jse7b5",
+      imageUrl: "https://img.danuri.io/catalog-image/379/132/016/862032ed385f46a2be63284d6071a5c0.jpg",
+      imageAlt: "스포틀러 스파인 코렉터 SPT-RC2",
+      imageCredit: "제조사 제공 · 에누리 가격비교",
+      imageScale: 1.21,
       spine: {
         material: null,
         materialTier: 0,
@@ -8573,6 +8615,10 @@ export const products: Product[] = [
       caution: "재질·규격·무게가 어디에도 적혀 있지 않아 스펙 점수가 0점입니다. 같은 이름으로 ‘일체형 단품’과 ‘스파인웨이브’가 섞여 팔리니, 산다면 구성과 크기를 판매자에게 확인하세요.",
       cautionLabel: "정보 부족",
       buyUrl: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DE634218246",
+      imageUrl: "https://image.auction.co.kr/itemimage/53/79/31/53793141f6.jpg",
+      imageAlt: "바디맵 스파인코렉터 일체형 단품",
+      imageCredit: "제조사 제공 · 옥션",
+      imageScale: 2.12,
       spine: {
         material: null,
         materialTier: 0,
@@ -8641,6 +8687,10 @@ export const products: Product[] = [
         "arc"
       ],
       buyUrl: "https://prod.danawa.com/info/?pcode=20327309",
+      imageUrl: "https://img.danuri.io/catalog-image/309/327/020/888a9c8914ff45e9b5bc0b3eea066b9a.jpg",
+      imageAlt: "우성레포츠 아리프 스파인 코렉터 아크 바렐",
+      imageCredit: "제조사 제공 · 다나와",
+      imageScale: 1.77,
       spine: {
         material: null,
         materialTier: 0,
@@ -8694,6 +8744,9 @@ export const products: Product[] = [
       "제품명에 ‘우드’가 붙은 원목 프레임입니다. 다나와 스펙에는 재질·무게가 따로 적혀 있지 않아, 제품명 표기만으로 재질 점수를 2점 줬습니다. 투웨이(높이 조절) 구조라 각도를 바꿔 쓸 수 있고, 규격은 73×50×28cm로 일반 보드보다 짧고 높습니다. 처음 사는 사람에게는 권하지 않는 가격대입니다.",
     tags: ["wood"],
     buyUrl: "https://prod.danawa.com/info/?pcode=94936376",
+    imageUrl: "https://img.danuri.io/catalog-image/376/936/094/603d8de9afd84fb48b1942f45b625d00.jpg",
+    imageAlt: "모션케어필라테스 투웨이 우드 스파인코렉터",
+    imageCredit: "제조사 제공 · 다나와",
     spine: {
       material: "원목(우드)",
       materialTier: 2,
@@ -8770,6 +8823,9 @@ export const products: Product[] = [
         "long"
       ],
       buyUrl: "https://prod.danawa.com/info/?pcode=103599725",
+      imageUrl: "https://img.danuri.io/catalog-image/725/599/103/92570bd54ec94a2b9b352d93668c9f00.jpg",
+      imageAlt: "휘니스포츠 와두 바로스파인 프리미엄 스파인코렉터",
+      imageCredit: "제조사 제공 · 다나와",
       spine: {
         material: null,
         materialTier: 0,
@@ -8832,6 +8888,9 @@ export const products: Product[] = [
     cautionLabel: "규격 표기 확인",
     tone: "caution",
     buyUrl: "https://prod.danawa.com/info/?pcode=20322719",
+    imageUrl: "https://img.danuri.io/catalog-image/719/322/020/27e3a6d450144eaaa3e73e81381433c0.jpg",
+    imageAlt: "아이워너 EPP 스파인 코렉터",
+    imageCredit: "제조사 제공 · 다나와",
     spine: {
       material: "EPP(발포 폴리프로필렌)",
       materialTier: 3,
@@ -8901,6 +8960,9 @@ export const products: Product[] = [
       "제조사·재질·규격이 표기되지 않은 제품입니다. 같은 이름으로 여러 판매처에 올라가 있어도 구성이 다를 수 있으니, 사기 전에 재질과 크기를 확인하세요.",
     cautionLabel: "정보 부족",
     buyUrl: "https://prod.danawa.com/info/?pcode=15328664",
+    imageUrl: "https://img.danuri.io/catalog-image/664/328/015/4194f028ffaf46a2ba617bda9faec377.jpeg",
+    imageAlt: "올더히어 스파인 코렉터",
+    imageCredit: "제조사 제공 · 다나와",
     spine: {
       material: null,
       materialTier: 0,
@@ -11581,6 +11643,10 @@ export const products: Product[] = [
       "라벨에 ‘MAXIMUM ACIDITY 0.5%’, ‘2025 HARVEST’, ‘Crafted predominantly from Arbequina olives’와 시우라나 PDO 마크가 있습니다. 아르베키나 품종 중심의 스페인산이지만 단일 품종 100% 표기는 아니고, 병이 투명 유리라 빛에 덜 안전합니다. 같은 커클랜드라도 테라 디 바리(이탈리아 PDO)와는 다른 제품입니다.",
     tags: ["certified"],
     buyUrl: "https://www.costco.co.kr/Foods/Processed-Food/Oils/Kirkland-Signature-Siurana-Extra-Virgin-Olive-Oil-1L/p/892188",
+    imageUrl: "https://www.costco.co.kr/medias/sys_master/images/hdd/h8b/486927367307294.jpg",
+    imageAlt: "커클랜드 시그니춰 시유라나 엑스트라버진 올리브유 1L",
+    imageCredit: "제조사 제공 · 코스트코 공식몰",
+    imageScale: 1.18,
     evoo: {
       acidity: "최대 0.5%",
       acidityTier: 2,
@@ -11618,6 +11684,10 @@ export const products: Product[] = [
       "이탈리아 풀리아 테라 디 바리 비톤토 PDO 제품입니다. 라벨에 ‘MAXIMUM ACIDITY 0.5%’, ‘Crafted predominantly from Cima di Bitonto and Coratina olives’, ‘2024~2025 HARVEST’가 적혀 있습니다. 짙은 녹색 유리병이라 빛 차단에 유리하고, 시유라나(스페인)보다 산지·용기 점수가 높습니다.",
     tags: ["certified", "darkglass"],
     buyUrl: "https://www.costco.co.kr/Foods/Processed-Food/Oils/KS-Terra-di-Bari-Extra-Virgin-Olive-Oil-1L/p/1236325",
+    imageUrl: "https://www.costco.co.kr/medias/sys_master/images/hfc/h6b/437678485700638.jpg",
+    imageAlt: "커클랜드 시그니춰 테라디바리 엑스트라버진 올리브유 1L",
+    imageCredit: "제조사 제공 · 코스트코 공식몰",
+    imageScale: 1.07,
     evoo: {
       acidity: "최대 0.5%",
       acidityTier: 2,
@@ -11655,6 +11725,9 @@ export const products: Product[] = [
       "다나와 최저가 쿠팡 8,990원에 배송비 5,000원을 더한 13,990원(100ml당 1,399원)이 2026-12-29 다나와 기준 배송비 포함 최저가입니다. G마켓은 11,430원 + 배송비 3,000원(14,430원), 옥션 12,030원 + 3,000원(15,030원), 신세계몰·SSG·이마트몰 12,290원 + 3,000원(15,290원)입니다. 다나와 상세에 ‘산도 0.4%, 저온에서 압착’으로 적혀 있고 병은 짙은 유리입니다. 배송비가 비싼 판매처가 많아 결제 전 배송비 포함 금액을 다시 확인하세요.",
     tags: ["lowacid", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=4667502",
+    imageUrl: "https://img.danuri.io/catalog-image/502/667/004/90303328fc4f4319a6770f69cf61319c.jpeg",
+    imageAlt: "데체코 엑스트라버진 올리브오일 1L (클래식)",
+    imageCredit: "제조사 제공 · 다나와",
     evoo: {
       acidity: "0.4%",
       acidityTier: 2,
@@ -11693,6 +11766,9 @@ export const products: Product[] = [
       "병 라벨에 ‘COLD EXTRACTED’가 적혀 있고, 마켓컬리 상품 정보에는 산도 ‘0.8% 미만’으로 표기됩니다. 판매처에 따라 ‘0.3 수준’으로 소개되기도 하지만 제품 표기 기준인 0.8% 미만으로 계산했습니다. 짙은 갈색 유리병이고 1L 무료배송입니다. 2026-12-29 다나와 기준 쿠팡 18,880원 무료배송입니다.",
     tags: ["cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=272365",
+    imageUrl: "https://img.danuri.io/catalog-image/365/272/000/9ca768f3f20e4d5cadb8eeea1506495d.jpeg",
+    imageAlt: "올리타리아 엑스트라버진 올리브유 1L",
+    imageCredit: "제조사 제공 · 다나와",
     evoo: {
       acidity: "0.8% 미만",
       acidityTier: 1.5,
@@ -11731,6 +11807,10 @@ export const products: Product[] = [
       "샘표 FAQ에 마라스카 500ml 산도 0.22%(2025년 5월 생산 제품 기준)로 적혀 있고, 폰타나 올리브유는 냉압착 방식이라고 안내합니다. 품종명 ‘마라스카’가 제품명에 붙어 있고 짙은 녹색 유리병입니다. 500ml라 개봉 후 빨리 쓰기 좋지만 100ml당으로 환산하면 1L 제품보다 비쌉니다. 2026-12-29 다나와 기준 쿠팡 14,440원(유/무료배송)입니다.",
     tags: ["lowacid", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=3855237",
+    imageUrl: "https://img.danuri.io/catalog-image/237/855/003/7f6cb0dbe9f24bc7be7ebfaf669accf6.jpeg",
+    imageAlt: "폰타나 엑스트라버진 올리브유 500ml (마라스카)",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.04,
     evoo: {
       acidity: "0.22%",
       acidityTier: 2.5,
@@ -11768,6 +11848,10 @@ export const products: Product[] = [
       "그리스 KARPEA가 만든 유기농 엑스트라버진입니다. 제품명에 ‘냉압착’이 있고 짙은 녹색 유리병이지만, 국내 판매 페이지에는 산도 수치가 적혀 있지 않아 산도 점수는 낮게 계산했습니다. 2026-12-29 에누리 기준 배송비 포함 최저는 19,800원 무료배송이고, 최저 상품가는 19,530원 + 배송비 2,610원 = 22,140원입니다. 다나와 최저가 18,600원+배송비 3,000원(21,600원)보다 19,800원 무료배송이 더 쌉니다.",
     tags: ["cold", "darkglass", "certified"],
     buyUrl: "https://price.enuri.com/catalog/80795044",
+    imageUrl: "https://img.danuri.io/catalog-image/310/052/057/0971c791bdc14153822faeea270338c7.jpg",
+    imageAlt: "가르페아 유기농 엑스트라버진 냉압착 올리브유 500ml",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
+    imageScale: 1.05,
     evoo: {
       acidity: null,
       acidityTier: 1,
@@ -11805,6 +11889,9 @@ export const products: Product[] = [
       "스페인 안달루시아 올리브를 수확 후 24시간 안에 냉압착했고 산도는 0.25% 이하로 안내됩니다. 병 라벨에 ‘COLD EXTRACTED’, ‘PRODUCT OF SPAIN’이 적혀 있습니다. 마켓컬리는 품절 상태이고, 다나와 최저가는 옥션·G마켓 20,610원 무료배송입니다(12월 기준).",
     tags: ["lowacid", "cold", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=100325069",
+    imageUrl: "https://img.danuri.io/catalog-image/069/325/100/c90727df4ec34605ae8420a8aa74f443.jpg",
+    imageAlt: "미오솔 엑스트라 버진 올리브 오일 500ml",
+    imageCredit: "제조사 제공 · 다나와",
     evoo: {
       acidity: "0.25% 이하",
       acidityTier: 2.5,
@@ -11842,6 +11929,9 @@ export const products: Product[] = [
       "판매처가 ‘스페인 냉압착 엑스트라버진’으로 소개하고 본체가 유리인 제품입니다. 산도 수치가 공개되어 있지 않아 산도 점수는 낮게 봤습니다. 500ml 중 가격은 싼 편(100ml당 3,380원)이지만 산도·품종 표기가 없어 고스펙과는 거리가 있습니다.",
     tags: ["cold", "darkglass"],
     buyUrl: "https://price.enuri.com/catalog/139365951",
+    imageUrl: "https://img.danuri.io/catalog-image/111/001/100/8adadae72f054b6186aad1b5961f1ac2.jpeg",
+    imageAlt: "알레그로 스페인 냉압착 엑스트라버진 올리브오일 500ml",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
     evoo: {
       acidity: null,
       acidityTier: 1,
@@ -11879,6 +11969,9 @@ export const products: Product[] = [
       "스페인산 압착올리브유 100%지만 플라스틱(PET) 용기라 빛에 노출되고, 산도·냉압착 표기도 없어 생식용 스펙 점수는 3.5/10점으로 낮습니다. 최저가 순위에서는 100ml당 2,190원으로 데체코 다음으로 쌉니다. 같은 값이면 유리병 제품을 고르세요.",
     tags: [],
     buyUrl: "https://prod.danawa.com/info/?pcode=114360237",
+    imageUrl: "https://img.danuri.io/catalog-image/237/360/114/6f9d8c3ee5d8426ca50636c8327502c3.jpeg",
+    imageAlt: "오뚜기 엑스트라버진 올리브유 500ml",
+    imageCredit: "제조사 제공 · 다나와",
     evoo: {
       acidity: null,
       acidityTier: 1,
@@ -11920,6 +12013,9 @@ export const products: Product[] = [
       "라벨에 ‘Anfora — for cooking and deep frying’으로 적힌 조리용 퓨어 올리브오일입니다. 정제올리브유 90%에 압착올리브유 10%를 섞은 비율까지 표기되어 있습니다. 2026-12-29 다나와 기준 최저가 쿠팡 13,990원에 배송비 3,000원을 더한 16,990원이 배송비 포함 실결제가이고, 다른 판매처는 25,000원 안팎입니다(옥션 25,090원, G마켓 25,110원). 병은 녹색 유리지만 짙은 차광 유리보다는 밝습니다.",
     tags: ["pure"],
     buyUrl: "https://prod.danawa.com/info/?pcode=3854877",
+    imageUrl: "https://img.danuri.io/catalog-image/877/854/003/7b6aaeb657d248f48d87a596b2f0b751.jpeg",
+    imageAlt: "모니니 안포라 퓨어 올리브오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
     fry: {
       grade: "pure",
       gradeLabel: "퓨어(정제 90% + 압착 10%)",
@@ -11957,6 +12053,9 @@ export const products: Product[] = [
       "스페인산 정제올리브유 90%에 압착올리브유 10%를 섞은 퓨어 올리브오일입니다. 제품명에 ‘튀김·부침·고온 요리용’이 적혀 있고 유리병 제품입니다. 병이 짙은 차광 유리보다는 밝은 녹색이라 용기 점수는 1.5점만 반영했습니다.",
     tags: ["pure"],
     buyUrl: "https://price.enuri.com/catalog/148891597",
+    imageUrl: "https://img.danuri.io/catalog-image/594/697/124/10a07ea629c04783b3bd4e26dda4f2c3.jpeg",
+    imageAlt: "페페브루노 퓨어 올리브오일 1L",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
     fry: {
       grade: "pure",
       gradeLabel: "퓨어(정제 90% + 압착 10%)",
@@ -11994,6 +12093,9 @@ export const products: Product[] = [
       "정제올리브유 80%에 압착올리브유 20%를 섞은 이탈리아산 퓨어 올리브오일입니다. 짙은 녹색 유리병이고, 마켓컬리 후기에도 볶음·전 부침·튀김용으로 쓰는 제품이라고 적혀 있습니다. 5L 캔 제품과 같은 배합이라 1L가 필요할 때 고르면 됩니다.",
     tags: ["pure", "darkglass"],
     buyUrl: "https://prod.danawa.com/info/?pcode=32713991",
+    imageUrl: "https://img.danuri.io/catalog-image/991/713/032/f9b5ecfb9326400c99034485a0d8498f.jpg",
+    imageAlt: "올리타리아 퓨어 올리브오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
     fry: {
       grade: "pure",
       gradeLabel: "퓨어(정제 80% + 압착 20%)",
@@ -12031,6 +12133,9 @@ export const products: Product[] = [
       "스페인산 정제올리브유 80% + 압착올리브유 20% 비율이 표기된 퓨어 올리브오일입니다. 짙은 녹색 유리병이고 후기에도 부침·튀김용으로 쓴다는 내용이 있습니다. 2026-12-29 에누리 기준 11번가 18,770원 + 배송비 3,000원 = 21,770원으로 계산했습니다.",
     tags: ["pure", "darkglass"],
     buyUrl: "https://price.enuri.com/catalog/38156180",
+    imageUrl: "https://img.danuri.io/catalog-image/808/713/032/b8631a9a3a5d4a68930928bb917ce7eb.jpeg",
+    imageAlt: "라리 퓨어 올리브 오일 1L",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
     fry: {
       grade: "pure",
       gradeLabel: "퓨어(정제 80% + 압착 20%)",
@@ -12068,6 +12173,9 @@ export const products: Product[] = [
       "이탈리아산 정제올리브유 95% + 압착올리브유 5%로, 퓨어 제품 중 정제 비율이 높은 편입니다. 병은 투명 유리라 빛 차단에는 불리합니다. 쿠팡 22,800원에 배송비 3,000원을 더한 25,800원이 배송비 포함 최저가입니다.",
     tags: ["pure"],
     buyUrl: "https://prod.danawa.com/info/?pcode=11138598",
+    imageUrl: "https://img.danuri.io/catalog-image/598/138/011/6e01a059154a49a7bf49ab8b1d9a4032.jpeg",
+    imageAlt: "데체코 퓨어 올리브오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
     fry: {
       grade: "pure",
       gradeLabel: "퓨어(정제 95% + 압착 5%)",
@@ -12105,6 +12213,9 @@ export const products: Product[] = [
       "1L 병 제품과 같은 정제 80% + 압착 20% 이탈리아산 퓨어 오일을 5L 캔에 담은 업소용 대용량입니다. 이태리맘 63,300원에 배송비 3,500원을 더한 66,800원(100ml당 1,336원)이 배송비 포함 최저가이고, 에누리 기준 롯데ON은 66,450원+3,500원(69,950원)입니다. 100ml당으로 이 품목에서 가장 싸지만, 5L는 개봉 후 산패를 막기 어려워 한두 달 안에 다 쓰지 않으면 1L 제품이 낫습니다. 캔이라 빛 차단은 유리보다 낫습니다.",
     tags: ["pure", "darkglass", "big"],
     buyUrl: "https://www.italymam.com/goods/goods_view.php?goodsNo=1000002060",
+    imageUrl: "https://img.danuri.io/catalog-image/006/134/066/e8b1c42d27b648bfb18881304fd93eef.jpeg",
+    imageAlt: "올리타리아 퓨어 올리브오일 5L (업소용 캔)",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
     buyLabel: "이태리맘에서 보기",
     fry: {
       grade: "pure",
@@ -12143,6 +12254,10 @@ export const products: Product[] = [
       "포마스 오일은 올리브를 압착한 뒤 남은 과육(올리브박)에서 기름을 뽑아 정제한 등급입니다. 국내 한글 표기에는 ‘정제올리브박유 95%, 압착올리브유 5%’로 적혀 있지만, 잔여 과육을 용매로 추출하는 공정 자체는 라벨에 별도로 적혀 있지 않습니다. 발연점이 높아 튀김·볶음용으로 쓰이지만 생식용 엑스트라버진과 같은 저울로 보면 안 됩니다. PET 용기입니다.",
     tags: ["pomace"],
     buyUrl: "https://prod.danawa.com/info/?pcode=17296910",
+    imageUrl: "https://img.danuri.io/catalog-image/910/296/017/be9808e0723148ec9508a14687cbc96a.jpeg",
+    imageAlt: "아몰리바 포마스 올리브오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.05,
     fry: {
       grade: "pomace",
       gradeLabel: "포마스(올리브박 정제)",
@@ -12180,6 +12295,9 @@ export const products: Product[] = [
       "G마켓 상품고시에는 ‘정제올리브유 85% + 올리브유(압착) 15%’, 제조국 스페인으로 적혀 있고 등급은 포마스입니다. 에누리에는 플라스틱 용기로 표기됩니다. 포마스 특성상 용매 추출 여부는 라벨에 별도로 적혀 있지 않습니다. 2026-12-29 에누리 기준 13,520원 무료배송입니다.",
     tags: ["pomace"],
     buyUrl: "https://price.enuri.com/catalog/148891547",
+    imageUrl: "https://img.danuri.io/catalog-image/546/697/124/7fd2b09af1b64b0ea87367dc617e0777.jpeg",
+    imageAlt: "페페브루노 포마스 올리브오일 1L",
+    imageCredit: "제조사 제공 · 에누리 가격비교",
     fry: {
       grade: "pomace",
       gradeLabel: "포마스(올리브박 정제)",
@@ -12217,6 +12335,10 @@ export const products: Product[] = [
       "이탈리아산 포마스 오일로 ‘정제포마스올리브유 80% + 압착올리브유 20%’로 표기됩니다. 라벨에 ‘Olio di Sansa di Oliva(올리브박 오일)’가 적혀 있습니다. 11번가 7,290원 + 배송비 3,000원 = 10,290원으로 배송비 포함 최저가이며, 다나와에는 무료배송 9,210원 판매처도 보이지만 재고·구성이 바뀔 수 있어 배송비 포함 10,290원으로 계산했습니다. 용기는 PET(다나와·에누리 표기)입니다.",
     tags: ["pomace"],
     buyUrl: "https://prod.danawa.com/info/?pcode=32719646",
+    imageUrl: "https://img.danuri.io/catalog-image/646/719/032/3ca333c9746a46a7bfc86bd1179258c8.jpg",
+    imageAlt: "루글리오 포마스 올리브오일 1L",
+    imageCredit: "제조사 제공 · 다나와",
+    imageScale: 1.04,
     fry: {
       grade: "pomace",
       gradeLabel: "포마스(올리브박 정제)",
@@ -12258,6 +12380,9 @@ export const products: Product[] = [
     tone: "caution",
     tags: ["evoo-ref"],
     buyUrl: "https://prod.danawa.com/info/?pcode=1006597",
+    imageUrl: "https://img.danuri.io/catalog-image/597/006/001/84fa560b192945aba466683f3a8e610f.jpeg",
+    imageAlt: "해표 압착 올리브유 900ml",
+    imageCredit: "제조사 제공 · 다나와",
     fry: {
       grade: "evoo",
       gradeLabel: "엑스트라버진(압착올리브유 100%)",
