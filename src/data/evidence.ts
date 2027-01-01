@@ -501,7 +501,7 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
   if (isSupplementCategory(category.id)) {
     const { score } = supplementScore(product, category);
     const items = supplementPoints(product, category)
-      .map((point) => `${point.label} ${formatAmount(point.point)}`)
+      .map((point) => `${point.label} ${formatAmount(point.point)}/${point.max}`)
       .join(" · ");
     return {
       primary:
