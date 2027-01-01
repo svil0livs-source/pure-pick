@@ -322,6 +322,8 @@ export interface Product {
   humidifier?: HumidifierSpec;
   /** 키보드 전용 스펙 — 스위치·배열·연결·하우징·타건·키캡·기능·소프트웨어·보증만 확인한 값으로 적는다 */
   keyboard?: KeyboardSpec;
+  /** 영양제 전용 스펙 — 1회분 함량·순도, 원료 브랜드·원산지, 인증·시험, 첨가물을 확인한 값만 적는다 */
+  supplement?: SupplementSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -720,6 +722,54 @@ export interface KeyboardSpec {
   /** 스펙을 확인한 근거 */
   source: string;
 }
+
+/**
+ * 영양제 전용 스펙 — 기존 상품 데이터(claims·note·active.source·caution)에서 **확인한 사실만** 적는다.
+ * 이 값들로 100점 만점 ‘영양제 스펙 점수’(supplementScore)를 계산해 ‘고스펙’ 순위에 쓴다.
+ * 데이터에 없는 인증·원료·부원료는 추정하지 않고 비워 둔다(미표기 = 0점).
+ */
+export interface SupplementSpec {
+  /** 1회 기준 단위 (예: "1캡슐", "1스쿱 1g", "1포 3g", "100g 기준") */
+  serving: string;
+  /** 1회분 순수 유효성분(mg) — 라벨·고시에서 확인한 값만. 확인 불가면 비운다 */
+  pureMg?: number;
+  /** 순도(%) — 라벨에 숫자로 적은 경우만 (예: 99.9, 98) */
+  purityPct?: number;
+  /** 10-HDA(%) — 로열젤리에서 숫자로 적은 경우만 */
+  hdaPct?: number;
+  /** 10-HDA를 기준 대비 배수로만 적은 경우 그 원문 (예: "식약처 기준 125%") */
+  hdaClaim?: string;
+  /** 특허·글로벌 원료 브랜드 (예: "Uthever®", "Creapure®", "Novusetin™") */
+  brand?: string;
+  /** 원산지·원료 제조사 공개 (예: "국산", "독일 AlzChem") */
+  origin?: string;
+  /** 제3자 품질 인증·시험 — 확인된 것만 적는다 */
+  certs: SupplementCert[];
+  /** 첨가물·부형제 없음이 명시됨 (단일 성분·100% 원료·"기타 원료 없음") */
+  additiveFree?: boolean;
+  /** 불필요한 첨가물 없이 기능성 부원료만 배합한 경우 그 목록 */
+  coIngredients?: string[];
+  /** 확인된 부형제·감미료·향료·색소 등 첨가물 */
+  additives?: string[];
+  /** 표기 확인 근거 — 기존 데이터에서 확인한 문구 */
+  source: string;
+}
+
+/** 영양제 스펙 점수에 넣는 제3자 품질 인증·시험 항목 */
+export type SupplementCert =
+  | "cGMP"
+  | "GMP"
+  | "NSF"
+  | "USP"
+  | "ISO"
+  | "Non-GMO"
+  | "COA"
+  | "3자 검사"
+  | "중금속 검사"
+  | "GRAS"
+  | "건강기능식품"
+  | "KOPTRI"
+  | "식약처 공시";
 
 /**
  * buyUrl 도메인 → 판매처 이름.
@@ -3000,6 +3050,321 @@ export function keyboardSpecItems(product: Product): OliveOilSpecItem[] {
   ];
 }
 
+/* ─────────────────────────────────────────────────────────────
+   영양제 12개 품목 — 100점 만점 ‘영양제 스펙 점수’
+   - 1) 1회분 유효성분 함량·순도 40점
+   - 2) 원료 브랜드·제조 투명성 25점 (특허·글로벌 원료 15 + 원산지·제조사 공개 10)
+   - 3) 제3자 품질 인증·시험성적서 20점
+   - 4) 부원료·첨가물 클린도 15점
+   기존 데이터에 적힌 사실만 쓰고, 표기되지 않은 항목은 0점(미표기)으로 둔다.
+   ───────────────────────────────────────────────────────────── */
+
+export const SUPPLEMENT_SCORE_MAX = 100;
+
+export const SUPPLEMENT_CATEGORY_IDS = [
+  "vitamin-c",
+  "nmn-pill",
+  "nmn-powder",
+  "creatine-pill",
+  "creatine-powder",
+  "collagen-powder",
+  "collagen-pill",
+  "royal-jelly-fresh",
+  "royal-jelly-powder",
+  "royal-jelly-pill",
+  "fisetin",
+  "resveratrol",
+] as const satisfies readonly CategoryId[];
+
+export type SupplementCategoryId = (typeof SUPPLEMENT_CATEGORY_IDS)[number];
+
+/** 영양제 전용 100점 스펙 점수를 쓰는 품목인지 (블레미쉬 커버·알로에 등은 기존 유지) */
+export function isSupplementCategory(id: CategoryId): id is SupplementCategoryId {
+  return (SUPPLEMENT_CATEGORY_IDS as readonly CategoryId[]).includes(id);
+}
+
+/** 인증·시험 항목별 배점 — 합계가 20점을 넘지 않게 끊는다 */
+const SUPPLEMENT_CERT_POINTS: Record<SupplementCert, number> = {
+  "건강기능식품": 10,
+  "3자 검사": 10,
+  "NSF": 10,
+  "USP": 10,
+  "cGMP": 8,
+  "GMP": 8,
+  "ISO": 8,
+  "KOPTRI": 8,
+  "COA": 8,
+  "중금속 검사": 5,
+  "GRAS": 5,
+  "식약처 공시": 5,
+  "Non-GMO": 5,
+};
+
+type SupplementContentBasis = "perUnit" | "hda" | "concentration";
+
+/** 10-HDA %를 핵심 함량 지표로 쓰는 로열젤리 3품목 */
+const SUPPLEMENT_HDA_IDS: readonly CategoryId[] = [
+  "royal-jelly-fresh",
+  "royal-jelly-powder",
+  "royal-jelly-pill",
+];
+
+/** 제품 간 배합 %가 같아 함량 대신 배합·순도 %로 줄 세우는 품목(100% 제품끼리 비교) */
+const SUPPLEMENT_CONCENTRATION_IDS: readonly CategoryId[] = ["vitamin-c", "creatine-powder"];
+
+function supplementContentBasis(category: Category): SupplementContentBasis {
+  if (SUPPLEMENT_HDA_IDS.includes(category.id)) return "hda";
+  if (SUPPLEMENT_CONCENTRATION_IDS.includes(category.id)) return "concentration";
+  return "perUnit";
+}
+
+/** 품목 안에서 함량·순도 지표의 최댓값 — 40점을 상대 배점할 때 쓴다(주의 상품 제외) */
+function supplementContentValueOf(product: Product, category: Category): number {
+  const spec = product.supplement;
+  const basis = supplementContentBasis(category);
+  if (basis === "perUnit") return spec?.pureMg ?? 0;
+  if (basis === "hda") return spec?.hdaPct ?? 0;
+  return product.active.contentValue;
+}
+
+let supplementMaxCache: Partial<Record<CategoryId, number>> | null = null;
+
+function supplementContentMax(category: Category): number {
+  if (!supplementMaxCache) {
+    supplementMaxCache = {};
+    for (const id of SUPPLEMENT_CATEGORY_IDS) {
+      const categoryInfo = categories.find((item) => item.id === id);
+      if (!categoryInfo) continue;
+      const max = products
+        .filter((product) => product.category === id && product.tone !== "caution")
+        .reduce((highest, product) => Math.max(highest, supplementContentValueOf(product, categoryInfo)), 0);
+      supplementMaxCache[id] = max;
+    }
+  }
+  return supplementMaxCache[category.id] || 1;
+}
+
+function supplementRound1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/** 영양제 스펙 점수 네 항목의 점수와 근거 */
+export interface SupplementPoint {
+  key: "content" | "brand" | "cert" | "clean";
+  label: string;
+  point: number;
+  max: number;
+  detail: string;
+  missing: boolean;
+}
+
+export function supplementPoints(product: Product, category: Category): SupplementPoint[] {
+  const spec = product.supplement;
+  if (!spec) {
+    return [
+      { key: "content", label: "함량·순도", point: 0, max: 40, detail: "미표기", missing: true },
+      { key: "brand", label: "원료·제조", point: 0, max: 25, detail: "미표기", missing: true },
+      { key: "cert", label: "인증·시험", point: 0, max: 20, detail: "미표기", missing: true },
+      { key: "clean", label: "첨가물", point: 0, max: 15, detail: "미표기", missing: true },
+    ];
+  }
+
+  // 1) 1회분 유효성분 함량·순도 — 40점
+  const basis = supplementContentBasis(category);
+  let contentPoint = 0;
+  let contentDetail = "미표기";
+  if (basis === "perUnit") {
+    const max = supplementContentMax(category);
+    const mg = spec.pureMg ?? 0;
+    const pct = spec.purityPct ?? 0;
+    contentPoint = supplementRound1(
+      (mg > 0 ? 30 * Math.min(mg / max, 1) : 0) + (pct > 0 ? 10 * Math.min(pct / 100, 1) : 0),
+    );
+    contentDetail = `${spec.serving} ${mg > 0 ? `${formatAmount(mg)}mg` : "함량 미표기"} · 순도 ${pct > 0 ? `${formatAmount(pct)}%` : "미표기"}`;
+  } else if (basis === "hda") {
+    const max = supplementContentMax(category);
+    const hda = spec.hdaPct ?? 0;
+    if (hda > 0) {
+      contentPoint = supplementRound1(40 * Math.min(hda / max, 1));
+      contentDetail = `10-HDA ${formatAmount(hda)}%`;
+    } else if (spec.hdaClaim) {
+      // 수치는 없이 기준 대비 배수만 적은 경우 절반만 인정한다
+      contentPoint = 20;
+      contentDetail = `10-HDA ${spec.hdaClaim} 표기 (수치 미표기)`;
+    } else {
+      contentDetail = "10-HDA 미표기";
+    }
+  } else {
+    const concentration = product.active.contentValue;
+    contentPoint = supplementRound1(40 * Math.min(concentration / 100, 1));
+    contentDetail = `${category.content.short} ${formatAmount(concentration)}%`;
+  }
+
+  // 2) 원료 브랜드·제조 투명성 — 25점 (브랜드 15 + 원산지·제조사 공개 10)
+  const brandPoint = (spec.brand ? 15 : 0) + (spec.origin ? 10 : 0);
+  const brandDetail = `${spec.brand ? `원료 ${spec.brand}` : "원료 브랜드 미표기"} · ${spec.origin ? `원산지 ${spec.origin}` : "원산지 미표기"}`;
+
+  // 3) 제3자 품질 인증·시험 — 20점
+  const certPoint = Math.min(
+    20,
+    spec.certs.reduce((sum, cert) => sum + (SUPPLEMENT_CERT_POINTS[cert] ?? 0), 0),
+  );
+  const certDetail = spec.certs.length > 0 ? spec.certs.join(" · ") : "미표기";
+
+  // 4) 부원료·첨가물 클린도 — 15점
+  let cleanPoint = 0;
+  let cleanDetail = "첨가물 정보 미표기";
+  if (spec.additiveFree) {
+    cleanPoint = 15;
+    cleanDetail = "첨가물·부형제 없음 (단일 성분)";
+  } else if ((spec.coIngredients?.length ?? 0) > 0 && (spec.additives?.length ?? 0) === 0) {
+    cleanPoint = 10;
+    cleanDetail = `기능성 부원료만 — ${(spec.coIngredients ?? []).join(", ")}`;
+  } else if ((spec.additives?.length ?? 0) > 0) {
+    cleanDetail = `첨가물 있음 — ${(spec.additives ?? []).join(", ")}`;
+  }
+
+  return [
+    {
+      key: "content",
+      label: "함량·순도",
+      point: contentPoint,
+      max: 40,
+      detail: contentDetail,
+      missing: contentPoint <= 0,
+    },
+    {
+      key: "brand",
+      label: "원료·제조",
+      point: brandPoint,
+      max: 25,
+      detail: brandDetail,
+      missing: brandPoint <= 0,
+    },
+    {
+      key: "cert",
+      label: "인증·시험",
+      point: certPoint,
+      max: 20,
+      detail: certDetail,
+      missing: certPoint <= 0,
+    },
+    {
+      key: "clean",
+      label: "첨가물",
+      point: cleanPoint,
+      max: 15,
+      detail: cleanDetail,
+      missing: cleanPoint <= 0,
+    },
+  ];
+}
+
+/** 영양제 스펙 점수 — 네 항목을 더한 100점 만점 점수와 등급 */
+export function supplementScore(product: Product, category: Category): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const points = supplementPoints(product, category);
+  const score = supplementRound1(points.reduce((sum, point) => sum + point.point, 0));
+  const grade: "A" | "B" | "C" | "D" = score >= 80 ? "A" : score >= 60 ? "B" : score >= 40 ? "C" : "D";
+  return { score, grade, missing: points.filter((point) => point.missing).map((point) => point.label) };
+}
+
+/** 동점일 때 보는 순수 함량 — 1회분 순수 유효성분 mg, 로열젤리는 10-HDA %, 100% 품목은 배합 % */
+export function supplementTiebreakContent(product: Product, category: Category): number {
+  const spec = product.supplement;
+  const basis = supplementContentBasis(category);
+  if (basis === "perUnit") return spec?.pureMg ?? 0;
+  if (basis === "hda") return spec?.hdaPct ?? 0;
+  return product.active.contentValue;
+}
+
+/** 동점일 때 보는 인증 개수 */
+export function supplementCertCount(product: Product): number {
+  return product.supplement?.certs.length ?? 0;
+}
+
+/** 카드 요약에 한 줄로 보여 줄 핵심 스펙 */
+export function supplementKeySpecs(product: Product, category: Category): string[] {
+  const spec = product.supplement;
+  if (!spec) return [];
+  const basis = supplementContentBasis(category);
+  const specs: string[] = [];
+  if (basis === "perUnit") {
+    specs.push(spec.pureMg ? `${spec.serving} ${formatAmount(spec.pureMg)}mg` : `${spec.serving} 함량 미표기`);
+    if (spec.purityPct) specs.push(`순도 ${formatAmount(spec.purityPct)}%`);
+  } else if (basis === "hda") {
+    specs.push(
+      spec.hdaPct
+        ? `10-HDA ${formatAmount(spec.hdaPct)}%`
+        : spec.hdaClaim
+          ? `10-HDA ${spec.hdaClaim}`
+          : "10-HDA 미표기",
+    );
+  } else {
+    specs.push(`${category.content.short} ${formatAmount(product.active.contentValue)}%`);
+  }
+  if (spec.brand) specs.push(spec.brand);
+  if (spec.origin) specs.push(`원산지 ${spec.origin}`);
+  if (spec.certs.length > 0) specs.push(spec.certs.join("·"));
+  if (spec.additiveFree) specs.push("첨가물·부형제 없음");
+  else if ((spec.additives?.length ?? 0) > 0) specs.push(`첨가물 ${(spec.additives ?? []).length}종`);
+  else if ((spec.coIngredients?.length ?? 0) > 0) specs.push(`부원료 ${(spec.coIngredients ?? []).length}종`);
+  return specs;
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function supplementSpecItems(product: Product, category: Category): OliveOilSpecItem[] {
+  const spec = product.supplement;
+  if (!spec) {
+    return [
+      { label: "1회 기준", value: null },
+      { label: "함량·순도", value: null },
+      { label: "원료 브랜드", value: null },
+      { label: "원산지·제조", value: null },
+      { label: "인증·시험", value: null },
+      { label: "첨가물·부원료", value: null },
+    ];
+  }
+  const basis = supplementContentBasis(category);
+  const dose =
+    basis === "perUnit"
+      ? [
+          spec.pureMg ? `${formatAmount(spec.pureMg)}mg (${spec.serving})` : null,
+          spec.purityPct ? `순도 ${formatAmount(spec.purityPct)}%` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ") || null
+      : basis === "hda"
+        ? spec.hdaPct
+          ? `10-HDA ${formatAmount(spec.hdaPct)}%`
+          : spec.hdaClaim
+            ? `10-HDA ${spec.hdaClaim} 표기 (수치 미표기)`
+            : null
+        : `${category.content.short} ${formatAmount(product.active.contentValue)}%`;
+  const additives = spec.additiveFree
+    ? "첨가물·부형제 없음 (단일 성분)"
+    : (spec.additives?.length ?? 0) > 0
+      ? (spec.additives ?? []).join(" · ")
+      : (spec.coIngredients?.length ?? 0) > 0
+        ? `기능성 부원료: ${(spec.coIngredients ?? []).join(" · ")}`
+        : null;
+  return [
+    { label: "1회 기준", value: spec.serving },
+    { label: "함량·순도", value: dose },
+    { label: "원료 브랜드", value: spec.brand ?? null },
+    { label: "원산지·제조", value: spec.origin ?? null },
+    { label: "인증·시험", value: spec.certs.length > 0 ? spec.certs.join(" · ") : null },
+    { label: "첨가물·부원료", value: additives },
+  ];
+}
+
+/** 고스펙 탭 버튼 툴팁에 쓰는 한 줄 설명 */
+export const SUPPLEMENT_SCORE_NOTE =
+  "1회분 유효성분 함량·순도 40 + 원료 브랜드·제조 투명성 25 + 제3자 품질 인증·시험 20 + 부원료·첨가물 클린도 15 = 100점 만점 영양제 스펙 점수 순 (동점이면 순수 함량 높은 순 → 인증 개수 많은 순 → 가격)";
+
 /**
  * 다나와 키보드 카테고리 판매처 바로가기(다나와 브리지) — 카테고리 코드 861·881·1005를 쓴다.
  */
@@ -3086,6 +3451,9 @@ export const categories: Category[] = [
       all: "스틱 개별포장까지 포함해 판매 단가(10g당)가 낮은 순서로 정렬했습니다.",
     },
     valueNote: "함량이 모두 100%라 판매 단가와 같은 값입니다.",
+    contentSortNote:
+      "아스코르빈산 100% 제품끼리라 함량·순도 40점은 모두 같습니다. 원료 브랜드·원산지 공개(DSM·영국산) 25점 + 제3자 품질 인증·시험 20점 + 부원료·첨가물 클린도 15점을 더한 100점 만점 ‘영양제 스펙 점수’가 높은 순입니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순으로 봅니다. 표기되지 않은 항목은 0점(미표기)입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "스틱 포장까지",
     benefits: BENEFITS_VITAMIN_C,
   },
@@ -3118,7 +3486,8 @@ export const categories: Category[] = [
     },
     valueNote: "총 NMN g으로 나눈 10g당 단가입니다. 같은 원료의 가루와는 10g당 값으로 비교하세요.",
     contentSortNote:
-      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 10g당 단가를 봅니다.",
+      "1캡슐 기준 순수 NMN mg(최대 30점) + 순도 %(10점) + 원료 브랜드·원산지(25점) + 제3자 품질 인증·시험(20점) + 부원료·첨가물 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’가 높은 순입니다. 동점이면 순수 함량(mg) 높은 순 → 인증 개수 많은 순 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     benefits: BENEFITS_NMN,
   },
@@ -3150,7 +3519,8 @@ export const categories: Category[] = [
     },
     valueNote: "총 NMN g으로 나눈 10g당 단가입니다. 같은 원료의 캡슐보다 2배 안팎 쌉니다.",
     contentSortNote:
-      "1일 NMN mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 10g당 단가를 봅니다.",
+      "1회분(스쿱) 기준 순수 NMN mg(최대 30점) + 순도 %(10점) + 원료 브랜드·원산지(25점) + 제3자 품질 인증·시험(20점) + 부원료·첨가물 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’가 높은 순입니다. 동점이면 순수 함량(mg) 높은 순 → 인증 개수 많은 순 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     benefits: BENEFITS_NMN,
   },
@@ -3183,7 +3553,8 @@ export const categories: Category[] = [
     valueNote:
       "부형제를 뺀 순수 크레아틴(모노 무게 × 87.9%) 기준입니다. 삼대오백 정제처럼 표기가 ‘100% 순수’여도 정제 중 모노가 62.5%인 제품은 순위가 내려갑니다. 가루와 비교하려면 10g당 값으로 보세요.",
     contentSortNote:
-      "모노하이드레이트 배합 함량이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+      "1정·1캡슐 기준 순수 크레아틴 mg(모노하이드레이트 × 87.9%, 최대 30점) + 모노 배합 함량 %(10점) + 원료 브랜드·원산지(25점) + 제3자 품질 인증·시험(20점) + 부형제·첨가물 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     benefits: BENEFITS_CREATINE,
   },
@@ -3220,7 +3591,8 @@ export const categories: Category[] = [
     valueNote:
       "순수 크레아틴(모노 무게 × 87.9%) 기준 10g당 단가입니다. 하루 3g이면 잠백이 가루 60원 안팎, 알약은 274원부터입니다.",
     contentSortNote:
-      "모노하이드레이트 배합 함량이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+      "모노하이드레이트 100% 제품끼리라 함량·순도 40점은 같습니다. 원료 브랜드·원산지(크레아퓨어®·독일 AlzChem) 25점 + 제3자 품질 인증·시험 20점 + 부형제·첨가물 클린도 15점을 더한 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     benefits: BENEFITS_CREATINE,
   },
@@ -3253,7 +3625,8 @@ export const categories: Category[] = [
     valueNote:
       "부형제를 뺀 순수 콜라겐 양으로 나눈 10g당 단가입니다. 고함량 순위는 배합 %가 아니라 1일 콜라겐 mg으로 매겼습니다. 배합 %로 줄을 세우면 부형제가 없는 100% 파우더가 무조건 1위가 되기 때문입니다.",
     contentSortNote:
-      "1일 콜라겐 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+      "1포·1스쿱 기준 순수 콜라겐 mg(최대 30점) + 포 중 콜라겐 배합 %(10점) + 원료 브랜드·원산지(25점) + 제3자 품질 인증·시험(20점) + 첨가물·감미료 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     benefits: BENEFITS_COLLAGEN,
   },
@@ -3286,7 +3659,8 @@ export const categories: Category[] = [
     valueNote:
       "부형제를 뺀 순수 콜라겐 양으로 나눈 10g당 단가입니다. 고함량 순위는 1일 콜라겐 mg으로 매겼습니다. 가루와 비교하려면 1일 콜라겐 mg과 10g당 값을 함께 보세요.",
     contentSortNote:
-      "1일 콜라겐 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 판매 단가를 봅니다.",
+      "1정·1캡슐 기준 순수 콜라겐 mg(최대 30점) + 정제 중 콜라겐 배합 %(10점) + 원료 브랜드·원산지(25점) + 제3자 품질 인증·시험(20점) + 부형제·첨가물 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     benefits: BENEFITS_COLLAGEN,
   },
@@ -3358,7 +3732,8 @@ export const categories: Category[] = [
     valueNote:
       "모두 100% 생로얄젤리라 배합 함량이 같아, 판매 단가와 같은 값입니다. 원산지와 채취 시기, 배송 방식(아이스팩·냉동)이 가격 차이를 만듭니다.",
     contentSortNote:
-      "한 번에 사는 구성의 총량(g)이 큰 순입니다. 로열젤리는 모두 100%라 함량으로 갈리지 않아, 10-HDA를 표기한 제품은 카드에 그 값을 적었습니다.",
+      "10-HDA %(최대 40점)를 가장 먼저 봅니다. 수치를 표기한 제품이 가장 높고, ‘식약처 기준 125%’처럼 기준 대비 배수만 적은 제품은 절반(20점), 미표기는 0점입니다. 여기에 원료 브랜드·원산지(25점) + 제3자 품질 인증·시험(20점) + 첨가물 클린도(15점)를 더한 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 10-HDA % → 인증 개수 → 판매 단가 순입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     formGuide: ROYAL_JELLY_FORM_GUIDE,
   },
@@ -3391,7 +3766,8 @@ export const categories: Category[] = [
     valueNote:
       "부형제가 없는 100% 분말이라 배합 함량이 같아, 판매 단가와 같은 값입니다. 10-HDA 함량과 원산지(캐나다·호주)는 카드에 적었습니다.",
     contentSortNote:
-      "대표 구성의 총량(g)이 큰 순입니다. 같은 로열젤리 100%라 함량으로 갈리지 않습니다.",
+      "10-HDA %(최대 40점)를 가장 먼저 봅니다. 수치를 표기한 제품이 가장 높고, ‘식약처 기준 125%’처럼 기준 대비 배수만 적은 제품은 절반(20점), 미표기는 0점입니다. 여기에 원산지 공개(25점) + 제3자 품질 인증·시험(20점) + 부형제·첨가물 클린도(15점)를 더한 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 10-HDA % → 인증 개수 → 판매 단가 순입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     formGuide: ROYAL_JELLY_FORM_GUIDE,
   },
@@ -3424,7 +3800,8 @@ export const categories: Category[] = [
     valueNote:
       "캡슐 내용물의 로열젤리 양으로 나눈 10g당 단가입니다. 1일 로열젤리 mg은 카드에 적었습니다. 분말과 비교하려면 10g당 값으로 보세요.",
     contentSortNote:
-      "대표 구성의 총량(캡슐 내용물 무게)이 큰 순입니다. 1일 섭취량과 10-HDA 표기는 카드에 따로 적었습니다.",
+      "10-HDA %(최대 40점)를 가장 먼저 봅니다. ‘10-HDA 6%’처럼 수치를 표기한 제품이 가장 높고, ‘식약처 기준 125%’처럼 배수만 적은 제품은 절반(20점), 미표기는 0점입니다. 여기에 원산지 공개(25점) + 제3자 품질 인증·시험(20점) + 부형제·첨가물 클린도(15점)를 더한 100점 만점 ‘영양제 스펙 점수’ 순입니다. 동점이면 10-HDA % → 인증 개수 → 판매 단가 순입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     formGuide: ROYAL_JELLY_FORM_GUIDE,
   },
@@ -4058,11 +4435,12 @@ export const categories: Category[] = [
     valueNote:
       "병당 총 피세틴 mg으로 나눈 피세틴 100mg당 단가입니다. 1회 함량이 아니라 실제 피세틴에 얼마를 내는지 보여 주는 숫자이고, 이 품목에서는 판매 단가와 같은 기준입니다.",
     contentSortNote:
-      "1회(1캡슐 또는 2캡슐) 피세틴 mg이 높은 순입니다. 같으면 무첨가가 많은 순이고, 그것까지 같을 때만 피세틴 100mg당 값이 낮은 순입니다.",
+      "1캡슐 기준 순수 피세틴 mg(최대 30점) + 추출물 순도 %(10점) + 원료 브랜드·원산지(Novusetin™·BeFisetin 등, 25점) + 제3자 품질 인증·시험(20점) + 부원료·첨가물 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’ 순입니다. ‘추출물 500mg’처럼 원료량만 적힌 제품은 순수 피세틴으로 환산해 감점합니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     rankNotes: {
       price: "배송비 포함 피세틴 100mg당 결제금액이 낮은 순",
-      content: "1회 피세틴 mg이 높은 순 (같으면 100mg당 값이 낮은 순)",
+      content: "1캡슐 기준 순수 피세틴·트랜스-레스베라트롤 mg + 순도 % + 원료 브랜드·원산지 + 인증·시험 + 첨가물을 더한 100점 영양제 스펙 점수 순 (동점이면 순수 함량 → 인증 개수 → 가격)",
       value: "병당 총 피세틴 mg으로 환산한 100mg당 결제금액이 낮은 순",
     },
     benefits: BENEFITS_FISETIN,
@@ -4106,11 +4484,12 @@ export const categories: Category[] = [
     valueNote:
       "병당 총 트랜스-레스베라트롤 mg으로 나눈 트랜스-레스베라트롤 100mg당 단가입니다. 1회 함량이 아니라 실제 트랜스-레스베라트롤에 얼마를 내는지 보여 주는 숫자이고, 이 품목에서는 판매 단가와 같은 기준입니다.",
     contentSortNote:
-      "1회(1캡슐 또는 2캡슐) 트랜스-레스베라트롤 mg이 높은 순입니다. 같으면 병당 총량이 많은 순이고, 그것까지 같을 때만 트랜스-레스베라트롤 100mg당 값이 낮은 순입니다.",
+      "1캡슐 기준 순수 트랜스-레스베라트롤 mg(최대 30점) + 추출물 순도 %(10점) + 원료 브랜드·원산지(Veri-te™ 등, 25점) + 제3자 품질 인증·시험(20점) + 부원료·첨가물 클린도(15점) = 100점 만점 ‘영양제 스펙 점수’ 순입니다. 복합물 총량만 적힌 제품은 순수 트랜스-레스베라트롤로 환산해 감점합니다. 동점이면 순수 함량(mg) → 인증 개수 → 판매 단가 순이며, 표기되지 않은 항목은 0점입니다.",
+    rankLabels: { content: "고스펙" },
     expandLabel: "전체",
     rankNotes: {
       price: "배송비 포함 트랜스-레스베라트롤 100mg당 결제금액이 낮은 순",
-      content: "1회 트랜스-레스베라트롤 mg이 높은 순 (같으면 100mg당 값이 낮은 순)",
+      content: "1캡슐 기준 순수 피세틴·트랜스-레스베라트롤 mg + 순도 % + 원료 브랜드·원산지 + 인증·시험 + 첨가물을 더한 100점 영양제 스펙 점수 순 (동점이면 순수 함량 → 인증 개수 → 가격)",
       value: "병당 총 트랜스-레스베라트롤 mg으로 환산한 100mg당 결제금액이 낮은 순",
     },
     benefits: BENEFITS_RESVERATROL,
@@ -4484,6 +4863,12 @@ export const products: Product[] = [
       {
       id: "koriwon-vitc",
       category: "vitamin-c",
+      supplement: {
+        serving: "100g 기준",
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘100% 아스코르빈산’",
+      },
       name: "비타민C 분말 1kg",
       maker: "코리원",
       claims: [
@@ -4549,6 +4934,12 @@ export const products: Product[] = [
       {
       id: "nowfoods-vitc",
       category: "vitamin-c",
+      supplement: {
+        serving: "100g 기준",
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘100% 아스코르빈산’",
+      },
       name: "순수 비타민C 파우더 1,361g",
       maker: "나우푸드",
       claims: [
@@ -4600,6 +4991,12 @@ export const products: Product[] = [
   {
     id: "puresfood-vitc-stick",
     category: "vitamin-c",
+    supplement: {
+      serving: "100g 기준",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘100% 아스코르빈산’",
+    },
     name: "비타민C 스틱 300g",
     maker: "순수식품",
     claims: ["100% 아스코르빈산", "스틱 개별포장"],
@@ -4617,6 +5014,14 @@ export const products: Product[] = [
       {
       id: "dsm-vitc",
       category: "vitamin-c",
+      supplement: {
+        serving: "100g 기준",
+        brand: "DSM",
+        origin: "영국산 원료",
+        additiveFree: true,
+        certs: [],
+        source: "name·claims ‘영국 DSM’ · claims ‘영국산 원료’·‘100% 아스코르빈산’",
+      },
       name: "영국 DSM 비타민C 분말 500g",
       maker: "DSM",
       claims: [
@@ -4655,6 +5060,12 @@ export const products: Product[] = [
       {
       id: "nutricost-nmn-capsule",
       category: "nmn-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 250,
+        certs: ["GMP", "3자 검사"],
+        source: "active.source ‘β-NMN 500mg/2캡슐 · GMP·3자 검사(순도 % 미표기)’",
+      },
       name: "NMN 500mg 60캡슐",
       maker: "뉴트리코스트",
       claims: [
@@ -4716,6 +5127,13 @@ export const products: Product[] = [
       {
       id: "cgn-nmn-capsule",
       category: "nmn-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 175,
+        purityPct: 98,
+        certs: ["GRAS"],
+        source: "active.source ‘β-NMN 175mg/캡슐 · GRAS 98% (효소 생산)’",
+      },
       name: "NMN 175mg 60베지캡슐",
       maker: "캘리포니아골드뉴트리션",
       claims: [
@@ -4752,6 +5170,14 @@ export const products: Product[] = [
       {
       id: "prohealth-nmn-1000",
       category: "nmn-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 500,
+        purityPct: 99,
+        brand: "Uthever®",
+        certs: ["3자 검사", "중금속 검사"],
+        source: "active.source ‘Uthever β-NMN 1,000mg/2캡슐 · 3자 검사·중금속 검사’",
+      },
       name: "NMN Pro 1000, 60캡슐",
       maker: "프로헬스",
       claims: [
@@ -4789,6 +5215,14 @@ export const products: Product[] = [
       {
       id: "rokit-nmn-ptero",
       category: "nmn-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 125,
+        purityPct: 99.9,
+        certs: ["KOPTRI"],
+        coIngredients: ["프테로스틸벤 250mg/2캡슐"],
+        source: "active.source ‘NMN 250mg + 프테로스틸벤 250mg/2캡슐 · NMN 원료 99.9%(KOPTRI)’",
+      },
       name: "NMN 프테로스틸벤 60캡슐",
       maker: "로킷아메리카",
       claims: [
@@ -4827,6 +5261,14 @@ export const products: Product[] = [
       {
       id: "denps-nmn-250",
       category: "nmn-pill",
+      supplement: {
+        serving: "1정",
+        pureMg: 125,
+        origin: "미국산 효모발효분말",
+        additives: ["브로콜리농축분말 35.72%"],
+        certs: [],
+        source: "active.source ‘1일 2정에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기’ · note ‘첫 원재료가 브로콜리농축분말 35.72%’",
+      },
       name: "엔엠엔 NMN 250, 700mg × 60정",
       maker: "덴프스",
       claims: [
@@ -4897,6 +5339,14 @@ export const products: Product[] = [
       {
       id: "neurogan-nmn-powder",
       category: "nmn-powder",
+      supplement: {
+        serving: "1회 1g(2스쿱)",
+        pureMg: 1000,
+        purityPct: 99.9,
+        certs: ["cGMP"],
+        additiveFree: true,
+        source: "active.source ‘99.9% 순수 NMN 분말, 2스쿱(1g)에 1,000mg · 미국 cGMP’",
+      },
       name: "NMN 파우더 60g",
       maker: "뉴로간헬스",
       claims: [
@@ -4933,6 +5383,13 @@ export const products: Product[] = [
       {
       id: "cgn-nmn-powder",
       category: "nmn-powder",
+      supplement: {
+        serving: "1스쿱 0.3g",
+        pureMg: 300,
+        purityPct: 98,
+        certs: ["GRAS"],
+        source: "active.source ‘1스쿱 0.3g에 NMN 300mg · GRAS 98% (효소 생산)’",
+      },
       name: "NMN 파우더 90g",
       maker: "캘리포니아골드뉴트리션",
       claims: [
@@ -4969,6 +5426,15 @@ export const products: Product[] = [
       {
       id: "prohealth-nmn-powder",
       category: "nmn-powder",
+      supplement: {
+        serving: "1스쿱 1g",
+        pureMg: 1000,
+        purityPct: 99,
+        brand: "Uthever®",
+        certs: ["3자 검사", "중금속 검사"],
+        additiveFree: true,
+        source: "active.source ‘Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사·중금속 검사’ · note ‘원료 그대로 담은 분말’",
+      },
       name: "NMN Pro Pure 파우더 100g",
       maker: "프로헬스",
       claims: [
@@ -5005,6 +5471,14 @@ export const products: Product[] = [
   {
     id: "justglow-nmn-powder",
     category: "nmn-powder",
+    supplement: {
+      serving: "1스쿱 1g",
+      pureMg: 1000,
+      purityPct: 99,
+      brand: "Uthever®",
+      certs: ["3자 검사"],
+      source: "active.source ‘Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종’",
+    },
     name: "UTHEVER NMN 파우더 100g",
     maker: "저스트글로우",
     claims: ["가루", "Uthever 99%+", "100일분"],
@@ -5029,6 +5503,13 @@ export const products: Product[] = [
   {
     id: "ckd-nmn-1000",
     category: "nmn-pill",
+    supplement: {
+      serving: "1정",
+      pureMg: 100,
+      additives: ["발효 부산물·말토덱스트린·정제 부형제"],
+      certs: [],
+      source: "active.source ‘효모발효분말(NMN 50%) 1정당 NMN 100mg’ · caution ‘발효 부산물·말토덱스트린과 정제 부형제’",
+    },
     name: "NMN 엔엠엔 1,000mg × 30정",
     maker: "종근당건강",
     claims: ["정제 총중량 1,000mg", "실제 NMN 100mg/정", "총 NMN 3g"],
@@ -5058,6 +5539,11 @@ export const products: Product[] = [
   {
     id: "celluvita-nmn-stick",
     category: "nmn-powder",
+    supplement: {
+      serving: "1포 2g",
+      certs: [],
+      source: "claims ‘NMN mg 미표기’ · note ‘NMN이 몇 mg인지는 공개하지 않았습니다’",
+    },
     name: "NMN 스틱 파우더 2g × 14포",
     maker: "셀루비타",
     claims: ["스틱 가루", "NMN mg 미표기", "14포"],
@@ -5089,6 +5575,14 @@ export const products: Product[] = [
       {
       id: "nutricost-creatine-capsule",
       category: "creatine-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 659.3,
+        purityPct: 100,
+        certs: ["GMP", "3자 검사"],
+        additiveFree: true,
+        source: "claims ‘모노 100%’ · active.source ‘모노하이드레이트 750mg × 500캡슐 · GMP·3자 검사’ → 순수 크레아틴 750×87.9%",
+      },
       name: "크레아틴 모노하이드레이트 500캡슐",
       maker: "뉴트리코스트",
       claims: [
@@ -5127,6 +5621,14 @@ export const products: Product[] = [
       {
       id: "samdae500-creatine-tablet",
       category: "creatine-pill",
+      supplement: {
+        serving: "1정",
+        pureMg: 659.3,
+        purityPct: 62.5,
+        certs: ["식약처 공시"],
+        additives: ["결정셀룰로스", "카복시메틸셀룰로스칼슘", "스테아린산", "이산화규소", "HPMC"],
+        source: "active.source ‘1일 4정(4,800mg) 중 모노하이드레이트 3,000mg’ → 1정 750mg×87.9% · caution 부형제 목록",
+      },
       name: "크레아틴 모노하이드레이트 정제 120정",
       maker: "삼대오백",
       claims: [
@@ -5167,6 +5669,14 @@ export const products: Product[] = [
       {
       id: "optimum-creatine-200",
       category: "creatine-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 1098.8,
+        purityPct: 100,
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘모노 100%’ · active.source ‘모노하이드레이트 1.25g × 200캡슐 · 미분화 원료’ → 1,250×87.9%",
+      },
       name: "크레아틴 2500mg 캡슐 200정",
       maker: "옵티멈뉴트리션",
       claims: [
@@ -5203,6 +5713,14 @@ export const products: Product[] = [
       {
       id: "musclekingkong-creatine",
       category: "creatine-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 439.5,
+        purityPct: 100,
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘모노 100%’·‘식물성 캡슐’ · active.source ‘모노하이드레이트 500mg × 180캡슐’ → 500×87.9%",
+      },
       name: "크레아틴 500mg × 180캡슐",
       maker: "머슬킹콩",
       claims: [
@@ -5241,6 +5759,12 @@ export const products: Product[] = [
       {
       id: "jambaekee-creatine-1200",
       category: "creatine-powder",
+      supplement: {
+        serving: "1스쿱 3g",
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘모노 100%’ · note ‘99.9% 고순도는 원료 불순물 기준이고 크레아퓨어는 아님’",
+      },
       name: "저스트 크레아틴 모노하이드레이트 1.2kg",
       maker: "잠백이",
       claims: [
@@ -5278,6 +5802,12 @@ export const products: Product[] = [
   {
     id: "forcefactor-creatine-1000",
     category: "creatine-powder",
+    supplement: {
+      serving: "1스쿱 5g",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘모노 100%’ · active.source ‘모노하이드레이트 100% · 무맛 1kg’",
+    },
     name: "크레아틴 모노하이드레이트 1kg",
     maker: "포스팩터",
     claims: ["가루", "1,000g", "모노 100%"],
@@ -5299,6 +5829,12 @@ export const products: Product[] = [
       {
       id: "nowfoods-creatine-1000",
       category: "creatine-powder",
+      supplement: {
+        serving: "1스쿱 5g",
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘모노 100%’ · active.source ‘모노하이드레이트 5g, 기타 원료 없음’",
+      },
       name: "크레아틴 모노하이드레이트 퓨어 파우더 1kg",
       maker: "나우푸드",
       claims: [
@@ -5335,6 +5871,14 @@ export const products: Product[] = [
       {
       id: "healthorigins-creatine-creapure-600",
       category: "creatine-powder",
+      supplement: {
+        serving: "1스쿱 5g",
+        brand: "Creapure®",
+        origin: "독일 AlzChem",
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘크레아퓨어 100%’ · active.claimNote ‘크레아퓨어(독일 AlzChem)’",
+      },
       name: "수프림 크레아틴 600g",
       maker: "헬시오리진스",
       claims: [
@@ -5374,6 +5918,14 @@ export const products: Product[] = [
   {
     id: "jambaekee-creatine-creapure-300",
     category: "creatine-powder",
+    supplement: {
+      serving: "1스쿱 3g",
+      brand: "Creapure®",
+      origin: "독일산",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘크레아퓨어 100%’ · active.claimNote ‘크레아퓨어(독일산)’",
+    },
     name: "크레아퓨어 크레아틴 300g",
     maker: "잠백이",
     claims: ["가루", "크레아퓨어 100%", "300g"],
@@ -5399,6 +5951,14 @@ export const products: Product[] = [
       {
       id: "evercollagen-time-biotin",
       category: "collagen-powder",
+      supplement: {
+        serving: "1포 3g",
+        pureMg: 1000,
+        purityPct: 33.3,
+        certs: ["건강기능식품"],
+        additives: ["포도당", "트레할로스", "향", "산미료"],
+        source: "active.source ‘저분자콜라겐펩타이드 1,000mg/포(3g의 33.3%)’ · claims ‘건강기능식품’ · note 첨가물",
+      },
       name: "타임 비오틴 3g × 30포",
       maker: "에버콜라겐(뉴트리)",
       claims: [
@@ -5436,6 +5996,14 @@ export const products: Product[] = [
       {
       id: "bblab-collagen-s",
       category: "collagen-powder",
+      supplement: {
+        serving: "1포 2g",
+        pureMg: 1200,
+        purityPct: 60,
+        additives: ["이소말트", "포도당", "향", "색소", "유산균"],
+        certs: [],
+        source: "active.source ‘1포 2g 중 저분자피쉬콜라겐 1,200mg(60%)’ · note ‘0.8g은 이소말트·포도당·향·색소·유산균’",
+      },
       name: "저분자 콜라겐 S 2g × 30포",
       maker: "비비랩(뉴트리원)",
       claims: [
@@ -5473,6 +6041,14 @@ export const products: Product[] = [
       {
       id: "ckd-allatme-collagen-3270",
       category: "collagen-powder",
+      supplement: {
+        serving: "1포 3g",
+        pureMg: 1635,
+        purityPct: 54.5,
+        certs: ["건강기능식품"],
+        additives: ["자일리톨", "에리스리톨", "포도당", "향", "색소"],
+        source: "active.source ‘피쉬콜라겐펩타이드 1,635mg/포(3g의 54.5%)’ · claims ‘건강기능식품’ · note 첨가물",
+      },
       name: "올앳미 콜라겐3270 3g × 60포 × 2박스",
       maker: "종근당건강",
       claims: [
@@ -5512,6 +6088,15 @@ export const products: Product[] = [
   {
     id: "gnm-collagen-300da",
     category: "collagen-powder",
+    supplement: {
+      serving: "1포 2g",
+      pureMg: 800,
+      purityPct: 40,
+      coIngredients: ["비타민C"],
+      additives: ["부형제", "향"],
+      certs: [],
+      source: "active.source ‘1포 2g 중 저분자콜라겐 800mg(40%)’ · note ‘나머지 1.2g은 부형제·비타민C·향’",
+    },
     name: "저분자 콜라겐 300달톤 2g × 30포 × 2박스",
     maker: "GNM 자연의품격",
     claims: ["2g 스틱", "1포 콜라겐 800mg", "300Da 표기"],
@@ -5534,6 +6119,14 @@ export const products: Product[] = [
       {
       id: "cgn-collagenup-464",
       category: "collagen-powder",
+      supplement: {
+        serving: "1스쿱 5g",
+        pureMg: 5000,
+        purityPct: 100,
+        additiveFree: true,
+        certs: [],
+        source: "active.source ‘가수분해 해양 콜라겐 펩타이드 5,000mg/스쿱(5g)’ · note ‘스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다’",
+      },
       name: "CollagenUP 가수분해 마린 콜라겐 464g",
       maker: "California Gold Nutrition",
       claims: [
@@ -5572,6 +6165,14 @@ export const products: Product[] = [
   {
     id: "lifill-derma-signature-rn",
     category: "collagen-pill",
+    supplement: {
+      serving: "1정",
+      pureMg: 550,
+      purityPct: 85.3,
+      additives: ["부형제 285mg/3정"],
+      certs: [],
+      source: "active.source ‘3정(1,935mg) 중 저분자콜라겐펩타이드NS 1,650mg(85.3%)’ · note ‘나머지 285mg은 부형제’",
+    },
     name: "더마콜라겐 시그니처RN 645mg × 84정 × 2박스",
     maker: "라이필(농심)",
     claims: ["정제 645mg", "3정 콜라겐 1,650mg", "173Da"],
@@ -5595,6 +6196,13 @@ export const products: Product[] = [
   {
     id: "paleo-collagen-biotin-elastin",
     category: "collagen-pill",
+    supplement: {
+      serving: "1정",
+      pureMg: 495,
+      purityPct: 99,
+      certs: [],
+      source: "active.source ‘1정 500mg 중 저분자피쉬콜라겐 495mg(99%)’",
+    },
     name: "저분자 콜라겐 비오틴 엘라스틴 500mg × 60정 × 6박스",
     maker: "팔레오",
     claims: ["정제 500mg", "2정 콜라겐 990mg", "한 병 29.7g"],
@@ -5618,6 +6226,14 @@ export const products: Product[] = [
       {
       id: "nutridday-signature-collagen",
       category: "collagen-pill",
+      supplement: {
+        serving: "1정",
+        pureMg: 400,
+        purityPct: 50,
+        additives: ["포도당", "향", "색소", "부형제"],
+        certs: [],
+        source: "active.source ‘1정 800mg 중 피쉬콜라겐 400mg(50%)’ · note ‘나머지 절반은 포도당·향·색소·부형제’",
+      },
       name: "시그니처 콜라겐 비오틴 800mg × 60정",
       maker: "뉴트리디데이",
       claims: [
@@ -5656,6 +6272,13 @@ export const products: Product[] = [
       {
       id: "doctors-best-collagen-1-3",
       category: "collagen-pill",
+      supplement: {
+        serving: "1캡슐",
+        pureMg: 500,
+        brand: "Peptan®",
+        certs: [],
+        source: "active.source ‘가수분해 우피 콜라겐 타입1·3 2,000mg/4캡슐’ · claims ‘Peptan 원료’",
+      },
       name: "Collagen Types 1&3 비타민C 240캡슐",
       maker: "Doctor's Best",
       claims: [
@@ -5926,6 +6549,13 @@ export const products: Product[] = [
   {
     id: "jinhae-royal-jelly-4",
     category: "royal-jelly-fresh",
+    supplement: {
+      serving: "50g",
+      origin: "국산",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘국산 100%’ · 카테고리 안내 ‘비교한 생로얄젤리는 모두 로열젤리 100%’",
+    },
     name: "생로얄제리 국산 50g × 4병 (1개월분)",
     maker: "진해양봉",
     claims: ["국산 100%", "1일 3스푼", "냉동보관"],
@@ -5952,6 +6582,13 @@ export const products: Product[] = [
   {
     id: "haechan-royal-jelly-2",
     category: "royal-jelly-fresh",
+    supplement: {
+      serving: "50g",
+      origin: "국내산",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘국내산 100%’",
+    },
     name: "국내산 100% 생로얄제리 50g × 2병",
     maker: "해찬골벌꿀",
     claims: ["국내산 100%", "1일 2스푼", "냉동보관"],
@@ -5974,6 +6611,13 @@ export const products: Product[] = [
   {
     id: "kkulbarun-royal-jelly-1",
     category: "royal-jelly-fresh",
+    supplement: {
+      serving: "50g",
+      origin: "국산",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘국산’ · 카테고리 안내 ‘비교한 생로얄젤리는 모두 로열젤리 100%’",
+    },
     name: "생로얄제리 국산 50g",
     maker: "꿀바른",
     claims: ["국산", "1일 2스푼", "배송비 3,000원"],
@@ -5996,6 +6640,13 @@ export const products: Product[] = [
   {
     id: "hampyeong-royal-jelly-5",
     category: "royal-jelly-fresh",
+    supplement: {
+      serving: "50g",
+      origin: "국산",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘국산’ · 카테고리 안내 ‘비교한 생로얄젤리는 모두 로열젤리 100%’",
+    },
     name: "국산 프리미엄 생로얄젤리 50g × 5병",
     maker: "함평청정꿀",
     claims: ["국산", "1일 1스푼", "냉동보관"],
@@ -6017,6 +6668,14 @@ export const products: Product[] = [
   {
     id: "hoabee-royal-jelly-1kg",
     category: "royal-jelly-fresh",
+    supplement: {
+      serving: "100g",
+      hdaPct: 1.6,
+      origin: "베트남 달랏 산지",
+      additiveFree: true,
+      certs: [],
+      source: "claims ‘10-HDA 1.6% 이상 선별’ — 수치 검사 성적서는 페이지에서 확인되지 않음(caution)",
+    },
     name: "생로얄젤리 1kg (베트남산)",
     maker: "호아비",
     claims: ["베트남산", "10-HDA 1.6% 이상 선별", "냉동보관"],
@@ -6081,6 +6740,14 @@ export const products: Product[] = [
   {
     id: "agblue-royal-jelly-powder",
     category: "royal-jelly-powder",
+    supplement: {
+      serving: "1g",
+      hdaClaim: "식약처 기준 125%",
+      origin: "캐나다산",
+      additiveFree: true,
+      certs: [],
+      source: "active.claimNote ‘10-HDA 표기 — 식약처 기준 125%’(수치 % 미표기) · claims ‘동결건조 100%’",
+    },
     name: "동결건조 로얄제리 분말 50g × 4통 (3+1)",
     maker: "에이지블루",
     claims: ["캐나다산", "동결건조 100%", "실온보관"],
@@ -6104,6 +6771,13 @@ export const products: Product[] = [
       {
       id: "duson-royal-jelly-powder",
       category: "royal-jelly-powder",
+      supplement: {
+        serving: "1g",
+        origin: "호주산",
+        additiveFree: true,
+        certs: [],
+        source: "claims ‘호주산’·‘100% 분말’ · note ‘10-HDA 함량은 표기하지 않았습니다’",
+      },
       name: "동결건조 로얄젤리 분말 100g (호주산)",
       maker: "두손애약초",
       claims: [
@@ -6175,6 +6849,13 @@ export const products: Product[] = [
       {
       id: "envital-royal-jelly-30",
       category: "royal-jelly-powder",
+      supplement: {
+        serving: "1포 1g",
+        origin: "호주산",
+        additives: ["부형제(로열젤리제품)"],
+        certs: [],
+        source: "claims ‘호주산’·‘로열젤리제품(첨가물 포함)’ · note ‘부형제가 들어가고 10-HDA 수치는 표기하지 않았습니다’",
+      },
       name: "퀸 로얄젤리 100 1g × 30포",
       maker: "엔바이탈",
       claims: [
@@ -6238,6 +6919,14 @@ export const products: Product[] = [
   {
     id: "agblue-royal-jelly-60",
     category: "royal-jelly-pill",
+    supplement: {
+      serving: "1정",
+      hdaClaim: "식약처 기준 125%",
+      origin: "캐나다산",
+      additiveFree: true,
+      certs: [],
+      source: "note ‘10-HDA는 식약처 기준 125%로 표기’(수치 % 미표기) · claims ‘동결건조 분말 100%’",
+    },
     name: "로얄제리 500mg 60정 × 4통 (3+1)",
     maker: "에이지블루",
     claims: ["캐나다산", "동결건조 분말 100%", "1일 2정 = 1,000mg"],
@@ -6260,6 +6949,13 @@ export const products: Product[] = [
   {
     id: "agblue-royal-jelly-premium",
     category: "royal-jelly-pill",
+    supplement: {
+      serving: "1정",
+      hdaPct: 6,
+      origin: "캐나다산",
+      certs: [],
+      source: "claims ‘10-HDA 6% 표기’ · note ‘데센산(10-HDA) 6%를 표기’",
+    },
     name: "로얄제리 프리미엄정 500mg 30포",
     maker: "에이지블루",
     claims: ["캐나다산", "개별 파우치", "1일 1정 = 500mg", "10-HDA 6% 표기"],
@@ -6282,6 +6978,12 @@ export const products: Product[] = [
       {
       id: "now-royal-jelly-500",
       category: "royal-jelly-pill",
+      supplement: {
+        serving: "1캡슐",
+        hdaPct: 6,
+        certs: [],
+        source: "claims ‘10-HDA 6%’ · note ‘10-HDA 6%(30mg)를 숫자로 표기’",
+      },
       name: "Royal Jelly 500mg 60캡슐",
       maker: "나우푸드(NOW Foods)",
       claims: [
@@ -6319,6 +7021,12 @@ export const products: Product[] = [
   {
     id: "vitatree-royal-jelly-1600",
     category: "royal-jelly-pill",
+    supplement: {
+      serving: "1캡슐",
+      origin: "호주",
+      certs: [],
+      source: "claims ‘호주 직구’·‘10-HDA 미표기’ · caution ‘1,600mg이 1정 기준인지 1회 기준인지 불명확’",
+    },
     name: "슈퍼 로얄제리 1600mg × 365캡슐",
     maker: "비타트리(VITATREE)",
     claims: ["호주 직구", "10-HDA 미표기", "캡슐 총량 기준"],
@@ -12607,6 +13315,12 @@ export const products: Product[] = [
   {
     id: "neurogan-fisetin-500",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 500,
+      certs: ["3자 검사", "GMP"],
+      source: "active.source ‘Fisetin(Rhus succedanea) 500mg/1캡슐 · 3자 검사·GMP’",
+    },
     name: "피세틴 500mg 30캡슐",
     maker: "뉴로간 헬스",
     claims: ["캡슐", "1캡슐 500mg", "총 피세틴 15,000mg", "비건"],
@@ -12652,6 +13366,14 @@ export const products: Product[] = [
   {
     id: "toniiq-fisetin-500",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 245,
+      purityPct: 98,
+      coIngredients: ["MCT 오일 파우더 100mg/2캡슐"],
+      certs: [],
+      source: "active.claimNote ‘Fisetin 98% 추출물 500mg(2캡슐) = 피세틴 490mg’ → 1캡슐 245mg · note ‘MCT 오일 파우더 100mg’",
+    },
     name: "피세틴 500 60캡슐 (MCT 함유)",
     maker: "토니크 (Toniiq)",
     claims: ["캡슐", "98% 추출물", "2캡슐 피세틴 490mg", "MCT 오일"],
@@ -12685,6 +13407,12 @@ export const products: Product[] = [
   {
     id: "prohealth-pure-fisetin-250",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 250,
+      certs: ["3자 검사"],
+      source: "active.source ‘Fisetin(Rhus succedanea 줄기 추출물) 250mg/1캡슐 · 3자 검사’",
+    },
     name: "퓨어 피세틴 250mg 60캡슐",
     maker: "프로헬스 롱제비티",
     claims: ["캡슐", "1캡슐 250mg", "총 피세틴 15,000mg", "3자 검사"],
@@ -12723,6 +13451,13 @@ export const products: Product[] = [
   {
     id: "cgn-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      brand: "BeFisetin",
+      certs: [],
+      source: "active.source ‘Fisetin(베피세틴, Cotinus coggygria/스모크트리 추출) 100mg/1캡슐’",
+    },
     name: "피세틴 100mg 90 베지캡슐 (BeFisetin)",
     maker: "캘리포니아골드뉴트리션",
     claims: ["베지캡슐", "베피세틴 원료", "총 피세틴 9,000mg"],
@@ -12754,6 +13489,12 @@ export const products: Product[] = [
   {
     id: "nutricost-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      certs: ["GMP"],
+      source: "active.source ‘Fisetin(Cotinus coggygria 가지) 100mg/1캡슐 · GMP’",
+    },
     name: "피세틴 100mg 60캡슐",
     maker: "뉴트리코스트",
     claims: ["캡슐", "총 피세틴 6,000mg", "GMP"],
@@ -12806,6 +13547,12 @@ export const products: Product[] = [
   {
     id: "probase-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      certs: [],
+      source: "active.source ‘Fisetin(Cotinus coggygria 줄기) 100mg/1캡슐’",
+    },
     name: "피세틴 100mg 60캡슐",
     maker: "프로베이스 뉴트리션",
     claims: ["캡슐", "총 피세틴 6,000mg", "2026년 출시"],
@@ -12837,6 +13584,12 @@ export const products: Product[] = [
   {
     id: "doublewood-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      certs: [],
+      source: "active.source ‘Fisetin(Cotinus coggygria 줄기) 100mg/1캡슐’",
+    },
     name: "피세틴 100mg 60캡슐",
     maker: "더블우드 (Double Wood)",
     claims: ["캡슐", "총 피세틴 6,000mg", "스모크트리 추출"],
@@ -12882,6 +13635,13 @@ export const products: Product[] = [
   {
     id: "cgn-fisetin-novusetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      brand: "Novusetin™",
+      certs: [],
+      source: "active.source ‘Fisetin(노부세틴, Rhus succedanea 줄기 추출) 100mg/1캡슐’",
+    },
     name: "피세틴 with 노부세틴 100mg 90 베지캡슐",
     maker: "캘리포니아골드뉴트리션",
     claims: ["베지캡슐", "노부세틴(Novusetin)", "총 피세틴 9,000mg"],
@@ -12914,6 +13674,12 @@ export const products: Product[] = [
   {
     id: "vitacost-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      certs: [],
+      source: "active.source ‘Fisetin(Wax tree 줄기 추출물) 100mg/1캡슐’",
+    },
     name: "피세틴 플라보노이드 100mg 30캡슐",
     maker: "비타코스트 (Vitacost)",
     claims: ["캡슐", "총 피세틴 3,000mg"],
@@ -12946,6 +13712,13 @@ export const products: Product[] = [
   {
     id: "doctors-best-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      brand: "Novusetin™",
+      certs: [],
+      source: "active.source ‘Fisetin as Novusetin(Rhus succedanea 줄기) 100mg/1캡슐’",
+    },
     name: "피세틴 100mg 30 베지캡슐 (Novusetin)",
     maker: "닥터스베스트",
     claims: ["베지캡슐", "노부세틴(Novusetin)", "총 피세틴 3,000mg", "비건"],
@@ -13005,6 +13778,13 @@ export const products: Product[] = [
   {
     id: "swanson-fisetin-100",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 100,
+      brand: "Novusetin™",
+      certs: [],
+      source: "claims ‘노부세틴(Novusetin)’ · active.source ‘Fisetin(노부세틴, Rhus succedanea 줄기) 100mg/1캡슐’",
+    },
     name: "피세틴 노부세틴 100mg 30 비건캡슐",
     maker: "스완슨 (Swanson)",
     claims: ["비건캡슐", "노부세틴(Novusetin)", "총 피세틴 3,000mg"],
@@ -13036,6 +13816,13 @@ export const products: Product[] = [
   {
     id: "rokit-america-fisetin",
     category: "fisetin",
+    supplement: {
+      serving: "1정",
+      pureMg: 50,
+      certs: ["GMP"],
+      coIngredients: ["비타민C 1,500mg/통", "바이오페린 150mg/통"],
+      source: "active.source ‘피세틴 3,000mg·비타민C 1,500mg·바이오페린 150mg/통(60정) · 1일 2정 · GMP’ → 1정 50mg",
+    },
     name: "피세틴 60정",
     maker: "로킷아메리카",
     claims: ["정제", "총 피세틴 3,000mg", "비타민C·바이오페린 배합", "GMP"],
@@ -13077,6 +13864,14 @@ export const products: Product[] = [
   {
     id: "life-extension-bio-fisetin",
     category: "fisetin",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 8,
+      purityPct: 18,
+      coIngredients: ["호로파 갈락토만난 등 고유혼합물"],
+      certs: [],
+      source: "active.claimNote ‘44.5mg은 복합물 총량 · 피세틴 18% = 8mg’",
+    },
     name: "바이오 피세틴 30 베지캡슐",
     maker: "라이프익스텐션",
     claims: ["베지캡슐", "고유혼합물 44.5mg", "피세틴 8mg/캡슐", "총 피세틴 240mg"],
@@ -13144,6 +13939,13 @@ export const products: Product[] = [
   {
     id: "neurogan-resveratrol-700",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 700,
+      certs: ["3자 검사"],
+      additiveFree: true,
+      source: "active.claimNote ‘2캡슐 = 트랜스-레스베라트롤 1,400mg(1캡슐 700mg)’ · source ‘제3자 검사’ · note ‘부형제 없이 베지캡슐만 쓴 단일 성분 제품’",
+    },
     name: "트랜스-레스베라트롤 700mg 90 베지캡슐",
     maker: "뉴로간 헬스 (Neurogan)",
     claims: ["베지캡슐", "1캡슐 700mg", "총 63,000mg", "제3자 검사"],
@@ -13178,6 +13980,13 @@ export const products: Product[] = [
   {
     id: "now-resveratrol-600",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 600,
+      additiveFree: true,
+      certs: [],
+      source: "active.source ‘trans-Resveratrol 600mg/1캡슐’ · note ‘포도씨 추출물을 넣지 않은 단일 성분 제품’",
+    },
     name: "레스베라트롤 600mg 60 베지캡슐",
     maker: "나우푸드 (NOW Foods)",
     claims: ["베지캡슐", "1캡슐 600mg", "총 36,000mg", "비건"],
@@ -13209,6 +14018,14 @@ export const products: Product[] = [
   {
     id: "now-resveratrol-350",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 350,
+      purityPct: 50,
+      additiveFree: true,
+      certs: [],
+      source: "active.claimNote ‘호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg’ · note ‘다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품’",
+    },
     name: "레스베라트롤 350mg 60 베지캡슐 (엑스트라 스트렝스)",
     maker: "나우푸드 (NOW Foods)",
     claims: ["베지캡슐", "1캡슐 350mg", "총 21,000mg", "비건"],
@@ -13249,6 +14066,14 @@ export const products: Product[] = [
   {
     id: "prohealth-trans-resveratrol-plus",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 500,
+      brand: "Veri-te™",
+      coIngredients: ["퀘르세틴·레드와인·녹차·비오페린 혼합물 420mg/2캡슐"],
+      certs: [],
+      source: "active.claimNote ‘2캡슐 = Veri-te 트랜스-레스베라트롤 1,000mg + 퀘르세틴·레드와인·녹차·비오페린 혼합물 420mg’",
+    },
     name: "트랜스-레스베라트롤 플러스 60캡슐",
     maker: "프로헬스 롱제비티 (ProHealth)",
     claims: ["캡슐", "2캡슐 1,000mg", "Veri-te 원료", "총 30,000mg", "퀘르세틴·녹차 배합"],
@@ -13283,6 +14108,13 @@ export const products: Product[] = [
   {
     id: "vitacost-trans-resveratrol-490",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 490,
+      purityPct: 98,
+      certs: [],
+      source: "active.source ‘Japanese knotweed Extract 500mg(standardized to 98% trans-resveratrol = 490mg)/1캡슐’",
+    },
     name: "트랜스-레스베라트롤 490mg 60캡슐",
     maker: "비타코스트 (Vitacost)",
     claims: ["캡슐", "1캡슐 490mg", "98% 호장근 추출", "총 29,400mg"],
@@ -13317,6 +14149,13 @@ export const products: Product[] = [
   {
     id: "doctors-best-trans-resveratrol-600",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 600,
+      purityPct: 98,
+      certs: [],
+      source: "active.source ‘Trans-Resveratrol (98% Pure)(호장근 뿌리) 600mg/1캡슐’",
+    },
     name: "트랜스-레스베라트롤 600 60 베지캡슐",
     maker: "닥터스베스트 (Doctor's Best)",
     claims: ["베지캡슐", "1캡슐 600mg", "98% 순도", "총 36,000mg", "비건"],
@@ -13349,6 +14188,13 @@ export const products: Product[] = [
   {
     id: "toniiq-resveratrol-1000",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 500,
+      purityPct: 98,
+      certs: [],
+      source: "active.claimNote ‘98% 순도 트랜스-레스베라트롤 추출물 1,000mg (2캡슐)’",
+    },
     name: "레스베라트롤 1000 60캡슐",
     maker: "토니크 (Toniiq)",
     claims: ["캡슐", "2캡슐 1,000mg", "98% 추출물", "총 30,000mg"],
@@ -13382,6 +14228,14 @@ export const products: Product[] = [
   {
     id: "now-resveratrol-200-120",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 200,
+      purityPct: 50,
+      coIngredients: ["포도씨 추출물 10mg"],
+      certs: [],
+      source: "active.claimNote ‘호장근 추출물 400mg 중 트랜스-레스베라트롤 200mg + 포도씨 추출물 10mg’",
+    },
     name: "레스베라트롤 200mg 120 베지캡슐",
     maker: "나우푸드 (NOW Foods)",
     claims: ["베지캡슐", "1캡슐 200mg", "총 24,000mg", "포도씨 추출물 10mg"],
@@ -13429,6 +14283,14 @@ export const products: Product[] = [
   {
     id: "doctors-best-trans-resveratrol-200",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 200,
+      purityPct: 36.4,
+      coIngredients: ["ResVinol 혼합물 550mg(레드와인 매트릭스·포도·호장근)"],
+      certs: [],
+      source: "active.source ‘Resveratrol Proprietary Blend (ResVinol) 550mg, 제공: Trans-Resveratrol 200mg, Polyphenols 80mg/1캡슐’",
+    },
     name: "트랜스-레스베라트롤 200 60 베지캡슐",
     maker: "닥터스베스트 (Doctor's Best)",
     claims: ["베지캡슐", "1캡슐 200mg", "ResVinol 블렌드", "총 12,000mg", "비건"],
@@ -13470,6 +14332,12 @@ export const products: Product[] = [
   {
     id: "solgar-resveratrol-500",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 500,
+      certs: [],
+      source: "active.source ‘trans-Resveratrol (호장근 뿌리 추출물) 500mg/1캡슐’",
+    },
     name: "레스베라트롤 500mg 30 베지캡슐",
     maker: "솔가 (Solgar)",
     claims: ["베지캡슐", "1캡슐 500mg", "총 15,000mg", "비건"],
@@ -13502,6 +14370,15 @@ export const products: Product[] = [
   {
     id: "cgn-trans-resveratrol-200",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 200,
+      purityPct: 98,
+      brand: "Veri-te™",
+      origin: "이탈리아산",
+      certs: ["3자 검사"],
+      source: "active.source ‘trans-Resveratrol 200mg(Veri-te, 98% pure)/1캡슐 · 3자 검사’ · note ‘이탈리아산 Veri-te’”",
+    },
     name: "트랜스-레스베라트롤 200mg 60 베지캡슐 (Veri-te)",
     maker: "캘리포니아골드뉴트리션 (CGN)",
     claims: ["베지캡슐", "1캡슐 200mg", "Veri-te 원료", "98% 순도", "총 12,000mg", "비건"],
@@ -13534,6 +14411,14 @@ export const products: Product[] = [
   {
     id: "life-extension-optimized-resveratrol-elite",
     category: "resveratrol",
+    supplement: {
+      serving: "1캡슐",
+      pureMg: 40,
+      purityPct: 18,
+      coIngredients: ["호로파 갈락토만난 등 고유혼합물", "Bio-Quercetin 9mg"],
+      certs: [],
+      source: "active.claimNote ‘Resveratrol Elite 복합물 222mg 중 트랜스-레스베라트롤 18% = 40mg’ · source ‘+ Bio-Quercetin 9mg/1캡슐’",
+    },
     name: "옵티마이즈드 레스베라트롤 엘리트 60 베지캡슐",
     maker: "라이프익스텐션 (Life Extension)",
     claims: ["베지캡슐", "복합물 222mg", "트랜스-레스베라트롤 40mg", "총 2,400mg", "퀘르세틴 배합"],
@@ -16485,7 +17370,10 @@ export function winnerLabel(category: Category, mode: RankModeId): string {
 
 /** 순위 기준을 훑어볼 때 쓰는 한 줄 설명 — 품목별 설명이 있으면 그쪽 */
 export function rankModeSummary(category: Category, mode: RankModeId): string {
-  return category.rankNotes?.[mode] ?? rankModes.find((item) => item.id === mode)?.summary ?? "";
+  const custom = category.rankNotes?.[mode];
+  if (custom) return custom;
+  if (mode === "content" && isSupplementCategory(category.id)) return SUPPLEMENT_SCORE_NOTE;
+  return rankModes.find((item) => item.id === mode)?.summary ?? "";
 }
 
 /** ml / g / 개 표기 */
@@ -16808,6 +17696,14 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "keyboard") {
     return [-keyboardScore(product).score];
   }
+  // 영양제는 100점 만점 스펙 점수 → 순수 함량(mg) 높은 순 → 인증 개수 많은 순으로 가르고, 가격은 맨 마지막에만 본다
+  if (isSupplementCategory(category.id)) {
+    return [
+      -supplementScore(product, category).score,
+      -supplementTiebreakContent(product, category),
+      -supplementCertCount(product),
+    ];
+  }
   // 화장지는 무첨가(천연펄프·무형광·무향·무색) 등급이 먼저, 그 안에서 겹수 → 평량 → 폭 순
   // 4겹은 평량을 공개하지 않는 제품이 많아 겹수로 먼저 가르고, 평량이 있는 3겹은 그 값으로 줄을 세운다
   if (category.id === "toilet-paper") {
@@ -17088,6 +17984,11 @@ export function contentDisplay(
   if (category.id === "keyboard") {
     const { score } = keyboardScore(product);
     return { value: String(score), unit: "/10점", label: "완성도 점수" };
+  }
+  // 영양제의 고스펙 칸은 함량·순도·원료·인증·첨가물을 점수화한 100점 만점 영양제 스펙 점수
+  if (isSupplementCategory(category.id)) {
+    const { score } = supplementScore(product, category);
+    return { value: formatAmount(score), unit: "/100점", label: "영양제 스펙 점수" };
   }
   if (product.active.contentValue > 0) {
     return {

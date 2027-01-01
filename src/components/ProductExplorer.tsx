@@ -25,6 +25,7 @@ import {
   isAffiliateUrl,
   isPartnerLink,
   isPriceComparisonBuyLink,
+  isSupplementCategory,
   matchesFilter,
   mtsSafety,
   mtsValueUnit,
@@ -59,6 +60,7 @@ import { HumidifierSpecDetail, HumidifierSpecSummary } from "./HumidifierSpecPan
 import { KeyboardSpecDetail, KeyboardSpecSummary } from "./KeyboardSpecPanel";
 import { OliveOilSpecDetail, OliveOilSpecSummary } from "./OliveOilSpecPanel";
 import { PotatoChipSpecDetail, PotatoChipSpecSummary } from "./PotatoChipSpecPanel";
+import { SupplementSpecDetail, SupplementSpecSummary } from "./SupplementSpecPanel";
 import { useSelection } from "./CategorySelection";
 import ProductThumb from "./ProductThumb";
 import { WinnerSummary } from "./WinnerCard";
@@ -688,6 +690,9 @@ function ProductRow({
           {category.id === "avocado-oil" && <AvocadoOilSpecSummary product={product} />}
           {category.id === "humidifier" && <HumidifierSpecSummary product={product} />}
           {category.id === "keyboard" && <KeyboardSpecSummary product={product} />}
+          {isSupplementCategory(category.id) && (
+            <SupplementSpecSummary product={product} category={category} />
+          )}
         </div>
 
         {/* 기준 값 + 구매 + 상세 — 대표 이미지가 있으면 ‘다나와에서 보기’ 위에 큼직하게 둔다 */}
@@ -780,6 +785,9 @@ function ProductRow({
           {category.id === "avocado-oil" && <AvocadoOilSpecDetail product={product} />}
           {category.id === "humidifier" && <HumidifierSpecDetail product={product} />}
           {category.id === "keyboard" && <KeyboardSpecDetail product={product} />}
+          {isSupplementCategory(category.id) && (
+            <SupplementSpecDetail product={product} category={category} />
+          )}
 
           {product.shops && product.shops.length > 0 && (
             <div className="mt-2.5">

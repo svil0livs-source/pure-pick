@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   activePriceLabel,
+  isSupplementCategory,
   PRICE_AS_OF,
   rankModeLabel,
   rankModeSummary,
@@ -29,6 +30,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isKeyboard = category.id === "keyboard";
   const isResveratrol = category.id === "resveratrol";
   const isFisetin = category.id === "fisetin";
+  const isSupplement = isSupplementCategory(category.id);
 
   return (
     <section
@@ -59,7 +61,11 @@ export default function CategoryPriceGuide({ category }: { category: Category })
           </div>
           <div className="grid gap-2 border-b border-line py-4 sm:grid-cols-[150px_1fr] sm:gap-6">
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
-              {isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts ? "스펙 점수 기준" : "함량·성분 기준"}
+              {isSupplement
+                ? "영양제 스펙 점수 기준"
+                : isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts
+                  ? "스펙 점수 기준"
+                  : "함량·성분 기준"}
             </dt>
             <dd className="text-[12.5px] sm:text-[14.5px] leading-[1.8] text-ink-soft">
               <span className="font-medium text-ink">{activePriceLabel(category)}</span> ·{" "}
@@ -83,6 +89,8 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                                 ? "타건·구조(4점)·하우징 재질(1점)·연결 방식(1.5점)·키캡(1점)·소프트웨어·리맵(1점)·기능·확장(1점)·보증(0.5점)을 더한 완성도 점수(최대 10점)로, 1개 실결제액을 점수로 나눠 1점당 결제금액을 계산합니다. 정전용량 무접점·사무용 로우프로파일 펜타그래프·광축/자석축 게이밍·CNC 풀알루미늄 디자인이 각각 최상급 배점을 받을 수 있게 나눴고, 배터리 용량은 스펙 표에만 적고 점수에는 넣지 않았습니다."
                                 : isMts
                             ? "바늘 수(핀)를 표기한 제품은 100핀당 단가로 환산하고, 바늘 수를 적지 않은 제품은 ‘—’로 둡니다. 스펙·정보 공개 점수(최대 16점)는 바늘 길이·소재·멸균·바늘 수·제조국·개별 포장 여섯 항목을 표기한 정도로 매기며, ‘진짜가성비’는 이 점수 1점당 결제금액이 낮은 순입니다."
+                            : isSupplement
+                            ? "1회분 유효성분 함량·순도(40점: 1캡슐·1스쿱·1정 기준 순수 유효성분 30점 + 순도 % 10점, 로열젤리는 10-HDA % 40점, 100% 품목은 배합 % 40점) · 원료 브랜드·제조 투명성(25점: 특허·글로벌 원료 브랜드 15점 + 원산지·제조사 공개 10점) · 제3자 품질 인증·시험(20점: 건강기능식품·3자 검사 10점, cGMP·GMP·ISO 8점, 중금속 검사·GRAS·식약처 공시 5점, 합계 20점까지) · 부원료·첨가물 클린도(15점: 첨가물·부형제 없음 15점, 기능성 부원료만 10점, 첨가물 있음·정보 미표기 0점)를 더한 100점 만점 ‘영양제 스펙 점수’로 ‘고스펙’ 순위를 매깁니다. 동점이면 순수 함량(mg) 높은 순 → 인증 개수 많은 순 → 판매 단가 순이고, 데이터에 표기되지 않은 인증·원료·첨가물은 추정하지 않고 0점(미표기)으로 둡니다. ‘진짜가성비’는 기존대로 순수 유효성분 기준 단가가 낮은 순입니다."
                             : category.content.note}
             </dd>
           </div>

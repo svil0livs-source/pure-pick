@@ -13,6 +13,7 @@ import {
   formatAmount,
   formatWon,
   hairOilScore,
+  isSupplementCategory,
   mtsSafety,
   mtsValueUnit,
   oliveOilEvooKeySpecs,
@@ -24,6 +25,9 @@ import {
   primaryOffer,
   rankModeLabel,
   spineScore,
+  supplementKeySpecs,
+  supplementPoints,
+  supplementScore,
   type Category,
   type Product,
   type RankModeId,
@@ -493,6 +497,25 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
     };
   }
 
+  // 영양제는 100점 만점 스펙 점수와 4개 항목 요약을 그대로 보여 준다
+  if (isSupplementCategory(category.id)) {
+    const { score } = supplementScore(product, category);
+    const items = supplementPoints(product, category)
+      .map((point) => `${point.label} ${formatAmount(point.point)}`)
+      .join(" · ");
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? {
+              value: formatWon(entry.activeUnit),
+              unit: `원 / ${activeShort(category)} ${category.activeBasis.label}`,
+            }
+          : { value: "—", unit: product.active.priceNote ?? "단가 미산출" },
+      secondary: null,
+      basis: `영양제 스펙 ${formatAmount(score)}/100점 · ${items}`,
+    };
+  }
+
   // 그 밖의 품목 — 진짜가성비 카드와 같은 유효성분 기준 단가를 그대로 보여 준다
   const primary =
     entry.activeUnit > 0
@@ -585,6 +608,19 @@ export function winnerEvidence(
   entry: ScoredProduct,
   mode: RankModeId,
 ): ValueEvidence {
+  // 영양제 고스펙 1위 — 100점 만점 점수와 네 항목 내역, 핵심 스펙을 함께 보여 준다
+  if (mode === "content" && isSupplementCategory(category.id)) {
+    const { score } = supplementScore(product, category);
+    const points = supplementPoints(product, category);
+    const breakdown = points
+      .map((point) => `${point.label} ${formatAmount(point.point)}/${point.max}`)
+      .join(" · ");
+    const missing = points.filter((point) => point.missing).map((point) => point.label);
+    return {
+      chips: supplementKeySpecs(product, category).slice(0, 3),
+      reason: `${rankModeLabel(category, "content")} 순위 1위 — ${breakdown}을 더한 영양제 스펙 점수 ${formatAmount(score)}/100점으로 이 품목에서 가장 앞에 섰습니다.${missing.length > 0 ? ` 표기되지 않은 항목(${missing.join("·")})은 0점으로 두었습니다.` : ""}`,
+    };
+  }
   const base = valueEvidence(product, category, entry);
   if (mode === "value") return base;
   if (mode === "price") {
