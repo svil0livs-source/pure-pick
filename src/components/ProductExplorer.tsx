@@ -26,6 +26,7 @@ import {
   isPartnerLink,
   isPriceComparisonBuyLink,
   isSkincareCategory,
+  isScoreValueCategory,
   isSupplementCategory,
   matchesFilter,
   mtsSafety,
@@ -41,6 +42,7 @@ import {
   rankExclusionReason,
   rankProducts,
   sellingPriceFormula,
+  scoreValuePointPrice,
   winnerLabel,
   sellingPriceLabel,
   type Category,
@@ -84,7 +86,8 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
       category.id === "avocado-oil" ||
       category.id === "humidifier" ||
       category.id === "keyboard" ||
-      isSkincareCategory(category.id)) &&
+      isSkincareCategory(category.id) ||
+      isScoreValueCategory(category.id)) &&
     filter !== "all"
       ? category.filterNotes[filter]
       : null;
@@ -117,7 +120,9 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
                         ? "완성도 점수 1점당 결제금액(1개 실결제액 ÷ 점수)이 낮은 순입니다."
                         : isSkincareCategory(category.id)
                           ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
-                          : `${activePriceLabel(category)}가 낮은 순입니다.`;
+                          : isScoreValueCategory(category.id)
+                            ? `영양제 스펙 점수 1점당 결제금액(${category.selling.label} 가격 ÷ 100점 스펙 점수)이 낮은 순입니다.`
+                            : `${activePriceLabel(category)}가 낮은 순입니다.`;
     const valueText = category.valueNote ? `${base} ${category.valueNote}` : base;
     return scopeNote ? `${scopeNote} ${valueText}` : valueText;
   }
@@ -187,6 +192,13 @@ function rowMetric(
     if (isSkincareCategory(category.id)) {
       if (entry.activeUnit > 0) {
         return { value: formatWon(entry.activeUnit), suffix: "원", label: "100ml당 스펙 1점당" };
+      }
+      return { value: "—", suffix: "", label: "점수 미산출" };
+    }
+    if (isScoreValueCategory(category.id)) {
+      const perPoint = scoreValuePointPrice(product, category);
+      if (perPoint > 0) {
+        return { value: formatAmount(perPoint), suffix: "원", label: `${category.selling.label} 스펙 1점당` };
       }
       return { value: "—", suffix: "", label: "점수 미산출" };
     }

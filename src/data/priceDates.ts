@@ -31,6 +31,9 @@ import { products, type Product } from "./products";
  * 바꾸면서 두 상품의 확인일을 2027-01-02로 갱신했다.
  * 같은 날 27~30번 스킨케어 4품목(토너·에센스·수분크림·유분크림 40종)을 다나와·에누리·올리브영·공식몰에서 확인해 추가했다
  * (배송비 포함 실결제액, 카드·쿠폰 조건가 제외. 프리미엄은 국내 정상 유통가·공식몰 가격).
+ * 2027-01-02에는 31~34번 2차 배치 영양제 4품목(오메가3·마그네슘·단백질 보충제·유산균 40종)을
+ * 다나와·에누리·iHerb·공식몰·오마이프로틴·채찍단·폰쿠·다이소몰·현대Hmall에서 확인해 추가했다
+ * (배송비 포함 실결제액, 카드·쿠폰 조건가 제외. 쿠팡 로켓직구는 상품가+배송비 2,500원 기준, 2026-12-28~2027-01-02 조회분은 상품별 확인일을 그대로 적었다).
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -317,6 +320,46 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "lancome-absolue-soft-cream": "2027-01-02",
   "lamer-creme-de-la-mer": "2027-01-02",
   "thehistory-bichup-jayoon-cream": "2027-01-02",
+  "pharmagen-rtg-omega3-1300": "2027-01-02",
+  "kirkland-super-omega3-1229": "2027-01-02",
+  "naturalplus-rtg-omega3-1200": "2026-12-29",
+  "koreaeundan-plant-rtg-omega3-800": "2027-01-01",
+  "sportsresearch-alaska-omega3-1040": "2027-01-02",
+  "now-ultra-omega3-750": "2027-01-02",
+  "nutricost-omega3-120": "2027-01-02",
+  "ckd-promega-omega3-triple": "2027-01-01",
+  "viva-naturals-omega3-2500": "2027-01-02",
+  "nordic-ultimate-omega-180": "2027-01-02",
+  "now-magnesium-caps-400": "2027-01-02",
+  "21st-century-magnesium-250": "2027-01-02",
+  "daewoong-magnesium-315": "2026-12-28",
+  "lifeextension-magnesium-caps-500": "2027-01-02",
+  "now-magnesium-citrate-120": "2027-01-02",
+  "doctorsbest-magnesium-lysinate-glycinate": "2027-01-02",
+  "now-magnesium-glycinate-100": "2027-01-02",
+  "thorne-magnesium-glycinate": "2027-01-02",
+  "now-magnesium-malate-113": "2027-01-02",
+  "now-magtein-l-threonate-180": "2027-01-02",
+  "nutrex-whey-protein-wpc-4-54": "2027-01-01",
+  "giantsports-upgrade3-wpc": "2027-01-01",
+  "musclepharm-combat-ultra-whey": "2026-12-28",
+  "benetin-soy-protein-isp": "2027-01-01",
+  "newyorkwhey-allage-isp-wpi": "2027-01-02",
+  "myprotein-impact-whey-powder-2-5": "2027-01-02",
+  "optimum-gold-standard-whey-2-27": "2027-01-02",
+  "sellex-pro-fit-wpi-2-025": "2027-01-01",
+  "bpi-isohd-wpi-2-27": "2027-01-01",
+  "dymatize-iso100-2-3": "2027-01-01",
+  "lactofit-gold-80": "2027-01-01",
+  "lactofit-5x-coremax-180": "2026-12-31",
+  "denps-denmark-story-60": "2027-01-02",
+  "gnm-bifidus-lacto-100": "2027-01-02",
+  "lactobif-30-120": "2027-01-02",
+  "now-probiotic-10-25b-100": "2027-01-02",
+  "jarrow-dophilus-eps-120": "2027-01-01",
+  "culturelle-digestive-daily-60": "2027-01-02",
+  "desimone-capsule-plus-60": "2027-01-02",
+  "vsl3-balance-60": "2027-01-02",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

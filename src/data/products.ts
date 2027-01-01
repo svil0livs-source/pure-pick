@@ -18,6 +18,7 @@
 import { FISETIN_FACT_CHECK } from "./fisetinFacts";
 import { RESVERATROL_FACT_CHECK } from "./resveratrolFacts";
 import { SKINCARE_CATEGORIES, SKINCARE_PRODUCTS } from "./skincare";
+import { BATCH2_CATEGORIES, BATCH2_PRODUCTS } from "./supplements-batch2";
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 
@@ -135,7 +136,11 @@ export type CategoryId =
   | "toner"
   | "essence"
   | "moisturizer"
-  | "oil-cream";
+  | "oil-cream"
+  | "omega3"
+  | "magnesium"
+  | "protein"
+  | "probiotic";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -223,7 +228,7 @@ export interface ActiveContent {
    * 화장지처럼 도톰함(단위면적당 무게)을 재는 품목은 "g/㎡",
    * 스파인코렉터처럼 견디는 무게를 재는 품목은 "kg"
    */
-  contentUnit: "%" | "mg" | "g" | "핀" | "g/㎡" | "kg" | "℃";
+  contentUnit: "%" | "mg" | "g" | "억 CFU" | "핀" | "g/㎡" | "kg" | "℃";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -331,6 +336,8 @@ export interface Product {
   skincare?: SkincareSpec;
   /** 영양제 전용 스펙 — 1회분 함량·순도, 원료 브랜드·원산지, 인증·시험, 첨가물을 확인한 값만 적는다 */
   supplement?: SupplementSpec;
+  /** 유산균(프로바이오틱스) 전용 스펙 — 보장균수·균주 근거·원료사·보관·부원료를 확인한 값만 적는다 */
+  probiotic?: ProbioticSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -742,6 +749,10 @@ export interface SupplementSpec {
   pureMg?: number;
   /** 순도(%) — 라벨에 숫자로 적은 경우만 (예: 99.9, 98) */
   purityPct?: number;
+  /** 마그네슘 원료 형태 등급(10점 만점) — 글리시네이트·킬레이트 10 / 구연산·말레이트 8 / 산화 혼합 6 / 산화 단독 3 */
+  formTier?: number;
+  /** 마그네슘 형태 표기 (예: "리시네이트 글리시네이트 킬레이트 100% (Albion TRAACS)") */
+  formLabel?: string;
   /** 10-HDA(%) — 로열젤리에서 숫자로 적은 경우만 */
   hdaPct?: number;
   /** 10-HDA를 기준 대비 배수로만 적은 경우 그 원문 (예: "식약처 기준 125%") */
@@ -776,7 +787,14 @@ export type SupplementCert =
   | "GRAS"
   | "건강기능식품"
   | "KOPTRI"
-  | "식약처 공시";
+  | "식약처 공시"
+  | "IFOS"
+  | "Informed-Choice"
+  | "GOED"
+  | "Friend of the Sea"
+  | "이력추적"
+  | "Kosher"
+  | "Halal";
 
 /**
  * buyUrl 도메인 → 판매처 이름.
@@ -3390,6 +3408,10 @@ export const SUPPLEMENT_CATEGORY_IDS = [
   "royal-jelly-pill",
   "fisetin",
   "resveratrol",
+  "omega3",
+  "magnesium",
+  "protein",
+  "probiotic",
 ] as const satisfies readonly CategoryId[];
 
 export type SupplementCategoryId = (typeof SUPPLEMENT_CATEGORY_IDS)[number];
@@ -3414,7 +3436,90 @@ const SUPPLEMENT_CERT_POINTS: Record<SupplementCert, number> = {
   "GRAS": 5,
   "식약처 공시": 5,
   "Non-GMO": 5,
+  "IFOS": 10,
+  "Informed-Choice": 10,
+  "GOED": 5,
+  "Friend of the Sea": 5,
+  "이력추적": 5,
+  "Kosher": 3,
+  "Halal": 3,
 };
+
+/** 마그네슘처럼 순도 % 대신 원료 형태 등급(10점)을 함량 점수에 더하는 품목 */
+const SUPPLEMENT_FORM_IDS: readonly CategoryId[] = ["magnesium"];
+
+/** 유산균(프로바이오틱스) 전용 스펙 — 투입균수가 아닌 보장균수와 균주 근거로 매긴다 */
+export interface ProbioticSpec {
+  /** 1회 기준 (예: "1포 2g", "1캡슐 170mg") */
+  serving: string;
+  /** 1포·1캡슐 보장균수(억 CFU) */
+  cfuPerDose: number;
+  /** 1일 보장균수(억 CFU) */
+  dailyCfu: number;
+  /** 숫자가 보장균수(표시량)인지 — 투입균수는 비교에 쓰지 않는다 */
+  cfuBasis: "보장" | "투입" | "미표기";
+  /** 균주(종·코드) */
+  strains: string[];
+  /** 균주 근거 0~10점: 코드 공개+글로벌 원료사·임상 10 / 코드만 6 / 종만 3 / 미표기 0 */
+  strainEvidence: number;
+  /** 균주 근거 한 줄 */
+  strainDetail: string;
+  /** 원료사·제조사 (15점) */
+  rawBrand?: string;
+  /** 원산지·제조국 (10점) */
+  origin?: string;
+  storage: "상온" | "냉장" | "상온(냉장 권장)";
+  certs: ProbioticCert[];
+  prebiotic?: string[];
+  additives?: string[];
+  /** 클린 부원료 등급 0~15점: 착색료·감미료·향료·당류 등 없음 15 / 정제·캡슐·프리바이오틱스만 10 / 있음·미확인 0 */
+  cleanTier: number;
+  cleanDetail: string;
+  source: string;
+}
+
+export type ProbioticCert =
+  | "건강기능식품"
+  | "GMP"
+  | "이력추적"
+  | "개별인정형"
+  | "cGMP"
+  | "Non-GMO"
+  | "3자 검사"
+  | "특허 원료";
+
+const PROBIOTIC_CERT_POINTS: Record<ProbioticCert, number> = {
+  "건강기능식품": 8,
+  "GMP": 8,
+  "이력추적": 5,
+  "개별인정형": 10,
+  "cGMP": 8,
+  "Non-GMO": 5,
+  "3자 검사": 5,
+  "특허 원료": 5,
+};
+
+/** 유산균 전용 100점 배점을 쓰는 품목 */
+export const PROBIOTIC_CATEGORY_IDS = ["probiotic"] as const satisfies readonly CategoryId[];
+
+export function isProbioticCategory(id: CategoryId): boolean {
+  return (PROBIOTIC_CATEGORY_IDS as readonly CategoryId[]).includes(id);
+}
+
+/** 진짜가성비를 ‘영양제 스펙 점수 1점당 결제금액’으로 계산하는 2차 배치 4품목 */
+export const SCORE_VALUE_CATEGORY_IDS = ["omega3", "magnesium", "protein", "probiotic"] as const;
+
+export function isScoreValueCategory(id: CategoryId): boolean {
+  return (SCORE_VALUE_CATEGORY_IDS as readonly CategoryId[]).includes(id);
+}
+
+/** 하루 보장균수 배점(최대 30점) — 100억 초과 추가 가점 없음 */
+function probioticDailyCfuPoint(dailyCfu: number): number {
+  if (dailyCfu >= 40) return 30;
+  if (dailyCfu >= 20) return 24;
+  if (dailyCfu >= 10) return 18;
+  return 10;
+}
 
 type SupplementContentBasis = "perUnit" | "hda" | "concentration";
 
@@ -3475,6 +3580,7 @@ export interface SupplementPoint {
 }
 
 export function supplementPoints(product: Product, category: Category): SupplementPoint[] {
+  if (isProbioticCategory(category.id)) return probioticPoints(product, category);
   const spec = product.supplement;
   if (!spec) {
     return [
@@ -3485,11 +3591,20 @@ export function supplementPoints(product: Product, category: Category): Suppleme
     ];
   }
 
-  // 1) 1회분 유효성분 함량·순도 — 40점
+  // 1) 1회분 유효성분 함량·순도 — 40점 (마그네슘은 순도 대신 원료 형태 등급 10점)
   const basis = supplementContentBasis(category);
+  const formBasis = SUPPLEMENT_FORM_IDS.includes(category.id);
+  const contentLabel = formBasis ? "함량·형태" : "함량·순도";
   let contentPoint = 0;
   let contentDetail = "미표기";
-  if (basis === "perUnit") {
+  if (basis === "perUnit" && formBasis) {
+    const max = supplementContentMax(category);
+    const mg = spec.pureMg ?? 0;
+    contentPoint = supplementRound1(
+      (mg > 0 ? 30 * Math.min(mg / max, 1) : 0) + Math.min(10, spec.formTier ?? 0),
+    );
+    contentDetail = `${spec.serving} ${mg > 0 ? `${formatAmount(mg)}mg` : "함량 미표기"} · ${spec.formLabel ?? "형태 미표기"}`;
+  } else if (basis === "perUnit") {
     const max = supplementContentMax(category);
     const mg = spec.pureMg ?? 0;
     const pct = spec.purityPct ?? 0;
@@ -3543,7 +3658,7 @@ export function supplementPoints(product: Product, category: Category): Suppleme
   return [
     {
       key: "content",
-      label: "함량·순도",
+      label: contentLabel,
       point: contentPoint,
       max: 40,
       detail: contentDetail,
@@ -3591,6 +3706,7 @@ export function supplementScore(product: Product, category: Category): {
 
 /** 동점일 때 보는 순수 함량 — 1회분 순수 유효성분 mg, 로열젤리는 10-HDA %, 100% 품목은 배합 % */
 export function supplementTiebreakContent(product: Product, category: Category): number {
+  if (isProbioticCategory(category.id)) return product.probiotic?.dailyCfu ?? 0;
   const spec = product.supplement;
   const basis = supplementContentBasis(category);
   if (basis === "perUnit") return spec?.pureMg ?? 0;
@@ -3600,18 +3716,110 @@ export function supplementTiebreakContent(product: Product, category: Category):
 
 /** 동점일 때 보는 인증 개수 */
 export function supplementCertCount(product: Product): number {
+  if (product.probiotic) return product.probiotic.certs.length;
   return product.supplement?.certs.length ?? 0;
+}
+
+/** 유산균 프로바이오틱스 4항목 점수 — 하루 보장균수·균주(40) + 원료사·원산지(25) + 인증·시험(20) + 부원료(15) */
+export function probioticPoints(product: Product, category: Category): SupplementPoint[] {
+  void category;
+  const spec = product.probiotic;
+  if (!spec) {
+    return [
+      { key: "content", label: "하루 균수·균주", point: 0, max: 40, detail: "미표기", missing: true },
+      { key: "brand", label: "원료사·제조", point: 0, max: 25, detail: "미표기", missing: true },
+      { key: "cert", label: "인증·시험", point: 0, max: 20, detail: "미표기", missing: true },
+      { key: "clean", label: "부원료", point: 0, max: 15, detail: "미표기", missing: true },
+    ];
+  }
+  const contentPoint = supplementRound1(probioticDailyCfuPoint(spec.dailyCfu) + Math.min(10, spec.strainEvidence));
+  const contentDetail = `1일 ${formatAmount(spec.dailyCfu)}억 CFU(${spec.cfuBasis}균수) · 균주 근거 ${formatAmount(spec.strainEvidence)}/10`;
+  const brandPoint = (spec.rawBrand ? 15 : 0) + (spec.origin ? 10 : 0);
+  const brandDetail = `${spec.rawBrand ? `원료사 ${spec.rawBrand}` : "원료사 미표기"} · ${spec.origin ? `원산지 ${spec.origin}` : "원산지 미표기"}`;
+  const certPoint = Math.min(
+    20,
+    spec.certs.reduce((sum, cert) => sum + (PROBIOTIC_CERT_POINTS[cert] ?? 0), 0),
+  );
+  const certDetail = spec.certs.length > 0 ? spec.certs.join(" · ") : "미표기";
+  const cleanPoint = Math.min(15, Math.max(0, spec.cleanTier));
+  return [
+    {
+      key: "content",
+      label: "하루 균수·균주",
+      point: contentPoint,
+      max: 40,
+      detail: contentDetail,
+      missing: contentPoint <= 0,
+    },
+    {
+      key: "brand",
+      label: "원료사·제조",
+      point: brandPoint,
+      max: 25,
+      detail: brandDetail,
+      missing: brandPoint <= 0,
+    },
+    {
+      key: "cert",
+      label: "인증·시험",
+      point: certPoint,
+      max: 20,
+      detail: certDetail,
+      missing: certPoint <= 0,
+    },
+    {
+      key: "clean",
+      label: "부원료",
+      point: cleanPoint,
+      max: 15,
+      detail: spec.cleanDetail,
+      missing: cleanPoint <= 0 && (spec.additives?.length ?? 0) === 0,
+    },
+  ];
+}
+
+/** 유산균 스펙 점수 — 네 항목을 더한 100점 만점 점수와 등급 */
+export function probioticScore(product: Product, category: Category): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const points = probioticPoints(product, category);
+  const score = supplementRound1(points.reduce((sum, point) => sum + point.point, 0));
+  const grade: "A" | "B" | "C" | "D" = score >= 80 ? "A" : score >= 60 ? "B" : score >= 40 ? "C" : "D";
+  return { score, grade, missing: points.filter((point) => point.missing).map((point) => point.label) };
 }
 
 /** 카드 요약에 한 줄로 보여 줄 핵심 스펙 */
 export function supplementKeySpecs(product: Product, category: Category): string[] {
+  if (isProbioticCategory(category.id)) {
+    const p = product.probiotic;
+    if (!p) return [];
+    const specs: string[] = [];
+    specs.push(`${p.serving} 보장 ${formatAmount(p.cfuPerDose)}억 CFU`);
+    specs.push(`1일 ${formatAmount(p.dailyCfu)}억 CFU`);
+    specs.push(`균주 ${p.strains.length}종`);
+    specs.push(p.storage);
+    if (p.certs.length > 0) specs.push(p.certs.join("·"));
+    if ((p.prebiotic?.length ?? 0) > 0) specs.push(`프리바이오틱스 ${(p.prebiotic ?? []).join("·")}`);
+    if ((p.additives?.length ?? 0) > 0) specs.push(`첨가물 ${(p.additives ?? []).length}종`);
+    return specs;
+  }
   const spec = product.supplement;
   if (!spec) return [];
   const basis = supplementContentBasis(category);
   const specs: string[] = [];
   if (basis === "perUnit") {
-    specs.push(spec.pureMg ? `${spec.serving} ${formatAmount(spec.pureMg)}mg` : `${spec.serving} 함량 미표기`);
-    if (spec.purityPct) specs.push(`순도 ${formatAmount(spec.purityPct)}%`);
+    if (isScoreValueCategory(category.id)) {
+      specs.push(spec.pureMg ? `${spec.serving} · ${formatAmount(spec.pureMg)}mg` : `${spec.serving} 함량 미표기`);
+    } else {
+      specs.push(spec.pureMg ? `${spec.serving} ${formatAmount(spec.pureMg)}mg` : `${spec.serving} 함량 미표기`);
+    }
+    if (SUPPLEMENT_FORM_IDS.includes(category.id)) {
+      if (spec.formLabel) specs.push(spec.formLabel);
+    } else if (spec.purityPct) {
+      specs.push(`순도 ${formatAmount(spec.purityPct)}%`);
+    }
   } else if (basis === "hda") {
     specs.push(
       spec.hdaPct
@@ -3634,6 +3842,34 @@ export function supplementKeySpecs(product: Product, category: Category): string
 
 /** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
 export function supplementSpecItems(product: Product, category: Category): OliveOilSpecItem[] {
+  if (isProbioticCategory(category.id)) {
+    const p = product.probiotic;
+    if (!p) {
+      return [
+        { label: "1회 기준", value: null },
+        { label: "보장균수", value: null },
+        { label: "균주", value: null },
+        { label: "원료사·제조", value: null },
+        { label: "보관", value: null },
+        { label: "인증·시험", value: null },
+        { label: "부원료", value: null },
+      ];
+    }
+    const extras = [...(p.prebiotic ?? []), ...(p.additives ?? [])];
+    return [
+      { label: "1회 기준", value: p.serving },
+      {
+        label: "보장균수",
+        value: `${formatAmount(p.cfuPerDose)}억 CFU/회 · 1일 ${formatAmount(p.dailyCfu)}억 CFU (${p.cfuBasis}균수)`,
+      },
+      { label: "균주", value: p.strains.length > 0 ? p.strains.join(" · ") : null },
+      { label: "원료사·제조", value: p.rawBrand ?? null },
+      { label: "원산지", value: p.origin ?? null },
+      { label: "인증·시험", value: p.certs.length > 0 ? p.certs.join(" · ") : null },
+      { label: "보관", value: p.storage },
+      { label: "부원료", value: extras.length > 0 ? extras.join(" · ") : p.cleanDetail },
+    ];
+  }
   const spec = product.supplement;
   if (!spec) {
     return [
@@ -3646,11 +3882,16 @@ export function supplementSpecItems(product: Product, category: Category): Olive
     ];
   }
   const basis = supplementContentBasis(category);
+  const formBasis = SUPPLEMENT_FORM_IDS.includes(category.id);
   const dose =
     basis === "perUnit"
       ? [
           spec.pureMg ? `${formatAmount(spec.pureMg)}mg (${spec.serving})` : null,
-          spec.purityPct ? `순도 ${formatAmount(spec.purityPct)}%` : null,
+          formBasis
+            ? (spec.formLabel ?? null)
+            : spec.purityPct
+              ? `순도 ${formatAmount(spec.purityPct)}%`
+              : null,
         ]
           .filter(Boolean)
           .join(" · ") || null
@@ -3670,7 +3911,7 @@ export function supplementSpecItems(product: Product, category: Category): Olive
         : null;
   return [
     { label: "1회 기준", value: spec.serving },
-    { label: "함량·순도", value: dose },
+    { label: formBasis ? "함량·형태" : "함량·순도", value: dose },
     { label: "원료 브랜드", value: spec.brand ?? null },
     { label: "원산지·제조", value: spec.origin ?? null },
     { label: "인증·시험", value: spec.certs.length > 0 ? spec.certs.join(" · ") : null },
@@ -4963,6 +5204,7 @@ export const categories: Category[] = [
     formGuide: KEYBOARD_GUIDE,
   },
   ...SKINCARE_CATEGORIES,
+  ...BATCH2_CATEGORIES,
 ];
 
 /* 크레아틴 모노하이드레이트: 분자량 149.15 중 크레아틴 131.13 → 87.9% (Kreider et al., Nutrients 2022) */
@@ -17653,6 +17895,7 @@ export const products: Product[] = [
     },
   },
   ...SKINCARE_PRODUCTS,
+  ...BATCH2_PRODUCTS,
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -17761,6 +18004,18 @@ export function activeUnitPrice(product: Product, category: Category): number {
 export function offerUnit(offer: Offer, product: Product, category: Category): number {
   void product;
   return unitPrice(offer.price, offer.size, category.selling.basis);
+}
+
+/**
+ * 2차 배치 4품목(오메가3·마그네슘·단백질·유산균)의 진짜가성비 지표 —
+ * 유효성분 기준 단가(EPA+DHA 1,000mg·원소 마그네슘 100mg·순수 단백질 10g·보장균수 10억 CFU당)을
+ * 100점 만점 영양제 스펙 점수로 나눈 ‘스펙 1점당 결제금액’(원/점).
+ */
+export function scoreValuePointPrice(product: Product, category: Category): number {
+  const unit = activeUnitPrice(product, category);
+  const score = supplementScore(product, category).score;
+  if (!unit || !score) return 0;
+  return Math.round((unit / score) * 10) / 10;
 }
 
 export type RankModeId = "price" | "content" | "value";
@@ -18040,6 +18295,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (isScoreValueCategory(category.id)) {
+    // 함량·가격을 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "함량·실결제가 확인 필요";
+    }
+    return null;
+  }
   return null;
 }
 
@@ -18053,6 +18315,11 @@ export function rankScore(product: Product, mode: RankModeId, category: Category
     }
     // 기준에 맞지 않는 상품은 목록에서 빼고 별도 묶음으로 내린다(rankProducts)
     if (rankExclusionReason(product, category, mode)) return 1e9;
+    // 2차 배치 4품목(오메가3·마그네슘·단백질·유산균)은 유효성분 단가 ÷ 100점 스펙 점수 = 스펙 1점당 결제금액
+    if (isScoreValueCategory(category.id)) {
+      const perPoint = scoreValuePointPrice(product, category);
+      return perPoint > 0 ? perPoint : 1e9;
+    }
     const value = activeUnitPrice(product, category);
     // 순수 성분량을 알 수 없는 제품은 순위에서 맨 뒤로 보낸다 (Infinity끼리 빼서 NaN이 되지 않게 유한값)
     return value > 0 ? value : 1e9;
@@ -18187,6 +18454,10 @@ export function offerUnitLabel(category: Category): string {
 /** 판매 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
 export function sellingPriceFormula(category: Category): string {
   if (category.selling.basis === 1) return "실결제액 그대로 (배송비 포함 1개 값)";
+  if (category.id === "omega3") return `실결제액 ÷ 총 EPA+DHA × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "magnesium") return `실결제액 ÷ 총 원소 마그네슘 × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "protein") return `실결제액 ÷ 총 순수 단백질 × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "probiotic") return `실결제액 ÷ 총 보장균수 × ${category.selling.basis}${category.selling.measure}`;
   if (category.id === "nmn-pill" || category.id === "nmn-powder") {
     return `실결제액 ÷ 총 NMN × ${category.selling.basis}${category.selling.measure}`;
   }
@@ -18208,6 +18479,18 @@ export function sellingPriceFormula(category: Category): string {
 export function activePriceFormula(category: Category, product: Product): string {
   const active = product.active;
   if (active.priceNote) return active.priceNote;
+  if (category.id === "omega3") {
+    return `실결제액 ÷ 총 EPA+DHA ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}mg`;
+  }
+  if (category.id === "magnesium") {
+    return `실결제액 ÷ 총 원소 마그네슘 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}mg`;
+  }
+  if (category.id === "protein") {
+    return `실결제액 ÷ 총 순수 단백질 ${formatAmount(active.activeTotal)}g × ${category.activeBasis.basis}g`;
+  }
+  if (category.id === "probiotic") {
+    return `실결제액 ÷ 총 보장균수 ${formatAmount(active.activeTotal)}억 CFU × ${category.activeBasis.basis}억 CFU`;
+  }
   if (category.id === "spine-corrector") {
     return `실결제액 ÷ 스펙 점수 ${formatAmount(spineScore(product).score)}점 × ${category.activeBasis.basis}점`;
   }
@@ -18460,6 +18743,15 @@ export function winnerValue(
       const value = mtsValueUnit(entry.product, category);
       if (value <= 0) return { value: "—", unit: "스펙 미확인" };
       return { value: formatWon(value), unit: "원 / 스펙·정보 공개 점수 1점" };
+    }
+    // 2차 배치 4품목은 유효성분 기준 단가 ÷ 100점 스펙 점수 = 스펙 1점당 결제금액
+    if (isScoreValueCategory(category.id)) {
+      const perPoint = scoreValuePointPrice(entry.product, category);
+      if (perPoint <= 0) return { value: "—", unit: "점수 미산출" };
+      return {
+        value: formatAmount(perPoint),
+        unit: `원 / ${category.selling.label} 스펙 1점`,
+      };
     }
     // 크라이오 쿨러는 ‘1점당 금액’ 대신 1개 실결제 가격과 스펙 점수를 나란히 보여 준다
     if (category.id === "cryo-cooler") {

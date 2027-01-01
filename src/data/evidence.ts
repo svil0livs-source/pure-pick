@@ -7,6 +7,7 @@ import {
   keyboardKeySpecs,
   keyboardScore,
   isSkincareCategory,
+  isScoreValueCategory,
   skincareKeySpecs,
   skincareScore,
   contentDisplay,
@@ -303,6 +304,29 @@ export function valueEvidence(
     };
   }
 
+  if (isScoreValueCategory(category.id)) {
+    const { score } = supplementScore(product, category);
+    const perPoint = score > 0 && entry.activeUnit > 0 ? Math.round((entry.activeUnit / score) * 10) / 10 : 0;
+    const contentText =
+      active.contentValue > 0
+        ? `${category.content.short} ${formatAmount(active.contentValue)}${active.contentUnit}`
+        : category.content.label;
+    const totalUnit = active.contentUnit === "억 CFU" ? "억 CFU" : active.contentUnit === "mg" ? "mg" : "g";
+    const chips = [
+      `영양제 스펙 ${formatAmount(score)}/100점`,
+      `${category.selling.label} ${formatWon(entry.unit)}원`,
+      perPoint > 0 ? `스펙 1점당 ${formatAmount(perPoint)}원` : "점수 미산출",
+      contentText,
+    ];
+    return {
+      chips,
+      reason:
+        perPoint > 0
+          ? `${category.selling.label} ${formatWon(entry.unit)}원을 영양제 스펙 점수 ${formatAmount(score)}/100점으로 나눠 스펙 1점당 ${formatAmount(perPoint)}원입니다. ${contentText} 기준으로 총 ${activeShort(category)} ${formatAmount(active.activeTotal)}${totalUnit}을 계산한 값입니다.`
+          : `영양제 스펙 점수가 ${formatAmount(score)}/100점이라 1점당 값을 내지 않습니다. ${contentText} 제품입니다.`,
+    };
+  }
+
   if (category.id === "toilet-paper") {
     const chips = [
       product.ply ? `${product.ply}겹` : "겹수 미표기",
@@ -377,7 +401,16 @@ export function valueEvidence(
   }
   if (active.caveatShort) chips.push(active.caveatShort);
 
-  const totalUnit = category.id === "fisetin" || category.id === "resveratrol" ? "mg" : "g";
+  const totalUnit =
+    category.id === "fisetin" || category.id === "resveratrol"
+      ? "mg"
+      : category.id === "omega3" || category.id === "magnesium"
+        ? "mg"
+        : category.id === "protein" || category.id === "probiotic"
+          ? active.contentUnit === "억 CFU"
+            ? "억 CFU"
+            : "g"
+          : "g";
   const reason =
     entry.activeUnit > 0
       ? active.contentUnit === "mg"
