@@ -417,7 +417,7 @@ export const SKINCARE_PRODUCTS: Product[] = [
     ],
     shops: [
       { shop: "롯데ON·11번가", price: 28120, shipping: "무료배송", note: "다나와 최저가(본품+리필)", url: "https://prod.danawa.com/info/?pcode=97743473" },
-      { shop: "본품 단품(7몰)", price: 30800, shipping: "무료배송", url: "https://prod.danawa.com/info/?pcode=97743473" },
+      { shop: "다나와 최저가(본품 단품)", price: 30800, shipping: "무료배송", url: "https://prod.danawa.com/info/?pcode=97743473" },
     ],
     note:
       "350ml+리필 350ml(700ml) 28,120원 무료배송으로 100ml당 4,017원입니다. 단품 350ml(30,800원, 100ml당 8,800원)보다 리필 세트가 훨씬 쌉니다. 어성초(약모밀)추출물 77%가 1번 성분이고 정제수는 2번, 무향료·무에탄올이며 병풀·판테놀·베타인·히알루론산 7종이 들어 있습니다. 영문 공식 성분(Houttuynia Cordata Flower/Leaf/Stem Water 1번 + Water 2번)과 한국 리뉴얼 고시가 다를 수 있어 카드에는 어성초 77%·무향료·정제수 2번까지만 적었습니다.",
@@ -908,7 +908,7 @@ export const SKINCARE_PRODUCTS: Product[] = [
       { shop: "쿠팡", price: 119700, shipping: "무료배송", url: "https://prod.danawa.com/info/?pcode=19177052" },
     ],
     note:
-      "90ml 88,030원 무료배송(11번가)으로 100ml당 97,811원입니다. 다나와에는 기획세트 78,170원(558몰)도 따로 잡히지만 구성(용량·증정)이 확인되지 않아 단품 기준으로 비교했습니다. 정제수 1번, 변성알코올(에탄올)이 2번이고 향료(리모넨·리날룰·시트로넬올 등)가 들어 있습니다. 아데노신·3-O-에틸아스코빅애씨드(미백·주름 기능성)·마데카소사이드·꿀·황금·인삼·대추·작약 등 50성분입니다.",
+      "90ml 88,030원 무료배송(11번가)으로 100ml당 97,811원입니다. 다나와에는 기획세트 78,170원도 따로 잡히지만 구성(용량·증정)이 확인되지 않아 단품 기준으로 비교했습니다. 정제수 1번, 변성알코올(에탄올)이 2번이고 향료(리모넨·리날룰·시트로넬올 등)가 들어 있습니다. 아데노신·3-O-에틸아스코빅애씨드(미백·주름 기능성)·마데카소사이드·꿀·황금·인삼·대추·작약 등 50성분입니다.",
     tags: ["premium"],
     buyUrl: "https://prod.danawa.com/info/?pcode=19177052",
     imageUrl: "https://img.danuri.io/catalog-image/052/177/019/cf3d64285d60489a8ea204b6aedbd344.jpg",
