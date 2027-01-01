@@ -9,9 +9,11 @@ import {
 import {
   availableCategories,
   categoryWinners,
+  contentDisplay,
   formatWon,
   rankModeLabel,
   rankModes,
+  rankProducts,
   winnerLabel,
   winnerValue,
   type Category,
@@ -37,6 +39,12 @@ function scopeLabel(category: Category, filter: string): string {
   if (filter === "all") return "전체 비교";
   const found = category.filters.find((item) => item.id === filter);
   return found ? found.label : "전체 비교";
+}
+
+/** 세 기준 1위가 모두 같은 상품이면 그 상품을 돌려준다 (3관왕 통합 카드용) */
+function sweepWinner(winners: Winners): ScoredProduct | null {
+  const ids = [winners.price.product.id, winners.content.product.id, winners.value.product.id];
+  return new Set(ids).size === 1 ? winners.price : null;
 }
 
 /** 세 기준 1위가 모두 같은 상품이면 그렇게 적어 준다 (가격·함량을 함께 봐도 가장 앞선 제품) */
@@ -225,8 +233,23 @@ export function WinnerSummary({ category }: { category: Category }) {
 
   if (!winners) return null;
 
+  // 세 기준 1위가 모두 같은 제품이면(3관왕) 통합 카드 하나 + 차선 2위로 보여 준다
+  const sweepEntry = sweepWinner(winners);
+  const runnerUps: { mode: RankModeId; entry: ScoredProduct }[] = [];
+  if (sweepEntry) {
+    const championId = sweepEntry.product.id;
+    const valueRunner =
+      rankProducts(category, filter, "value").ranked.find((entry) => entry.product.id !== championId) ?? null;
+    const priceRunner =
+      rankProducts(category, filter, "price").ranked.find((entry) => entry.product.id !== championId) ?? null;
+    if (valueRunner) runnerUps.push({ mode: "value", entry: valueRunner });
+    if (priceRunner && priceRunner.product.id !== valueRunner?.product.id) {
+      runnerUps.push({ mode: "price", entry: priceRunner });
+    }
+  }
+
   return (
-    <div className="rounded-2xl border border-line bg-paper-card px-4 py-4 sm:px-6 sm:py-5">
+    <div id="winner-summary" className="rounded-2xl border border-line bg-paper-card px-4 py-4 sm:px-6 sm:py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
           <p className="text-[11px] sm:text-[13px] font-medium tracking-[0.22em] text-forest">이 품목의 1위</p>
@@ -241,8 +264,174 @@ export function WinnerSummary({ category }: { category: Category }) {
         </p>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-2.5">
-        {rankModes.map((item) => {
+      {sweepEntry ? (
+        <div className="mt-3 grid grid-cols-1 items-start gap-2.5 sm:mt-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+          {/* 세 기준 1위가 같은 제품일 때는 같은 카드를 3번 그리지 않고 3관왕 통합 카드 하나로 보여 준다 */}
+          <div className="grain relative overflow-hidden rounded-2xl border-2 border-forest bg-forest-deep px-4 py-4 text-paper shadow-[0_36px_64px_-46px_rgba(9,63,46,0.95)] sm:px-6 sm:py-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 rounded-full bg-mint/15 blur-2xl"
+            />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 200"
+              fill="none"
+              className="pointer-events-none absolute -bottom-16 -right-12 h-52 w-52 text-paper/[0.08]"
+            >
+              <circle cx="100" cy="100" r="98" stroke="currentColor" />
+              <circle cx="100" cy="100" r="72" stroke="currentColor" />
+              <circle cx="100" cy="100" r="46" stroke="currentColor" />
+            </svg>
+
+            <div className="relative">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-[11px] sm:text-[14px] font-semibold tracking-[0.02em] text-forest-deep shadow-[0_8px_18px_-10px_rgba(0,0,0,0.55)]">
+                  🏆 3관왕 통합 1위
+                </span>
+                <span className="text-[9px] sm:text-[11px] tracking-[0.2em] text-mint/60">TRIPLE CROWN</span>
+              </div>
+              <p className="mt-2.5 break-keep text-[11px] sm:text-[13px] leading-relaxed text-mint/80">
+                최저가 · {rankModeLabel(category, "content")} · 진짜가성비 — 세 기준 1위가 모두 이 제품 하나입니다.
+              </p>
+
+              {/* 세 기준의 핵심 숫자 — 누르면 그 기준으로 비교 목록을 정렬한다 */}
+              <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:gap-2">
+                {rankModes.map((item) => {
+                  const selected = mode === item.id;
+                  const display =
+                    item.id === "content"
+                      ? contentDisplay(sweepEntry.product, category)
+                      : winnerValue(category, item.id, sweepEntry);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setMode(item.id)}
+                      title={`${winnerLabel(category, item.id)} — 이 기준으로 비교 목록 정렬`}
+                      className={[
+                        "flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors sm:px-3 sm:py-2.5",
+                        selected
+                          ? "border-paper bg-paper text-forest-deep"
+                          : "border-paper/15 bg-paper/[0.07] text-paper hover:border-mint/70 hover:bg-paper/[0.12]",
+                      ].join(" ")}
+                    >
+                      <span
+                        className={[
+                          "text-[9px] sm:text-[10.5px] font-medium tracking-[0.04em]",
+                          selected ? "text-forest" : "text-mint/75",
+                        ].join(" ")}
+                      >
+                        {rankModeLabel(category, item.id)} 1위
+                      </span>
+                      <span className="tnum mt-1.5 break-keep font-serif text-[15px] leading-none sm:text-[20px]">
+                        {display.value}
+                        <span className="ml-1 font-sans text-[8.5px] sm:text-[10.5px] font-normal opacity-70">
+                          {display.unit}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 대표 이미지 — 통합 카드는 폭이 넓어 가로 배너가 크게 들어간다 */}
+              {sweepEntry.product.imageUrl && (
+                <ProductThumb product={sweepEntry.product} size="summary" className="mt-3.5" />
+              )}
+
+              <div className="mt-3 min-w-0">
+                <p className="break-keep font-serif text-[16px] sm:text-[21px] leading-snug text-paper">
+                  {sweepEntry.product.name}
+                </p>
+                <p className="mt-0.5 text-[10.5px] sm:text-[12px] text-mint/70">{sweepEntry.product.maker}</p>
+                {sweepEntry.product.rating && (
+                  <p className="tnum mt-0.5 text-[9.5px] sm:text-[11px] leading-snug text-mint/70">
+                    ★ {sweepEntry.product.rating.score.toFixed(1)}
+                    {ratingReviews(sweepEntry.product.rating)
+                      ? ` · 리뷰 ${ratingReviews(sweepEntry.product.rating)}`
+                      : ""}{" "}
+                    · {sweepEntry.product.rating.shop}
+                  </p>
+                )}
+              </div>
+
+              {(() => {
+                const evidence = winnerEvidence(sweepEntry.product, category, sweepEntry, "content");
+                return (
+                  <>
+                    {evidence.chips.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1">
+                        {evidence.chips.slice(0, 4).map((chip) => (
+                          <span
+                            key={chip}
+                            className="rounded-md border border-paper/15 bg-paper/[0.07] px-1.5 py-[2px] text-[9.5px] sm:text-[11px] font-medium leading-tight text-paper/90"
+                          >
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-2 break-keep text-[10.5px] sm:text-[12px] leading-[1.65] text-mint/75">
+                      {evidence.reason}
+                    </p>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+
+          {/* 참고용 차선 2위 — 3관왕 다음으로 가격·가성비가 앞선 제품을 작게 보여 준다 */}
+          <aside className="flex flex-col rounded-2xl border border-line bg-paper-card px-3.5 py-3 sm:px-4 sm:py-4">
+            <p className="text-[10px] sm:text-[12px] font-medium tracking-[0.2em] text-forest">참고 · 차선 2위</p>
+            <p className="mt-1 break-keep text-[10.5px] sm:text-[12px] leading-relaxed text-ink-faint">
+              3관왕에 이어 가격·가성비가 앞선 제품입니다. 누르면 그 기준으로 비교 목록을 정렬합니다.
+            </p>
+            {runnerUps.length > 0 ? (
+              <div className="mt-2.5 flex flex-col gap-1.5">
+                {runnerUps.map(({ mode: runnerMode, entry: runner }) => {
+                  const value = winnerValue(category, runnerMode, runner);
+                  return (
+                    <button
+                      key={runnerMode}
+                      type="button"
+                      onClick={() => setMode(runnerMode)}
+                      title={`${rankModeLabel(category, runnerMode)} 2위 — 이 기준으로 비교 목록 정렬`}
+                      className="group flex w-full items-center gap-2.5 rounded-xl border border-line bg-paper px-2.5 py-2 text-left transition-colors hover:border-forest/50 hover:bg-mint/30 sm:px-3"
+                    >
+                      {runner.product.imageUrl && <ProductThumb product={runner.product} size="mini" />}
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="shrink-0 text-[9.5px] sm:text-[11px] font-medium text-forest">
+                            {rankModeLabel(category, runnerMode)} 2위
+                          </span>
+                          <span className="tnum text-right font-serif text-[13px] sm:text-[15px] leading-none text-ink">
+                            {value.value}
+                            <span className="ml-0.5 font-sans text-[8.5px] sm:text-[10px] font-normal text-ink-faint">
+                              {value.unit}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="mt-1 line-clamp-2 break-keep text-[11px] sm:text-[12.5px] leading-snug text-ink">
+                          {runner.product.maker} · {runner.product.name}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-2 text-[10.5px] text-ink-faint">비교할 다른 제품이 없습니다.</p>
+            )}
+            <p className="mt-auto pt-2.5 text-[9px] sm:text-[10.5px] leading-relaxed text-ink-faint">
+              차선 2위는 같은 필터 기준으로 계산한 진짜가성비·최저가 순위의 다음 제품입니다.
+            </p>
+          </aside>
+        </div>
+      ) : (
+        <>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:grid-cols-3 sm:gap-2.5">
+            {rankModes.map((item) => {
           const entry = winners[item.id];
           const selected = mode === item.id;
           const theme = RANK_THEME[item.id];
@@ -348,10 +537,8 @@ export function WinnerSummary({ category }: { category: Category }) {
             </button>
           );
         })}
-      </div>
-
-      {sameWinnerNote(winners) && (
-        <p className="mt-3 text-[10.5px] sm:text-[12.5px] leading-relaxed text-ink-faint">{sameWinnerNote(winners)}</p>
+          </div>
+        </>
       )}
     </div>
   );

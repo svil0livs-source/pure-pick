@@ -3502,7 +3502,7 @@ export function supplementPoints(product: Product, category: Category): Suppleme
     const hda = spec.hdaPct ?? 0;
     if (hda > 0) {
       contentPoint = supplementRound1(40 * Math.min(hda / max, 1));
-      contentDetail = `10-HDA ${formatAmount(hda)}%`;
+      contentDetail = `10-HDA ${formatHdaPct(hda)}%`;
     } else if (spec.hdaClaim) {
       // 수치는 없이 기준 대비 배수만 적은 경우 절반만 인정한다
       contentPoint = 20;
@@ -3571,7 +3571,8 @@ export function supplementPoints(product: Product, category: Category): Suppleme
       point: cleanPoint,
       max: 15,
       detail: cleanDetail,
-      missing: cleanPoint <= 0,
+      // 첨가물이 확인돼 0점인 경우는 ‘미표기’가 아니므로 미표기 목록에서 뺀다
+      missing: cleanPoint <= 0 && (spec.additives?.length ?? 0) === 0,
     },
   ];
 }
@@ -3614,7 +3615,7 @@ export function supplementKeySpecs(product: Product, category: Category): string
   } else if (basis === "hda") {
     specs.push(
       spec.hdaPct
-        ? `10-HDA ${formatAmount(spec.hdaPct)}%`
+        ? `10-HDA ${formatHdaPct(spec.hdaPct)}%`
         : spec.hdaClaim
           ? `10-HDA ${spec.hdaClaim}`
           : "10-HDA 미표기",
@@ -3655,7 +3656,7 @@ export function supplementSpecItems(product: Product, category: Category): Olive
           .join(" · ") || null
       : basis === "hda"
         ? spec.hdaPct
-          ? `10-HDA ${formatAmount(spec.hdaPct)}%`
+          ? `10-HDA ${formatHdaPct(spec.hdaPct)}%`
           : spec.hdaClaim
             ? `10-HDA ${spec.hdaClaim} 표기 (수치 미표기)`
             : null
@@ -5253,9 +5254,11 @@ export const products: Product[] = [
       category: "vitamin-c",
       supplement: {
         serving: "100g 기준",
+        origin: "미국",
         additiveFree: true,
-        certs: [],
-        source: "claims ‘100% 아스코르빈산’",
+        certs: ["GMP", "Non-GMO"],
+        source:
+          "iHerb 390 라벨 Pharmaceutical Grade·Non-GMO·Kosher·Halal·GMP Quality Assured·Other ingredients: None·Packaged and quality tested in the USA · https://kr.iherb.com/pr/now-foods-vitamin-c-crystals-3-lbs-1-361-g/390",
       },
       name: "순수 비타민C 파우더 1,361g",
       maker: "나우푸드",
@@ -5296,7 +5299,7 @@ export const products: Product[] = [
           url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DD303755418"
         }
       ],
-      note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 353원으로 코리원의 세 배 수준입니다. 아이허브에서 4만 원이 넘어 배송비 없이 받습니다. 2026-12-20 확인 판매처는 아이허브 48,062원(정가 56,543원)과 옥션 53,900원(무료배송)입니다.",
+      note: "수입 브랜드 중에서는 단가가 낮은 편. 10g당 353원으로 코리원의 세 배 수준입니다. 아이허브에서 4만 원이 넘어 배송비 없이 받습니다. 2026-12-20 확인 판매처는 아이허브 48,062원(정가 56,543원)과 옥션 53,900원(무료배송)입니다. 미국 GMP 품질 보증·Non-GMO·Kosher·Halal 제품이고 기타 원료가 없습니다.",
       tags: [
         "powder"
       ],
@@ -5380,8 +5383,17 @@ export const products: Product[] = [
       supplement: {
         serving: "1캡슐",
         pureMg: 250,
-        certs: ["GMP", "3자 검사"],
-        source: "active.source ‘β-NMN 500mg/2캡슐 · GMP·3자 검사(순도 % 미표기)’",
+        origin: "미국",
+        additives: [
+          "히프로멜로스(캡슐)",
+          "미결정셀룰로스",
+          "스테아린산마그네슘",
+          "이산화규소",
+          "규산칼슘",
+        ],
+        certs: ["GMP", "3자 검사", "Non-GMO"],
+        source:
+          "iHerb 145577 라벨 Other ingredients ‘Hypromellose capsule, microcrystalline cellulose, magnesium stearate, silica, calcium silicate’·GMP Compliant Facility·Non-GMO·Third Party Tested·made in USA · https://kr.iherb.com/pr/nutricost-nmn-60-capsules-250-mg-per-capsule/145577",
       },
       name: "NMN 500mg 60캡슐",
       maker: "뉴트리코스트",
@@ -5431,7 +5443,7 @@ export const products: Product[] = [
           url: "https://lpweb.kr/click.php?m=auction&a=A100712109&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DE843313317"
         }
       ],
-      note: "1일 2캡슐에 NMN 500mg. 60캡슐은 60일분이 아니라 30일분이고, 앞면 500mg도 2캡슐 합계입니다. 순도는 표기하지 않았습니다. 2026-12-20 확인 판매처는 아이허브 25,862원, G마켓 27,250원(22,750원+배송비 4,500원), 옥션 31,770원 순입니다.",
+      note: "1일 2캡슐에 NMN 500mg. 60캡슐은 60일분이 아니라 30일분이고, 앞면 500mg도 2캡슐 합계입니다. 순도는 표기하지 않았습니다. 2026-12-20 확인 판매처는 아이허브 25,862원, G마켓 27,250원(22,750원+배송비 4,500원), 옥션 31,770원 순입니다. 미국 제조이고 캡슐은 히프로멜로스와 부형제(미결정셀룰로스·스테아린산마그네슘·이산화규소·규산칼슘)로 이뤄졌습니다. NSF는 시설 인증이라 제품 인증 점수에는 넣지 않았습니다.",
       tags: [
         "capsule"
       ],
@@ -5492,8 +5504,11 @@ export const products: Product[] = [
         pureMg: 500,
         purityPct: 99,
         brand: "Uthever®",
-        certs: ["3자 검사", "중금속 검사"],
-        source: "active.source ‘Uthever β-NMN 1,000mg/2캡슐 · 3자 검사·중금속 검사’",
+        origin: "미국",
+        additives: ["히프로멜로스(캡슐)", "쌀가루"],
+        certs: ["3자 검사", "중금속 검사", "GMP"],
+        source:
+          "공식몰 Other Ingredients ‘Hypromellose (capsule), rice flour’·GMP-certified facility·3rd-party tested USA·COA · iHerb ‘GMP Certified, Heavy Metal Tested, 3rd Party Lab Tested’ · https://www.prohealth.com/products/prohealth-longevity-nmn-pro-1000-enhanced-absorption-featuring-uthever-nmn-60-capsules-ph593",
       },
       name: "NMN Pro 1000, 60캡슐",
       maker: "프로헬스",
@@ -5519,7 +5534,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(10g당 13,533원)보다 2.2배 비쌉니다.",
+      note: "2캡슐로 1,000mg, 알약 중 1일 함량이 가장 높습니다. 다만 같은 Uthever 원료의 분말(10g당 13,533원)보다 2.2배 비쌉니다. 미국 GMP 시설 제조이고 3자 검사·중금속 검사를 거치며, 캡슐은 히프로멜로스와 쌀가루로 이뤄져 있습니다.",
       tags: [
         "capsule"
       ],
@@ -5536,9 +5551,13 @@ export const products: Product[] = [
         serving: "1캡슐",
         pureMg: 125,
         purityPct: 99.9,
-        certs: ["KOPTRI"],
+        brand: "ROKIT NMN®",
+        origin: "미국",
+        certs: ["KOPTRI", "3자 검사", "GRAS", "cGMP"],
         coIngredients: ["프테로스틸벤 250mg/2캡슐"],
-        source: "active.source ‘NMN 250mg + 프테로스틸벤 250mg/2캡슐 · NMN 원료 99.9%(KOPTRI)’",
+        additives: ["쌀겨추출물", "베지캡슐"],
+        source:
+          "로킷헬스케어 2026-12-09 보도자료 — KOPTRI HPLC-DAD 99.71~99.91% · 미국 Certified Laboratories 완제품 HPLC · GLP 6종 독성시험 · Self-Affirmed GRAS(AIBMR) · FDA 등록·NSF cGMP 미국 시설 제조 · https://rokithealthcare.com/kr/newsroom/news/news?category=All&id=203&page=0",
       },
       name: "NMN 프테로스틸벤 60캡슐",
       maker: "로킷아메리카",
@@ -5566,7 +5585,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 10g당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다.",
+      note: "병 앞면 500mg은 NMN 250mg과 프테로스틸벤 250mg의 합계입니다. NMN만 보면 10g당 단가가 알약 중 가장 높고, 프테로스틸벤 값이 함께 들어 있습니다. 로킷헬스케어 보도자료(2026-12-09) 기준 ROKIT NMN® 원료는 KOPTRI HPLC-DAD 순도 99.71~99.91%, 완제품은 미국 Certified Laboratories HPLC로 표시량 250mg을 웃돈다고 밝혔습니다. Self-Affirmed GRAS·cGMP 미국 시설 제조이며, 원재료에 쌀겨추출물과 베지캡슐이 들어 있습니다.",
       tags: [
         "capsule"
       ],
@@ -5583,8 +5602,8 @@ export const products: Product[] = [
         pureMg: 125,
         origin: "미국산 효모발효분말",
         additives: ["브로콜리농축분말 35.72%"],
-        certs: [],
-        source: "active.source ‘1일 2정에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기’ · note ‘첫 원재료가 브로콜리농축분말 35.72%’",
+        certs: ["3자 검사"],
+        source: "active.source ‘1일 2정에 NMN 250mg · 효모발효분말(미국산) · 순도 미표기’ · note ‘첫 원재료가 브로콜리농축분말 35.72%’ · 코스트코 판매페이지 완제품 시험성적서(한국기능식품연구원, 2025-01-06) 게시",
       },
       name: "엔엠엔 NMN 250, 700mg × 60정",
       maker: "덴프스",
@@ -5660,9 +5679,11 @@ export const products: Product[] = [
         serving: "1회 1g(2스쿱)",
         pureMg: 1000,
         purityPct: 99.9,
-        certs: ["cGMP"],
+        origin: "미국",
+        certs: ["cGMP", "3자 검사"],
         additiveFree: true,
-        source: "active.source ‘99.9% 순수 NMN 분말, 2스쿱(1g)에 1,000mg · 미국 cGMP’",
+        source:
+          "Vitacost·공식몰 — 99.9% 순수 NMN 분말 60g·unflavored·no additives·Made in USA cGMP·Lab Tested·GMP Certified · https://www.vitacost.com/products/neurogan-health-nmn-powder-2-1-oz-60-g-160750",
       },
       name: "NMN 파우더 60g",
       maker: "뉴로간헬스",
@@ -5688,7 +5709,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 제품이 1g/일 기준 60일분이고, 조사한 제품 중 10g당 단가가 가장 낮습니다.",
+      note: "1회가 2스쿱(1g)이라 1스쿱만 넣으면 절반 용량입니다. 60g 제품이 1g/일 기준 60일분이고, 조사한 제품 중 10g당 단가가 가장 낮습니다. 미국 cGMP 제조이고 3자 검사(Lab Tested) 제품입니다.",
       tags: [
         "powder"
       ],
@@ -5748,9 +5769,11 @@ export const products: Product[] = [
         pureMg: 1000,
         purityPct: 99,
         brand: "Uthever®",
-        certs: ["3자 검사", "중금속 검사"],
+        origin: "미국",
+        certs: ["3자 검사", "중금속 검사", "GMP"],
         additiveFree: true,
-        source: "active.source ‘Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사·중금속 검사’ · note ‘원료 그대로 담은 분말’",
+        source:
+          "공식몰 Other Ingredients: None·GMP-certified FDA-registered facility·Third-Party Tested USA·COA · Vitacost ‘GMP Certified, Heavy Metal Tested, USA manufactured’ · https://www.prohealth.com/products/prohealth-nmn-pro-powder-100-grams-ph529",
       },
       name: "NMN Pro Pure 파우더 100g",
       maker: "프로헬스",
@@ -5776,7 +5799,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(10g당 29,609원)보다 2.2배 쌉니다.",
+      note: "원료 그대로 담은 분말로 1g에 1,000mg입니다. 같은 Uthever 원료의 캡슐(10g당 29,609원)보다 2.2배 쌉니다. 미국 GMP 인증 시설 제조이고 3자 검사·중금속 검사를 거친 무첨가 제품입니다.",
       tags: [
         "powder"
       ],
@@ -5793,8 +5816,11 @@ export const products: Product[] = [
       pureMg: 1000,
       purityPct: 99,
       brand: "Uthever®",
-      certs: ["3자 검사"],
-      source: "active.source ‘Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종’",
+      origin: "캐나다",
+      additiveFree: true,
+      certs: ["3자 검사", "GMP", "중금속 검사"],
+      source:
+        "공식몰 ‘Non-medicinal Ingredients: None’·‘Proudly Made in Canada’·3자 검사 12종(purity·potency·heavy metals·microbiology)·캐나다 GMP·NPN · https://just-glow.com/ko/products/uthever-nmn-100g",
     },
     name: "UTHEVER NMN 파우더 100g",
     maker: "저스트글로우",
@@ -5807,7 +5833,7 @@ export const products: Product[] = [
       source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종",
     },
     offers: [{ label: "100g (1g × 100회)", price: 138000, size: 100, primary: true }],
-    note: "같은 Uthever 원료·같은 100g인데 10g당 13,800원으로 프로헬스 분말(100g 135,327원·10g당 13,533원)보다 10g당 267원 비쌉니다(2027-01-02 확인). 공식몰의 68,000원은 50g 기준으로 보입니다.",
+    note: "같은 Uthever 원료·같은 100g인데 10g당 13,800원으로 프로헬스 분말(100g 135,327원·10g당 13,533원)보다 10g당 267원 비쌉니다(2027-01-02 확인). 공식몰의 68,000원은 50g 기준으로 보입니다. 공식몰 기준 첨가물 없음(Non-medicinal Ingredients: None), 캐나다 제조(GMP·NPN), 3자 검사 12종(순도·함량·중금속·미생물) 제품입니다.",
     tags: ["powder"],
     buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7599971929"),
     imageUrl: "https://ecimg.cafe24img.com/pg2208b60587924057/justglowkr/web/product/big/20251222/59820864b355e61a6c7822242475a4f9.jpg",
@@ -5896,9 +5922,11 @@ export const products: Product[] = [
         serving: "1캡슐",
         pureMg: 659.3,
         purityPct: 100,
-        certs: ["GMP", "3자 검사"],
-        additiveFree: true,
-        source: "claims ‘모노 100%’ · active.source ‘모노하이드레이트 750mg × 500캡슐 · GMP·3자 검사’ → 순수 크레아틴 750×87.9%",
+        origin: "미국(글로벌 원료)",
+        additives: ["젤라틴 캡슐", "스테아린산마그네슘(식물성)"],
+        certs: ["GMP", "3자 검사", "Non-GMO"],
+        source:
+          "iHerb 141672 라벨 Other ingredients ‘Gelatin capsule, magnesium stearate (vegetable source)’·‘Made and quality tested in the USA’·Non-GMO·Third Party Tested·GMP Compliant Facility · https://kr.iherb.com/pr/nutricost-performance-creatine-monohydrate-500-capsules-0-75-g-per-capsule/141672",
       },
       name: "크레아틴 모노하이드레이트 500캡슐",
       maker: "뉴트리코스트",
@@ -5924,7 +5952,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "500캡슐은 125일분(3g/일)입니다. 375g에 34,530원으로 알약 중 단가가 압도적으로 낮고, 하루 3g이 276원으로 크레아퓨어 가루와 비슷합니다.",
+      note: "500캡슐은 125일분(3g/일)입니다. 375g에 34,530원으로 알약 중 단가가 압도적으로 낮고, 하루 3g이 276원으로 크레아퓨어 가루와 비슷합니다. 캡슐은 젤라틴이고 스테아린산마그네슘(식물성)이 들어 있으며, 미국에서 글로벌 원료로 제조한 Non-GMO 제품입니다.",
       tags: [
         "pill"
       ],
@@ -5990,9 +6018,11 @@ export const products: Product[] = [
         serving: "1캡슐",
         pureMg: 1098.8,
         purityPct: 100,
-        additiveFree: true,
-        certs: [],
-        source: "claims ‘모노 100%’ · active.source ‘모노하이드레이트 1.25g × 200캡슐 · 미분화 원료’ → 1,250×87.9%",
+        origin: "미국(Glanbia 제조)",
+        additives: ["젤라틴", "스테아린산마그네슘"],
+        certs: ["3자 검사"],
+        source:
+          "ON 공식 지원페이지 ‘Creatine … Informed-Choice Certified’ · Informed Choice 레지스트리 ‘Micronized Creatine Capsules(2019-10-24)’ · iHerb 68618 라벨 Other ingredients ‘Gelatin, magnesium stearate’ · https://support.optimumnutrition.com/en/support/solutions/articles/80000803058-are-your-products-informed-choice-certified-",
       },
       name: "크레아틴 2500mg 캡슐 200정",
       maker: "옵티멈뉴트리션",
@@ -6018,7 +6048,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(29,926원·125g, 10g당 2,394원)보다 200정(10g당 2,105원)이 10g당 약 12% 쌉니다(2027-01-02 아이허브 기준).",
+      note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(29,926원·125g, 10g당 2,394원)보다 200정(10g당 2,105원)이 10g당 약 12% 쌉니다(2027-01-02 아이허브 기준). 미국 Glanbia 원료이고 Informed Choice(금지약물 검사) 인증 제품이며, 캡슐은 젤라틴과 스테아린산마그네슘으로 이뤄져 있습니다.",
       tags: [
         "pill"
       ],
@@ -6034,9 +6064,11 @@ export const products: Product[] = [
         serving: "1캡슐",
         pureMg: 439.5,
         purityPct: 100,
-        additiveFree: true,
-        certs: [],
-        source: "claims ‘모노 100%’·‘식물성 캡슐’ · active.source ‘모노하이드레이트 500mg × 180캡슐’ → 500×87.9%",
+        origin: "독일산 원료 · 뉴밀 제조",
+        additives: ["히드록시프로필메틸셀룰로스(HPMC·식물성 캡슐)"],
+        certs: ["건강기능식품", "GMP", "식약처 공시"],
+        source:
+          "G마켓 2426908559 고시 ‘크레아틴(독일산) 100%’·제조업소 뉴밀(경산) · 식약처 품목제조신고 202400247571 · 뉴밀 GMP 지정 제조사 · https://item.gmarket.co.kr/Item?goodscode=2426908559 · https://healthbus.co.kr/p/202400247571/",
       },
       name: "크레아틴 500mg × 180캡슐",
       maker: "머슬킹콩",
@@ -6062,7 +6094,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "500mg 캡슐이라 3g을 채우려면 6캡슐, 180캡슐이 한 달치입니다. 알약 4종 중 10g당 단가가 가장 높습니다.",
+      note: "500mg 캡슐이라 3g을 채우려면 6캡슐, 180캡슐이 한 달치입니다. 알약 4종 중 10g당 단가가 가장 높습니다. 원료는 독일산 크레아틴 100%이고 경산의 뉴밀(건강기능식품·GMP)이 제조합니다. 캡슐은 HPMC(식물성)이며 삼대오백과 같은 기준으로 첨가물 0점 처리했습니다.",
       tags: [
         "pill"
       ],
@@ -6193,8 +6225,9 @@ export const products: Product[] = [
         brand: "Creapure®",
         origin: "독일 AlzChem",
         additiveFree: true,
-        certs: [],
-        source: "claims ‘크레아퓨어 100%’ · active.claimNote ‘크레아퓨어(독일 AlzChem)’",
+        certs: ["GMP", "ISO", "3자 검사"],
+        source:
+          "라벨 Other Ingredients: None · Creapure® 공식 품질 페이지(FSSC 22000·GMP·HACCP·ISO 9001/14001/50001·Cologne List·전 배치 HPLC) · 식약처 수입 한글표시 ALZCHEM TROSTBERG GMBH(독일) · https://www.creapure.com/en/creapure/quality-manufacturing/",
       },
       name: "수프림 크레아틴 600g",
       maker: "헬시오리진스",
@@ -6221,7 +6254,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "크레아퓨어 100% 제품 중 가장 쌉니다. 가격이 한 달 새 30,960~41,800원을 오갔으니 결제 전에 확인하세요. 하루 3g이 182~208원입니다.",
+      note: "크레아퓨어 100% 제품 중 가장 쌉니다. 가격이 한 달 새 30,960~41,800원을 오갔으니 결제 전에 확인하세요. 하루 3g이 182~208원입니다. Creapure 공식 품질 기준(FSSC 22000·GMP·HACCP·ISO 9001/14001/50001·Cologne List 독립기관 검사·전 배치 HPLC)을 통과한 원료이고, 라벨에 기타 원료가 없다고 표기돼 있습니다.",
       tags: [
         "powder",
         "creapure"
@@ -6240,8 +6273,9 @@ export const products: Product[] = [
       brand: "Creapure®",
       origin: "독일산",
       additiveFree: true,
-      certs: [],
-      source: "claims ‘크레아퓨어 100%’ · active.claimNote ‘크레아퓨어(독일산)’",
+      certs: ["GMP", "ISO", "3자 검사"],
+      source:
+        "공식몰 — 제조업소 AlzChem Trostberg GmbH(독일)·원료 ‘크레아틴 100%(독일산 Creapure®)’·건강기능식품 · Creapure® 공식 품질 페이지(GMP·ISO·Cologne List·전 배치 HPLC) · https://jambaekee.com/product/%EC%9E%A0%EB%B0%B1%EC%9D%B4-%ED%81%AC%EB%A0%88%EC%95%84%ED%93%A8%EC%96%B4-%ED%81%AC%EB%A0%88%EC%95%84%ED%8B%B4-300g/173/category/78/display/1/",
     },
     name: "크레아퓨어 크레아틴 300g",
     maker: "잠백이",
@@ -6255,7 +6289,7 @@ export const products: Product[] = [
       source: "라벨 — 크레아퓨어 크레아틴 모노하이드레이트 100% · 3g × 100회",
     },
     offers: [{ label: "300g (3g × 100회)", price: 26800, size: 300, primary: true }],
-    note: "같은 크레아퓨어인 헬시오리진스 600g(10g당 690원)보다 29~47% 비쌉니다. 소용량·국내 브랜드 프리미엄이고, 하루 3g이 268원입니다.",
+    note: "같은 크레아퓨어인 헬시오리진스 600g(10g당 690원)보다 29~47% 비쌉니다. 소용량·국내 브랜드 프리미엄이고, 하루 3g이 268원입니다. AlzChem Trostberg GmbH 제조·독일산 Creapure®이고, Creapure 공식 품질 인증(GMP·ISO·Cologne List·전 배치 HPLC)을 통과한 원료입니다.",
     tags: ["powder", "creapure"],
     buyUrl: "https://jambaekee.com/product/잠백이-크레아퓨어-크레아틴-300g/173",
     imageUrl: "https://image.msscdn.net/images/goods_img/20240523/4152102/4152102_17424509163867_500.png",
@@ -6441,8 +6475,9 @@ export const products: Product[] = [
         pureMg: 5000,
         purityPct: 100,
         additiveFree: true,
-        certs: [],
-        source: "active.source ‘가수분해 해양 콜라겐 펩타이드 5,000mg/스쿱(5g)’ · note ‘스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다’",
+        certs: ["3자 검사", "cGMP", "중금속 검사"],
+        source:
+          "iHerb 64902 라벨 Other Ingredients: None·Produced in a 3rd Party Audited cGMP Registered Facility·Third-Party Tested(iTested)·Quality Pick ‘ISO/IEC 17025 lab label accuracy, microbes, heavy metals’ · https://kr.iherb.com/pr/california-gold-nutrition-collagenup-hydrolyzed-marine-collagen-peptides-with-hyaluronic-acid-unflavored-1-02-lb-464-g/64902",
       },
       name: "CollagenUP 가수분해 마린 콜라겐 464g",
       maker: "California Gold Nutrition",
@@ -6468,7 +6503,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다. 464g 50,910원(쿠팡 무료배송, 2026-12-25 확인)으로 4만 원 이상이라 무료배송이고, 콜라겐 1g당 110원으로 국내 스틱보다 3~7배 쌉니다. 다만 대용량이라 휴대가 불편하고 스쿱 계량 오차가 있습니다.",
+      note: "스쿱 5g이 사실상 전부 콜라겐이라 부풀리기가 없습니다. 464g 50,910원(쿠팡 무료배송, 2026-12-25 확인)으로 4만 원 이상이라 무료배송이고, 콜라겐 1g당 110원으로 국내 스틱보다 3~7배 쌉니다. 다만 대용량이라 휴대가 불편하고 스쿱 계량 오차가 있습니다. 제3자 감사 cGMP 시설 제조이고 ISO/IEC 17025 시험기관에서 라벨 정확도·미생물·중금속을 검사했으며, 기타 원료가 없다고 표기돼 있습니다.",
       tags: [
         "powder"
       ],
@@ -6486,9 +6521,13 @@ export const products: Product[] = [
       serving: "1정",
       pureMg: 550,
       purityPct: 85.3,
-      additives: ["부형제 285mg/3정"],
-      certs: [],
-      source: "active.source ‘3정(1,935mg) 중 저분자콜라겐펩타이드NS 1,650mg(85.3%)’ · note ‘나머지 285mg은 부형제’",
+      origin: "국내 제조(노바렉스)",
+      additives: [
+        "부형제·향·색소 등 13종(히드록시프로필셀룰로스·HPMC·스테아린산마그네슘·이산화규소·이산화티타늄·카민·페퍼민트향 등)",
+      ],
+      certs: ["건강기능식품", "GMP", "식약처 공시"],
+      source:
+        "식약처 품목제조신고 200400200083254(건강기능식품·제조사 노바렉스, 저분자콜라겐펩타이드NS) · 노바렉스 식약처 GMP 지정업소 · https://healthbus.co.kr/p/200400200083254/",
     },
     name: "더마콜라겐 시그니처RN 645mg × 84정 × 2박스",
     maker: "라이필(농심)",
@@ -6502,7 +6541,7 @@ export const products: Product[] = [
       claimNote: "전면 74.25mg = 지표성분(Gly-Pro), 콜라겐 총량 아님",
     },
     offers: [{ label: "645mg × 84정 × 2박스 (108.36g)", price: 33890, size: 108.36, primary: true }],
-    note: "3정 1,935mg 중 콜라겐 1,650mg이고, 나머지 285mg은 부형제입니다. 전면에 내세운 Gly-Pro 다이펩타이드 74.25mg은 콜라겐 총량이 아니라 지표성분입니다. 2박스 33,890원 무료배송입니다.",
+    note: "3정 1,935mg 중 콜라겐 1,650mg이고, 나머지 285mg은 부형제입니다. 전면에 내세운 Gly-Pro 다이펩타이드 74.25mg은 콜라겐 총량이 아니라 지표성분입니다. 2박스 33,890원 무료배송입니다. 식약처 품목제조신고 기준 건강기능식품이며 노바렉스 GMP 지정업소에서 국내 제조합니다.",
     tags: ["pill"],
     buyUrl: "https://price.enuri.com/catalog/138472924",
     imageUrl: "https://img.danuri.io/catalog-image/021/414/098/267313493c984015b0d8411fc3e33480.webp",
@@ -6593,8 +6632,15 @@ export const products: Product[] = [
         serving: "1캡슐",
         pureMg: 500,
         brand: "Peptan®",
-        certs: [],
-        source: "active.source ‘가수분해 우피 콜라겐 타입1·3 2,000mg/4캡슐’ · claims ‘Peptan 원료’",
+        additives: [
+          "미결정셀룰로스",
+          "젤라틴(캡슐)",
+          "스테아린산마그네슘(식물성)",
+          "이산화규소",
+        ],
+        certs: ["Non-GMO", "cGMP"],
+        source:
+          "공식몰 ‘Other Ingredients: Microcrystalline cellulose, gelatin (capsule), magnesium stearate (vegetable source), silicon dioxide’·Non-GMO·cGMP 시설 제조 · https://doctorsbest.com/products/doctor-s-best-collagen-types-1-3-vitamin-c-240-capsules-38474",
       },
       name: "Collagen Types 1&3 비타민C 240캡슐",
       maker: "Doctor's Best",
@@ -6621,7 +6667,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "2,000mg은 캡슐 4정 합계이고, 캡슐 총중량은 표기하지 않아 콜라겐 양으로만 계산했습니다. 라벨 권장량인 4캡슐 1일 2회를 따르면 한 통이 30일분입니다. 20,283원으로 4만 원 미만이라 배송비가 붙을 수 있습니다(아이허브 2026-12-20). 2026-12-25 아이허브에서도 20,283원(★4.8, 리뷰 7,291개)으로 확인했습니다.",
+      note: "2,000mg은 캡슐 4정 합계이고, 캡슐 총중량은 표기하지 않아 콜라겐 양으로만 계산했습니다. 라벨 권장량인 4캡슐 1일 2회를 따르면 한 통이 30일분입니다. 20,283원으로 4만 원 미만이라 배송비가 붙을 수 있습니다(아이허브 2026-12-20). 2026-12-25 아이허브에서도 20,283원(★4.8, 리뷰 7,291개)으로 확인했습니다. 공식몰 기준 Non-GMO이고 cGMP 시설 제조이며, 미결정셀룰로스·젤라틴 캡슐·스테아린산마그네슘(식물성)·이산화규소가 들어 있습니다.",
       tags: [
         "pill"
       ],
@@ -7168,10 +7214,12 @@ export const products: Product[] = [
       category: "royal-jelly-powder",
       supplement: {
         serving: "1포 1g",
+        hdaPct: 6.26,
         origin: "호주산",
-        additives: ["부형제(로열젤리제품)"],
+        additiveFree: true,
         certs: [],
-        source: "claims ‘호주산’·‘로열젤리제품(첨가물 포함)’ · note ‘부형제가 들어가고 10-HDA 수치는 표기하지 않았습니다’",
+        source:
+          "엔바이탈 공식 옥션스토어 ‘하이드록시데센산 6.26%’ · 오늘의집 표시사항 ‘동결건조 로열젤리 분말(호주산) 100%’·생산자 (주)케이지앤에프 · https://stores.auction.co.kr/envital · https://store.ohou.se/goods/2778485",
       },
       name: "퀸 로얄젤리 100 1g × 30포",
       maker: "엔바이탈",
@@ -7179,7 +7227,7 @@ export const products: Product[] = [
         "호주산",
         "동결건조",
         "1일 1포",
-        "로열젤리제품(첨가물 포함)"
+        "하이드록시데센산 6.26%"
       ],
       ingredients: {
         waterFree: true
@@ -7198,7 +7246,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "1g 스틱 30포로 하루 1포면 30일분입니다. 2026-12-29 에누리 기준 SSG.COM·신세계몰·현대Hmall 모두 39,900원 무료배송(10g당 13,300원)입니다. 식품 유형이 ‘로열젤리제품’이라 로열젤리 외에 부형제가 들어가고, 이 경우 10-HDA는 0.56% 이상이 기준입니다. 제품이 10-HDA 수치는 표기하지 않았습니다. 리뷰 600건에 평점 4.82입니다.",
+      note: "1g 스틱 30포로 하루 1포면 30일분입니다. 2026-12-29 에누리 기준 SSG.COM·신세계몰·현대Hmall 모두 39,900원 무료배송(10g당 13,300원)입니다. 엔바이탈 공식 옥션스토어 상품명에 하이드록시데센산(10-HDA) 6.26%가 적혀 있고, 오늘의집 표시사항의 원재료는 동결건조 로열젤리 분말(호주산) 100%(생산자 (주)케이지앤에프)입니다. 10-HDA 수치는 판매처 표기라 제품 라벨 사진으로 한 번 더 확인하는 게 좋습니다. 리뷰 600건에 평점 4.82입니다.",
       tags: [
         "powder"
       ],
@@ -7298,8 +7346,11 @@ export const products: Product[] = [
       supplement: {
         serving: "1캡슐",
         hdaPct: 6,
-        certs: [],
-        source: "claims ‘10-HDA 6%’ · note ‘10-HDA 6%(30mg)를 숫자로 표기’",
+        origin: "미국",
+        additives: ["히프로멜로스(캡슐)", "아스코빌팔미테이트"],
+        certs: ["GMP", "Non-GMO"],
+        source:
+          "iHerb 811 Overview ‘6% 10-HDA, Non-GMO, GMP Quality Assured’ · Other ingredients ‘Hypromellose (cellulose capsule), ascorbyl palmitate’ · ‘Made and quality tested in the USA’ · https://kr.iherb.com/pr/now-foods-royal-jelly-60-capsules-500-mg-per-capsule/811",
       },
       name: "Royal Jelly 500mg 60캡슐",
       maker: "나우푸드(NOW Foods)",
@@ -7326,7 +7377,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "캡슐 한 정이 동결건조 분말 500mg이고 생 로열젤리 1,500mg에 해당한다고 표기합니다. 하루 1캡슐이면 2개월분입니다. 23,530원(10g당 7,843원)이고, 아이허브는 4만 원 이상이 무료배송이라 1개만 사면 배송비가 붙습니다 — 결제 화면에서 확인하세요. 10-HDA 6%(30mg)를 숫자로 표기한 몇 안 되는 제품입니다.",
+      note: "캡슐 한 정이 동결건조 분말 500mg이고 생 로열젤리 1,500mg에 해당한다고 표기합니다. 하루 1캡슐이면 2개월분입니다. 23,530원(10g당 7,843원)이고, 아이허브는 4만 원 이상이 무료배송이라 1개만 사면 배송비가 붙습니다 — 결제 화면에서 확인하세요. 10-HDA 6%(30mg)를 숫자로 표기한 몇 안 되는 제품입니다. Non-GMO·GMP 품질 보증 제품이며 미국에서 제조하고, 캡슐은 히프로멜로스와 아스코빌팔미테이트로 이뤄져 있습니다.",
       tags: [
         "pill"
       ],
@@ -13635,8 +13686,11 @@ export const products: Product[] = [
     supplement: {
       serving: "1캡슐",
       pureMg: 500,
-      certs: ["3자 검사", "GMP"],
-      source: "active.source ‘Fisetin(Rhus succedanea) 500mg/1캡슐 · 3자 검사·GMP’",
+      origin: "미국",
+      additiveFree: true,
+      certs: ["3자 검사", "cGMP", "COA"],
+      source:
+        "공식몰 라벨 Other ingredient ‘hypromellose (plant-based) capsule’만 · Made in the USA · cGMP · 배치 COA(ISO/IEC 17025 Qalitex) · https://neuroganhealth.com/products/fisetin-capsules · https://neuroganhealth.com/pages/lab-test-results",
     },
     name: "피세틴 500mg 30캡슐",
     maker: "뉴로간 헬스",
@@ -13672,7 +13726,7 @@ export const products: Product[] = [
         url: "https://bitl.bz/yGBWsm",
       },
     ],
-    note: "1캡슐에 피세틴 500mg으로 이 품목에서 1회 함량이 가장 높습니다. 30캡슐이면 총 피세틴 15,000mg이고, 아이허브 페이지에도 ‘병당 15,000mg’으로 적혀 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 30,460원(25,960원 + 배송비 4,500원)으로 가장 싸고, 아이허브 35,159원(29,159원 + 배송비 6,000원), G마켓 유로드상점 52,900원(43,000원 + 배송비 9,900원, 쿠폰가 제외)입니다.",
+    note: "1캡슐에 피세틴 500mg으로 이 품목에서 1회 함량이 가장 높습니다. 30캡슐이면 총 피세틴 15,000mg이고, 아이허브 페이지에도 ‘병당 15,000mg’으로 적혀 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 30,460원(25,960원 + 배송비 4,500원)으로 가장 싸고, 아이허브 35,159원(29,159원 + 배송비 6,000원), G마켓 유로드상점 52,900원(43,000원 + 배송비 9,900원, 쿠폰가 제외)입니다. 미국 cGMP 시설 제조이고 식물성 캡슐만 쓴 무첨가 제품이며, 배치별 COA(성적서)를 공개합니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/Usg9dx",
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/neg/neg55144/l/24.jpg",
@@ -13687,9 +13741,17 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 245,
       purityPct: 98,
-      coIngredients: ["MCT 오일 파우더 100mg/2캡슐"],
-      certs: [],
-      source: "active.claimNote ‘Fisetin 98% 추출물 500mg(2캡슐) = 피세틴 490mg’ → 1캡슐 245mg · note ‘MCT 오일 파우더 100mg’",
+      origin: "미국",
+      additives: [
+        "식물성 캡슐(HPMC)",
+        "이산화규소",
+        "미결정셀룰로스",
+        "식물성 스테아린산마그네슘",
+        "MCT 오일 파우더 100mg/2캡슐",
+      ],
+      certs: ["3자 검사", "GMP", "중금속 검사"],
+      source:
+        "iHerb 155894 라벨 Other ingredients ‘Vegetable capsule (HPMC), silicon dioxide, microcrystalline cellulose & vegetable magnesium stearate’·MCT 100mg/2캡슐 · 3자·중금속 5-point testing·GMP 미국 시설 · https://kr.iherb.com/pr/toniiq-fisetin-500-60-capsules/155894",
     },
     name: "피세틴 500 60캡슐 (MCT 함유)",
     maker: "토니크 (Toniiq)",
@@ -13713,7 +13775,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-fisetin-500-60-capsules/155894"),
       },
     ],
-    note: "라벨의 500mg은 2캡슐에 든 ‘피세틴 98% 추출물’의 양이라 순수 피세틴으로는 490mg입니다. 60캡슐 30회분이면 총 피세틴 14,700mg입니다. 흡수를 돕기 위한 MCT 오일 파우더 100mg이 함께 들어 있습니다. ‘장바구니 10% 할인’은 조건부라 순위에는 정가 기준으로 넣었습니다.",
+    note: "라벨의 500mg은 2캡슐에 든 ‘피세틴 98% 추출물’의 양이라 순수 피세틴으로는 490mg입니다. 60캡슐 30회분이면 총 피세틴 14,700mg입니다. 흡수를 돕기 위한 MCT 오일 파우더 100mg이 함께 들어 있습니다. ‘장바구니 10% 할인’은 조건부라 순위에는 정가 기준으로 넣었습니다. 캡슐은 HPMC이고 이산화규소·미결정셀룰로스·식물성 스테아린산마그네슘도 들어 있습니다. 미국 GMP 시설 제조이고 3자 검사·중금속 검사를 거칩니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-fisetin-500-60-capsules/155894"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/tnq/tnq99949/l/16.jpg",
@@ -13727,8 +13789,11 @@ export const products: Product[] = [
     supplement: {
       serving: "1캡슐",
       pureMg: 250,
-      certs: ["3자 검사"],
-      source: "active.source ‘Fisetin(Rhus succedanea 줄기 추출물) 250mg/1캡슐 · 3자 검사’",
+      origin: "미국",
+      additives: ["히프로멜로스(캡슐)", "미결정셀룰로스"],
+      certs: ["3자 검사", "GMP"],
+      source:
+        "공식몰 Other Ingredients ‘Hypromellose (capsule), microcrystalline cellulose’·3 rounds 독립 3자 검사·COA 공개·미국 FDA 규제 GMP 시설 · https://www.prohealth.com/products/prohealth-pure-fisetin-250-mg-60-capsules-ph709",
     },
     name: "퓨어 피세틴 250mg 60캡슐",
     maker: "프로헬스 롱제비티",
@@ -13757,7 +13822,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-pure-fisetin-60-capsules-250-mg-per-capsule/150419"),
       },
     ],
-    note: "1캡슐 250mg · 60캡슐로 총 피세틴 15,000mg입니다. 라벨 권장량은 ‘한 달에 5일, 하루 6캡슐(1,500mg)’이라 매일 먹는 제품이 아니라 간헐 복용을 전제로 한 고용량 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어 68,130원(무료배송)이 아이허브 76,519원보다 쌉니다.",
+    note: "1캡슐 250mg · 60캡슐로 총 피세틴 15,000mg입니다. 라벨 권장량은 ‘한 달에 5일, 하루 6캡슐(1,500mg)’이라 매일 먹는 제품이 아니라 간헐 복용을 전제로 한 고용량 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어 68,130원(무료배송)이 아이허브 76,519원보다 쌉니다. 캡슐은 히프로멜로스이고 미결정셀룰로스가 들어 있으며, 미국 GMP 시설 제조에 3자 검사·COA 공개 제품입니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/eBhyeE",
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/phv/phv16105/l/24.jpg",
@@ -13772,8 +13837,10 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 100,
       brand: "BeFisetin",
-      certs: [],
-      source: "active.source ‘Fisetin(베피세틴, Cotinus coggygria/스모크트리 추출) 100mg/1캡슐’",
+      additives: ["유기농 완두전분", "변성셀룰로스(HPMC 캡슐)", "이산화규소"],
+      certs: ["3자 검사", "cGMP"],
+      source:
+        "Vitacost 라벨 Other Ingredients ‘Organic Pea Starch, Modified Cellulose (HPMC capsule), Silicon Dioxide’·3rd Party Audited cGMP Registered Facility·GMO/Soy/Gluten free · https://www.vitacost.com/products/california-gold-nutrition-fisetin-100-mg-90-veggie-capsules-142030",
     },
     name: "피세틴 100mg 90 베지캡슐 (BeFisetin)",
     maker: "캘리포니아골드뉴트리션",
@@ -13795,7 +13862,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-100-mg-90-veggie-capsules/142030"),
       },
     ],
-    note: "스모크트리(Cotinus coggygria) 추출 베피세틴(BeFisetin) 원료 100mg/캡슐 · 90캡슐로 총 9,000mg입니다. 42,474원이라 4만원 이상 무료배송 조건을 채워 배송비가 붙지 않습니다. 2026-12-26 기준 1통으로 확인된 판매처는 아이허브뿐입니다.",
+    note: "스모크트리(Cotinus coggygria) 추출 베피세틴(BeFisetin) 원료 100mg/캡슐 · 90캡슐로 총 9,000mg입니다. 42,474원이라 4만원 이상 무료배송 조건을 채워 배송비가 붙지 않습니다. 2026-12-26 기준 1통으로 확인된 판매처는 아이허브뿐입니다. 3자 감사 cGMP 시설 제조이고 유기농 완두전분·HPMC 캡슐·이산화규소가 들어 있습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-100-mg-90-veggie-capsules/142030"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/lkn/lkn02514/l/122.jpg",
@@ -13809,8 +13876,11 @@ export const products: Product[] = [
     supplement: {
       serving: "1캡슐",
       pureMg: 100,
-      certs: ["GMP"],
-      source: "active.source ‘Fisetin(Cotinus coggygria 가지) 100mg/1캡슐 · GMP’",
+      origin: "미국",
+      additives: ["쌀가루", "히프로멜로스 캡슐"],
+      certs: ["GMP", "3자 검사", "Non-GMO"],
+      source:
+        "iHerb 136817 라벨 Other ingredients ‘Rice flour, hypromellose capsule’·GMP Compliant Facility·Non-GMO·Third Party Tested·made in USA · https://kr.iherb.com/pr/nutricost-fisetin-100-mg-60-capsules/136817",
     },
     name: "피세틴 100mg 60캡슐",
     maker: "뉴트리코스트",
@@ -13853,7 +13923,7 @@ export const products: Product[] = [
         url: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=F612253988"),
       },
     ],
-    note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 29,620원(25,120원 + 배송비 4,500원)으로 가장 싸고, G마켓 33,490원(27,990원 + 배송비 5,500원), 아이허브 34,262원(28,262원 + 배송비 6,000원), 옥션 34,500원(30,000원 + 배송비 4,500원)입니다.",
+    note: "1캡슐 100mg · 60캡슐로 총 피세틴 6,000mg입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 29,620원(25,120원 + 배송비 4,500원)으로 가장 싸고, G마켓 33,490원(27,990원 + 배송비 5,500원), 아이허브 34,262원(28,262원 + 배송비 6,000원), 옥션 34,500원(30,000원 + 배송비 4,500원)입니다. 미국 제조(글로벌 원료)이고 쌀가루·히프로멜로스 캡슐이 들어 있으며 GMP·3자 검사·Non-GMO 제품입니다. NSF는 시설 인증이라 제품 인증 점수에는 넣지 않았습니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/GHcywF",
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/ncs/ncs67856/l/24.jpg",
@@ -13956,8 +14026,10 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 100,
       brand: "Novusetin™",
-      certs: [],
-      source: "active.source ‘Fisetin(노부세틴, Rhus succedanea 줄기 추출) 100mg/1캡슐’",
+      additives: ["유기농 완두전분", "HPMC 캡슐", "이산화규소"],
+      certs: ["3자 검사", "GMP"],
+      source:
+        "iHerb 135972 ‘3rd party tested(View certificate)’·‘GMP’·Other Ingredients ‘Organic Pea Starch, HPMC capsule, Silicon Dioxide’·Novusetin®(Bioriginal) · https://www.iherb.com/pr/california-gold-nutrition-fisetin-with-novusetin-100-mg-90-veggie-capsules/135972",
     },
     name: "피세틴 with 노부세틴 100mg 90 베지캡슐",
     maker: "캘리포니아골드뉴트리션",
@@ -13979,7 +14051,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-with-novusetin-100-mg-90-veggie-capsules/135972"),
       },
     ],
-    note: "같은 CGN 피세틴이라도 베피세틴 대신 노부세틴(Novusetin, 살크연구소 라이선스 원료)을 쓴 제품입니다. 100mg × 90캡슐 = 총 9,000mg이고, 정가 71,687원입니다. 아이허브 ‘장바구니 25% 할인’이 붙으면 53,766원(100mg당 597원)이 되지만 조건부 할인이라 순위는 정가 기준입니다.",
+    note: "같은 CGN 피세틴이라도 베피세틴 대신 노부세틴(Novusetin, 살크연구소 라이선스 원료)을 쓴 제품입니다. 100mg × 90캡슐 = 총 9,000mg이고, 정가 71,687원입니다. 아이허브 ‘장바구니 25% 할인’이 붙으면 53,766원(100mg당 597원)이 되지만 조건부 할인이라 순위는 정가 기준입니다. 3자 검사 성적서를 공개한 GMP 제품이고 HPMC 캡슐·유기농 완두전분·이산화규소가 들어 있습니다.",
     dealTip: "아이허브 장바구니에서 25%가 자동 적용되면 53,766원(무료배송 · 100mg당 597원)입니다. 장바구니 할인 조건이라 순위에는 정가 71,687원으로 넣었습니다.",
     tags: ["capsule", "single", "novusetin"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-fisetin-with-novusetin-100-mg-90-veggie-capsules/135972"),
@@ -14033,8 +14105,10 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 100,
       brand: "Novusetin™",
-      certs: [],
-      source: "active.source ‘Fisetin as Novusetin(Rhus succedanea 줄기) 100mg/1캡슐’",
+      additives: ["미결정셀룰로스", "히프로멜로스", "스테아린산마그네슘"],
+      certs: ["Non-GMO", "cGMP"],
+      source:
+        "공식몰 Other Ingredients ‘Microcrystalline cellulose, hypromellose, magnesium stearate’·Non-GMO·cGMP · https://doctorsbest.com/products/doctor-s-best-fisetin-100-mg-30-veggie-caps-43592",
     },
     name: "피세틴 100mg 30 베지캡슐 (Novusetin)",
     maker: "닥터스베스트",
@@ -14084,7 +14158,7 @@ export const products: Product[] = [
         url: linkprice("lotteon", "https://www.lotteon.com/p/product/LO2411642468?sitmNo=LO2411642468_2411642469&ch_no=100077&ch_dtl_no=1000235&entryPoint=pcs&dp_infw_cd=CHT"),
       },
     ],
-    note: "1캡슐 100mg(노부세틴) · 30캡슐로 총 피세틴 3,000mg입니다. 아이허브 후기가 3,076개로 가장 많습니다. 2026-12-26 기준 옥션 아이허브 판매가 24,790원 + 배송비 4,500원 = 29,290원으로 가장 싸고, G마켓 31,770원(무료배송, 2개 49,590원이면 통당 24,795원), 아이허브 32,894원, 11번가 33,000원, 롯데ON 42,490원입니다.",
+    note: "1캡슐 100mg(노부세틴) · 30캡슐로 총 피세틴 3,000mg입니다. 아이허브 후기가 3,076개로 가장 많습니다. 2026-12-26 기준 옥션 아이허브 판매가 24,790원 + 배송비 4,500원 = 29,290원으로 가장 싸고, G마켓 31,770원(무료배송, 2개 49,590원이면 통당 24,795원), 아이허브 32,894원, 11번가 33,000원, 롯데ON 42,490원입니다. Non-GMO 제품이고 미결정셀룰로스·히프로멜로스·스테아린산마그네슘이 들어 있습니다.",
     tags: ["capsule", "single", "novusetin"],
     buyUrl: linkprice("auction", "https://itempage3.auction.co.kr/DetailView.aspx?itemno=D411847468"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/drb/drb00227/l/75.jpg",
@@ -14099,8 +14173,10 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 100,
       brand: "Novusetin™",
-      certs: [],
-      source: "claims ‘노부세틴(Novusetin)’ · active.source ‘Fisetin(노부세틴, Rhus succedanea 줄기) 100mg/1캡슐’",
+      additives: ["미결정셀룰로스", "히프로멜로스", "스테아린산마그네슘"],
+      certs: ["Non-GMO"],
+      source:
+        "공식몰 Other Ingredients ‘Microcrystalline cellulose, hypromellose, magnesium stearate’·vegan·non-GMO ingredients·Novusetin® · https://www.swansonvitamins.com/p/swanson-ultra-fisetin-100-mg-30-veg-caps",
     },
     name: "피세틴 노부세틴 100mg 30 비건캡슐",
     maker: "스완슨 (Swanson)",
@@ -14259,9 +14335,11 @@ export const products: Product[] = [
     supplement: {
       serving: "1캡슐",
       pureMg: 700,
-      certs: ["3자 검사"],
+      origin: "미국",
+      certs: ["3자 검사", "cGMP"],
       additiveFree: true,
-      source: "active.claimNote ‘2캡슐 = 트랜스-레스베라트롤 1,400mg(1캡슐 700mg)’ · source ‘제3자 검사’ · note ‘부형제 없이 베지캡슐만 쓴 단일 성분 제품’",
+      source:
+        "공식몰 Other ingredient ‘hypromellose (plant-based) capsule’만·micronized trans-resveratrol from Japanese knotweed root·Made in the USA·미국 cGMP·배치 lab report 공개 · https://neuroganhealth.com/products/resveratrol-capsules",
     },
     name: "트랜스-레스베라트롤 700mg 90 베지캡슐",
     maker: "뉴로간 헬스 (Neurogan)",
@@ -14285,7 +14363,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-trans-resveratrol-90-vegan-capsules-700-mg-per-capsule/150790"),
       },
     ],
-    note: "2캡슐에 마이크로나이즈드 트랜스-레스베라트롤 1,400mg(1캡슐 700mg)이 들어 90캡슐 총 63,000mg입니다. 부형제 없이 베지캡슐만 쓴 단일 성분 제품으로, 2026-12-26 기준 이 품목에서 트랜스-레스베라트롤 100mg당 가격이 가장 낮습니다.",
+    note: "2캡슐에 마이크로나이즈드 트랜스-레스베라트롤 1,400mg(1캡슐 700mg)이 들어 90캡슐 총 63,000mg입니다. 부형제 없이 베지캡슐만 쓴 단일 성분 제품으로, 2026-12-26 기준 이 품목에서 트랜스-레스베라트롤 100mg당 가격이 가장 낮습니다. 미국 cGMP 시설 제조이고 배치별 시험 성적서(lab report)를 공개합니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/neurogan-health-trans-resveratrol-90-vegan-capsules-700-mg-per-capsule/150790"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/neg/neg53555/l/8.jpg",
@@ -14300,9 +14378,11 @@ export const products: Product[] = [
     supplement: {
       serving: "1캡슐",
       pureMg: 600,
-      additiveFree: true,
-      certs: [],
-      source: "active.source ‘trans-Resveratrol 600mg/1캡슐’ · note ‘포도씨 추출물을 넣지 않은 단일 성분 제품’",
+      origin: "미국",
+      additives: ["히프로멜로스(캡슐)", "스테아린산", "이산화규소"],
+      certs: ["GMP", "Non-GMO"],
+      source:
+        "NOW 공식몰 Other Ingredients ‘Hypromellose, Stearic Acid, Silicon Dioxide’·Intertek GMP Supplement Certification·Non-GMO·Made and quality tested in the USA · https://www.nowfoods.com/products/supplements/resveratrol-maximum-strength-600-mg-veg-capsules",
     },
     name: "레스베라트롤 600mg 60 베지캡슐",
     maker: "나우푸드 (NOW Foods)",
@@ -14324,7 +14404,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-600-mg-60-veg-capsule/156735"),
       },
     ],
-    note: "1캡슐 트랜스-레스베라트롤 600mg · 60캡슐로 총 36,000mg입니다. NOW의 200mg·350mg 제품과 달리 포도씨 추출물을 넣지 않은 단일 성분 제품입니다. 2026-12-26 기준 39,231원 + 배송비 6,000원 = 45,231원이고, 두 통을 담으면 4만원을 넘어 무료배송으로 통당 39,231원(100mg당 109원)이 됩니다. 2026년 1월 출시된 제품으로 후기는 22개입니다.",
+    note: "1캡슐 트랜스-레스베라트롤 600mg · 60캡슐로 총 36,000mg입니다. NOW의 200mg 제품과 달리 포도씨 추출물은 넣지 않았지만, 히프로멜로스 캡슐·스테아린산·이산화규소가 들어 있어 첨가물 없는 단일 성분 제품은 아닙니다. 2026-12-26 기준 39,231원 + 배송비 6,000원 = 45,231원이고, 두 통을 담으면 4만원을 넘어 무료배송으로 통당 39,231원(100mg당 109원)이 됩니다. 2026년 1월 출시된 제품으로 후기는 22개입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-600-mg-60-veg-capsule/156735"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now03387/l/8.jpg",
@@ -14339,9 +14419,11 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 350,
       purityPct: 50,
-      additiveFree: true,
-      certs: [],
-      source: "active.claimNote ‘호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg’ · note ‘다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품’",
+      origin: "미국",
+      additives: ["히프로멜로스(캡슐)", "말토덱스트린", "스테아린산마그네슘(식물성)", "이산화규소"],
+      certs: ["GMP", "Non-GMO"],
+      source:
+        "NOW 공식몰 Resveratrol Extra Strength 350mg Other Ingredients ‘Hypromellose (cellulose capsule), Maltodextrin (non-GMO), Magnesium Stearate (vegetable source) and Silicon Dioxide’·Non-GMO·GMP 시설·Made and quality tested in the USA · https://www.nowfoods.com/products/supplements/resveratrol-extra-strength-350-mg-veg-capsules",
     },
     name: "레스베라트롤 350mg 60 베지캡슐 (엑스트라 스트렝스)",
     maker: "나우푸드 (NOW Foods)",
@@ -14372,7 +14454,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/now-foods-resveratrol-350-mg-60-veg-capsules/104159"),
       },
     ],
-    note: "1캡슐에 호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg · 60캡슐로 총 21,000mg입니다. 다른 성분 없이 호장근 추출물 하나만 쓴 단일 성분 제품입니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 25,120원 + 배송비 4,500원 = 29,620원으로 아이허브 34,241원보다 4,621원 싸고, 에누리 최저는 포포몬스클럽 46,780원(무료배송)입니다.",
+    note: "1캡슐에 호장근 추출물 700mg 중 트랜스-레스베라트롤 350mg · 60캡슐로 총 21,000mg입니다. 호장근 추출물 외에 히프로멜로스 캡슐·말토덱스트린·스테아린산마그네슘(식물성)·이산화규소가 들어 있습니다. 2026-12-26 기준 11번가 아이허브 공식스토어가 25,120원 + 배송비 4,500원 = 29,620원으로 아이허브 34,241원보다 4,621원 싸고, 에누리 최저는 포포몬스클럽 46,780원(무료배송)입니다.",
     tags: ["capsule", "single"],
     buyUrl: "https://bitl.bz/FLHJy3",
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/now/now03386/l/34.jpg",
@@ -14387,9 +14469,12 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 500,
       brand: "Veri-te™",
+      origin: "미국",
       coIngredients: ["퀘르세틴·레드와인·녹차·비오페린 혼합물 420mg/2캡슐"],
-      certs: [],
-      source: "active.claimNote ‘2캡슐 = Veri-te 트랜스-레스베라트롤 1,000mg + 퀘르세틴·레드와인·녹차·비오페린 혼합물 420mg’",
+      additives: ["히프로멜로스(캡슐)", "쌀가루"],
+      certs: ["3자 검사", "GMP"],
+      source:
+        "공식몰·Vitacost Other Ingredients ‘Hypromellose (capsule), rice flour’·Triple Lab Tested·GMP Certified·USA manufactured · https://www.prohealth.com/products/prohealth-trans-resveratrol-1000-mg-60-capsules-ph528",
     },
     name: "트랜스-레스베라트롤 플러스 60캡슐",
     maker: "프로헬스 롱제비티 (ProHealth)",
@@ -14413,7 +14498,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-trans-resveratrol-plus-60-capsules/114180"),
       },
     ],
-    note: "2캡슐에 Veri-te 트랜스-레스베라트롤 1,000mg이 들어 있고, 퀘르세틴·레드와인·녹차 추출물·비오페린 혼합물 420mg이 함께 듭니다. 60캡슐 30회분으로 총 트랜스-레스베라트롤 30,000mg입니다. 2026-12-26 기준 42,506원(무료배송)으로, 단일 성분 제품과 같은 잣대로 비교하면 100mg당 142원입니다.",
+    note: "2캡슐에 Veri-te 트랜스-레스베라트롤 1,000mg이 들어 있고, 퀘르세틴·레드와인·녹차 추출물·비오페린 혼합물 420mg이 함께 듭니다. 60캡슐 30회분으로 총 트랜스-레스베라트롤 30,000mg입니다. 2026-12-26 기준 42,506원(무료배송)으로, 단일 성분 제품과 같은 잣대로 비교하면 100mg당 142원입니다. 캡슐은 히프로멜로스이고 쌀가루가 들어 있으며, 미국 GMP 시설 제조에 3중 3자 검사(Triple Lab Tested) 제품입니다.",
     tags: ["capsule", "complex", "verite"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/prohealth-longevity-trans-resveratrol-plus-60-capsules/114180"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/phv/phv41003/l/80.jpg",
@@ -14470,8 +14555,10 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 600,
       purityPct: 98,
-      certs: [],
-      source: "active.source ‘Trans-Resveratrol (98% Pure)(호장근 뿌리) 600mg/1캡슐’",
+      additives: ["히프로멜로스(캡슐)", "이산화규소", "스테아린산마그네슘"],
+      certs: ["Non-GMO", "cGMP"],
+      source:
+        "공식몰 Other Ingredients ‘Hypromellose, silicon dioxide, magnesium stearate’·98% trans-resveratrol(호장근 뿌리)·ProfileProven® QA·Non-GMO · https://doctorsbest.com/products/doctor-s-best-trans-resveratrol-600-600-mg-60-veggie-caps-69211",
     },
     name: "트랜스-레스베라트롤 600 60 베지캡슐",
     maker: "닥터스베스트 (Doctor's Best)",
@@ -14493,7 +14580,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-600-600-mg-60-veggie-caps/69211"),
       },
     ],
-    note: "98% 순도 트랜스-레스베라트롤 600mg/캡슐 · 60캡슐로 총 36,000mg입니다. 2026-12-26 기준 아이허브 52,374원(무료배송)이 가장 싸고, 에누리 최저는 45,300원 + 배송비 9,900원 = 55,200원(럭키비타몰)입니다. 아이허브 장바구니 10% 할인 시 47,137원(100mg당 131원)입니다.",
+    note: "98% 순도 트랜스-레스베라트롤 600mg/캡슐 · 60캡슐로 총 36,000mg입니다. 2026-12-26 기준 아이허브 52,374원(무료배송)이 가장 싸고, 에누리 최저는 45,300원 + 배송비 9,900원 = 55,200원(럭키비타몰)입니다. 아이허브 장바구니 10% 할인 시 47,137원(100mg당 131원)입니다. 히프로멜로스 캡슐·이산화규소·스테아린산마그네슘이 들어 있는 Non-GMO 제품입니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/doctor-s-best-trans-resveratrol-600-600-mg-60-veggie-caps/69211"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/drb/drb00416/l/81.jpg",
@@ -14509,8 +14596,11 @@ export const products: Product[] = [
       serving: "1캡슐",
       pureMg: 500,
       purityPct: 98,
-      certs: [],
-      source: "active.claimNote ‘98% 순도 트랜스-레스베라트롤 추출물 1,000mg (2캡슐)’",
+      origin: "미국",
+      additives: ["HPMC 캡슐", "미결정셀룰로스", "스테아린산마그네슘", "이산화규소"],
+      certs: ["NSF", "3자 검사", "GMP", "중금속 검사"],
+      source:
+        "iHerb Toniiq 브랜드 페이지 NSF/ANSI 173 Contents Certified(Resveratrol) · TQ Five Point Testing(3자·중금속) · GMP 미국 시설 · ‘USA Manufactured’ · Other Ingredients ‘HPMC capsule, microcrystalline cellulose, magnesium stearate, silicon dioxide’ · https://kr.iherb.com/c/toniiq",
     },
     name: "레스베라트롤 1000 60캡슐",
     maker: "토니크 (Toniiq)",
@@ -14534,7 +14624,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-resveratrol-1000-60-capsules-500-mg-per-capsule/144835"),
       },
     ],
-    note: "2캡슐에 98% 순도 트랜스-레스베라트롤 추출물 1,000mg(1캡슐 500mg)이 들어 60캡슐 30회분, 총 30,000mg입니다. 2026-12-26 기준 46,662원(무료배송)이고 후기는 75개입니다.",
+    note: "2캡슐에 98% 순도 트랜스-레스베라트롤 추출물 1,000mg(1캡슐 500mg)이 들어 60캡슐 30회분, 총 30,000mg입니다. 2026-12-26 기준 46,662원(무료배송)이고 후기는 75개입니다. NSF/ANSI 173 제품 인증과 3자·중금속 검사(5-point testing)를 거쳤고, 미국에서 제조합니다. HPMC 캡슐·미결정셀룰로스·스테아린산마그네슘·이산화규소가 들어 있습니다.",
     tags: ["capsule", "single"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/toniiq-resveratrol-1000-60-capsules-500-mg-per-capsule/144835"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/tnq/tnq99981/l/8.jpg",
@@ -14693,8 +14783,10 @@ export const products: Product[] = [
       purityPct: 98,
       brand: "Veri-te™",
       origin: "이탈리아산",
-      certs: ["3자 검사"],
-      source: "active.source ‘trans-Resveratrol 200mg(Veri-te, 98% pure)/1캡슐 · 3자 검사’ · note ‘이탈리아산 Veri-te’”",
+      additives: ["변성셀룰로스(HPMC 베지캡슐)", "미결정셀룰로스", "쌀추출물", "쌀겨"],
+      certs: ["3자 검사", "cGMP"],
+      source:
+        "iHerb 77938 ‘Italian-sourced Veri-te™ 98% pure’·Other Ingredients ‘Modified Cellulose (Hypromellose Veggie Capsule), Microcrystalline Cellulose, Rice Extract, Rice Hulls’·FDA-registered, third-party audited, cGMP-compliant facility · https://kr.iherb.com/pr/california-gold-nutrition-trans-resveratrol-200-mg-60-veggie-capsules/77938",
     },
     name: "트랜스-레스베라트롤 200mg 60 베지캡슐 (Veri-te)",
     maker: "캘리포니아골드뉴트리션 (CGN)",
@@ -14716,7 +14808,7 @@ export const products: Product[] = [
         url: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-trans-resveratrol-200-mg-60-veggie-capsules/77938"),
       },
     ],
-    note: "이탈리아산 Veri-te 98% 트랜스-레스베라트롤 200mg/캡슐 · 60캡슐로 총 12,000mg입니다. 2026-12-26 기준 정가 31,113원 + 배송비 6,000원 = 37,113원이고, 아이허브 ‘장바구니 25% 할인’이 적용되면 23,335원 + 배송비 6,000원 = 29,335원(100mg당 244원)입니다. 조건부 할인이라 순위는 정가 기준이고, 2통을 담으면 무료배송으로 통당 31,113원(100mg당 259원)입니다.",
+    note: "이탈리아산 Veri-te 98% 트랜스-레스베라트롤 200mg/캡슐 · 60캡슐로 총 12,000mg입니다. 2026-12-26 기준 정가 31,113원 + 배송비 6,000원 = 37,113원이고, 아이허브 ‘장바구니 25% 할인’이 적용되면 23,335원 + 배송비 6,000원 = 29,335원(100mg당 244원)입니다. 조건부 할인이라 순위는 정가 기준이고, 2통을 담으면 무료배송으로 통당 31,113원(100mg당 259원)입니다. 미결정셀룰로스·쌀추출물·쌀겨가 들어 있고, FDA 등록·3자 감사 cGMP 시설 제조입니다.",
     tags: ["capsule", "single", "verite"],
     buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/california-gold-nutrition-trans-resveratrol-200-mg-60-veggie-capsules/77938"),
     imageUrl: "https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/cgn/cgn01174/l/200.jpg",
@@ -17576,6 +17668,11 @@ export function formatAmount(value: number): string {
   const [whole, decimal] = rounded.toString().split(".");
   const withComma = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return decimal ? `${withComma}.${decimal}` : withComma;
+}
+
+/** 10-HDA(%) — 소수 둘째 자리까지 적힌 값(예: 6.26)은 반올림하지 않고 그대로 보여 준다 */
+export function formatHdaPct(value: number): string {
+  return String(Math.round(value * 100) / 100);
 }
 
 /** 단위당 가격 — 100ml 또는 10g 기준으로 환산한 뒤 원 단위로 반올림 */
