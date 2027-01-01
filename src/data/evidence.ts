@@ -6,6 +6,9 @@ import {
   humidifierScore,
   keyboardKeySpecs,
   keyboardScore,
+  isSkincareCategory,
+  skincareKeySpecs,
+  skincareScore,
   contentDisplay,
   cryoKeySpecs,
   cryoLine,
@@ -33,6 +36,14 @@ import {
   type RankModeId,
   type ScoredProduct,
 } from "./products";
+
+/** 스킨케어 4품목의 성분·스펙 점수 구성 요약 — 카드 근거 문장에 쓴다 */
+const SKINCARE_BASIS: Record<"toner" | "essence" | "moisturizer" | "oil-cream", string> = {
+  toner: "진정·보습 핵심 성분·보습 성분·클린 처방·각질·모공 성분·기능성 표기를",
+  essence: "핵심 활성 함량·배치·보습·장벽 성분·클린 처방·기능성·저자극 표기를",
+  moisturizer: "수분 공급·장벽 성분·클린 처방·저자극 표기·수분 제형을",
+  "oil-cream": "보습 지질·장벽 재생 성분·클린 처방·저자극 표기·고보습 표기를",
+};
 
 /**
  * “왜 이 가격이 진짜 가성비인지” — 카드와 1위 요약에 보여 줄 근거 배지와 한 줄 설명.
@@ -274,6 +285,24 @@ export function valueEvidence(
     };
   }
 
+  if (isSkincareCategory(category.id)) {
+    const { score, grade } = skincareScore(product, category.id);
+    const specs = skincareKeySpecs(product);
+    const chips = [
+      `성분·스펙 ${score}/10점`,
+      `100ml당 ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `스펙 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+      ...specs.slice(0, 2),
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `${SKINCARE_BASIS[category.id]} ${score}/10점(${grade}등급)으로 매긴 ${category.shortTitle ?? "스킨케어"}입니다. 100ml당 ${formatWon(entry.unit)}원이라 스펙 1점당 ${formatWon(entry.activeUnit)}원입니다. ${product.skincare?.summary ?? ""}`.trim()
+          : `성분·스펙 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${product.skincare?.summary ?? ""}`.trim(),
+    };
+  }
+
   if (category.id === "toilet-paper") {
     const chips = [
       product.ply ? `${product.ply}겹` : "겹수 미표기",
@@ -494,6 +523,18 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
           : { value: "—", unit: "점수 미산출" },
       secondary: `1개 ${formatWon(entry.unit)}원`,
       basis: `완성도 점수 ${score}/10점`,
+    };
+  }
+
+  if (isSkincareCategory(category.id)) {
+    const { score } = skincareScore(product, category.id);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? { value: formatWon(entry.activeUnit), unit: "원 / 100ml당 스펙 1점" }
+          : { value: "—", unit: "점수 미산출" },
+      secondary: `100ml당 ${formatWon(entry.unit)}원`,
+      basis: `성분·스펙 점수 ${score}/10점`,
     };
   }
 

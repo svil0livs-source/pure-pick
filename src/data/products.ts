@@ -17,6 +17,7 @@
 
 import { FISETIN_FACT_CHECK } from "./fisetinFacts";
 import { RESVERATROL_FACT_CHECK } from "./resveratrolFacts";
+import { SKINCARE_CATEGORIES, SKINCARE_PRODUCTS } from "./skincare";
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 
@@ -130,7 +131,11 @@ export type CategoryId =
   | "resveratrol"
   | "avocado-oil"
   | "humidifier"
-  | "keyboard";
+  | "keyboard"
+  | "toner"
+  | "essence"
+  | "moisturizer"
+  | "oil-cream";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -322,6 +327,8 @@ export interface Product {
   humidifier?: HumidifierSpec;
   /** 키보드 전용 스펙 — 스위치·배열·연결·하우징·타건·키캡·기능·소프트웨어·보증만 확인한 값으로 적는다 */
   keyboard?: KeyboardSpec;
+  /** 스킨케어(토너·에센스·수분크림·유분크림) 전용 스펙 — 전성분 배치·클린 처방·기능성 표기만 확인한 값으로 적는다 */
+  skincare?: SkincareSpec;
   /** 영양제 전용 스펙 — 1회분 함량·순도, 원료 브랜드·원산지, 인증·시험, 첨가물을 확인한 값만 적는다 */
   supplement?: SupplementSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
@@ -805,6 +812,8 @@ const STORES: { host: string; name: string }[] = [
   { host: "hoabee.com", name: "호아비 공식몰" },
   { host: "tramicell.com", name: "트라미셀 공식몰" },
   { host: "bellrose.co.kr", name: "벨로즈 공식몰" },
+  { host: "esteelauder.co.kr", name: "에스티로더 공식몰" },
+  { host: "thewhoo.com", name: "더후 공식몰" },
 ];
 
 /**
@@ -2572,6 +2581,313 @@ export function avocadoOilSpecItems(product: Product): OliveOilSpecItem[] {
     { label: "원산지", value: spec.origin },
     { label: "용기", value: spec.containerLabel },
     { label: "인증·표기", value: spec.certification },
+  ];
+}
+
+/* ─────────────────────────────────────────────────────────────
+   스킨케어(토너·에센스·수분크림·유분크림): 같은 이름의 ‘수분크림’이라도
+   핵심 성분이 전성분 몇 번에 있는지, 향료·에탄올이 없는지, 기능성 표기가 있는지가
+   점수를 가른다. 판매 단가는 100ml당 실결제액, 성분·스펙 점수는 ①~⑤ 합 최대 10점이다.
+   ───────────────────────────────────────────────────────────── */
+
+export type SkincareCategoryId = "toner" | "essence" | "moisturizer" | "oil-cream";
+
+export function isSkincareCategory(id: CategoryId): id is SkincareCategoryId {
+  return id === "toner" || id === "essence" || id === "moisturizer" || id === "oil-cream";
+}
+
+/**
+ * 스킨케어 성분·스펙 — 전성분·판매 페이지에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 이 값들로 성분·스펙 점수(skincareScore)를 계산해 ‘고스펙’과 ‘진짜가성비’ 순위에 쓴다.
+ */
+export interface SkincareSpec {
+  /** 카드에 보여 줄 핵심 성분 (전성분 순서대로, 함량 표기는 확인한 값만) */
+  highlights: string[];
+  /** 전성분 1번이 정제수인지 */
+  waterFirst: boolean;
+  /** 정제수 없이 다른 수용성 성분(뮤신·비타민나무수 등)이 1번인지 */
+  waterFree: boolean;
+  /** 향료(에센셜오일 포함) 있음 */
+  fragrance: boolean;
+  /** 향료 판정 메모 (예: "향료 표기는 없으나 에센셜오일 6종 함유") */
+  fragranceNote?: string;
+  /** 에탄올(변성알코올 포함) — 있음 true · 없음 false · 전성분에서 확인 못 함 null */
+  ethanol: boolean | null;
+  /** 실리콘(다이메티콘 등) 있음 */
+  silicon: boolean;
+  /** 확인된 기능성 표기 (예: ["미백", "주름개선"]) */
+  functional: string[];
+  /** 확인된 저자극·비건·클린뷰티·약산성 등 표기 */
+  tested: string[];
+  /** 제형 — water(토너) · essence(에센스·앰플) · gel(젤크림) · cream(수분크림) · rich(고지질 크림) */
+  form: "water" | "essence" | "gel" | "cream" | "rich";
+  /** ① 핵심 성분 함량·배치 점수 — 품목별 만점(토너 3 · 에센스 3.5) */
+  heroTier: number;
+  /** ② 보습·장벽·항산화 성분 점수 — 품목별 만점(토너·에센스 2 · 수분크림 3) 또는 유분크림의 수분 티어(미사용) */
+  hydrationTier: number;
+  /** 토너 ④ 각질·모공 성분 (최대 1.5) */
+  exfoliationTier?: number;
+  /** 수분크림 ② · 유분크림 ② 장벽·재생 성분 (최대 2.5) */
+  barrierTier?: number;
+  /** 유분크림 ① 보습 지질 (최대 3) */
+  lipidTier?: number;
+  /** 수분크림 ⑤ 수분 제형 적합도 (최대 1.5) */
+  formulationTier?: number;
+  /** 유분크림 ⑤ 고보습·장벽 표기 (최대 1.5) */
+  careTier?: number;
+  /** 스펙을 확인한 근거 */
+  source: string;
+  /** 한 줄 요약 (예: "정제수 1번 · 무향료·무에탄올 · 히알루론산 5종 · 80ml") */
+  summary: string;
+}
+
+const SKINCARE_FORM_LABEL: Record<SkincareSpec["form"], string> = {
+  water: "토너(워터)",
+  essence: "에센스·앰플",
+  gel: "젤·수딩크림",
+  cream: "수분크림",
+  rich: "고지질 크림",
+};
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/** 저자극·비건·기능성·인증 표기 개수 점수 — 2개 이상 1.5 · 1개 1.0 · 없음 0 */
+function labelCountTier(count: number): number {
+  return count >= 2 ? 1.5 : count >= 1 ? 1 : 0;
+}
+
+function fragranceText(fragrance: boolean, note?: string): string {
+  if (fragrance) return note ?? "향료 있음";
+  return "무향료";
+}
+
+function ethanolText(ethanol: boolean | null): string {
+  if (ethanol === true) return "에탄올 있음";
+  if (ethanol === false) return "에탄올 없음";
+  return "에탄올 미확인";
+}
+
+/**
+ * 스킨케어 성분·스펙 점수 — 품목(토너·에센스·수분크림·유분크림)마다 ①~⑤ 항목이 다르다.
+ * 최대 10점이고, 등급은 A ≥ 8.5 · B ≥ 7 · C ≥ 5.5 · D.
+ * 제품 표기·정보 공개 충실도 기준이며 효능을 보증하지 않는다.
+ */
+export function skincareScore(
+  product: Product,
+  categoryId: SkincareCategoryId,
+): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const points = skincarePoints(product, categoryId);
+  const raw = points.reduce((sum, point) => sum + point.point, 0);
+  const score = round1(raw);
+  const missing = points.filter((point) => point.missing).map((point) => point.label);
+  const grade: "A" | "B" | "C" | "D" =
+    score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5.5 ? "C" : "D";
+  return { score, grade, missing };
+}
+
+/** 성분·스펙 점수 ①~⑤ 항목별 배점과 근거 */
+export function skincarePoints(product: Product, categoryId: SkincareCategoryId): OliveOilPoint[] {
+  const spec = product.skincare;
+  if (!spec) {
+    return [{ label: "성분·스펙", point: 0, detail: "전성분 미확인", missing: true }];
+  }
+  const labelJoin = (items: string[]) => items.join(" · ");
+  const heroDetail =
+    spec.highlights.length > 0 ? labelJoin(spec.highlights.slice(0, 3)) : "핵심 성분 표기 없음";
+  const hydrationDetail =
+    spec.highlights.length > 0 ? labelJoin(spec.highlights.slice(0, 4)) : "보습 성분 표기 없음";
+
+  if (categoryId === "toner") {
+    const hero = Math.min(Math.max(spec.heroTier, 0), 3);
+    const hydration = Math.min(Math.max(spec.hydrationTier, 0), 2);
+    const clean =
+      (spec.fragrance ? 0 : 1) + (spec.ethanol === false ? 1 : 0);
+    const exfol = Math.min(Math.max(spec.exfoliationTier ?? 0, 0), 1.5);
+    const label = labelCountTier(spec.functional.length + spec.tested.length);
+    const labels = [...spec.functional, ...spec.tested];
+    return [
+      { label: "진정·보습 핵심 성분", point: hero, detail: heroDetail, missing: hero === 0 },
+      { label: "보습·장벽 성분", point: hydration, detail: hydrationDetail, missing: hydration === 0 },
+      {
+        label: "클린 처방",
+        point: clean,
+        detail: `${fragranceText(spec.fragrance, spec.fragranceNote)} · ${ethanolText(spec.ethanol)}`,
+        missing: clean < 2,
+      },
+      {
+        label: "각질·모공 성분",
+        point: exfol,
+        detail: exfol > 0 ? "효소·PHA·LHA·AHA 표기" : "표기 없음",
+        missing: exfol === 0,
+      },
+      {
+        label: "기능성·저자극 표기",
+        point: label,
+        detail: labels.length > 0 ? labelJoin(labels) : "표기 없음",
+        missing: label === 0,
+      },
+    ];
+  }
+
+  if (categoryId === "essence") {
+    const hero = Math.min(Math.max(spec.heroTier, 0), 3.5);
+    const hydration = Math.min(Math.max(spec.hydrationTier, 0), 2);
+    const clean =
+      (spec.fragrance ? 0 : 0.75) + (spec.ethanol === false ? 0.75 : 0);
+    const functional = labelCountTier(spec.functional.length);
+    const tested = labelCountTier(spec.tested.length);
+    return [
+      { label: "핵심 활성 함량·배치", point: hero, detail: heroDetail, missing: hero === 0 },
+      { label: "보습·장벽·항산화", point: hydration, detail: hydrationDetail, missing: hydration === 0 },
+      {
+        label: "클린 처방",
+        point: clean,
+        detail: `${fragranceText(spec.fragrance, spec.fragranceNote)} · ${ethanolText(spec.ethanol)}`,
+        missing: clean < 1.5,
+      },
+      {
+        label: "기능성",
+        point: functional,
+        detail: spec.functional.length > 0 ? labelJoin(spec.functional) : "기능성 표기 없음",
+        missing: functional === 0,
+      },
+      {
+        label: "저자극·비건·원료사 표기",
+        point: tested,
+        detail: spec.tested.length > 0 ? labelJoin(spec.tested) : "표기 없음",
+        missing: tested === 0,
+      },
+    ];
+  }
+
+  if (categoryId === "moisturizer") {
+    const hydration = Math.min(Math.max(spec.hydrationTier, 0), 3);
+    const barrier = Math.min(Math.max(spec.barrierTier ?? 0, 0), 2.5);
+    const clean =
+      (spec.fragrance ? 0 : 0.75) + (spec.ethanol === false ? 0.75 : 0);
+    const label = labelCountTier(spec.functional.length + spec.tested.length);
+    const labels = [...spec.functional, ...spec.tested];
+    const formulation = Math.min(Math.max(spec.formulationTier ?? 0, 0), 1.5);
+    return [
+      { label: "수분 공급 성분", point: hydration, detail: hydrationDetail, missing: hydration === 0 },
+      {
+        label: "장벽 성분",
+        point: barrier,
+        detail: barrier > 0 ? labelJoin(spec.highlights.slice(-3)) : "장벽 성분 표기 없음",
+        missing: barrier === 0,
+      },
+      {
+        label: "클린 처방",
+        point: clean,
+        detail: `${fragranceText(spec.fragrance, spec.fragranceNote)} · ${ethanolText(spec.ethanol)}`,
+        missing: clean < 1.5,
+      },
+      {
+        label: "저자극·비건·기능성 표기",
+        point: label,
+        detail: labels.length > 0 ? labelJoin(labels) : "표기 없음",
+        missing: label === 0,
+      },
+      {
+        label: "수분 제형 적합도",
+        point: formulation,
+        detail: SKINCARE_FORM_LABEL[spec.form],
+        missing: formulation === 0,
+      },
+    ];
+  }
+
+  // oil-cream
+  const lipid = Math.min(Math.max(spec.lipidTier ?? 0, 0), 3);
+  const barrier = Math.min(Math.max(spec.barrierTier ?? 0, 0), 2.5);
+  const clean = spec.fragrance ? 0 : spec.ethanol === false ? 1.5 : 0.75;
+  const label = labelCountTier(spec.functional.length + spec.tested.length);
+  const labels = [...spec.functional, ...spec.tested];
+  const care = Math.min(Math.max(spec.careTier ?? 0, 0), 1.5);
+  return [
+    {
+      label: "보습 지질",
+      point: lipid,
+      detail: lipid > 0 ? labelJoin(spec.highlights.slice(0, 3)) : "지질 성분 표기 없음",
+      missing: lipid === 0,
+    },
+    {
+      label: "장벽·재생 성분",
+      point: barrier,
+      detail: barrier > 0 ? labelJoin(spec.highlights.slice(-3)) : "장벽 성분 표기 없음",
+      missing: barrier === 0,
+    },
+    {
+      label: "클린 처방",
+      point: clean,
+      detail: `${fragranceText(spec.fragrance, spec.fragranceNote)} · ${ethanolText(spec.ethanol)}`,
+      missing: clean < 1.5,
+    },
+    {
+      label: "저자극·기능성·인증 표기",
+      point: label,
+      detail: labels.length > 0 ? labelJoin(labels) : "표기 없음",
+      missing: label === 0,
+    },
+    {
+      label: "고보습·장벽 표기",
+      point: care,
+      detail: `${SKINCARE_FORM_LABEL[spec.form]} · ${spec.form === "rich" ? "고지질·리치 크림" : "수분·수딩 크림"}`,
+      missing: care === 0,
+    },
+  ];
+}
+
+export function skincarePointChips(
+  product: Product,
+  categoryId: SkincareCategoryId,
+): { label: string; point: number; missing: boolean }[] {
+  return skincarePoints(product, categoryId).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 (예: 토너(워터) · 무향료·에탄올 없음 · 병풀추출물 84%) */
+export function skincareKeySpecs(product: Product): string[] {
+  const spec = product.skincare;
+  if (!spec) return [];
+  return [
+    SKINCARE_FORM_LABEL[spec.form],
+    `${fragranceText(spec.fragrance, spec.fragranceNote)} · ${ethanolText(spec.ethanol)}`,
+    ...spec.highlights.slice(0, 2),
+  ];
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function skincareSpecItems(product: Product): OliveOilSpecItem[] {
+  const spec = product.skincare;
+  if (!spec) {
+    return [
+      { label: "제형", value: null },
+      { label: "향료", value: null },
+      { label: "에탄올", value: null },
+      { label: "실리콘", value: null },
+      { label: "기능성", value: null },
+      { label: "저자극·인증", value: null },
+      { label: "핵심 성분", value: null },
+    ];
+  }
+  return [
+    { label: "제형", value: SKINCARE_FORM_LABEL[spec.form] },
+    { label: "향료", value: fragranceText(spec.fragrance, spec.fragranceNote) },
+    { label: "에탄올", value: ethanolText(spec.ethanol) },
+    { label: "실리콘", value: spec.silicon ? "있음" : "없음" },
+    { label: "기능성", value: spec.functional.length > 0 ? spec.functional.join(" · ") : null },
+    { label: "저자극·인증", value: spec.tested.length > 0 ? spec.tested.join(" · ") : null },
+    { label: "핵심 성분", value: spec.highlights.length > 0 ? spec.highlights.join(" · ") : null },
   ];
 }
 
@@ -4645,6 +4961,7 @@ export const categories: Category[] = [
     },
     formGuide: KEYBOARD_GUIDE,
   },
+  ...SKINCARE_CATEGORIES,
 ];
 
 /* 크레아틴 모노하이드레이트: 분자량 149.15 중 크레아틴 131.13 → 87.9% (Kreider et al., Nutrients 2022) */
@@ -5490,7 +5807,7 @@ export const products: Product[] = [
       source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종",
     },
     offers: [{ label: "100g (1g × 100회)", price: 138000, size: 100, primary: true }],
-    note: "같은 Uthever 원료·같은 100g인데 프로헬스 분말(13,533원)보다 10g당 1,143원 쌉니다. 공식몰의 68,000원은 50g 기준으로 보입니다.",
+    note: "같은 Uthever 원료·같은 100g인데 10g당 13,800원으로 프로헬스 분말(100g 135,327원·10g당 13,533원)보다 10g당 267원 비쌉니다(2027-01-02 확인). 공식몰의 68,000원은 50g 기준으로 보입니다.",
     tags: ["powder"],
     buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7599971929"),
     imageUrl: "https://ecimg.cafe24img.com/pg2208b60587924057/justglowkr/web/product/big/20251222/59820864b355e61a6c7822242475a4f9.jpg",
@@ -5701,7 +6018,7 @@ export const products: Product[] = [
           primary: true
         }
       ],
-      note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(32,690원·125g)보다 200정이 10g당 26% 쌉니다(2026-12-25 확인).",
+      note: "2캡슐이 2.5g이라 5g을 먹으려면 4캡슐입니다. 같은 제품 100정(29,926원·125g, 10g당 2,394원)보다 200정(10g당 2,105원)이 10g당 약 12% 쌉니다(2027-01-02 아이허브 기준).",
       tags: [
         "pill"
       ],
@@ -17243,6 +17560,7 @@ export const products: Product[] = [
       source: "다나와 124719686 · 에누리 148911285 스펙(2026-12-31)",
     },
   },
+  ...SKINCARE_PRODUCTS,
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -17320,6 +17638,13 @@ export function activeUnitPrice(product: Product, category: Category): number {
     if (!score || !offer.price) return 0;
     const perItem = sellingUnit(product, category);
     return perItem > 0 ? Math.round((perItem / score) * 10) / 10 : 0;
+  }
+  // 스킨케어 4품목은 ‘100ml당 실결제액 ÷ 성분·스펙 점수’로 스펙 1점당 값을 낸다
+  if (isSkincareCategory(category.id)) {
+    const score = skincareScore(product, category.id).score;
+    if (!score || !offer.price) return 0;
+    const per100 = sellingUnit(product, category);
+    return per100 > 0 ? Math.round((per100 / score) * 10) / 10 : 0;
   }
   // 스파인코렉터·크라이오 쿨러는 성분이 없어 ‘스펙 점수 1점당 결제금액’을 유효성분 단가 자리에 쓴다
   const total =
@@ -17611,6 +17936,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (isSkincareCategory(category.id)) {
+    // 전성분·실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "성분·실결제가 확인 필요";
+    }
+    return null;
+  }
   return null;
 }
 
@@ -17687,6 +18019,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   // 아보카도유는 유형·원물·원산지·용기·인증 점수를 먼저 보고, 같으면 100ml당 값(정렬 마지막 축)을 본다
   if (category.id === "avocado-oil") {
     return [-avocadoOilScore(product).score];
+  }
+  // 스킨케어 4품목은 성분·스펙 점수(최대 10점)를 먼저 보고, 같으면 판매 단가(정렬 마지막 축)를 본다
+  if (isSkincareCategory(category.id)) {
+    return [-skincareScore(product, category.id).score];
   }
   // 가습기는 방식·소재·세척·용량·가습량·유지비·안전장치 품질 점수를 먼저 보고, 같으면 1L당 값(정렬 마지막 축)을 본다
   if (category.id === "humidifier") {
@@ -17801,6 +18137,9 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "keyboard") {
     return `실결제액 ${formatWon(sellingUnit(product, category))}원 ÷ 완성도 점수 ${formatAmount(keyboardScore(product).score)}점`;
+  }
+  if (isSkincareCategory(category.id)) {
+    return `${category.selling.label} ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(skincareScore(product, category.id).score)}점`;
   }
   if (category.unit === "length") {
     return `실결제액 ÷ 총 길이 ${formatAmount(active.activeTotal)}m × ${category.activeBasis.basis}m`;
@@ -17985,6 +18324,11 @@ export function contentDisplay(
     const { score } = keyboardScore(product);
     return { value: String(score), unit: "/10점", label: "완성도 점수" };
   }
+  // 스킨케어 4품목의 고스펙 칸은 핵심 성분·클린 처방·기능성 표기를 점수화한 성분·스펙 점수
+  if (isSkincareCategory(category.id)) {
+    const { score } = skincareScore(product, category.id);
+    return { value: String(score), unit: "/10점", label: "성분·스펙 점수" };
+  }
   // 영양제의 고스펙 칸은 함량·순도·원료·인증·첨가물을 점수화한 100점 만점 영양제 스펙 점수
   if (isSupplementCategory(category.id)) {
     const { score } = supplementScore(product, category);
@@ -18053,6 +18397,12 @@ export function winnerValue(
       return {
         value: formatWon(entry.activeUnit),
         unit: "원 / 완성도 1점",
+      };
+    }
+    if (isSkincareCategory(category.id)) {
+      return {
+        value: formatWon(entry.activeUnit),
+        unit: "원 / 100ml당 스펙 1점",
       };
     }
     if (entry.activeUnit <= 0) return { value: "—", unit: entry.product.active.priceNote ?? "" };

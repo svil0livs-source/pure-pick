@@ -29,6 +29,8 @@ import { products, type Product } from "./products";
  * 전면 교체하고 로지텍 POP Keys(블라스트)를 빼고 로지텍 POP ICON KEYS(라일락)를 넣었다. 새 7종은 다나와·에누리에서 실측해 2026-12-31로 적었다.
  * 2027-01-02에는 쿠팡 직링크였던 저스트글로우 NMN 파우더를 11번가(138,000원)·옵티멈 크레아틴 200정을 아이허브(52,630원)로
  * 바꾸면서 두 상품의 확인일을 2027-01-02로 갱신했다.
+ * 같은 날 27~30번 스킨케어 4품목(토너·에센스·수분크림·유분크림 40종)을 다나와·에누리·올리브영·공식몰에서 확인해 추가했다
+ * (배송비 포함 실결제액, 카드·쿠폰 조건가 제외. 프리미엄은 국내 정상 유통가·공식몰 가격).
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -275,6 +277,46 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "freeflow-ak68-dualdial-strawberry": "2026-12-31",
   "spm-pl108w-strawberry-milk": "2026-12-31",
   "aula-f108-pro-v2-blush-pink": "2026-12-31",
+  "nard-dip-moisture-pore-toner": "2027-01-02",
+  "roundlab-1025-dokdo-toner": "2027-01-02",
+  "torriden-divein-toner": "2027-01-02",
+  "skin1004-centella-toning-toner": "2027-01-02",
+  "anua-heartleaf77-toner-set": "2027-01-02",
+  "beplain-mungbean-lha-toner": "2027-01-02",
+  "laneige-cream-skin": "2027-01-02",
+  "sulwhasoo-jaumsoo-ex": "2027-01-02",
+  "skii-clear-lotion": "2027-01-02",
+  "estee-lauder-micro-essence": "2027-01-02",
+  "cosrx-snail96-essence": "2027-01-02",
+  "skin1004-centella-ampoule": "2027-01-02",
+  "missha-time-revolution-5x": "2027-01-02",
+  "wellage-hydronic-blue100": "2027-01-02",
+  "cosrx-hyaluronic-hydra-essence": "2027-01-02",
+  "sulwhasoo-yoonjo-essence": "2027-01-02",
+  "thehistory-bichup-jasaeng-essence": "2027-01-02",
+  "lancome-genifique-100": "2027-01-02",
+  "estee-lauder-anr": "2027-01-02",
+  "skii-facial-treatment-essence": "2027-01-02",
+  "roundlab-birch-moisturizing-cream": "2027-01-02",
+  "torriden-divein-soothing-cream": "2027-01-02",
+  "torriden-divein-cream": "2027-01-02",
+  "roundlab-1025-dokdo-cream": "2027-01-02",
+  "esnature-aqua-squalane-cream": "2027-01-02",
+  "wellage-hydronic-soothing-cream": "2027-01-02",
+  "drg-red-blemish-soothing-cream": "2027-01-02",
+  "laneige-waterbank-blue-cream": "2027-01-02",
+  "fresh-rose-deep-hydration-cream": "2027-01-02",
+  "skii-skinpower-airy-cream": "2027-01-02",
+  "cetaphil-moisturizing-cream": "2027-01-02",
+  "nivea-soft-moisturizing-cream": "2027-01-02",
+  "illiyoon-ceramide-ato-cream": "2027-01-02",
+  "avene-cicalfate-plus-sos-cream": "2027-01-02",
+  "ato-pam-panthenol-cream": "2027-01-02",
+  "realbarrier-extreme-cream": "2027-01-02",
+  "lrp-cicaplast-baume-b5": "2027-01-02",
+  "lancome-absolue-soft-cream": "2027-01-02",
+  "lamer-creme-de-la-mer": "2027-01-02",
+  "thehistory-bichup-jayoon-cream": "2027-01-02",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

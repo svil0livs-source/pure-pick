@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   activePriceLabel,
+  isSkincareCategory,
   isSupplementCategory,
   PRICE_AS_OF,
   rankModeLabel,
@@ -30,6 +31,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isKeyboard = category.id === "keyboard";
   const isResveratrol = category.id === "resveratrol";
   const isFisetin = category.id === "fisetin";
+  const isSkincare = isSkincareCategory(category.id);
   const isSupplement = isSupplementCategory(category.id);
 
   return (
@@ -63,7 +65,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
               {isSupplement
                 ? "영양제 스펙 점수 기준"
-                : isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts
+                : isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts || isSkincare
                   ? "스펙 점수 기준"
                   : "함량·성분 기준"}
             </dt>
