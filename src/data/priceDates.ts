@@ -27,6 +27,8 @@ import { products, type Product } from "./products";
  * 같은 날 26번 키보드(사무/무선·타건/기계식·디자인/감성 15종)를 다나와·에누리와 제조사 공식 상세(가스켓·흡음재·VIA·QMK·핫스왑 확인)에서 실측해 추가했다.
  * 2026-12-31에는 26번 키보드를 21종으로 고쳐, 디자인/감성 라인을 컬러가 뚜렷한 감성 키보드 7종(108키 풀배열 6종+미니 1종)으로
  * 전면 교체하고 로지텍 POP Keys(블라스트)를 빼고 로지텍 POP ICON KEYS(라일락)를 넣었다. 새 7종은 다나와·에누리에서 실측해 2026-12-31로 적었다.
+ * 2027-01-02에는 쿠팡 직링크였던 저스트글로우 NMN 파우더를 11번가(138,000원)·옵티멈 크레아틴 200정을 아이허브(52,630원)로
+ * 바꾸면서 두 상품의 확인일을 2027-01-02로 갱신했다.
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -47,12 +49,12 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "neurogan-nmn-powder": "2026-12-20",
   "cgn-nmn-powder": "2026-12-20",
   "prohealth-nmn-powder": "2026-12-20",
-  "justglow-nmn-powder": "2026-12-20",
+  "justglow-nmn-powder": "2027-01-02",
   "ckd-nmn-1000": "2026-12-25",
   "celluvita-nmn-stick": "2026-12-20",
   "nutricost-creatine-capsule": "2026-12-29",
   "samdae500-creatine-tablet": "2026-12-25",
-  "optimum-creatine-200": "2026-12-25",
+  "optimum-creatine-200": "2027-01-02",
   "musclekingkong-creatine": "2026-12-20",
   "jambaekee-creatine-1200": "2026-12-20",
   "forcefactor-creatine-1000": "2026-12-20",

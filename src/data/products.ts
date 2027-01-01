@@ -31,10 +31,10 @@ const LINKPRICE_MEDIA_CODE = "A100712109";
 /**
  * 링크프라이스 제휴 딥링크.
  * 상품 상세 URL을 그대로 tu에 넣어 클릭 추적이 되는 주소로 감싼다.
- * 아이허브는 bestmore.net, 그 외(옥션·롯데ON·H몰)는 lpweb.kr 클릭 도메인을 쓴다.
- * (G마켓·11번가·롯데홈쇼핑 상품은 애드픽 쇼핑메이트 단축 링크 bitl.bz를 쓴다.)
+ * 아이허브는 bestmore.net, 그 외(옥션·11번가·롯데ON·H몰)는 lpweb.kr 클릭 도메인을 쓴다.
+ * (G마켓·11번가·롯데홈쇼핑 상품 대부분은 요율이 더 높은 애드픽 쇼핑메이트 단축 링크 bitl.bz를 쓴다.)
  */
-function linkprice(merchant: "auction" | "iherb" | "lotteon" | "hmall", url: string): string {
+function linkprice(merchant: "auction" | "iherb" | "lotteon" | "hmall" | "11st", url: string): string {
   const host = merchant === "iherb" ? "https://bestmore.net" : "https://lpweb.kr";
   return `${host}/click.php?m=${merchant}&a=${LINKPRICE_MEDIA_CODE}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(url)}`;
 }
@@ -5489,10 +5489,10 @@ export const products: Product[] = [
       activeTotal: 100,
       source: "라벨 — Uthever β-NMN 1g 스쿱에 1,000mg · 3자 검사 12종",
     },
-    offers: [{ label: "100g (1g × 100회)", price: 123900, size: 100, primary: true }],
+    offers: [{ label: "100g (1g × 100회)", price: 138000, size: 100, primary: true }],
     note: "같은 Uthever 원료·같은 100g인데 프로헬스 분말(13,533원)보다 10g당 1,143원 쌉니다. 공식몰의 68,000원은 50g 기준으로 보입니다.",
     tags: ["powder"],
-    buyUrl: "https://www.coupang.com/vp/products/8225397634",
+    buyUrl: linkprice("11st", "https://www.11st.co.kr/products/7599971929"),
     imageUrl: "https://ecimg.cafe24img.com/pg2208b60587924057/justglowkr/web/product/big/20251222/59820864b355e61a6c7822242475a4f9.jpg",
     imageAlt: "UTHEVER NMN 파우더 100g",
     imageCredit: "제조사 제공 · 저스트글로우 공식몰",
@@ -5696,7 +5696,7 @@ export const products: Product[] = [
       offers: [
         {
           label: "1.25g × 200캡슐 (250g)",
-          price: 48450,
+          price: 52630,
           size: 250,
           primary: true
         }
@@ -5705,7 +5705,7 @@ export const products: Product[] = [
       tags: [
         "pill"
       ],
-      buyUrl: "https://www.coupang.com/np/best100/bestseller/306717",
+      buyUrl: linkprice("iherb", "https://kr.iherb.com/pr/optimum-nutrition-micronized-creatine-capsules-200-capsules-1-25-g-per-capsule/68618"),
       imageUrl: "https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/4ce9/7619cb0ff9640fd03c711812edc268b7f2320b7ed1339838c07b926176b9.jpg",
       imageAlt: "크레아틴 2500mg 캡슐 200정",
       imageCredit: "제조사 제공 · 쿠팡",
