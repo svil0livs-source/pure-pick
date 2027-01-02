@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   activePriceLabel,
+  isDailySupplementCategory,
   isSkincareCategory,
   isSupplementCategory,
   PRICE_AS_OF,
@@ -33,6 +34,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
   const isFisetin = category.id === "fisetin";
   const isSkincare = isSkincareCategory(category.id);
   const isSupplement = isSupplementCategory(category.id);
+  const isDailySupplement = isDailySupplementCategory(category.id);
 
   return (
     <section
@@ -92,7 +94,9 @@ export default function CategoryPriceGuide({ category }: { category: Category })
                                 : isMts
                             ? "바늘 수(핀)를 표기한 제품은 100핀당 단가로 환산하고, 바늘 수를 적지 않은 제품은 ‘—’로 둡니다. 스펙·정보 공개 점수(최대 16점)는 바늘 길이·소재·멸균·바늘 수·제조국·개별 포장 여섯 항목을 표기한 정도로 매기며, ‘진짜가성비’는 이 점수 1점당 결제금액이 낮은 순입니다."
                             : isSupplement
-                            ? "1회분 유효성분 함량·순도(40점: 1캡슐·1스쿱·1정 기준 순수 유효성분 30점 + 순도 % 10점, 로열젤리는 10-HDA % 40점 — 수치 없이 ‘식약처 기준 125%’처럼 배수만 적으면 20점, 100% 품목은 배합 % 40점) · 원료 브랜드·제조 투명성(25점: 특허·글로벌 원료 브랜드 15점 + 원산지·제조사 공개 10점) · 제3자 품질 인증·시험(20점: 건강기능식품·3자 검사 10점, cGMP·GMP·ISO 8점, 중금속 검사·GRAS·식약처 공시 5점, 합계 20점까지) · 부원료·첨가물 클린도(15점: 첨가물·부형제 없음 15점, 기능성 부원료만 10점, 첨가물 있음·정보 미표기 0점)를 더한 100점 만점 ‘영양제 스펙 점수’로 ‘고스펙’ 순위를 매깁니다. 동점이면 순수 함량(mg) 높은 순 → 인증 개수 많은 순 → 판매 단가 순이고, 데이터에 표기되지 않은 인증·원료·첨가물은 추정하지 않고 0점(미표기)으로 둡니다. ‘진짜가성비’는 기존대로 순수 유효성분 기준 단가가 낮은 순입니다."
+                            ? isDailySupplement
+                              ? `${category.content.note} ‘진짜가성비’는 그 단가를 영양제 스펙 점수로 나눈 1점당 결제금액이 낮은 순입니다.`
+                              : "1회분 유효성분 함량·순도(40점: 1캡슐·1스쿱·1정 기준 순수 유효성분 30점 + 순도 % 10점, 로열젤리는 10-HDA % 40점 — 수치 없이 ‘식약처 기준 125%’처럼 배수만 적으면 20점, 100% 품목은 배합 % 40점) · 원료 브랜드·제조 투명성(25점: 특허·글로벌 원료 브랜드 15점 + 원산지·제조사 공개 10점) · 제3자 품질 인증·시험(20점: 건강기능식품·3자 검사 10점, cGMP·GMP·ISO 8점, 중금속 검사·GRAS·식약처 공시 5점, 합계 20점까지) · 부원료·첨가물 클린도(15점: 첨가물·부형제 없음 15점, 기능성 부원료만 10점, 첨가물 있음·정보 미표기 0점)를 더한 100점 만점 ‘영양제 스펙 점수’로 ‘고스펙’ 순위를 매깁니다. 동점이면 순수 함량(mg) 높은 순 → 인증 개수 많은 순 → 판매 단가 순이고, 데이터에 표기되지 않은 인증·원료·첨가물은 추정하지 않고 0점(미표기)으로 둡니다. ‘진짜가성비’는 기존대로 순수 유효성분 기준 단가가 낮은 순입니다."
                             : category.content.note}
             </dd>
           </div>

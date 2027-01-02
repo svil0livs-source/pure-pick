@@ -34,6 +34,8 @@ import { products, type Product } from "./products";
  * 2027-01-02에는 31~34번 2차 배치 영양제 4품목(오메가3·마그네슘·단백질 보충제·유산균 40종)을
  * 다나와·에누리·iHerb·공식몰·오마이프로틴·채찍단·폰쿠·다이소몰·현대Hmall에서 확인해 추가했다
  * (배송비 포함 실결제액, 카드·쿠폰 조건가 제외. 쿠팡 로켓직구는 상품가+배송비 2,500원 기준, 2026-12-28~2027-01-02 조회분은 상품별 확인일을 그대로 적었다).
+ * 2027-01-02에는 35~38번 3차 배치 영양제 4품목(종합비타민·칼슘·코엔자임Q10·비오틴 43종)을
+ * 에누리·다나와·iHerb·공식몰에서 확인해 추가했다(배송비 포함 실결제액, 카드·쿠폰 조건가 제외. iHerb 원화가는 참고 병기).
  */
 export const PRICE_CHECKED_ON: Record<string, string> = {
   "aromatica-aloe": "2026-12-25",
@@ -360,6 +362,49 @@ export const PRICE_CHECKED_ON: Record<string, string> = {
   "culturelle-digestive-daily-60": "2027-01-02",
   "desimone-capsule-plus-60": "2027-01-02",
   "vsl3-balance-60": "2027-01-02",
+  "centrum-silver-women-50plus-275x2": "2027-01-02",
+  "centrum-silver-men-50plus-275": "2027-01-02",
+  "jongkundang-imvita-allinone-30x3": "2027-01-02",
+  "kirkland-daily-multivitamin-500": "2027-01-02",
+  "centrum-men-doubleup-112": "2027-01-02",
+  "koryeundan-multivitamin-allinone-60": "2027-01-02",
+  "alive-once-daily-men-60": "2027-01-02",
+  "gnc-megamen-90": "2027-01-02",
+  "orthomol-immun-30day": "2027-01-02",
+  "life-extension-two-per-day-v2-120": "2027-01-02",
+  "thorne-basic-nutrients-2day-60": "2027-01-02",
+  "pure-encapsulations-one-120": "2027-01-02",
+  "gnm-calcium-magnesium-zinc-d-90": "2027-01-02",
+  "now-calcium-citrate-250": "2027-01-02",
+  "solgar-calcium-citrate-d3-240": "2027-01-02",
+  "jongkundang-calcium-mag-d-zinc-180x2": "2027-01-02",
+  "centrum-calcium-d-mini-120": "2027-01-02",
+  "yuhanmedica-calcium-magnesium-90": "2027-01-02",
+  "life-extension-bone-restore-v2-120": "2027-01-02",
+  "nutricore-calcium-premium-120": "2027-01-02",
+  "nutriwon-osteocalcium-mag-d-60": "2027-01-02",
+  "gnc-calcium-magnesium-60": "2027-01-02",
+  "ankook-calmag-d-90": "2027-01-02",
+  "kirkland-coq10-300mg-100": "2027-01-02",
+  "koryeundan-coq10-90": "2027-01-02",
+  "doctors-best-coq10-bioperine-120": "2027-01-02",
+  "jongkundang-coq10-30x4": "2027-01-02",
+  "nutricore-hypersell-coq10-max-30": "2027-01-02",
+  "now-coq10-100mg-150": "2027-01-02",
+  "jarrow-q-absorb-100-120": "2027-01-02",
+  "life-extension-super-ubiquinol-60": "2027-01-02",
+  "solgar-ubiquinol-100mg-50": "2027-01-02",
+  "jongkundang-coq10-30": "2027-01-02",
+  "doctors-best-biotin-10000-120": "2027-01-02",
+  "nutrigarden-mega-plus-biotin-10000-60": "2027-01-02",
+  "sports-research-biotin-10000-120": "2027-01-02",
+  "solgar-biotin-10000-120": "2027-01-02",
+  "now-biotin-5000-60": "2027-01-02",
+  "thorne-biotin-8000-60": "2027-01-02",
+  "jongkundang-benbity-biotin-90": "2027-01-02",
+  "naturalplus-beeryeast-biotin-120": "2027-01-02",
+  "gnm-beeryeast-biotin-90": "2027-01-02",
+  "nutrigarden-mega-plus-biotin-10000-60x2": "2027-01-02",
 };
 
 /** 상품 카드에 보여 줄 가격 확인일 — MTS는 데이터의 priceCheckedOn을 우선한다 */

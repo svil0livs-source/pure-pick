@@ -404,13 +404,17 @@ export function valueEvidence(
   const totalUnit =
     category.id === "fisetin" || category.id === "resveratrol"
       ? "mg"
-      : category.id === "omega3" || category.id === "magnesium"
+      : category.id === "omega3" || category.id === "magnesium" || category.id === "calcium" || category.id === "coq10"
         ? "mg"
         : category.id === "protein" || category.id === "probiotic"
           ? active.contentUnit === "억 CFU"
             ? "억 CFU"
             : "g"
-          : "g";
+          : category.id === "multivitamin"
+            ? "일분"
+            : category.id === "biotin"
+              ? "mcg"
+              : "g";
   const reason =
     entry.activeUnit > 0
       ? active.contentUnit === "mg"

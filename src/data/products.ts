@@ -19,6 +19,7 @@ import { FISETIN_FACT_CHECK } from "./fisetinFacts";
 import { RESVERATROL_FACT_CHECK } from "./resveratrolFacts";
 import { SKINCARE_CATEGORIES, SKINCARE_PRODUCTS } from "./skincare";
 import { BATCH2_CATEGORIES, BATCH2_PRODUCTS } from "./supplements-batch2";
+import { BATCH3_CATEGORIES, BATCH3_PRODUCTS } from "./supplements-batch3";
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 
@@ -140,7 +141,11 @@ export type CategoryId =
   | "omega3"
   | "magnesium"
   | "protein"
-  | "probiotic";
+  | "probiotic"
+  | "multivitamin"
+  | "calcium"
+  | "coq10"
+  | "biotin";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -228,7 +233,7 @@ export interface ActiveContent {
    * 화장지처럼 도톰함(단위면적당 무게)을 재는 품목은 "g/㎡",
    * 스파인코렉터처럼 견디는 무게를 재는 품목은 "kg"
    */
-  contentUnit: "%" | "mg" | "g" | "억 CFU" | "핀" | "g/㎡" | "kg" | "℃";
+  contentUnit: "%" | "mg" | "g" | "mcg" | "억 CFU" | "종" | "핀" | "g/㎡" | "kg" | "℃";
   /**
    * 순수 유효성분 총량 — 카테고리 `activeBasis.measure` 단위(ml·g·mg) 기준, 대표 구성 값.
    * 함량을 알 수 없거나 억지 나눗셈이 되는 제품은 0으로 두고 `priceNote`에 이유를 적습니다.
@@ -338,6 +343,8 @@ export interface Product {
   supplement?: SupplementSpec;
   /** 유산균(프로바이오틱스) 전용 스펙 — 보장균수·균주 근거·원료사·보관·부원료를 확인한 값만 적는다 */
   probiotic?: ProbioticSpec;
+  /** 3차 영양제 4품목(종합비타민·칼슘·CoQ10·비오틴) 전용 1일 스펙 — 확인한 사실만 적는다 */
+  supplementDaily?: SupplementDailySpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -910,6 +917,43 @@ export interface BenefitGuide {
   tips: string[];
   /** 주의사항 */
   cautions: string[];
+}
+
+/** 칼슘 원료 형태 — 확인된 표기만 적는다 */
+export type CalciumForm = "citrate" | "chelate" | "mixed4" | "seaweed" | "fishbone" | "carbonate" | "unstated";
+
+/** CoQ10 형태·흡수 보조 — 확인된 표기만 적는다 */
+export type Coq10Form = "kaneka-ubiquinol" | "ubiquinol" | "ubiquinone-absorb" | "ubiquinone-oil" | "ubiquinone" | "unstated";
+
+/** 비오틴 형태 표기 — 확인된 표기만 적는다 */
+export type BiotinForm = "d-biotin-usp" | "d-biotin" | "biotin" | "unstated";
+
+/**
+ * 3차 영양제 4품목(종합비타민·칼슘·코엔자임Q10·비오틴) 전용 1일 스펙.
+ * 라벨·가격비교 성분표에서 확인한 사실만 적고, 확인하지 못한 값은 비워 둔다(미표기 = 0점).
+ */
+export interface SupplementDailySpec {
+  /** 1일 섭취 기준 (예: "1일 1정", "1일 3정", "1일 2캡슐", "1일 1병", "1일 4정") */
+  dailyServing: string;
+  /** 종합비타민: 1일 공개 성분 수(비타민·미네랄 + 개별 함량을 적은 기능성 성분) */
+  nutrientCount?: number;
+  /** 종합비타민: 활성형 비타민 개수(L-5-MTHF·메틸코발라민·P5P·R5P 등) */
+  activeVitaminCount?: number;
+  /** 종합비타민: 킬레이트·특허 미네랄 개수(TRAACS®·Albion®·L-OptiZinc® 등) */
+  chelateMineralCount?: number;
+  /** 칼슘: 1일 원소 칼슘 mg */
+  elementalCalciumMg?: number;
+  calciumForm?: CalciumForm;
+  /** CoQ10: 1일 CoQ10 mg */
+  coq10Mg?: number;
+  coq10Form?: Coq10Form;
+  /** 비오틴: 1일 비오틴 mcg */
+  biotinMcg?: number;
+  biotinForm?: BiotinForm;
+  /** 함께 들어 있는 기능성 성분 (예: ["마그네슘 300mg", "비타민D3 25ug"]) */
+  coActives?: string[];
+  /** 표기 확인 근거 */
+  source: string;
 }
 
 export interface Category {
@@ -3412,6 +3456,10 @@ export const SUPPLEMENT_CATEGORY_IDS = [
   "magnesium",
   "protein",
   "probiotic",
+  "multivitamin",
+  "calcium",
+  "coq10",
+  "biotin",
 ] as const satisfies readonly CategoryId[];
 
 export type SupplementCategoryId = (typeof SUPPLEMENT_CATEGORY_IDS)[number];
@@ -3506,12 +3554,83 @@ export function isProbioticCategory(id: CategoryId): boolean {
   return (PROBIOTIC_CATEGORY_IDS as readonly CategoryId[]).includes(id);
 }
 
-/** 진짜가성비를 ‘영양제 스펙 점수 1점당 결제금액’으로 계산하는 2차 배치 4품목 */
-export const SCORE_VALUE_CATEGORY_IDS = ["omega3", "magnesium", "protein", "probiotic"] as const;
+/** 진짜가성비를 ‘영양제 스펙 점수 1점당 결제금액’으로 계산하는 2·3차 배치 8품목 */
+export const SCORE_VALUE_CATEGORY_IDS = [
+  "omega3",
+  "magnesium",
+  "protein",
+  "probiotic",
+  "multivitamin",
+  "calcium",
+  "coq10",
+  "biotin",
+] as const;
 
 export function isScoreValueCategory(id: CategoryId): boolean {
   return (SCORE_VALUE_CATEGORY_IDS as readonly CategoryId[]).includes(id);
 }
+
+/** 3차 배치 4품목(종합비타민·칼슘·CoQ10·비오틴) — 1일 섭취 기준 함량·형태로 40점을 매긴다 */
+export const DAILY_SUPPLEMENT_CATEGORY_IDS = ["multivitamin", "calcium", "coq10", "biotin"] as const;
+
+export function isDailySupplementCategory(id: CategoryId): boolean {
+  return (DAILY_SUPPLEMENT_CATEGORY_IDS as readonly CategoryId[]).includes(id);
+}
+
+/** 칼슘 원료 형태별 점수(10점 만점) — 구연산·킬레이트·복합 4형태 10 / 해조·어골 8 / 탄산 5 / 미표기 0 */
+const CALCIUM_FORM_TIER: Record<CalciumForm, number> = {
+  citrate: 10,
+  chelate: 10,
+  mixed4: 10,
+  seaweed: 8,
+  fishbone: 8,
+  carbonate: 5,
+  unstated: 0,
+};
+
+const CALCIUM_FORM_LABEL: Record<CalciumForm, string> = {
+  citrate: "구연산칼슘",
+  chelate: "킬레이트 칼슘",
+  mixed4: "복합 4형태(탄산·구연산말산·비스글리시네이트·프룩토보레이트)",
+  seaweed: "해조칼슘",
+  fishbone: "어골칼슘",
+  carbonate: "탄산칼슘",
+  unstated: "형태 미표기",
+};
+
+/** CoQ10 형태·흡수 보조 점수(10점 만점) */
+const COQ10_FORM_TIER: Record<Coq10Form, number> = {
+  "kaneka-ubiquinol": 10,
+  ubiquinol: 8,
+  "ubiquinone-absorb": 7,
+  "ubiquinone-oil": 5,
+  ubiquinone: 3,
+  unstated: 0,
+};
+
+const COQ10_FORM_LABEL: Record<Coq10Form, string> = {
+  "kaneka-ubiquinol": "Kaneka Ubiquinol™(환원형)",
+  ubiquinol: "유비퀴놀(환원형)",
+  "ubiquinone-absorb": "유비퀴논+특허 흡수 보조(BioPerine®·Kaneka Q10®·프로리포좀)",
+  "ubiquinone-oil": "유비퀴논+오일 기제",
+  ubiquinone: "유비퀴논(흡수 보조 표기 없음)",
+  unstated: "형태 미표기",
+};
+
+/** 비오틴 형태·순도 점수(10점 만점) */
+const BIOTIN_FORM_TIER: Record<BiotinForm, number> = {
+  "d-biotin-usp": 10,
+  "d-biotin": 7,
+  biotin: 5,
+  unstated: 0,
+};
+
+const BIOTIN_FORM_LABEL: Record<BiotinForm, string> = {
+  "d-biotin-usp": "d-Biotin USP+오일 기제",
+  "d-biotin": "d-Biotin 표기",
+  biotin: "Biotin 표기",
+  unstated: "형태 미표기",
+};
 
 /** 하루 보장균수 배점(최대 30점) — 100억 초과 추가 가점 없음 */
 function probioticDailyCfuPoint(dailyCfu: number): number {
@@ -3581,6 +3700,7 @@ export interface SupplementPoint {
 
 export function supplementPoints(product: Product, category: Category): SupplementPoint[] {
   if (isProbioticCategory(category.id)) return probioticPoints(product, category);
+  if (isDailySupplementCategory(category.id)) return dailySupplementPoints(product, category);
   const spec = product.supplement;
   if (!spec) {
     return [
@@ -3707,6 +3827,7 @@ export function supplementScore(product: Product, category: Category): {
 /** 동점일 때 보는 순수 함량 — 1회분 순수 유효성분 mg, 로열젤리는 10-HDA %, 100% 품목은 배합 % */
 export function supplementTiebreakContent(product: Product, category: Category): number {
   if (isProbioticCategory(category.id)) return product.probiotic?.dailyCfu ?? 0;
+  if (isDailySupplementCategory(category.id)) return 0;
   const spec = product.supplement;
   const basis = supplementContentBasis(category);
   if (basis === "perUnit") return spec?.pureMg ?? 0;
@@ -3790,6 +3911,102 @@ export function probioticScore(product: Product, category: Category): {
   return { score, grade, missing: points.filter((point) => point.missing).map((point) => point.label) };
 }
 
+/**
+ * 3차 4품목(종합비타민·칼슘·CoQ10·비오틴) 4항목 점수.
+ * ① 1일 함량·형태 40점 ② 원료 브랜드·원산지 25점 ③ 인증·시험 20점 ④ 부원료·첨가물 클린도 15점.
+ * 표기되지 않은 항목은 0점(미표기)이다.
+ */
+export function dailySupplementPoints(product: Product, category: Category): SupplementPoint[] {
+  const spec = product.supplement;
+  const daily = product.supplementDaily;
+  if (!spec || !daily) {
+    return [
+      { key: "content", label: "1일 함량·형태", point: 0, max: 40, detail: "미표기", missing: true },
+      { key: "brand", label: "원료·제조", point: 0, max: 25, detail: "미표기", missing: true },
+      { key: "cert", label: "인증·시험", point: 0, max: 20, detail: "미표기", missing: true },
+      { key: "clean", label: "첨가물", point: 0, max: 15, detail: "미표기", missing: true },
+    ];
+  }
+  let contentPoint = 0;
+  let contentDetail = "미표기";
+  if (category.id === "multivitamin") {
+    const count = daily.nutrientCount ?? 0;
+    const active = daily.activeVitaminCount ?? 0;
+    const chelate = daily.chelateMineralCount ?? 0;
+    const nutrientPoint = 20 * Math.min(count / 25, 1);
+    const formPoint = active >= 2 && chelate >= 2 ? 20 : active >= 2 || chelate >= 2 ? 15 : active >= 1 || chelate >= 1 ? 10 : 0;
+    contentPoint = supplementRound1(nutrientPoint + formPoint);
+    contentDetail = `1일 공개 성분 ${count}종 · 활성형 비타민 ${active}종 · 킬레이트 미네랄 ${chelate}종`;
+  } else if (category.id === "calcium") {
+    const mg = daily.elementalCalciumMg ?? 0;
+    const form = daily.calciumForm ?? "unstated";
+    contentPoint = supplementRound1((mg > 0 ? 30 * Math.min(mg / 1000, 1) : 0) + CALCIUM_FORM_TIER[form]);
+    contentDetail = `1일 원소 칼슘 ${mg > 0 ? `${formatAmount(mg)}mg` : "미표기"} · ${CALCIUM_FORM_LABEL[form]}`;
+  } else if (category.id === "coq10") {
+    const mg = daily.coq10Mg ?? 0;
+    const form = daily.coq10Form ?? "unstated";
+    contentPoint = supplementRound1((mg > 0 ? 30 * Math.min(mg / 300, 1) : 0) + COQ10_FORM_TIER[form]);
+    contentDetail = `1일 CoQ10 ${mg > 0 ? `${formatAmount(mg)}mg` : "미표기"} · ${COQ10_FORM_LABEL[form]}`;
+  } else {
+    const mcg = daily.biotinMcg ?? 0;
+    const form = daily.biotinForm ?? "unstated";
+    contentPoint = supplementRound1((mcg > 0 ? 30 * Math.min(mcg / 10000, 1) : 0) + BIOTIN_FORM_TIER[form]);
+    contentDetail = `1일 비오틴 ${mcg > 0 ? `${formatAmount(mcg)}mcg` : "미표기"} · ${BIOTIN_FORM_LABEL[form]}`;
+  }
+  const brandPoint = (spec.brand ? 15 : 0) + (spec.origin ? 10 : 0);
+  const brandDetail = `${spec.brand ? `원료 ${spec.brand}` : "원료 브랜드 미표기"} · ${spec.origin ? `원산지 ${spec.origin}` : "원산지 미표기"}`;
+  const certPoint = Math.min(
+    20,
+    spec.certs.reduce((sum, cert) => sum + (SUPPLEMENT_CERT_POINTS[cert] ?? 0), 0),
+  );
+  const certDetail = spec.certs.length > 0 ? spec.certs.join(" · ") : "미표기";
+  let cleanPoint = 0;
+  let cleanDetail = "첨가물 정보 미표기";
+  if (spec.additiveFree) {
+    cleanPoint = 15;
+    cleanDetail = "첨가물·부형제 없음 (단일 성분)";
+  } else if ((spec.coIngredients?.length ?? 0) > 0 && (spec.additives?.length ?? 0) === 0) {
+    cleanPoint = 10;
+    cleanDetail = `기능성 부원료만 — ${(spec.coIngredients ?? []).join(", ")}`;
+  } else if ((spec.additives?.length ?? 0) > 0) {
+    cleanDetail = `첨가물 있음 — ${(spec.additives ?? []).join(", ")}`;
+  }
+  return [
+    {
+      key: "content",
+      label: "1일 함량·형태",
+      point: contentPoint,
+      max: 40,
+      detail: contentDetail,
+      missing: contentPoint <= 0,
+    },
+    {
+      key: "brand",
+      label: "원료·제조",
+      point: brandPoint,
+      max: 25,
+      detail: brandDetail,
+      missing: brandPoint <= 0,
+    },
+    {
+      key: "cert",
+      label: "인증·시험",
+      point: certPoint,
+      max: 20,
+      detail: certDetail,
+      missing: certPoint <= 0,
+    },
+    {
+      key: "clean",
+      label: "첨가물",
+      point: cleanPoint,
+      max: 15,
+      detail: cleanDetail,
+      missing: cleanPoint <= 0 && (spec.additives?.length ?? 0) === 0,
+    },
+  ];
+}
+
 /** 카드 요약에 한 줄로 보여 줄 핵심 스펙 */
 export function supplementKeySpecs(product: Product, category: Category): string[] {
   if (isProbioticCategory(category.id)) {
@@ -3805,6 +4022,7 @@ export function supplementKeySpecs(product: Product, category: Category): string
     if ((p.additives?.length ?? 0) > 0) specs.push(`첨가물 ${(p.additives ?? []).length}종`);
     return specs;
   }
+  if (isDailySupplementCategory(category.id)) return dailySupplementKeySpecs(product, category);
   const spec = product.supplement;
   if (!spec) return [];
   const basis = supplementContentBasis(category);
@@ -3840,8 +4058,45 @@ export function supplementKeySpecs(product: Product, category: Category): string
   return specs;
 }
 
+/** 3차 4품목(종합비타민·칼슘·CoQ10·비오틴) 카드에 보여 줄 핵심 스펙 */
+function dailySupplementKeySpecs(product: Product, category: Category): string[] {
+  const spec = product.supplement;
+  const daily = product.supplementDaily;
+  if (!spec || !daily) return [];
+  const specs: string[] = [daily.dailyServing];
+  if (category.id === "multivitamin") {
+    const count = daily.nutrientCount ?? 0;
+    const active = daily.activeVitaminCount ?? 0;
+    const chelate = daily.chelateMineralCount ?? 0;
+    specs.push(count > 0 ? `1일 성분 ${count}종` : "성분 수 미표기");
+    if (active > 0 && chelate > 0) specs.push(`활성형 ${active}종·킬레이트 ${chelate}종`);
+    else if (active > 0) specs.push(`활성형 비타민 ${active}종`);
+    else if (chelate > 0) specs.push(`킬레이트 미네랄 ${chelate}종`);
+  } else if (category.id === "calcium") {
+    specs.push(daily.elementalCalciumMg ? `1일 원소 칼슘 ${formatAmount(daily.elementalCalciumMg)}mg` : "원소 칼슘 미표기");
+    specs.push(CALCIUM_FORM_LABEL[daily.calciumForm ?? "unstated"]);
+  } else if (category.id === "coq10") {
+    specs.push(daily.coq10Mg ? `1일 CoQ10 ${formatAmount(daily.coq10Mg)}mg` : "CoQ10 미표기");
+    specs.push(COQ10_FORM_LABEL[daily.coq10Form ?? "unstated"]);
+  } else {
+    specs.push(daily.biotinMcg ? `1일 비오틴 ${formatAmount(daily.biotinMcg)}mcg` : "비오틴 미표기");
+    specs.push(BIOTIN_FORM_LABEL[daily.biotinForm ?? "unstated"]);
+  }
+  if ((daily.coActives?.length ?? 0) > 0) {
+    for (const item of daily.coActives ?? []) specs.push(item);
+  }
+  if (spec.brand) specs.push(spec.brand);
+  if (spec.origin) specs.push(`원산지 ${spec.origin}`);
+  if (spec.certs.length > 0) specs.push(spec.certs.join("·"));
+  if (spec.additiveFree) specs.push("첨가물·부형제 없음");
+  else if ((spec.additives?.length ?? 0) > 0) specs.push(`첨가물 ${(spec.additives ?? []).length}종`);
+  else if ((spec.coIngredients?.length ?? 0) > 0) specs.push(`부원료 ${(spec.coIngredients ?? []).length}종`);
+  return specs;
+}
+
 /** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
 export function supplementSpecItems(product: Product, category: Category): OliveOilSpecItem[] {
+  if (isDailySupplementCategory(category.id)) return dailySupplementSpecItems(product, category);
   if (isProbioticCategory(category.id)) {
     const p = product.probiotic;
     if (!p) {
@@ -3912,6 +4167,59 @@ export function supplementSpecItems(product: Product, category: Category): Olive
   return [
     { label: "1회 기준", value: spec.serving },
     { label: formBasis ? "함량·형태" : "함량·순도", value: dose },
+    { label: "원료 브랜드", value: spec.brand ?? null },
+    { label: "원산지·제조", value: spec.origin ?? null },
+    { label: "인증·시험", value: spec.certs.length > 0 ? spec.certs.join(" · ") : null },
+    { label: "첨가물·부원료", value: additives },
+  ];
+}
+
+/** 3차 4품목(종합비타민·칼슘·CoQ10·비오틴) 상세 카드의 스펙 표 */
+function dailySupplementSpecItems(product: Product, category: Category): OliveOilSpecItem[] {
+  const spec = product.supplement;
+  const daily = product.supplementDaily;
+  if (!spec || !daily) {
+    return [
+      { label: "1일 기준", value: null },
+      { label: "1일 핵심 성분", value: null },
+      { label: "형태·구성", value: null },
+      { label: "함께 든 성분", value: null },
+      { label: "원료 브랜드", value: null },
+      { label: "원산지·제조", value: null },
+      { label: "인증·시험", value: null },
+      { label: "첨가물·부원료", value: null },
+    ];
+  }
+  let dose: string | null = null;
+  let formText: string | null = null;
+  if (category.id === "multivitamin") {
+    dose = daily.nutrientCount ? `1일 공개 성분 ${daily.nutrientCount}종` : null;
+    const parts: string[] = [];
+    if (daily.activeVitaminCount) parts.push(`활성형 비타민 ${daily.activeVitaminCount}종`);
+    if (daily.chelateMineralCount) parts.push(`킬레이트 미네랄 ${daily.chelateMineralCount}종`);
+    formText = parts.length > 0 ? parts.join(" · ") : null;
+  } else if (category.id === "calcium") {
+    dose = daily.elementalCalciumMg ? `1일 원소 칼슘 ${formatAmount(daily.elementalCalciumMg)}mg` : null;
+    formText = daily.calciumForm && daily.calciumForm !== "unstated" ? CALCIUM_FORM_LABEL[daily.calciumForm] : null;
+  } else if (category.id === "coq10") {
+    dose = daily.coq10Mg ? `1일 CoQ10 ${formatAmount(daily.coq10Mg)}mg` : null;
+    formText = daily.coq10Form && daily.coq10Form !== "unstated" ? COQ10_FORM_LABEL[daily.coq10Form] : null;
+  } else {
+    dose = daily.biotinMcg ? `1일 비오틴 ${formatAmount(daily.biotinMcg)}mcg` : null;
+    formText = daily.biotinForm && daily.biotinForm !== "unstated" ? BIOTIN_FORM_LABEL[daily.biotinForm] : null;
+  }
+  const additives = spec.additiveFree
+    ? "첨가물·부형제 없음 (단일 성분)"
+    : (spec.additives?.length ?? 0) > 0
+      ? (spec.additives ?? []).join(" · ")
+      : (spec.coIngredients?.length ?? 0) > 0
+        ? `기능성 부원료: ${(spec.coIngredients ?? []).join(" · ")}`
+        : null;
+  return [
+    { label: "1일 기준", value: daily.dailyServing },
+    { label: "1일 핵심 성분", value: dose },
+    { label: "형태·구성", value: formText },
+    { label: "함께 든 성분", value: (daily.coActives?.length ?? 0) > 0 ? (daily.coActives ?? []).join(" · ") : null },
     { label: "원료 브랜드", value: spec.brand ?? null },
     { label: "원산지·제조", value: spec.origin ?? null },
     { label: "인증·시험", value: spec.certs.length > 0 ? spec.certs.join(" · ") : null },
@@ -5205,6 +5513,7 @@ export const categories: Category[] = [
   },
   ...SKINCARE_CATEGORIES,
   ...BATCH2_CATEGORIES,
+  ...BATCH3_CATEGORIES,
 ];
 
 /* 크레아틴 모노하이드레이트: 분자량 149.15 중 크레아틴 131.13 → 87.9% (Kreider et al., Nutrients 2022) */
@@ -17896,6 +18205,7 @@ export const products: Product[] = [
   },
   ...SKINCARE_PRODUCTS,
   ...BATCH2_PRODUCTS,
+  ...BATCH3_PRODUCTS,
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -18396,6 +18706,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "keyboard") {
     return [-keyboardScore(product).score];
   }
+  // 3차 배치 4품목은 100점 영양제 스펙 점수 → 동점이면 단위당 실결제액(가격) 순으로 본다
+  if (isDailySupplementCategory(category.id)) {
+    return [-supplementScore(product, category).score];
+  }
   // 영양제는 100점 만점 스펙 점수 → 순수 함량(mg) 높은 순 → 인증 개수 많은 순으로 가르고, 가격은 맨 마지막에만 본다
   if (isSupplementCategory(category.id)) {
     return [
@@ -18458,6 +18772,10 @@ export function sellingPriceFormula(category: Category): string {
   if (category.id === "magnesium") return `실결제액 ÷ 총 원소 마그네슘 × ${category.selling.basis}${category.selling.measure}`;
   if (category.id === "protein") return `실결제액 ÷ 총 순수 단백질 × ${category.selling.basis}${category.selling.measure}`;
   if (category.id === "probiotic") return `실결제액 ÷ 총 보장균수 × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "multivitamin") return `실결제액 ÷ 총 일분(총 정·캡슐 ÷ 1일 섭취량) × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "calcium") return `실결제액 ÷ 총 원소 칼슘 × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "coq10") return `실결제액 ÷ 총 CoQ10 × ${category.selling.basis}${category.selling.measure}`;
+  if (category.id === "biotin") return `실결제액 ÷ 총 비오틴 × ${category.selling.basis}${category.selling.measure}`;
   if (category.id === "nmn-pill" || category.id === "nmn-powder") {
     return `실결제액 ÷ 총 NMN × ${category.selling.basis}${category.selling.measure}`;
   }
@@ -18490,6 +18808,18 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "probiotic") {
     return `실결제액 ÷ 총 보장균수 ${formatAmount(active.activeTotal)}억 CFU × ${category.activeBasis.basis}억 CFU`;
+  }
+  if (category.id === "multivitamin") {
+    return `실결제액 ÷ 총 일분 ${formatAmount(active.activeTotal)}일분 × ${category.activeBasis.basis}${category.activeBasis.measure}`;
+  }
+  if (category.id === "calcium") {
+    return `실결제액 ÷ 총 원소 칼슘 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}mg`;
+  }
+  if (category.id === "coq10") {
+    return `실결제액 ÷ 총 CoQ10 ${formatAmount(active.activeTotal)}mg × ${category.activeBasis.basis}mg`;
+  }
+  if (category.id === "biotin") {
+    return `실결제액 ÷ 총 비오틴 ${formatAmount(active.activeTotal)}mcg × ${category.activeBasis.basis}mcg`;
   }
   if (category.id === "spine-corrector") {
     return `실결제액 ÷ 스펙 점수 ${formatAmount(spineScore(product).score)}점 × ${category.activeBasis.basis}점`;

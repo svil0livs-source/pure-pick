@@ -64,6 +64,8 @@ export function SupplementSpecDetail({ product, category }: { product: Product; 
   const { score, missing } = supplementScore(product, category);
   const points = supplementPoints(product, category);
   const items = supplementSpecItems(product, category);
+  const isDaily =
+    category.id === "multivitamin" || category.id === "calcium" || category.id === "coq10" || category.id === "biotin";
 
   return (
     <div className="mt-2.5 overflow-hidden rounded-xl border border-line">
@@ -116,13 +118,33 @@ export function SupplementSpecDetail({ product, category }: { product: Product; 
           ))}
         </div>
         <p className="mt-2 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
-          1회분 유효성분 함량·순도(40점: 1캡슐·1스쿱·1정 기준 순수 유효성분 30점 + 순도 % 10점, 로열젤리는
-          10-HDA % 40점(수치 없이 ‘식약처 기준 125%’처럼 배수만 적으면 20점), 100% 품목은 배합 % 40점) · 원료 브랜드·제조 투명성(25점: 특허·글로벌 원료 브랜드 15점 +
-          원산지·제조사 공개 10점) · 제3자 품질 인증·시험(20점: 건강기능식품·3자 검사·IFOS·Informed-Choice 10점, cGMP·GMP·ISO 8점,
-          중금속 검사·GRAS·식약처 공시·GOED·Friend of the Sea·이력추적 5점, Kosher·Halal 3점, 합계 20점까지) · 부원료·첨가물 클린도(15점: 첨가물·부형제 없음 15점,
-          기능성 부원료만 10점, 첨가물 있음·정보 미표기 0점)를 더한 점수입니다. 동점이면 순수 함량(mg)이 높은
-          순 → 인증 개수가 많은 순 → 그래도 같을 때만 판매 단가가 낮은 순입니다.
+          {isDaily
+            ? "1일 섭취 기준 함량·형태(40점) · 원료 브랜드·제조 투명성(25점: 특허·글로벌 원료 브랜드 15점 + 원산지·제조사 공개 10점) · 제3자 품질 인증·시험(20점: 건강기능식품·3자 검사·USP·NSF 10점, cGMP·GMP·ISO 8점, 중금속 검사·GRAS·식약처 공시·Non-GMO·이력추적 5점, Kosher·Halal 3점, 합계 20점까지) · 부원료·첨가물 클린도(15점: 첨가물·부형제 없음 15점, 기능성 부원료만 10점, 첨가물 있음·정보 미표기 0점)를 더한 점수입니다. 동점이면 단위당 실결제액이 낮은 순입니다."
+            : "1회분 유효성분 함량·순도(40점: 1캡슐·1스쿱·1정 기준 순수 유효성분 30점 + 순도 % 10점, 로열젤리는\n          10-HDA % 40점(수치 없이 ‘식약처 기준 125%’처럼 배수만 적으면 20점), 100% 품목은 배합 % 40점) · 원료 브랜드·제조 투명성(25점: 특허·글로벌 원료 브랜드 15점 +\n          원산지·제조사 공개 10점) · 제3자 품질 인증·시험(20점: 건강기능식품·3자 검사·IFOS·Informed-Choice 10점, cGMP·GMP·ISO 8점,\n          중금속 검사·GRAS·식약처 공시·GOED·Friend of the Sea·이력추적 5점, Kosher·Halal 3점, 합계 20점까지) · 부원료·첨가물 클린도(15점: 첨가물·부형제 없음 15점,\n          기능성 부원료만 10점, 첨가물 있음·정보 미표기 0점)를 더한 점수입니다. 동점이면 순수 함량(mg)이 높은\n          순 → 인증 개수가 많은 순 → 그래도 같을 때만 판매 단가가 낮은 순입니다."}
         </p>
+        {category.id === "multivitamin" && (
+          <p className="mt-1 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
+            종합비타민은 1일 섭취 기준으로 매깁니다 — 1일 공개 성분 수 20점(25종 만점) + 활성형 비타민·킬레이트 미네랄 20점(활성형 2종 이상+킬레이트 2종 이상 20 · 한쪽만 2종 이상 15 · 1종 10 · 없음 0).
+            1정 가격이 아니라 1일 몇 정(또는 몇 병)인지로 1일분당 가격을 환산했습니다.
+          </p>
+        )}
+        {category.id === "calcium" && (
+          <p className="mt-1 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
+            칼슘은 1일 원소 칼슘 mg(1,000mg 만점, 30점) + 원료 형태(10점: 구연산·킬레이트·복합 4형태 10 · 해조·어골 8 · 탄산 5 · 미표기 0)로 매기고,
+            함량은 앞면의 화합물 무게가 아니라 성분표의 원소 칼슘(mg) 기준입니다.
+          </p>
+        )}
+        {category.id === "coq10" && (
+          <p className="mt-1 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
+            코엔자임Q10은 1일 CoQ10 mg(300mg 만점, 30점) + 형태·흡수 보조(10점: Kaneka 유비퀴놀 10 · 유비퀴놀 8 · 유비퀴논+특허 흡수 7 · 유비퀴논+오일 기제 5 · 미표기 0)로 매깁니다.
+          </p>
+        )}
+        {category.id === "biotin" && (
+          <p className="mt-1 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
+            비오틴은 1일 비오틴 mcg(10,000mcg 만점, 30점) + 형태·순도(10점: d-Biotin USP+오일 기제 10 · d-Biotin 표기 7 · Biotin 표기 5 · 미표기 0)로 매깁니다.
+            고함량 비오틴은 일부 혈액검사 결과에 간섭할 수 있습니다.
+          </p>
+        )}
         {category.id === "magnesium" && (
           <p className="mt-1 text-[9px] sm:text-[11px] leading-relaxed text-ink-faint">
             마그네슘은 순도 % 대신 원료 형태 등급(10점)을 더합니다 — 글리시네이트·킬레이트 10점 · 구연산·말레이트·시트라메이트 8점 ·
