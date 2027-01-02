@@ -20,6 +20,7 @@ import { RESVERATROL_FACT_CHECK } from "./resveratrolFacts";
 import { SKINCARE_CATEGORIES, SKINCARE_PRODUCTS } from "./skincare";
 import { BATCH2_CATEGORIES, BATCH2_PRODUCTS } from "./supplements-batch2";
 import { BATCH3_CATEGORIES, BATCH3_PRODUCTS } from "./supplements-batch3";
+import { BEAUTY4_CATEGORIES, BEAUTY4_PRODUCTS } from "./beauty-batch4";
 
 export const AFFILIATE_URL = "https://coupa.ng/bH13h7";
 
@@ -145,7 +146,14 @@ export type CategoryId =
   | "multivitamin"
   | "calcium"
   | "coq10"
-  | "biotin";
+  | "biotin"
+  | "sunscreen"
+  | "shampoo"
+  | "treatment"
+  | "rf-lifting"
+  | "ems-mask"
+  | "led-mask"
+  | "ultrasonic-peeler";
 
 export interface Offer {
   /** 구성 이름 (예: "리필 2개") */
@@ -345,6 +353,14 @@ export interface Product {
   probiotic?: ProbioticSpec;
   /** 3차 영양제 4품목(종합비타민·칼슘·CoQ10·비오틴) 전용 1일 스펙 — 확인한 사실만 적는다 */
   supplementDaily?: SupplementDailySpec;
+  /** 선크림 전용 성분·스펙 — 차단방식·SPF/PA·클린 처방·저자극 표기만 확인한 값으로 적는다 */
+  sunscreen?: SunscreenSpec;
+  /** 샴푸 전용 성분·스펙 — 탈모완화 기능성·약산성·클린 처방·케어 성분만 확인한 값으로 적는다 */
+  shampoo?: ShampooSpec;
+  /** 트리트먼트 전용 성분·스펙 — 단백질·탈모완화·실리콘·헹굼 방식만 확인한 값으로 적는다 */
+  treatment?: TreatmentSpec;
+  /** 뷰티기기 4품목(고주파·EMS·LED 마스크·초음파 필링) 전용 스펙 — 확인한 값만 적는다 */
+  device?: DeviceSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
   /** 대표 판매처·가격비교 사이트에서 확인한 별점·리뷰 수 — 보조 정보(순위 산정에 넣지 않음) */
@@ -953,6 +969,149 @@ export interface SupplementDailySpec {
   /** 함께 들어 있는 기능성 성분 (예: ["마그네슘 300mg", "비타민D3 25ug"]) */
   coActives?: string[];
   /** 표기 확인 근거 */
+  source: string;
+}
+
+/**
+ * 선크림 성분·스펙 — 다나와·에누리 상품정보에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 점수는 ① SPF·PA(2) ② 차단방식(2) ③ 클린 처방(2) ④ 저자극·민감성 표기(1.5) ⑤ 기능성·워터프루프·보습(2.5)의 최대 10점이다.
+ */
+export interface SunscreenSpec {
+  /** SPF·PA 점수 (최대 2): SPF50+ PA++++ 2 · PA+++ 1.5 · 그 외 1 */
+  spfTier: number;
+  /** SPF·PA 표기 (예: "SPF50+ · PA++++") */
+  spfLabel: string;
+  /** 차단방식 — mixed(혼합) · mineral(무기) · organic(유기) */
+  filterType: "mixed" | "mineral" | "organic";
+  /** 차단방식 표기 (예: "무기자차") */
+  filterLabel: string;
+  /** 차단방식 점수 (최대 2): 혼합 2 · 무기 1.75 · 유기 1.5 · 그 외 1.5 */
+  filterTier: number;
+  /** 전성분에서 향료 없음을 확인했으면 true · 향료가 있으면 false · 확인 못 했으면 null */
+  fragranceFree: boolean | null;
+  /** 전성분에서 에탄올 없음을 확인했으면 true · 있으면 false · 확인 못 했으면 null */
+  ethanolFree: boolean | null;
+  /** 저자극·민감성·리프세이프 표기 */
+  soothing: string[];
+  /** 저자극 표기 점수 (최대 1.5): 2개 이상 1.5 · 1개 1 */
+  soothingTier: number;
+  /** 미백·주름 기능성 표기 */
+  functional: string[];
+  /** 기능성 점수 (최대 1.5): 있으면 1.5 */
+  functionalTier: number;
+  /** 워터프루프 표기 */
+  waterproof: boolean;
+  /** 보습 표기 (수분증발차단·피부보습 등) */
+  moisturizing: boolean;
+  /** 한 줄 요약 */
+  summary: string;
+  /** 스펙을 확인한 근거 */
+  source: string;
+}
+
+/**
+ * 샴푸 성분·스펙 — 다나와·에누리 상품정보에서 **확인한 값만** 적는다.
+ * 점수는 ① 탈모완화·기능성(3) ② 약산성(2) ③ 클린 처방(2.5) ④ 케어 성분(1.5) ⑤ 대용량·용량(1)의 최대 10점이다.
+ */
+export interface ShampooSpec {
+  /** 탈모완화 등급 — mfds(식약처 고시 탈모완화) · scalp(비듬·두피 기능 표기) · none */
+  hairLoss: "mfds" | "scalp" | "none";
+  /** 탈모완화·기능성 표기 한 줄 */
+  hairLossLabel: string;
+  /** 약산성(pH) 표기 */
+  acidic: boolean;
+  /** 약산성 표기 (예: "약산성 pH6.5") — 없으면 null */
+  acidicLabel: string | null;
+  /** 설페이트프리 표기 */
+  sulfateFree: boolean;
+  /** 실리콘프리 표기 */
+  siliconeFree: boolean;
+  /** 파라벤프리 표기 */
+  parabenFree: boolean;
+  /** 두피·모발 케어 성분 (예: ["비오틴", "카페인"]) */
+  actives: string[];
+  /** 용량(ml 또는 g) — 대용량 점수 계산 */
+  volumeMl: number;
+  /** 용량 표기 (예: "1000ml", "1200ml×2 (2400ml)") */
+  volumeLabel: string;
+  summary: string;
+  source: string;
+}
+
+/**
+ * 트리트먼트 성분·스펙 — 다나와·에누리·가격 추적 사이트에서 **확인한 값만** 적는다.
+ * 점수는 ① 단백질·케라틴·LPP(2.5) ② 탈모완화 기능성(2.5) ③ 클린 처방(1.5)
+ * ④ 헹굼·노워시(1.5) ⑤ 대용량·용량(1.5) ⑥ 두피·모발 성분(0.5)의 최대 10점이다.
+ */
+export interface TreatmentSpec {
+  /** 단백질·케라틴·LPP 성분 (예: ["키토산", "LPP"]) */
+  proteins: string[];
+  /** 단백질 점수 (2종 이상 2.5 · 1종 2 · 미표기 0.5) */
+  proteinTier: number;
+  /** 탈모완화 기능성 표기 */
+  hairLoss: boolean;
+  /** 실리콘 — free(실리콘프리) · unstated(표기 없음) · contain(실리콘 함유) */
+  silicone: "free" | "unstated" | "contain";
+  /** 사용 방식 — rinse(헹굼형) · nowash(노워시) */
+  form: "rinse" | "nowash";
+  /** 용량(ml 또는 g) */
+  volumeMl: number;
+  /** 두피·모발 성분 (예: ["세라마이드"]) */
+  scalpActives: string[];
+  summary: string;
+  source: string;
+}
+
+/**
+ * 뷰티기기 스펙 — 다나와·에누리 상품정보·제조사 안내에서 **확인한 값만** 적는다(추정으로 채우지 않는다).
+ * 항목 이름은 품목마다 다르다(beautyPoints 참고).
+ * - 고주파/RF: ① 주파수·출력(3) ② 복합 에너지(2.5) ③ LED·앱·레벨(2) ④ 안전 인증(1.5) ⑤ 소모품·무게(1)
+ * - EMS·미세전류: ① 미세전류·EMS 방식(3) ② 복합 케어(2.5) ③ 세기·모드·편의(2) ④ 안전 인증(1.5) ⑤ 젤·소모품(1)
+ * - LED 마스크: ① LED 개수(2.5) ② 파장 구성(2.5) ③ 파장·복사조도 공개(1.5) ④ 인증·임상(1.5) ⑤ 무게·사용시간(1.5) ⑥ 앱·센서·모드(0.5)
+ * - 초음파·갈바닉·워터필링: ① 방식(3) ② 주파수·진동수·출력 공개(2.5) ③ 헤드·팁·편의(2) ④ 안전 인증(1.5) ⑤ 소모품·방수(1)
+ */
+export interface DeviceSpec {
+  /** 기기 방식 — 카테고리와 같다: rf · ems · led · ultrasonic */
+  kind: "rf" | "ems" | "led" | "ultrasonic";
+  /** 핵심 방식·스펙 한 줄 (예: "고주파 40.68MHz + 미세전류 + LED 5색") */
+  methodLabel: string;
+  /** 항목 1 점수 */
+  methodScore: number;
+  /** 항목 1 내역 */
+  methodDetail: string;
+  /** 항목 2 점수 */
+  secondScore: number;
+  /** 항목 2 내역 */
+  secondDetail: string;
+  /** 항목 3 점수 */
+  thirdScore: number;
+  /** 항목 3 내역 */
+  thirdDetail: string;
+  /** 항목 4 점수 (인증·임상) */
+  certScore: number;
+  /** 항목 4 내역 */
+  certDetail: string;
+  /** 항목 5 점수 (소모품·무게·유지비) */
+  upkeepScore: number;
+  /** 항목 5 내역 */
+  upkeepDetail: string;
+  /** 항목 6 점수 (LED 마스크만 사용 — 앱·센서·모드, 최대 0.5) */
+  extraScore?: number;
+  /** 항목 6 내역 */
+  extraDetail?: string | null;
+  /** KC 적합성평가 인증번호 (예: "R-R-pg1-ME-UTUN") — 미확인이면 null */
+  kc: string | null;
+  /** 안전확인 인증번호 (예: "HU10450-17088B") — 미확인이면 null */
+  safety: string | null;
+  /** FDA 510(k) 등 해외 인증 (예: "FDA 510(k) K183671") — 없으면 null */
+  foreignCert: string | null;
+  /** 무게(g) — 미표기면 null */
+  weightG: number | null;
+  /** 그 밖에 확인한 스펙 (예: ["사용부위 얼굴·목", "320g · 58×225mm"]) */
+  extras: string[];
+  /** 한 줄 요약 */
+  summary: string;
+  /** 스펙을 확인한 근거 */
   source: string;
 }
 
@@ -3429,6 +3588,372 @@ export function keyboardSpecItems(product: Product): OliveOilSpecItem[] {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   뷰티·케어 3품목(선크림·샴푸·트리트먼트)과 뷰티기기 4품목(고주파·EMS·LED 마스크·초음파 필링)
+   — 모두 최대 10점 ‘성분·스펙 점수(기기는 스펙 점수)’로 매기고, 판매 단가를 점수로 나눈
+   ‘1점당 결제금액’을 진짜가성비 순위에 쓴다. 표기되지 않은 항목은 0점(미확인)이다.
+   ───────────────────────────────────────────────────────────── */
+
+export type BeautyCategoryId =
+  | "sunscreen"
+  | "shampoo"
+  | "treatment"
+  | "rf-lifting"
+  | "ems-mask"
+  | "led-mask"
+  | "ultrasonic-peeler";
+
+const BEAUTY_CATEGORY_IDS: readonly CategoryId[] = [
+  "sunscreen",
+  "shampoo",
+  "treatment",
+  "rf-lifting",
+  "ems-mask",
+  "led-mask",
+  "ultrasonic-peeler",
+];
+
+export function isBeautyCategory(id: CategoryId): id is BeautyCategoryId {
+  return BEAUTY_CATEGORY_IDS.includes(id);
+}
+
+/** 뷰티기기 4품목인지 (성분·스펙 대신 스펙 점수라는 이름을 쓴다) */
+export function isBeautyDeviceCategory(id: CategoryId): boolean {
+  return id === "rf-lifting" || id === "ems-mask" || id === "led-mask" || id === "ultrasonic-peeler";
+}
+
+/** 점수 이름 — 선크림·샴푸·트리트먼트는 ‘성분·스펙 점수’, 기기는 ‘스펙 점수’ */
+export function beautyScoreLabel(categoryId: BeautyCategoryId): string {
+  return isBeautyDeviceCategory(categoryId) ? "스펙 점수" : "성분·스펙 점수";
+}
+
+function beautyRound1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/** 샴푸·트리트먼트 대용량 점수 — 1L 이상 1 · 700ml 이상 0.75 · 500ml 이상 0.5 · 그 밖은 0 */
+function beautyVolumeTier(volumeMl: number): number {
+  if (volumeMl >= 1000) return 1;
+  if (volumeMl >= 700) return 0.75;
+  if (volumeMl >= 500) return 0.5;
+  return 0;
+}
+
+/** 트리트먼트 대용량 점수 — 1L 이상 1.5 · 500ml 이상 1 · 200ml 이상 0.5 · 그 밖은 0 */
+function treatmentVolumeTier(volumeMl: number): number {
+  if (volumeMl >= 1000) return 1.5;
+  if (volumeMl >= 500) return 1;
+  if (volumeMl >= 200) return 0.5;
+  return 0;
+}
+
+/** 샴푸 클린 처방 (최대 2.5): 설페이트프리 1 + 실리콘프리 1 + 파라벤프리 0.5 */
+function shampooCleanPoint(spec: ShampooSpec): number {
+  return (spec.sulfateFree ? 1 : 0) + (spec.siliconeFree ? 1 : 0) + (spec.parabenFree ? 0.5 : 0);
+}
+
+/** 샴푸 케어 성분 점수 (최대 1.5): 2종 이상 1.5 · 1종 1 */
+function shampooActivePoint(spec: ShampooSpec): number {
+  return spec.actives.length >= 2 ? 1.5 : spec.actives.length === 1 ? 1 : 0;
+}
+
+/** 샴푸 탈모완화·기능성 점수: 식약처 고시 3 · 비듬·두피 기능 표기 1.5 · 일반 0.5 */
+function shampooHairLossPoint(spec: ShampooSpec): number {
+  return spec.hairLoss === "mfds" ? 3 : spec.hairLoss === "scalp" ? 1.5 : 0.5;
+}
+
+/** 트리트먼트 클린 처방: 실리콘프리 1.5 · 실리콘 표기 없음 1 · 실리콘 함유 0.5 */
+function treatmentSiliconePoint(spec: TreatmentSpec): number {
+  return spec.silicone === "free" ? 1.5 : spec.silicone === "unstated" ? 1 : 0.5;
+}
+
+/**
+ * 뷰티·케어 7품목 항목별 배점과 근거 — 패널과 ‘왜 가성비’ 배지가 같이 쓴다.
+ * 품목마다 항목 이름과 만점이 다르다(각 품목 주석 참고).
+ */
+export function beautyPoints(product: Product, categoryId: BeautyCategoryId): OliveOilPoint[] {
+  if (categoryId === "sunscreen") {
+    const spec = product.sunscreen;
+    if (!spec) {
+      return [{ label: "성분·스펙", point: 0, detail: "미확인", missing: true }];
+    }
+    const cleanPoint = (spec.fragranceFree === true ? 1 : 0) + (spec.ethanolFree === true ? 1 : 0);
+    const cleanDetail =
+      spec.fragranceFree === null || spec.ethanolFree === null
+        ? `${spec.fragranceFree === true ? "무향료" : spec.fragranceFree === false ? "향료 있음" : "향료 미확인"} · ${spec.ethanolFree === true ? "무에탄올" : spec.ethanolFree === false ? "에탄올 있음" : "에탄올 미확인"}`
+        : `${spec.fragranceFree ? "무향료" : "향료 있음"} · ${spec.ethanolFree ? "무에탄올" : "에탄올 있음"}`;
+    const extraPoint = (spec.functionalTier > 0 ? 1.5 : 0) + (spec.waterproof ? 0.5 : 0) + (spec.moisturizing ? 0.5 : 0);
+    const extraDetail = [
+      spec.functional.length > 0 ? `${spec.functional.join("·")} 기능성` : null,
+      spec.waterproof ? "워터프루프" : null,
+      spec.moisturizing ? "보습 표기" : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return [
+      { label: "SPF·PA", point: spec.spfTier, detail: spec.spfLabel, missing: spec.spfTier <= 0 },
+      { label: "차단방식", point: spec.filterTier, detail: spec.filterLabel, missing: spec.filterTier <= 0 },
+      { label: "클린 처방", point: cleanPoint, detail: cleanDetail, missing: cleanPoint <= 0 },
+      { label: "저자극 표기", point: spec.soothingTier, detail: spec.soothing.length > 0 ? spec.soothing.join("·") : "표기 없음", missing: spec.soothingTier <= 0 },
+      { label: "기능성·방수·보습", point: extraPoint, detail: extraDetail || "표기 없음", missing: extraPoint <= 0 },
+    ];
+  }
+  if (categoryId === "shampoo") {
+    const spec = product.shampoo;
+    if (!spec) {
+      return [{ label: "성분·스펙", point: 0, detail: "미확인", missing: true }];
+    }
+    const cleanPoint = shampooCleanPoint(spec);
+    const cleanDetail = [
+      spec.sulfateFree ? "설페이트프리" : null,
+      spec.siliconeFree ? "실리콘프리" : null,
+      spec.parabenFree ? "파라벤프리" : null,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "표기 없음";
+    const activePoint = shampooActivePoint(spec);
+    const volumeTier = beautyVolumeTier(spec.volumeMl);
+    return [
+      { label: "탈모완화·기능성", point: shampooHairLossPoint(spec), detail: spec.hairLossLabel, missing: spec.hairLoss === "none" },
+      { label: "약산성", point: spec.acidic ? 2 : 0, detail: spec.acidicLabel ?? "약산성 표기 없음", missing: !spec.acidic },
+      { label: "클린 처방", point: cleanPoint, detail: cleanDetail, missing: cleanPoint <= 0 },
+      { label: "케어 성분", point: activePoint, detail: spec.actives.length > 0 ? spec.actives.join("·") : "성분 표기 없음", missing: activePoint <= 0 },
+      { label: "대용량·용량", point: volumeTier, detail: spec.volumeLabel, missing: volumeTier <= 0 },
+    ];
+  }
+  if (categoryId === "treatment") {
+    const spec = product.treatment;
+    if (!spec) {
+      return [{ label: "성분·스펙", point: 0, detail: "미확인", missing: true }];
+    }
+    const siliconePoint = treatmentSiliconePoint(spec);
+    const siliconeDetail = spec.silicone === "free" ? "실리콘프리" : spec.silicone === "contain" ? "실리콘 함유" : "실리콘 표기 없음";
+    const volumeTier = treatmentVolumeTier(spec.volumeMl);
+    const activePoint = spec.scalpActives.length > 0 ? 0.5 : 0;
+    return [
+      { label: "단백질·케라틴·LPP", point: spec.proteinTier, detail: spec.proteins.length > 0 ? spec.proteins.join("·") : "단백질 표기 없음", missing: spec.proteins.length === 0 },
+      { label: "탈모완화 기능성", point: spec.hairLoss ? 2.5 : 0.5, detail: spec.hairLoss ? "탈모완화 기능성 표기" : "기능성 표기 없음", missing: !spec.hairLoss },
+      { label: "클린 처방", point: siliconePoint, detail: siliconeDetail, missing: spec.silicone === "contain" },
+      { label: "헹굼·노워시", point: spec.form === "rinse" ? 1.5 : 1, detail: spec.form === "rinse" ? "헹굼형" : "노워시", missing: false },
+      { label: "대용량·용량", point: volumeTier, detail: `${spec.volumeMl}ml`, missing: volumeTier <= 0 },
+      { label: "두피·모발 성분", point: activePoint, detail: spec.scalpActives.length > 0 ? spec.scalpActives.join("·") : "성분 표기 없음", missing: activePoint <= 0 },
+    ];
+  }
+  const spec = product.device;
+  if (!spec) {
+    return [{ label: "스펙", point: 0, detail: "미확인", missing: true }];
+  }
+  if (categoryId === "led-mask") {
+    return [
+      { label: "LED 개수", point: spec.methodScore, detail: spec.methodDetail, missing: spec.methodScore <= 0 },
+      { label: "파장 구성", point: spec.secondScore, detail: spec.secondDetail, missing: spec.secondScore <= 0 },
+      { label: "파장·복사조도 공개", point: spec.thirdScore, detail: spec.thirdDetail, missing: spec.thirdScore <= 0 },
+      { label: "인증·임상", point: spec.certScore, detail: spec.certDetail, missing: spec.certScore <= 0 },
+      { label: "무게·사용시간", point: spec.upkeepScore, detail: spec.upkeepDetail, missing: false },
+      { label: "앱·센서·모드", point: spec.extraScore ?? 0, detail: spec.extraDetail ?? "표기 없음", missing: (spec.extraScore ?? 0) <= 0 },
+    ];
+  }
+  const labels: Record<"rf" | "ems" | "ultrasonic", [string, string, string, string, string]> = {
+    rf: ["주파수·출력", "복합 에너지", "LED·앱·레벨", "안전 인증", "소모품·무게"],
+    ems: ["미세전류·EMS 방식", "복합 케어", "세기·모드·편의", "안전 인증", "젤·소모품"],
+    ultrasonic: ["방식", "주파수·진동수·출력", "헤드·팁·편의", "안전 인증", "소모품·방수"],
+  };
+  const names = labels[spec.kind === "led" ? "rf" : spec.kind];
+  return [
+    { label: names[0], point: spec.methodScore, detail: spec.methodDetail, missing: spec.methodScore <= 0 },
+    { label: names[1], point: spec.secondScore, detail: spec.secondDetail, missing: spec.secondScore <= 0 },
+    { label: names[2], point: spec.thirdScore, detail: spec.thirdDetail, missing: spec.thirdScore <= 0 },
+    { label: names[3], point: spec.certScore, detail: spec.certDetail, missing: spec.certScore <= 0 },
+    { label: names[4], point: spec.upkeepScore, detail: spec.upkeepDetail, missing: spec.upkeepScore <= 0 },
+  ];
+}
+
+/**
+ * 뷰티·케어 7품목 점수(최대 10점). 등급은 A ≥ 8.5 · B ≥ 7 · C ≥ 5.5 · D.
+ * 제품 표기·정보 공개 충실도 기준이며 효능을 보증하지 않는다.
+ */
+export function beautyScore(
+  product: Product,
+  categoryId: BeautyCategoryId,
+): {
+  score: number;
+  grade: "A" | "B" | "C" | "D";
+  missing: string[];
+} {
+  const points = beautyPoints(product, categoryId);
+  const score = beautyRound1(points.reduce((sum, point) => sum + point.point, 0));
+  const missing = points.filter((point) => point.missing).map((point) => point.label);
+  const grade: "A" | "B" | "C" | "D" = score >= 8.5 ? "A" : score >= 7 ? "B" : score >= 5.5 ? "C" : "D";
+  return { score, grade, missing };
+}
+
+export function beautyPointChips(
+  product: Product,
+  categoryId: BeautyCategoryId,
+): { label: string; point: number; missing: boolean }[] {
+  return beautyPoints(product, categoryId).map((point) => ({
+    label: point.label,
+    point: point.point,
+    missing: point.missing,
+  }));
+}
+
+/** 카드에 한 줄로 보여 줄 핵심 스펙 */
+export function beautyKeySpecs(product: Product, categoryId: BeautyCategoryId): string[] {
+  if (categoryId === "sunscreen") {
+    const spec = product.sunscreen;
+    if (!spec) return [];
+    return [
+      spec.spfLabel,
+      spec.filterLabel,
+      spec.functional.length > 0 ? `${spec.functional.join("·")} 기능성` : "기능성 미표기",
+      spec.waterproof ? "워터프루프" : spec.moisturizing ? "보습" : "워터프루프 미표기",
+    ];
+  }
+  if (categoryId === "shampoo") {
+    const spec = product.shampoo;
+    if (!spec) return [];
+    return [
+      spec.hairLossLabel,
+      spec.acidicLabel ?? "약산성 표기 없음",
+      [spec.sulfateFree ? "설페이트프리" : null, spec.siliconeFree ? "실리콘프리" : null, spec.parabenFree ? "파라벤프리" : null].filter(Boolean).join("·") || "클린 처방 표기 없음",
+      spec.volumeLabel,
+    ];
+  }
+  if (categoryId === "treatment") {
+    const spec = product.treatment;
+    if (!spec) return [];
+    return [
+      spec.form === "rinse" ? "헹굼형" : "노워시",
+      spec.proteins.length > 0 ? spec.proteins.join("·") : "단백질 표기 없음",
+      spec.hairLoss ? "탈모완화 기능성" : "기능성 표기 없음",
+      `${spec.volumeMl}ml`,
+    ];
+  }
+  const spec = product.device;
+  if (!spec) return [];
+  return [spec.methodLabel, ...spec.extras.slice(0, 3)];
+}
+
+/** 상세 카드의 스펙 표 — 확인된 값만 넣고 나머지는 null(미표기)로 둔다 */
+export function beautySpecItems(product: Product, categoryId: BeautyCategoryId): OliveOilSpecItem[] {
+  if (categoryId === "sunscreen") {
+    const spec = product.sunscreen;
+    if (!spec) {
+      return [
+        { label: "차단방식", value: null },
+        { label: "SPF·PA", value: null },
+        { label: "향료", value: null },
+        { label: "에탄올", value: null },
+        { label: "저자극·민감성 표기", value: null },
+        { label: "기능성", value: null },
+        { label: "워터프루프", value: null },
+        { label: "보습", value: null },
+      ];
+    }
+    return [
+      { label: "차단방식", value: spec.filterLabel },
+      { label: "SPF·PA", value: spec.spfLabel },
+      { label: "향료", value: spec.fragranceFree === true ? "무향료" : spec.fragranceFree === false ? "향료 있음" : null },
+      { label: "에탄올", value: spec.ethanolFree === true ? "없음" : spec.ethanolFree === false ? "있음" : null },
+      { label: "저자극·민감성 표기", value: spec.soothing.length > 0 ? spec.soothing.join(" · ") : null },
+      { label: "기능성", value: spec.functional.length > 0 ? spec.functional.join(" · ") : null },
+      { label: "워터프루프", value: spec.waterproof ? "워터프루프" : null },
+      { label: "보습", value: spec.moisturizing ? "보습 표기" : null },
+    ];
+  }
+  if (categoryId === "shampoo") {
+    const spec = product.shampoo;
+    if (!spec) {
+      return [
+        { label: "탈모완화·기능성", value: null },
+        { label: "약산성", value: null },
+        { label: "설페이트프리", value: null },
+        { label: "실리콘프리", value: null },
+        { label: "파라벤프리", value: null },
+        { label: "케어 성분", value: null },
+        { label: "용량", value: null },
+      ];
+    }
+    return [
+      { label: "탈모완화·기능성", value: spec.hairLossLabel },
+      { label: "약산성", value: spec.acidicLabel },
+      { label: "설페이트프리", value: spec.sulfateFree ? "설페이트프리" : null },
+      { label: "실리콘프리", value: spec.siliconeFree ? "실리콘프리" : null },
+      { label: "파라벤프리", value: spec.parabenFree ? "파라벤프리" : null },
+      { label: "케어 성분", value: spec.actives.length > 0 ? spec.actives.join(" · ") : null },
+      { label: "용량", value: spec.volumeLabel },
+    ];
+  }
+  if (categoryId === "treatment") {
+    const spec = product.treatment;
+    if (!spec) {
+      return [
+        { label: "단백질·케라틴·LPP", value: null },
+        { label: "탈모완화 기능성", value: null },
+        { label: "실리콘", value: null },
+        { label: "사용 방식", value: null },
+        { label: "용량", value: null },
+        { label: "두피·모발 성분", value: null },
+      ];
+    }
+    return [
+      { label: "단백질·케라틴·LPP", value: spec.proteins.length > 0 ? spec.proteins.join(" · ") : null },
+      { label: "탈모완화 기능성", value: spec.hairLoss ? "탈모완화 기능성 표기" : null },
+      { label: "실리콘", value: spec.silicone === "free" ? "실리콘프리" : spec.silicone === "contain" ? "실리콘 함유" : null },
+      { label: "사용 방식", value: spec.form === "rinse" ? "헹굼형" : "노워시" },
+      { label: "용량", value: `${spec.volumeMl}ml` },
+      { label: "두피·모발 성분", value: spec.scalpActives.length > 0 ? spec.scalpActives.join(" · ") : null },
+    ];
+  }
+  const spec = product.device;
+  if (!spec) {
+    return [
+      { label: "방식", value: null },
+      { label: "항목 1", value: null },
+      { label: "항목 2", value: null },
+      { label: "항목 3", value: null },
+      { label: "인증", value: null },
+      { label: "소모품·유지비", value: null },
+      { label: "무게", value: null },
+      { label: "기타", value: null },
+    ];
+  }
+  const certNumbers = [
+    spec.kc ? `KC ${spec.kc}` : null,
+    spec.safety ? `안전확인 ${spec.safety}` : null,
+    spec.foreignCert,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const items: OliveOilSpecItem[] = [
+    { label: "방식", value: spec.methodLabel },
+    { label: "인증", value: certNumbers || null },
+    { label: "소모품·유지비", value: spec.upkeepDetail },
+    { label: "무게", value: spec.weightG === null ? null : `${formatAmount(spec.weightG)}g` },
+    { label: "기타", value: spec.extras.length > 0 ? spec.extras.join(" · ") : null },
+  ];
+  return items;
+}
+
+/** 품목별 점수 산정 기준 한 줄 — 패널·가격 안내에 그대로 보여 준다 */
+export const BEAUTY_SCORE_NOTE: Record<BeautyCategoryId, string> = {
+  sunscreen:
+    "성분·스펙 점수는 ① SPF·PA(2) ② 차단방식(2) ③ 클린 처방: 무향료·무에탄올(2) ④ 저자극·민감성 표기(1.5) ⑤ 기능성·워터프루프·보습(2.5)의 합(최대 10점)입니다. 전성분 원문에서 향료·에탄올을 확인하지 못한 제품은 0점(미확인)이고, 제품 표기 기준이며 효능을 보증하지 않습니다.",
+  shampoo:
+    "성분·스펙 점수는 ① 탈모완화·기능성(3) ② 약산성(2) ③ 클린 처방: 설페이트·실리콘·파라벤프리(2.5) ④ 케어 성분(1.5) ⑤ 대용량·용량(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  treatment:
+    "성분·스펙 점수는 ① 단백질·케라틴·LPP(2.5) ② 탈모완화 기능성(2.5) ③ 클린 처방: 실리콘(1.5) ④ 헹굼·노워시(1.5) ⑤ 대용량·용량(1.5) ⑥ 두피·모발 성분(0.5)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  "rf-lifting":
+    "스펙 점수는 ① 주파수·출력(3) ② 복합 에너지(2.5) ③ LED·앱·레벨(2) ④ 안전 인증(1.5) ⑤ 소모품·무게(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  "ems-mask":
+    "스펙 점수는 ① 미세전류·EMS 방식(3) ② 복합 케어(2.5) ③ 세기·모드·편의(2) ④ 안전 인증(1.5) ⑤ 젤·소모품(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  "led-mask":
+    "스펙 점수는 ① LED 개수(2.5) ② 파장 구성(2.5) ③ 파장·복사조도 공개(1.5) ④ 인증·임상(1.5) ⑤ 무게·사용시간(1.5) ⑥ 앱·센서·모드(0.5)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  "ultrasonic-peeler":
+    "스펙 점수는 ① 방식(3) ② 주파수·진동수·출력 공개(2.5) ③ 헤드·팁·편의(2) ④ 안전 인증(1.5) ⑤ 소모품·방수(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+};
+
+/* ─────────────────────────────────────────────────────────────
    영양제 12개 품목 — 100점 만점 ‘영양제 스펙 점수’
    - 1) 1회분 유효성분 함량·순도 40점
    - 2) 원료 브랜드·제조 투명성 25점 (특허·글로벌 원료 15 + 원산지·제조사 공개 10)
@@ -5514,6 +6039,7 @@ export const categories: Category[] = [
   ...SKINCARE_CATEGORIES,
   ...BATCH2_CATEGORIES,
   ...BATCH3_CATEGORIES,
+  ...BEAUTY4_CATEGORIES,
 ];
 
 /* 크레아틴 모노하이드레이트: 분자량 149.15 중 크레아틴 131.13 → 87.9% (Kreider et al., Nutrients 2022) */
@@ -18206,6 +18732,7 @@ export const products: Product[] = [
   ...SKINCARE_PRODUCTS,
   ...BATCH2_PRODUCTS,
   ...BATCH3_PRODUCTS,
+  ...BEAUTY4_PRODUCTS,
 ];
 
 /** 원 단위 금액을 천 단위 쉼표로 표시 (서버·브라우저 결과가 같도록 직접 만든다) */
@@ -18288,6 +18815,13 @@ export function activeUnitPrice(product: Product, category: Category): number {
     if (!score || !offer.price) return 0;
     const perItem = sellingUnit(product, category);
     return perItem > 0 ? Math.round((perItem / score) * 10) / 10 : 0;
+  }
+  // 뷰티·케어 7품목은 ‘100ml(g)당(기기는 1대) 실결제액 ÷ 성분·스펙 점수’로 스펙 1점당 값을 낸다
+  if (isBeautyCategory(category.id)) {
+    const score = beautyScore(product, category.id).score;
+    if (!score || !offer.price) return 0;
+    const unit = sellingUnit(product, category);
+    return unit > 0 ? Math.round((unit / score) * 10) / 10 : 0;
   }
   // 스킨케어 4품목은 ‘100ml당 실결제액 ÷ 성분·스펙 점수’로 스펙 1점당 값을 낸다
   if (isSkincareCategory(category.id)) {
@@ -18598,6 +19132,13 @@ export function rankExclusionReason(
     }
     return null;
   }
+  if (isBeautyCategory(category.id)) {
+    // 성분·스펙을 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
+    if (product.tags.includes("check")) {
+      return product.holdReason ?? "성분·스펙 확인 필요";
+    }
+    return null;
+  }
   if (isSkincareCategory(category.id)) {
     // 전성분·실결제가를 확인할 수 없는 제품은 모든 순위에서 빼고 번호 없이 따로 모은다
     if (product.tags.includes("check")) {
@@ -18705,6 +19246,10 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   // 키보드는 타건·구조·하우징·연결·키캡·소프트웨어·기능·보증 완성도 점수를 먼저 보고, 같으면 1개 값(정렬 마지막 축)을 본다
   if (category.id === "keyboard") {
     return [-keyboardScore(product).score];
+  }
+  // 뷰티·케어 7품목은 성분·스펙 점수(최대 10점)를 먼저 보고, 같으면 판매 단가(정렬 마지막 축)를 본다
+  if (isBeautyCategory(category.id)) {
+    return [-beautyScore(product, category.id).score];
   }
   // 3차 배치 4품목은 100점 영양제 스펙 점수 → 동점이면 단위당 실결제액(가격) 순으로 본다
   if (isDailySupplementCategory(category.id)) {
@@ -18847,6 +19392,13 @@ export function activePriceFormula(category: Category, product: Product): string
   }
   if (category.id === "keyboard") {
     return `실결제액 ${formatWon(sellingUnit(product, category))}원 ÷ 완성도 점수 ${formatAmount(keyboardScore(product).score)}점`;
+  }
+  if (isBeautyCategory(category.id)) {
+    const score = formatAmount(beautyScore(product, category.id).score);
+    if (isBeautyDeviceCategory(category.id)) {
+      return `실결제액 ${formatWon(sellingUnit(product, category))}원 ÷ 스펙 점수 ${score}점`;
+    }
+    return `${category.selling.label} ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${score}점`;
   }
   if (isSkincareCategory(category.id)) {
     return `${category.selling.label} ${formatWon(sellingUnit(product, category))}원 ÷ 성분·스펙 점수 ${formatAmount(skincareScore(product, category.id).score)}점`;
@@ -19034,6 +19586,11 @@ export function contentDisplay(
     const { score } = keyboardScore(product);
     return { value: String(score), unit: "/10점", label: "완성도 점수" };
   }
+  // 뷰티·케어 7품목의 고스펙 칸은 성분·스펙 점수(기기는 스펙 점수)
+  if (isBeautyCategory(category.id)) {
+    const { score } = beautyScore(product, category.id);
+    return { value: String(score), unit: "/10점", label: beautyScoreLabel(category.id) };
+  }
   // 스킨케어 4품목의 고스펙 칸은 핵심 성분·클린 처방·기능성 표기를 점수화한 성분·스펙 점수
   if (isSkincareCategory(category.id)) {
     const { score } = skincareScore(product, category.id);
@@ -19116,6 +19673,15 @@ export function winnerValue(
       return {
         value: formatWon(entry.activeUnit),
         unit: "원 / 완성도 1점",
+      };
+    }
+    if (isBeautyCategory(category.id)) {
+      return {
+        value: formatWon(entry.activeUnit),
+        unit:
+          category.unit === "count"
+            ? "원 / 스펙 1점"
+            : `원 / ${category.selling.label} 스펙 1점`,
       };
     }
     if (isSkincareCategory(category.id)) {

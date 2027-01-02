@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   activePriceLabel,
+  isBeautyCategory,
   isDailySupplementCategory,
   isSkincareCategory,
   isSupplementCategory,
@@ -67,7 +68,7 @@ export default function CategoryPriceGuide({ category }: { category: Category })
             <dt className="font-serif text-[14px] sm:text-[16px] text-forest">
               {isSupplement
                 ? "영양제 스펙 점수 기준"
-                : isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts || isSkincare
+                : isSpine || isCryo || isHairOil || isPotato || isEvoo || isFry || isAvocado || isHumidifier || isKeyboard || isMts || isSkincare || isBeautyCategory(category.id)
                   ? "스펙 점수 기준"
                   : "함량·성분 기준"}
             </dt>

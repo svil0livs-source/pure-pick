@@ -23,6 +23,7 @@ import {
   formatAmount,
   formatWon,
   isAffiliateUrl,
+  isBeautyCategory,
   isPartnerLink,
   isPriceComparisonBuyLink,
   isSkincareCategory,
@@ -54,6 +55,7 @@ import {
 } from "@/data/products";
 import { AvocadoOilSpecDetail, AvocadoOilSpecSummary } from "./AvocadoOilSpecPanel";
 import BenefitsPanel from "./BenefitsPanel";
+import { BeautySpecDetail, BeautySpecSummary } from "./BeautySpecPanel";
 import { BlogMiniBanner } from "./BlogBanner";
 import { CryoSpecDetail, CryoSpecSummary } from "./CryoSpecPanel";
 import FactCheckPanel from "./FactCheckPanel";
@@ -87,6 +89,7 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
       category.id === "humidifier" ||
       category.id === "keyboard" ||
       isSkincareCategory(category.id) ||
+      isBeautyCategory(category.id) ||
       isScoreValueCategory(category.id)) &&
     filter !== "all"
       ? category.filterNotes[filter]
@@ -120,7 +123,11 @@ function bottomNote(category: Category, filter: string, mode: RankModeId) {
                         ? "완성도 점수 1점당 결제금액(1개 실결제액 ÷ 점수)이 낮은 순입니다."
                         : isSkincareCategory(category.id)
                           ? "성분·스펙 점수 1점당 결제금액(100ml당 가격 ÷ 점수)이 낮은 순입니다."
-                          : isScoreValueCategory(category.id)
+                          : isBeautyCategory(category.id)
+                            ? category.unit === "count"
+                              ? "스펙 점수 1점당 결제금액(1대 실결제액 ÷ 점수)이 낮은 순입니다."
+                              : "성분·스펙 점수 1점당 결제금액(단가 ÷ 점수)이 낮은 순입니다."
+                            : isScoreValueCategory(category.id)
                             ? `영양제 스펙 점수 1점당 결제금액(${category.selling.label} 가격 ÷ 100점 스펙 점수)이 낮은 순입니다.`
                             : `${activePriceLabel(category)}가 낮은 순입니다.`;
     const valueText = category.valueNote ? `${base} ${category.valueNote}` : base;
@@ -192,6 +199,16 @@ function rowMetric(
     if (isSkincareCategory(category.id)) {
       if (entry.activeUnit > 0) {
         return { value: formatWon(entry.activeUnit), suffix: "원", label: "100ml당 스펙 1점당" };
+      }
+      return { value: "—", suffix: "", label: "점수 미산출" };
+    }
+    if (isBeautyCategory(category.id)) {
+      if (entry.activeUnit > 0) {
+        return {
+          value: formatWon(entry.activeUnit),
+          suffix: "원",
+          label: category.unit === "count" ? "스펙 1점당" : `${category.selling.label} 스펙 1점당`,
+        };
       }
       return { value: "—", suffix: "", label: "점수 미산출" };
     }
@@ -713,6 +730,9 @@ function ProductRow({
           {category.id === "avocado-oil" && <AvocadoOilSpecSummary product={product} />}
           {category.id === "humidifier" && <HumidifierSpecSummary product={product} />}
           {category.id === "keyboard" && <KeyboardSpecSummary product={product} />}
+          {isBeautyCategory(category.id) && (
+            <BeautySpecSummary product={product} categoryId={category.id} />
+          )}
           {isSkincareCategory(category.id) && <SkincareSpecSummary product={product} />}
           {isSupplementCategory(category.id) && (
             <SupplementSpecSummary product={product} category={category} />
@@ -809,6 +829,9 @@ function ProductRow({
           {category.id === "avocado-oil" && <AvocadoOilSpecDetail product={product} />}
           {category.id === "humidifier" && <HumidifierSpecDetail product={product} />}
           {category.id === "keyboard" && <KeyboardSpecDetail product={product} />}
+          {isBeautyCategory(category.id) && (
+            <BeautySpecDetail product={product} categoryId={category.id} />
+          )}
           {isSkincareCategory(category.id) && <SkincareSpecDetail product={product} />}
           {isSupplementCategory(category.id) && (
             <SupplementSpecDetail product={product} category={category} />

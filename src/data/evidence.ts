@@ -2,10 +2,14 @@ import {
   activeShort,
   avocadoOilKeySpecs,
   avocadoOilScore,
+  beautyKeySpecs,
+  beautyScore,
+  beautyScoreLabel,
   humidifierKeySpecs,
   humidifierScore,
   keyboardKeySpecs,
   keyboardScore,
+  isBeautyCategory,
   isSkincareCategory,
   isScoreValueCategory,
   skincareKeySpecs,
@@ -36,7 +40,30 @@ import {
   type Product,
   type RankModeId,
   type ScoredProduct,
+  type BeautyCategoryId,
 } from "./products";
+
+/** 뷰티·케어 7품목의 점수 구성 요약 — 카드 근거 문장에 쓴다 */
+const BEAUTY_EVIDENCE_BASIS: Record<BeautyCategoryId, string> = {
+  sunscreen: "SPF·PA·차단방식·클린 처방·저자극 표기·기능성을",
+  shampoo: "탈모완화 기능성·약산성·클린 처방·케어 성분·용량을",
+  treatment: "단백질·탈모완화 기능성·클린 처방·헹굼 방식·용량·성분을",
+  "rf-lifting": "주파수·출력·복합 에너지·LED·앱·레벨·인증·소모품을",
+  "ems-mask": "미세전류·EMS 방식·복합 케어·편의 기능·인증·젤을",
+  "led-mask": "LED 개수·파장 구성·복사조도 공개·인증·무게·앱을",
+  "ultrasonic-peeler": "방식·주파수 공개·헤드·편의·인증·소모품을",
+};
+
+/** 뷰티·케어 7품목의 점수 대상 한 줄 (예: "유기자차 · SPF50+ PA++++ ...") */
+function beautySummary(product: Product): string {
+  return (
+    product.sunscreen?.summary ??
+    product.shampoo?.summary ??
+    product.treatment?.summary ??
+    product.device?.summary ??
+    ""
+  );
+}
 
 /** 스킨케어 4품목의 성분·스펙 점수 구성 요약 — 카드 근거 문장에 쓴다 */
 const SKINCARE_BASIS: Record<"toner" | "essence" | "moisturizer" | "oil-cream", string> = {
@@ -301,6 +328,25 @@ export function valueEvidence(
         entry.activeUnit > 0
           ? `${SKINCARE_BASIS[category.id]} ${score}/10점(${grade}등급)으로 매긴 ${category.shortTitle ?? "스킨케어"}입니다. 100ml당 ${formatWon(entry.unit)}원이라 스펙 1점당 ${formatWon(entry.activeUnit)}원입니다. ${product.skincare?.summary ?? ""}`.trim()
           : `성분·스펙 점수가 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${product.skincare?.summary ?? ""}`.trim(),
+    };
+  }
+
+  if (isBeautyCategory(category.id)) {
+    const { score, grade } = beautyScore(product, category.id);
+    const specs = beautyKeySpecs(product, category.id);
+    const unitLabel = category.unit === "count" ? "1대" : category.selling.label;
+    const chips = [
+      `${beautyScoreLabel(category.id)} ${score}/10점`,
+      `${unitLabel} ${formatWon(entry.unit)}원`,
+      entry.activeUnit > 0 ? `스펙 1점당 ${formatWon(entry.activeUnit)}원` : "점수 미산출",
+      ...specs.slice(0, 2),
+    ];
+    return {
+      chips,
+      reason:
+        entry.activeUnit > 0
+          ? `${BEAUTY_EVIDENCE_BASIS[category.id]} ${score}/10점(${grade}등급)으로 매긴 ${category.shortTitle}입니다. ${unitLabel} ${formatWon(entry.unit)}원이라 스펙 1점을 얻는 값이 ${formatWon(entry.activeUnit)}원입니다. ${beautySummary(product)}`.trim()
+          : `${beautyScoreLabel(category.id)}이 ${score}/10점이라 점수 1점당 값을 내지 않습니다. ${beautySummary(product)}`.trim(),
     };
   }
 
@@ -587,6 +633,27 @@ export function contentWinnerPrice(category: Category, entry: ScoredProduct): Co
           : { value: "—", unit: "점수 미산출" },
       secondary: `100ml당 ${formatWon(entry.unit)}원`,
       basis: `성분·스펙 점수 ${score}/10점`,
+    };
+  }
+
+  if (isBeautyCategory(category.id)) {
+    const { score } = beautyScore(product, category.id);
+    return {
+      primary:
+        entry.activeUnit > 0
+          ? {
+              value: formatWon(entry.activeUnit),
+              unit:
+                category.unit === "count"
+                  ? "원 / 스펙 1점"
+                  : `원 / ${category.selling.label} 스펙 1점`,
+            }
+          : { value: "—", unit: "점수 미산출" },
+      secondary:
+        category.unit === "count"
+          ? `1대 실결제 ${formatWon(entry.unit)}원`
+          : `${category.selling.label} ${formatWon(entry.unit)}원`,
+      basis: `${beautyScoreLabel(category.id)} ${score}/10점`,
     };
   }
 
