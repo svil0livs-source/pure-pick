@@ -311,7 +311,22 @@ export function valueEvidence(
       active.contentValue > 0
         ? `${category.content.short} ${formatAmount(active.contentValue)}${active.contentUnit}`
         : category.content.label;
-    const totalUnit = active.contentUnit === "억 CFU" ? "억 CFU" : active.contentUnit === "mg" ? "mg" : "g";
+    const totalUnit =
+      category.id === "multivitamin"
+        ? "일분"
+        : category.id === "biotin"
+          ? "mcg"
+          : category.id === "calcium" || category.id === "coq10"
+            ? "mg"
+            : active.contentUnit === "억 CFU"
+              ? "억 CFU"
+              : active.contentUnit === "mg"
+                ? "mg"
+                : "g";
+    const totalPhrase =
+      category.id === "multivitamin"
+        ? `총 ${formatAmount(active.activeTotal)}일분`
+        : `총 ${activeShort(category)} ${formatAmount(active.activeTotal)}${totalUnit}`;
     const chips = [
       `영양제 스펙 ${formatAmount(score)}/100점`,
       `${category.selling.label} ${formatWon(entry.unit)}원`,
@@ -322,7 +337,7 @@ export function valueEvidence(
       chips,
       reason:
         perPoint > 0
-          ? `${category.selling.label} ${formatWon(entry.unit)}원을 영양제 스펙 점수 ${formatAmount(score)}/100점으로 나눠 스펙 1점당 ${formatAmount(perPoint)}원입니다. ${contentText} 기준으로 총 ${activeShort(category)} ${formatAmount(active.activeTotal)}${totalUnit}을 계산한 값입니다.`
+          ? `${category.selling.label} ${formatWon(entry.unit)}원을 영양제 스펙 점수 ${formatAmount(score)}/100점으로 나눠 스펙 1점당 ${formatAmount(perPoint)}원입니다. ${contentText} 기준으로 ${totalPhrase}을 계산한 값입니다.`
           : `영양제 스펙 점수가 ${formatAmount(score)}/100점이라 1점당 값을 내지 않습니다. ${contentText} 제품입니다.`,
     };
   }

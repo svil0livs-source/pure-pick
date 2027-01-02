@@ -23,7 +23,7 @@ const MULTIVITAMIN_CATEGORY: Category = {
   shortTitle: "종합비타민",
   unit: "count",
   selling: { basis: 1, measure: "일분", label: "1일분당" },
-  activeBasis: { basis: 1, measure: "일분", label: "1일분당", short: "1일분" },
+  activeBasis: { basis: 1, measure: "일분", label: "1일분당", short: "종합비타민" },
   activeLabel: "1일분당 결제금액",
   content: {
     label: "1일 공개 성분 수",
