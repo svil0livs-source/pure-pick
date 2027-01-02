@@ -14,7 +14,7 @@ import {
 } from "@/data/products";
 
 /**
- * 뷰티·케어 3품목(선크림·샴푸·트리트먼트)과 뷰티기기 4품목(고주파·EMS·LED 마스크·초음파 필링) —
+ * 뷰티·케어 3품목(선크림·샴푸·트리트먼트)과 뷰티기기 7품목(고주파·EMS·LED 마스크·물방울 초음파 LDM·집중초음파 HIFU·갈바닉·워터필링) —
  * 카드 안에 ① 성분·스펙 점수(/10점)와 항목별 내역 ② 핵심 스펙 한 줄을 보여 주고,
  * 펼치면 스펙 표와 점수 산정 기준을 보여 준다.
  * 점수는 제품 표기·정보 공개 충실도 기준이며 효능을 보증하지 않는다.
@@ -27,7 +27,10 @@ const CATEGORY_TITLE: Record<BeautyCategoryId, string> = {
   "rf-lifting": "고주파/RF 리프팅",
   "ems-mask": "EMS·미세전류",
   "led-mask": "LED 마스크",
-  "ultrasonic-peeler": "초음파·갈바닉·워터필링",
+  "ultrasonic-ldm": "초음파 물방울 리프팅(LDM)",
+  "hifu-lifting": "집중초음파(HIFU)",
+  galvanic: "갈바닉·이온토",
+  "ultrasonic-peeler": "워터필링(피지제거)",
 };
 
 /** 카드(접힌 행)에 붙는 요약 — 점수와 항목별 내역 · 핵심 스펙 한 줄 */

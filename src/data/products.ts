@@ -153,6 +153,9 @@ export type CategoryId =
   | "rf-lifting"
   | "ems-mask"
   | "led-mask"
+  | "ultrasonic-ldm"
+  | "hifu-lifting"
+  | "galvanic"
   | "ultrasonic-peeler";
 
 export interface Offer {
@@ -359,7 +362,7 @@ export interface Product {
   shampoo?: ShampooSpec;
   /** 트리트먼트 전용 성분·스펙 — 단백질·탈모완화·실리콘·헹굼 방식만 확인한 값으로 적는다 */
   treatment?: TreatmentSpec;
-  /** 뷰티기기 4품목(고주파·EMS·LED 마스크·초음파 필링) 전용 스펙 — 확인한 값만 적는다 */
+  /** 뷰티기기 7품목(고주파·EMS·LED 마스크·물방울 초음파·집중초음파·갈바닉·워터필링) 전용 스펙 — 확인한 값만 적는다 */
   device?: DeviceSpec;
   /** 지금 순위에서 빼 둔 이유 — 품목별 ‘확인 필요’ 상품에만 적는다 */
   holdReason?: string;
@@ -1068,11 +1071,15 @@ export interface TreatmentSpec {
  * - 고주파/RF: ① 주파수·출력(3) ② 복합 에너지(2.5) ③ LED·앱·레벨(2) ④ 안전 인증(1.5) ⑤ 소모품·무게(1)
  * - EMS·미세전류: ① 미세전류·EMS 방식(3) ② 복합 케어(2.5) ③ 세기·모드·편의(2) ④ 안전 인증(1.5) ⑤ 젤·소모품(1)
  * - LED 마스크: ① LED 개수(2.5) ② 파장 구성(2.5) ③ 파장·복사조도 공개(1.5) ④ 인증·임상(1.5) ⑤ 무게·사용시간(1.5) ⑥ 앱·센서·모드(0.5)
- * - 초음파·갈바닉·워터필링: ① 방식(3) ② 주파수·진동수·출력 공개(2.5) ③ 헤드·팁·편의(2) ④ 안전 인증(1.5) ⑤ 소모품·방수(1)
+ * - 초음파 물방울 리프팅(LDM): ① 주파수·방식(3) ② 복합 에너지(2.5) ③ 조작·편의(2) ④ 안전 인증(1.5) ⑤ 무게·사용시간·소모품(1)
+ * - 집중초음파(HIFU): ① HIFU 방식·주파수·샷/카트리지(3) ② 타겟 깊이·작용층(2.5) ③ 복합 에너지·겸용(2) ④ 편의(1.5) ⑤ 인증·무게·소모품(1)
+ *   → 이 품목은 certScore 칸에 ④ 편의, upkeepScore 칸에 ⑤ 인증·무게·소모품을 담는다(라벨은 beautyPoints의 hifu 항목).
+ * - 갈바닉·이온토: ① 갈바닉·이온 방식(3) ② 복합 케어(2.5) ③ 세기·모드·편의(2) ④ 안전 인증(1.5) ⑤ 소모품·무게·사용시간(1)
+ * - 워터필링(피지제거): ① 방식(3) ② 진동수 공개(2.5) ③ 헤드·편의(2) ④ 안전 인증(1.5) ⑤ 방수·무게·사용시간(1)
  */
 export interface DeviceSpec {
-  /** 기기 방식 — 카테고리와 같다: rf · ems · led · ultrasonic */
-  kind: "rf" | "ems" | "led" | "ultrasonic";
+  /** 기기 방식 — 카테고리와 같다: rf · ems · led · ultrasonic(물방울 초음파 LDM) · hifu(집중초음파) · galvanic(갈바닉·이온토) · peeler(워터필링) */
+  kind: "rf" | "ems" | "led" | "ultrasonic" | "hifu" | "galvanic" | "peeler";
   /** 핵심 방식·스펙 한 줄 (예: "고주파 40.68MHz + 미세전류 + LED 5색") */
   methodLabel: string;
   /** 항목 1 점수 */
@@ -1087,11 +1094,11 @@ export interface DeviceSpec {
   thirdScore: number;
   /** 항목 3 내역 */
   thirdDetail: string;
-  /** 항목 4 점수 (인증·임상) */
+  /** 항목 4 점수 (인증·임상 — HIFU는 편의 기능) */
   certScore: number;
   /** 항목 4 내역 */
   certDetail: string;
-  /** 항목 5 점수 (소모품·무게·유지비) */
+  /** 항목 5 점수 (소모품·무게·유지비 — HIFU는 인증·무게·소모품) */
   upkeepScore: number;
   /** 항목 5 내역 */
   upkeepDetail: string;
@@ -3588,7 +3595,7 @@ export function keyboardSpecItems(product: Product): OliveOilSpecItem[] {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   뷰티·케어 3품목(선크림·샴푸·트리트먼트)과 뷰티기기 4품목(고주파·EMS·LED 마스크·초음파 필링)
+   뷰티·케어 3품목(선크림·샴푸·트리트먼트)과 뷰티기기 7품목(고주파·EMS·LED 마스크·물방울 초음파·집중초음파·갈바닉·워터필링)
    — 모두 최대 10점 ‘성분·스펙 점수(기기는 스펙 점수)’로 매기고, 판매 단가를 점수로 나눈
    ‘1점당 결제금액’을 진짜가성비 순위에 쓴다. 표기되지 않은 항목은 0점(미확인)이다.
    ───────────────────────────────────────────────────────────── */
@@ -3600,6 +3607,9 @@ export type BeautyCategoryId =
   | "rf-lifting"
   | "ems-mask"
   | "led-mask"
+  | "ultrasonic-ldm"
+  | "hifu-lifting"
+  | "galvanic"
   | "ultrasonic-peeler";
 
 const BEAUTY_CATEGORY_IDS: readonly CategoryId[] = [
@@ -3609,6 +3619,9 @@ const BEAUTY_CATEGORY_IDS: readonly CategoryId[] = [
   "rf-lifting",
   "ems-mask",
   "led-mask",
+  "ultrasonic-ldm",
+  "hifu-lifting",
+  "galvanic",
   "ultrasonic-peeler",
 ];
 
@@ -3616,9 +3629,17 @@ export function isBeautyCategory(id: CategoryId): id is BeautyCategoryId {
   return BEAUTY_CATEGORY_IDS.includes(id);
 }
 
-/** 뷰티기기 4품목인지 (성분·스펙 대신 스펙 점수라는 이름을 쓴다) */
+/** 뷰티기기 7품목인지 (성분·스펙 대신 스펙 점수라는 이름을 쓴다) */
 export function isBeautyDeviceCategory(id: CategoryId): boolean {
-  return id === "rf-lifting" || id === "ems-mask" || id === "led-mask" || id === "ultrasonic-peeler";
+  return (
+    id === "rf-lifting" ||
+    id === "ems-mask" ||
+    id === "led-mask" ||
+    id === "ultrasonic-ldm" ||
+    id === "hifu-lifting" ||
+    id === "galvanic" ||
+    id === "ultrasonic-peeler"
+  );
 }
 
 /** 점수 이름 — 선크림·샴푸·트리트먼트는 ‘성분·스펙 점수’, 기기는 ‘스펙 점수’ */
@@ -3667,7 +3688,7 @@ function treatmentSiliconePoint(spec: TreatmentSpec): number {
 }
 
 /**
- * 뷰티·케어 7품목 항목별 배점과 근거 — 패널과 ‘왜 가성비’ 배지가 같이 쓴다.
+ * 뷰티·케어 10품목 항목별 배점과 근거 — 패널과 ‘왜 가성비’ 배지가 같이 쓴다.
  * 품목마다 항목 이름과 만점이 다르다(각 품목 주석 참고).
  */
 export function beautyPoints(product: Product, categoryId: BeautyCategoryId): OliveOilPoint[] {
@@ -3752,10 +3773,13 @@ export function beautyPoints(product: Product, categoryId: BeautyCategoryId): Ol
       { label: "앱·센서·모드", point: spec.extraScore ?? 0, detail: spec.extraDetail ?? "표기 없음", missing: (spec.extraScore ?? 0) <= 0 },
     ];
   }
-  const labels: Record<"rf" | "ems" | "ultrasonic", [string, string, string, string, string]> = {
+  const labels: Record<"rf" | "ems" | "ultrasonic" | "hifu" | "galvanic" | "peeler", [string, string, string, string, string]> = {
     rf: ["주파수·출력", "복합 에너지", "LED·앱·레벨", "안전 인증", "소모품·무게"],
     ems: ["미세전류·EMS 방식", "복합 케어", "세기·모드·편의", "안전 인증", "젤·소모품"],
-    ultrasonic: ["방식", "주파수·진동수·출력", "헤드·팁·편의", "안전 인증", "소모품·방수"],
+    ultrasonic: ["주파수·방식", "복합 에너지", "조작·편의", "안전 인증", "무게·사용시간·소모품"],
+    hifu: ["HIFU 방식·주파수·샷", "타겟 깊이·작용층", "복합 에너지·겸용", "편의 기능", "인증·무게·소모품"],
+    galvanic: ["갈바닉·이온 방식", "복합 케어", "세기·모드·편의", "안전 인증", "소모품·무게·사용시간"],
+    peeler: ["방식", "진동수 공개", "헤드·편의", "안전 인증", "방수·무게·사용시간"],
   };
   const names = labels[spec.kind === "led" ? "rf" : spec.kind];
   return [
@@ -3768,7 +3792,7 @@ export function beautyPoints(product: Product, categoryId: BeautyCategoryId): Ol
 }
 
 /**
- * 뷰티·케어 7품목 점수(최대 10점). 등급은 A ≥ 8.5 · B ≥ 7 · C ≥ 5.5 · D.
+ * 뷰티·케어 10품목 점수(최대 10점). 등급은 A ≥ 8.5 · B ≥ 7 · C ≥ 5.5 · D.
  * 제품 표기·정보 공개 충실도 기준이며 효능을 보증하지 않는다.
  */
 export function beautyScore(
@@ -3949,8 +3973,14 @@ export const BEAUTY_SCORE_NOTE: Record<BeautyCategoryId, string> = {
     "스펙 점수는 ① 미세전류·EMS 방식(3) ② 복합 케어(2.5) ③ 세기·모드·편의(2) ④ 안전 인증(1.5) ⑤ 젤·소모품(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
   "led-mask":
     "스펙 점수는 ① LED 개수(2.5) ② 파장 구성(2.5) ③ 파장·복사조도 공개(1.5) ④ 인증·임상(1.5) ⑤ 무게·사용시간(1.5) ⑥ 앱·센서·모드(0.5)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  "ultrasonic-ldm":
+    "스펙 점수는 ① 주파수·방식(3) ② 복합 에너지(2.5) ③ 조작·편의(2) ④ 안전 인증(1.5) ⑤ 무게·사용시간·소모품(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  "hifu-lifting":
+    "스펙 점수는 ① HIFU 방식·주파수·샷/카트리지(3) ② 타겟 깊이·작용층(2.5) ③ 복합 에너지·겸용(2) ④ 편의(1.5) ⑤ 인증·무게·소모품(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+  galvanic:
+    "스펙 점수는 ① 갈바닉·이온 방식(3) ② 복합 케어(2.5) ③ 세기·모드·편의(2) ④ 안전 인증(1.5) ⑤ 소모품·무게·사용시간(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
   "ultrasonic-peeler":
-    "스펙 점수는 ① 방식(3) ② 주파수·진동수·출력 공개(2.5) ③ 헤드·팁·편의(2) ④ 안전 인증(1.5) ⑤ 소모품·방수(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
+    "스펙 점수는 ① 방식(3) ② 진동수 공개(2.5) ③ 헤드·편의(2) ④ 안전 인증(1.5) ⑤ 방수·무게·사용시간(1)의 합(최대 10점)입니다. 표기되지 않은 항목은 0점이고, 제품 표기 기준입니다.",
 };
 
 /* ─────────────────────────────────────────────────────────────
@@ -18816,7 +18846,7 @@ export function activeUnitPrice(product: Product, category: Category): number {
     const perItem = sellingUnit(product, category);
     return perItem > 0 ? Math.round((perItem / score) * 10) / 10 : 0;
   }
-  // 뷰티·케어 7품목은 ‘100ml(g)당(기기는 1대) 실결제액 ÷ 성분·스펙 점수’로 스펙 1점당 값을 낸다
+  // 뷰티·케어 10품목은 ‘100ml(g)당(기기는 1대) 실결제액 ÷ 성분·스펙 점수’로 스펙 1점당 값을 낸다
   if (isBeautyCategory(category.id)) {
     const score = beautyScore(product, category.id).score;
     if (!score || !offer.price) return 0;
@@ -19247,7 +19277,7 @@ export function contentRankKeys(product: Product, category: Category): number[] 
   if (category.id === "keyboard") {
     return [-keyboardScore(product).score];
   }
-  // 뷰티·케어 7품목은 성분·스펙 점수(최대 10점)를 먼저 보고, 같으면 판매 단가(정렬 마지막 축)를 본다
+  // 뷰티·케어 10품목은 성분·스펙 점수(최대 10점)를 먼저 보고, 같으면 판매 단가(정렬 마지막 축)를 본다
   if (isBeautyCategory(category.id)) {
     return [-beautyScore(product, category.id).score];
   }
@@ -19586,7 +19616,7 @@ export function contentDisplay(
     const { score } = keyboardScore(product);
     return { value: String(score), unit: "/10점", label: "완성도 점수" };
   }
-  // 뷰티·케어 7품목의 고스펙 칸은 성분·스펙 점수(기기는 스펙 점수)
+  // 뷰티·케어 10품목의 고스펙 칸은 성분·스펙 점수(기기는 스펙 점수)
   if (isBeautyCategory(category.id)) {
     const { score } = beautyScore(product, category.id);
     return { value: String(score), unit: "/10점", label: beautyScoreLabel(category.id) };

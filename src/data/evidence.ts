@@ -32,6 +32,7 @@ import {
   potatoChipScore,
   primaryOffer,
   rankModeLabel,
+  scoreValuePointPrice,
   spineScore,
   supplementKeySpecs,
   supplementPoints,
@@ -51,7 +52,10 @@ const BEAUTY_EVIDENCE_BASIS: Record<BeautyCategoryId, string> = {
   "rf-lifting": "주파수·출력·복합 에너지·LED·앱·레벨·인증·소모품을",
   "ems-mask": "미세전류·EMS 방식·복합 케어·편의 기능·인증·젤을",
   "led-mask": "LED 개수·파장 구성·복사조도 공개·인증·무게·앱을",
-  "ultrasonic-peeler": "방식·주파수 공개·헤드·편의·인증·소모품을",
+  "ultrasonic-ldm": "주파수·복합 에너지·조작·편의·안전 인증·무게·사용시간을",
+  "hifu-lifting": "HIFU 주파수·샷/카트리지·타겟 깊이·복합 에너지·편의·인증을",
+  galvanic: "갈바닉·이온 방식·복합 케어·편의 기능·안전 인증·무게를",
+  "ultrasonic-peeler": "방식·진동수 공개·헤드·편의·안전 인증·방수·무게를",
 };
 
 /** 뷰티·케어 7품목의 점수 대상 한 줄 (예: "유기자차 · SPF50+ PA++++ ...") */
@@ -82,6 +86,140 @@ export interface ValueEvidence {
   chips: string[];
   /** 왜 그 가격이 가성비인지 풀어 쓴 한 줄 */
   reason: string;
+}
+
+/**
+ * 1점당 결제금액으로 가성비를 매기는 품목(스펙 점수 기반)의 ‘점수 + 1점당 가격’ 한 줄.
+ *
+ * 봄 님 지적(2027-01-02): 상단 고스펙·진짜가성비 1위 카드에서 ‘73,011원 / 스펙 1점’이 제일 크게
+ * 먼저 나오고 ‘1대당 679,000원’이 아래 작게 나와 헷갈렸다. 그래서 1점당 값을 쓰는 품목은 모두
+ * **가장 큰 숫자를 1대·1개·단위(100ml·10g·1L)당 실결제 가격**으로 통일하고, 스펙 점수와
+ * 1점당 결제금액은 그 아래 보조 정보로 내린다(정렬 로직은 그대로 진짜가성비 = 1점당 낮은 순).
+ *
+ * 점수 기반이 아닌 품목(알로에·비타민C 분말 등 유효성분 단가로 비교하는 품목)은 null을 돌려주고
+ * 기존처럼 유효성분 기준 단가를 큰 숫자로 보여 준다.
+ */
+export interface WinnerScoreInfo {
+  /** 점수 이름 (예: "스펙 점수", "성분·스펙 점수", "품질 점수", "완성도 점수", "영양제 스펙 점수") */
+  label: string;
+  /** 점수 표기 (예: "9.3/10점", "B등급 · 14/16점", "86/100점") */
+  scoreText: string;
+  /** 스펙 1점당 결제금액 — 0이면 미산출 */
+  perPoint: number;
+  /** 1점당 값의 이름 (예: "스펙 1점당", "100ml당 스펙 1점당") */
+  perPointLabel: string;
+}
+
+export function winnerScoreInfo(category: Category, entry: ScoredProduct): WinnerScoreInfo | null {
+  const product = entry.product;
+  const perPointOf = (value: number) => (value > 0 ? Math.round(value * 10) / 10 : 0);
+
+  if (category.id === "mts-roller") {
+    const safety = mtsSafety(product);
+    return {
+      label: "스펙·정보 공개 점수",
+      scoreText: `${safety.grade}등급 · ${safety.score}/16점`,
+      perPoint: perPointOf(mtsValueUnit(product, category)),
+      perPointLabel: "스펙·정보 공개 점수 1점당",
+    };
+  }
+  if (category.id === "spine-corrector") {
+    return {
+      label: "스펙 점수",
+      scoreText: `${formatAmount(spineScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "스펙 1점당",
+    };
+  }
+  if (category.id === "cryo-cooler") {
+    return {
+      label: "스펙 점수",
+      scoreText: `${formatAmount(cryoScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "스펙 1점당",
+    };
+  }
+  if (category.id === "hair-oil") {
+    return {
+      label: "성분·스펙 점수",
+      scoreText: `${formatAmount(hairOilScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "성분·스펙 1점당",
+    };
+  }
+  if (category.id === "potato-chips") {
+    return {
+      label: "성분·스펙 점수",
+      scoreText: `${formatAmount(potatoChipScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "100g당 스펙 1점당",
+    };
+  }
+  if (category.id === "olive-oil-evoo") {
+    return {
+      label: "성분·스펙 점수",
+      scoreText: `${formatAmount(oliveOilEvooScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "100ml당 스펙 1점당",
+    };
+  }
+  if (category.id === "olive-oil-frying") {
+    return {
+      label: "성분·스펙 점수",
+      scoreText: `${formatAmount(oliveOilFryScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "100ml당 스펙 1점당",
+    };
+  }
+  if (category.id === "avocado-oil") {
+    return {
+      label: "성분·스펙 점수",
+      scoreText: `${formatAmount(avocadoOilScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "100ml당 스펙 1점당",
+    };
+  }
+  if (category.id === "humidifier") {
+    return {
+      label: "품질 점수",
+      scoreText: `${formatAmount(humidifierScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "1L당 품질 1점당",
+    };
+  }
+  if (category.id === "keyboard") {
+    return {
+      label: "완성도 점수",
+      scoreText: `${formatAmount(keyboardScore(product).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "완성도 1점당",
+    };
+  }
+  if (isSkincareCategory(category.id)) {
+    return {
+      label: "성분·스펙 점수",
+      scoreText: `${formatAmount(skincareScore(product, category.id).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: "100ml당 스펙 1점당",
+    };
+  }
+  if (isBeautyCategory(category.id)) {
+    return {
+      label: beautyScoreLabel(category.id),
+      scoreText: `${formatAmount(beautyScore(product, category.id).score)}/10점`,
+      perPoint: perPointOf(entry.activeUnit),
+      perPointLabel: category.unit === "count" ? "스펙 1점당" : `${category.selling.label} 스펙 1점당`,
+    };
+  }
+  if (isScoreValueCategory(category.id)) {
+    return {
+      label: "영양제 스펙 점수",
+      scoreText: `${formatAmount(supplementScore(product, category).score)}/100점`,
+      perPoint: perPointOf(scoreValuePointPrice(product, category)),
+      perPointLabel: "스펙 1점당",
+    };
+  }
+  return null;
 }
 
 /** 세 순위 기준의 색 구분 — 최저가(파랑) · 고함량/고스펙(주황) · 진짜가성비(초록) */

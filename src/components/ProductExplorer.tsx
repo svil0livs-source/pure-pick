@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { catalogGroups, type NavigatorGroupId } from "@/data/catalog";
 import { categoryPath } from "@/data/categoryPaths";
 import { CATCH_COMPARE } from "@/data/site";
-import { RANK_THEME, valueEvidence } from "@/data/evidence";
+import { RANK_THEME, valueEvidence, winnerScoreInfo } from "@/data/evidence";
 import { priceCheckedLabel } from "@/data/priceDates";
 import {
   activePriceFormula,
@@ -465,7 +465,20 @@ function ProductRow({
     scored.activeUnit > 0
       ? { value: formatWon(scored.activeUnit), suffix: "원", label: activeUnitShortLabel(category) }
       : null;
-  const subMetric = metricRepeatsActual ? activeUnitMetric : metric;
+  // 점수 기반 품목(1점당 결제금액으로 가성비를 매기는 품목)은 목록 카드에서도
+  // 스펙 점수와 1점당 가격을 한 줄로 함께 보여 주고, 큰 숫자는 실결제 가격을 유지한다.
+  const scoreInfo = winnerScoreInfo(category, scored);
+  const scoreSubMetric = scoreInfo
+    ? {
+        value: `${scoreInfo.scoreText} · ${scoreInfo.perPointLabel} ${
+          scoreInfo.perPoint > 0 ? `${formatAmount(scoreInfo.perPoint)}원` : "미산출"
+        }`,
+        suffix: "",
+        label: scoreInfo.label,
+      }
+    : null;
+  const useScoreSub = Boolean(scoreInfo && (mode !== "price" || metricRepeatsActual));
+  const subMetric = useScoreSub ? scoreSubMetric : metricRepeatsActual ? activeUnitMetric : metric;
   const badge = cautionBadge(category, product);
   const checkedLabel = priceCheckedLabel(product);
   const ranked = !isCaution && !isExcluded;

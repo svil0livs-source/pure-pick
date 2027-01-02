@@ -5,9 +5,11 @@ import {
   contentWinnerPrice,
   winnerCompareNote,
   winnerEvidence,
+  winnerScoreInfo,
 } from "@/data/evidence";
 import {
   availableCategories,
+  formatAmount,
   categoryWinners,
   contentDisplay,
   formatWon,
@@ -70,6 +72,12 @@ function ValueText({ value, unit }: { value: string; unit: string }) {
 }
 
 function Value({ category, mode, entry }: { category: Category; mode: RankModeId; entry: ScoredProduct }) {
+  // 1점당 결제금액으로 가성비를 매기는 품목은 어느 기준 카드든 ‘1대·1개·단위당 실결제 가격’을
+  // 가장 큰 숫자로 통일한다(스펙 점수·1점당 가격은 아래 보조 줄로). 그 밖의 유효성분 단가 품목은 기존대로.
+  if (winnerScoreInfo(category, entry)) {
+    const price = winnerValue(category, "price", entry);
+    return <ValueText value={price.value} unit={price.unit} />;
+  }
   // 고함량·고스펙 1위 카드도 다른 두 카드와 같은 기준 단가를 큰 숫자로 보여 준다
   if (mode === "content") {
     const price = contentWinnerPrice(category, entry);
@@ -77,6 +85,13 @@ function Value({ category, mode, entry }: { category: Category; mode: RankModeId
   }
   const { value, unit } = winnerValue(category, mode, entry);
   return <ValueText value={value} unit={unit} />;
+}
+
+/** 점수와 스펙 1점당 결제금액을 한 줄로 — 큰 가격 아래 보조 정보 */
+function scoreLineText(category: Category, entry: ScoredProduct): string | null {
+  const info = winnerScoreInfo(category, entry);
+  if (!info) return null;
+  return `${info.label} ${info.scoreText}${info.perPoint > 0 ? ` · ${info.perPointLabel} ${formatAmount(info.perPoint)}원` : ""}`;
 }
 
 /** 상단 Hero 오른쪽 — 품목을 바꾸면 데이터에서 1위를 다시 계산한다 */
@@ -148,7 +163,8 @@ export function HeroWinnerCard() {
             <ul className="mt-6 border-t border-paper/12">
               {rankModes.map((item) => {
                 const entry = winners[item.id];
-                const contentPrice = item.id === "content" ? contentWinnerPrice(category, entry) : null;
+                const scoreLine = scoreLineText(category, entry);
+                const contentPrice = item.id === "content" && !scoreLine ? contentWinnerPrice(category, entry) : null;
                 return (
                   <li key={item.id} className="border-b border-paper/12">
                     <button
@@ -174,6 +190,9 @@ export function HeroWinnerCard() {
                             {ratingReviews(entry.product.rating) ? ` · 리뷰 ${ratingReviews(entry.product.rating)}` : ""} · {" "}
                             {entry.product.rating.shop}
                           </span>
+                        )}
+                        {scoreLine && (
+                          <span className="tnum text-[10px] sm:text-[12px] leading-snug text-mint/80">{scoreLine}</span>
                         )}
                         {contentPrice && (
                           <span className="text-[10.5px] sm:text-[12.5px] leading-snug text-mint/80">
@@ -235,6 +254,7 @@ export function WinnerSummary({ category }: { category: Category }) {
 
   // 세 기준 1위가 모두 같은 제품이면(3관왕) 통합 카드 하나 + 차선 2위로 보여 준다
   const sweepEntry = sweepWinner(winners);
+  const sweepScoreInfo = sweepEntry ? winnerScoreInfo(category, sweepEntry) : null;
   const runnerUps: { mode: RankModeId; entry: ScoredProduct }[] = [];
   if (sweepEntry) {
     const championId = sweepEntry.product.id;
@@ -294,46 +314,91 @@ export function WinnerSummary({ category }: { category: Category }) {
                 최저가 · {rankModeLabel(category, "content")} · 진짜가성비 — 세 기준 1위가 모두 이 제품 하나입니다.
               </p>
 
-              {/* 세 기준의 핵심 숫자 — 누르면 그 기준으로 비교 목록을 정렬한다 */}
-              <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:gap-2">
-                {rankModes.map((item) => {
-                  const selected = mode === item.id;
-                  const display =
-                    item.id === "content"
-                      ? contentDisplay(sweepEntry.product, category)
-                      : winnerValue(category, item.id, sweepEntry);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setMode(item.id)}
-                      title={`${winnerLabel(category, item.id)} — 이 기준으로 비교 목록 정렬`}
-                      className={[
-                        "flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors sm:px-3 sm:py-2.5",
-                        selected
-                          ? "border-paper bg-paper text-forest-deep"
-                          : "border-paper/15 bg-paper/[0.07] text-paper hover:border-mint/70 hover:bg-paper/[0.12]",
-                      ].join(" ")}
-                    >
-                      <span
+              {/* 세 기준의 핵심 숫자 — 누르면 그 기준으로 비교 목록을 정렬한다.
+                  점수 기반 품목은 ‘1대·단위당 실결제 가격’을 큰 숫자로, 스펙 점수·1점당 가격을 보조 줄로 보여 준다. */}
+              {sweepScoreInfo ? (
+                <>
+                  <div className="mt-3.5 rounded-xl border border-paper/15 bg-paper/[0.07] px-3 py-2.5 sm:px-3.5 sm:py-3">
+                    <span className="text-[9px] sm:text-[10.5px] font-medium tracking-[0.04em] text-mint/75">
+                      {sweepEntry.product.maker} · {category.selling.label} 실결제 가격
+                    </span>
+                    <p className="tnum mt-1 break-keep font-serif text-[23px] leading-none text-paper sm:text-[30px]">
+                      {formatWon(sweepEntry.unit)}
+                      <span className="ml-1 font-sans text-[10.5px] sm:text-[12.5px] font-normal opacity-70">
+                        원 / {category.selling.label}
+                      </span>
+                    </p>
+                    <p className="tnum mt-1.5 break-keep text-[10.5px] sm:text-[12.5px] leading-snug text-mint/85">
+                      {sweepScoreInfo.label} {sweepScoreInfo.scoreText}
+                      {sweepScoreInfo.perPoint > 0
+                        ? ` · ${sweepScoreInfo.perPointLabel} ${formatAmount(sweepScoreInfo.perPoint)}원`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {rankModes.map((item) => {
+                      const selected = mode === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setMode(item.id)}
+                          title={`${winnerLabel(category, item.id)} — 이 기준으로 비교 목록 정렬`}
+                          className={[
+                            "rounded-full border px-3 py-1.5 text-[10px] sm:text-[12px] font-medium transition-colors",
+                            selected
+                              ? "border-paper bg-paper text-forest-deep"
+                              : "border-paper/25 text-paper/85 hover:border-mint/70 hover:text-paper",
+                          ].join(" ")}
+                        >
+                          {rankModeLabel(category, item.id)} 1위로 정렬
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:gap-2">
+                  {rankModes.map((item) => {
+                    const selected = mode === item.id;
+                    const display =
+                      item.id === "content"
+                        ? contentDisplay(sweepEntry.product, category)
+                        : winnerValue(category, item.id, sweepEntry);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setMode(item.id)}
+                        title={`${winnerLabel(category, item.id)} — 이 기준으로 비교 목록 정렬`}
                         className={[
-                          "text-[9px] sm:text-[10.5px] font-medium tracking-[0.04em]",
-                          selected ? "text-forest" : "text-mint/75",
+                          "flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition-colors sm:px-3 sm:py-2.5",
+                          selected
+                            ? "border-paper bg-paper text-forest-deep"
+                            : "border-paper/15 bg-paper/[0.07] text-paper hover:border-mint/70 hover:bg-paper/[0.12]",
                         ].join(" ")}
                       >
-                        {rankModeLabel(category, item.id)} 1위
-                      </span>
-                      <span className="tnum mt-1.5 break-keep font-serif text-[15px] leading-none sm:text-[20px]">
-                        {display.value}
-                        <span className="ml-1 font-sans text-[8.5px] sm:text-[10.5px] font-normal opacity-70">
-                          {display.unit}
+                        <span
+                          className={[
+                            "text-[9px] sm:text-[10.5px] font-medium tracking-[0.04em]",
+                            selected ? "text-forest" : "text-mint/75",
+                          ].join(" ")}
+                        >
+                          {rankModeLabel(category, item.id)} 1위
                         </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                        <span className="tnum mt-1.5 break-keep font-serif text-[15px] leading-none sm:text-[20px]">
+                          {display.value}
+                          <span className="ml-1 font-sans text-[8.5px] sm:text-[10.5px] font-normal opacity-70">
+                            {display.unit}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* 대표 이미지 — 통합 카드는 폭이 넓어 가로 배너가 크게 들어간다 */}
               {sweepEntry.product.imageUrl && (
@@ -390,7 +455,12 @@ export function WinnerSummary({ category }: { category: Category }) {
             {runnerUps.length > 0 ? (
               <div className="mt-2.5 flex flex-col gap-1.5">
                 {runnerUps.map(({ mode: runnerMode, entry: runner }) => {
-                  const value = winnerValue(category, runnerMode, runner);
+                  // 점수 기반 품목은 차선 2위도 1대·단위당 실결제 가격을 보여 준다
+                  const value = winnerValue(
+                    category,
+                    winnerScoreInfo(category, runner) ? "price" : runnerMode,
+                    runner,
+                  );
                   return (
                     <button
                       key={runnerMode}
@@ -436,19 +506,24 @@ export function WinnerSummary({ category }: { category: Category }) {
           const selected = mode === item.id;
           const theme = RANK_THEME[item.id];
           const evidence = winnerEvidence(entry.product, category, entry, item.id);
+          // 점수 기반 품목: 큰 숫자는 1대·1개·단위당 실결제 가격, 아래 보조 줄에 스펙 점수·1점당 가격
+          const scoreInfo = winnerScoreInfo(category, entry);
           // 고함량·고스펙 1위 카드 — 다른 두 카드와 같은 기준 단가 + 1위 근거(96%·1,000mg·9/10점)를 함께 크게 보여 준다
-          const contentPrice = item.id === "content" ? contentWinnerPrice(category, entry) : null;
+          const contentPrice = item.id === "content" && !scoreInfo ? contentWinnerPrice(category, entry) : null;
           // 큰 숫자 바로 아래에 반대 기준 단가를 한 줄로 병기한다 (예: 알로에 100ml당 1,444원 ↔ 100ml당 1,386원)
-          const compareNote = winnerCompareNote(category, item.id, entry);
-          // 두 단가를 바로 위에 크게 적었으니, 같은 숫자가 박힌 근거 배지는 겹쳐 보이지 않게 뺀다
-          const shownPrices = [
+          const compareNote = scoreInfo ? null : winnerCompareNote(category, item.id, entry);
+          // 큰 숫자·보조 줄에 이미 적은 숫자는 근거 배지에서 겹쳐 보이지 않게 뺀다
+          const shownTokens = [
             `${formatWon(entry.unit)}원`,
             entry.activeUnit > 0 ? `${formatWon(entry.activeUnit)}원` : null,
+            scoreInfo ? scoreInfo.scoreText : null,
+            scoreInfo && scoreInfo.perPoint > 0 ? `${formatAmount(scoreInfo.perPoint)}원` : null,
+            scoreInfo && scoreInfo.perPoint > 0 ? `${formatWon(scoreInfo.perPoint)}원` : null,
           ].filter((token): token is string => token !== null);
           const chips = evidence.chips.filter(
             (chip) =>
               (!contentPrice || (chip !== contentPrice.basis && chip !== contentPrice.secondary)) &&
-              !shownPrices.some((token) => chip.includes(token)),
+              !shownTokens.some((token) => chip.includes(token)),
           );
           return (
             <button
@@ -476,6 +551,22 @@ export function WinnerSummary({ category }: { category: Category }) {
               <span className="mt-2.5 block">
                 <Value category={category} mode={item.id} entry={entry} />
               </span>
+
+              {scoreInfo && (
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  {item.id === "content" && (
+                    <span className="shrink-0 rounded bg-clay px-1.5 py-[2px] text-[9px] sm:text-[10.5px] font-medium leading-none text-paper">
+                      {rankModeLabel(category, "content")} 근거
+                    </span>
+                  )}
+                  <span className="tnum break-keep font-sans text-[11px] sm:text-[13px] font-semibold leading-snug text-ink">
+                    {scoreInfo.label} {scoreInfo.scoreText}
+                    {scoreInfo.perPoint > 0
+                      ? ` · ${scoreInfo.perPointLabel} ${formatAmount(scoreInfo.perPoint)}원`
+                      : ""}
+                  </span>
+                </span>
+              )}
 
               {compareNote && (
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">

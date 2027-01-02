@@ -6,6 +6,7 @@ import "@fontsource/gowun-batang/400.css";
 import "@fontsource/gowun-batang/700.css";
 import "./globals.css";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import ScrollTopButton from "@/components/ScrollTopButton";
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -107,6 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-paper text-ink">
         {children}
+        <ScrollTopButton />
         <GoogleAnalytics />
       </body>
     </html>
