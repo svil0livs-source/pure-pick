@@ -124,18 +124,18 @@ export function BlogMiniBanner({ className = "" }: { className?: string }) {
 /**
  * 홈 상단(품목 탐색 바로 아래 · 상품 비교 바로 위) — 티스토리 · 네이버 블로그 이미지 배너.
  *
- * 2027-01-01 새로 받은 3:1 배너(2048×683) 2장. 모바일은 1열 세로 스택, md 이상에서는
- * 2열 나란히 배치한다. 두 장 모두 같은 3:1 비율이라 잘림 없이 같은 높이로 맞는다.
+ * 2027-01-01 새로 받은 3:1 배너 2장 중 티스토리 배너를 2027-01-02 ‘체리쥬빌레의 라이프Lab’ 배너(1727×576)로 교체했다.
+ * 모바일은 1열 세로 스택, md 이상에서는 2열 나란히 배치한다. 두 장 모두 3:1 비율이라 잘림 없이 같은 높이로 맞는다.
  */
 const HOME_BLOG_BANNERS = [
   {
     id: "tistory",
     href: "https://vsil0lisv.tistory.com",
-    src: "/images/banner-tistory-pink-v3.jpg",
-    width: 2048,
-    height: 683,
+    src: "/images/banner-tistory-lifelab.jpg",
+    width: 1727,
+    height: 576,
     ariaLabel: "순수픽 티스토리 블로그 바로가기",
-    alt: "체리쥬빌레와 함께하는 달콤한 일상 — 순수픽 티스토리 블로그 바로가기",
+    alt: "체리쥬빌레의 라이프Lab — 일상을 탐구하고, 더 나은 선택을 발견하다. 티스토리 블로그 바로가기",
   },
   {
     id: "naver",
