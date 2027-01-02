@@ -38,17 +38,18 @@ export default function SiteHeader({
         aria-hidden="true"
         className="h-[3px] w-full bg-gradient-to-r from-forest-deep via-forest to-sage-deep"
       />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-2.5 sm:px-8 sm:py-3">
-        <a href={`${homePrefix}#top`} className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-forest ring-1 ring-forest/10 sm:h-10 sm:w-10">
-            <DropMark className="h-5 w-5 sm:h-[22px] sm:w-[22px]" />
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-8 sm:py-3">
+        <a href={`${homePrefix}#top`} className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage text-forest ring-1 ring-forest/10 sm:h-10 sm:w-10">
+            <DropMark className="h-4 w-4 sm:h-[22px] sm:w-[22px]" />
           </span>
           <span className="min-w-0">
             <span className="flex items-baseline gap-1.5">
-              <span className="font-serif text-[19px] font-bold leading-none tracking-[-0.02em] text-forest-deep sm:text-[22px]">
+              <span className="whitespace-nowrap font-serif text-[18px] font-bold leading-none tracking-[-0.02em] text-forest-deep sm:text-[22px]">
                 {SITE_NAME}
               </span>
-              <span className="text-[8px] font-medium leading-none tracking-[0.26em] text-forest/70 sm:text-[9.5px]">
+              {/* 360px대 좁은 폭에서는 영문 서브 네임을 접어 배지 3개와 겹치지 않게 한다 */}
+              <span className="hidden whitespace-nowrap text-[8px] font-medium leading-none tracking-[0.26em] text-forest/70 min-[380px]:inline sm:text-[9.5px]">
                 {SITE_NAME_EN}
               </span>
             </span>
@@ -103,13 +104,21 @@ export default function SiteHeader({
           </a>
         </nav>
 
-        {/* 모바일·태블릿에서는 탐색 메뉴 대신 별도 배지로 ‘카드’·‘통신비’ 코너를 나란히 안내한다 */}
-        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+        {/* 모바일·태블릿에서는 탐색 메뉴 대신 별도 배지로 ‘계산기’·‘카드’·‘통신비’ 코너를 나란히 안내한다 */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:hidden">
+          <a
+            href={`${homePrefix}#calculator`}
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-forest/25 bg-mint/60 px-1.5 py-1 text-[10px] font-medium text-forest transition-colors hover:border-forest hover:bg-mint sm:gap-1 sm:px-2.5 sm:text-[11.5px]"
+          >
+            <span aria-hidden="true">🧮</span>
+            <span className="sm:hidden">계산기</span>
+            <span className="hidden sm:inline">단가 계산기</span>
+          </a>
           <a
             href={`${homePrefix}cards`}
             aria-current={active === "cards" ? "page" : undefined}
             className={[
-              "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-medium transition-colors",
+              "inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-1 text-[10px] font-medium transition-colors sm:gap-1 sm:px-2.5 sm:text-[11.5px]",
               active === "cards"
                 ? "border-forest bg-forest text-paper"
                 : "border-forest/25 bg-mint/60 text-forest hover:border-forest hover:bg-mint",
@@ -123,7 +132,7 @@ export default function SiteHeader({
             href={`${homePrefix}telecom`}
             aria-current={active === "telecom" ? "page" : undefined}
             className={[
-              "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10.5px] sm:text-[11.5px] font-medium transition-colors",
+              "inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-1 text-[10px] font-medium transition-colors sm:gap-1 sm:px-2.5 sm:text-[11.5px]",
               active === "telecom"
                 ? "border-forest bg-forest text-paper"
                 : "border-forest/25 bg-mint/60 text-forest hover:border-forest hover:bg-mint",
@@ -135,7 +144,8 @@ export default function SiteHeader({
           </a>
         </div>
 
-        <span className="tnum hidden shrink-0 rounded-full border border-forest/15 bg-mint/70 px-3 py-1 text-[11px] text-forest-deep sm:inline-flex sm:text-[13px]">
+        {/* 기준일 칩은 모바일·태블릿 폭이 좁아 배지 3개와 함께 들어가지 않으므로 데스크톱(lg)에서만 노출 */}
+        <span className="tnum hidden shrink-0 rounded-full border border-forest/15 bg-mint/70 px-3 py-1 text-[11px] text-forest-deep lg:inline-flex lg:text-[13px]">
           {`2026.12 기준`}
         </span>
       </div>
