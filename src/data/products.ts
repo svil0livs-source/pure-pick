@@ -18767,7 +18767,7 @@ export function offerUnitLabel(category: Category): string {
 
 /** 판매 단가 계산식 — 카드에 그대로 적어 계산 방식을 보이게 한다 */
 export function sellingPriceFormula(category: Category): string {
-  if (category.selling.basis === 1) return "실결제액 그대로 (배송비 포함 1개 값)";
+  if (category.selling.basis === 1 && category.id !== "multivitamin") return "실결제액 그대로 (배송비 포함 1개 값)";
   if (category.id === "omega3") return `실결제액 ÷ 총 EPA+DHA × ${category.selling.basis}${category.selling.measure}`;
   if (category.id === "magnesium") return `실결제액 ÷ 총 원소 마그네슘 × ${category.selling.basis}${category.selling.measure}`;
   if (category.id === "protein") return `실결제액 ÷ 총 순수 단백질 × ${category.selling.basis}${category.selling.measure}`;
