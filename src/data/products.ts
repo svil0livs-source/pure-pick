@@ -3611,7 +3611,7 @@ const COQ10_FORM_TIER: Record<Coq10Form, number> = {
 const COQ10_FORM_LABEL: Record<Coq10Form, string> = {
   "kaneka-ubiquinol": "Kaneka Ubiquinol™(환원형)",
   ubiquinol: "유비퀴놀(환원형)",
-  "ubiquinone-absorb": "유비퀴논+특허 흡수 보조(BioPerine®·Kaneka Q10®·프로리포좀)",
+  "ubiquinone-absorb": "유비퀴논+흡수 보조(특허 추출물·지질 전달 표기)",
   "ubiquinone-oil": "유비퀴논+오일 기제",
   ubiquinone: "유비퀴논(흡수 보조 표기 없음)",
   unstated: "형태 미표기",

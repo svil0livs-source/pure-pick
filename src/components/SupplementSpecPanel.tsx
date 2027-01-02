@@ -24,7 +24,7 @@ export function SupplementSpecSummary({ product, category }: { product: Product;
     <div className="mt-1.5">
       <div className="flex flex-wrap items-center gap-1">
         <span
-          title="1회분 유효성분 함량·순도(40점)·원료 브랜드·제조 투명성(25점)·제3자 품질 인증·시험(20점)·부원료·첨가물 클린도(15점)를 더한 100점 만점 영양제 스펙 점수"
+          title="1회분·1일 섭취 기준 함량·형태(40점)·원료 브랜드·제조 투명성(25점)·제3자 품질 인증·시험(20점)·부원료·첨가물 클린도(15점)를 더한 100점 만점 영양제 스펙 점수"
           className="inline-flex items-center gap-1 rounded-full border border-clay bg-clay px-1.5 py-[1px] text-[9px] sm:text-[11px] font-medium text-paper"
         >
           영양제 스펙
